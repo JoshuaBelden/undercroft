@@ -151,9 +151,7 @@ Tunables are `GenerateOptions` in `generate.ts`. Maps come out at roughly 145–
 
 After that the server chooses which of the pieces' crate markers have a loot crate (`placeCrates` in `src/lib/shared/map/crates.ts`, seeded by the same seed) and puts them in `layout.crates`. They are part of the layout because they are solid: both sides build them into the collision world. See [items.md](items.md#loot-crates).
 
-## Training maps
-
-An Affliction with `training` (Rumors) gets a map of its own: the start room, its walk and its vault, every other opening a dead end, and a web and rubble off the vault (`tryTraining`, `trainingWalls`). See [rumors.md](rumors.md#the-map). Pieces owned by an Affliction (`affliction` on the kit entry) are left out of every other's maps. `spot-<name>` markers name places in a piece for it (`PieceDef.spots`).
+Pieces owned by an Affliction (`affliction` on the kit entry) are left out of every other's maps. `spot-<name>` markers name places in a piece (`PieceDef.spots`).
 
 ## Rendering
 

@@ -33,7 +33,7 @@ type Result = Promise<{ explorer: ExplorerDoc } | { error: ExplorerError }>;
 
 const explorers = (db: Db) => db.collection<ExplorerDoc>('explorers');
 
-/** Which Afflictions an explorer has resolved (or, for training, got out of). */
+/** Which Afflictions an explorer has resolved. */
 export async function resolvedBy(db: Db, explorerId: string): Promise<string[]> {
 	const docs = await db
 		.collection<{ player: string; affliction: string; resolved?: boolean }>('progress')
@@ -46,16 +46,9 @@ export function contextOf(resolved: string[]): QuestContext {
 	return { resolved: (affliction) => resolved.includes(affliction) };
 }
 
-/**
- * An explorer's quest record. One from before quests were kept starts at the first quest, with
- * its objective already met if they have been through Rumors, so they can report it for its
- * reward.
- */
-export function questsOf(explorer: Pick<ExplorerDoc, 'quests'>, resolved: string[]): QuestRecord {
-	if (explorer.quests) return explorer.quests;
-	const record = emptyRecord();
-	if (resolved.includes('rumors')) record.quests.fontaine = { counts: [1], committed: {} };
-	return record;
+/** An explorer's quest record. One from before quests were kept starts at the first quest. */
+export function questsOf(explorer: Pick<ExplorerDoc, 'quests'>): QuestRecord {
+	return explorer.quests ?? emptyRecord();
 }
 
 /**
@@ -71,7 +64,7 @@ export async function advanceQuests(
 	if (!explorer) return null;
 	const resolved = await resolvedBy(db, explorerId);
 	const context = contextOf(resolved);
-	let record = questsOf(explorer, resolved);
+	let record = questsOf(explorer);
 	let changed = false;
 	for (const event of events) {
 		const next = advance(record, event, context);
@@ -105,7 +98,7 @@ export async function commitQuest(
 		if (!stack) return 'missing';
 		if (stack.free) return 'lent';
 		const { taken, record } = commitTo(
-			questsOf(explorer, resolved),
+			questsOf(explorer),
 			quest,
 			stack.item,
 			stack.count,
@@ -135,7 +128,7 @@ export async function reportQuest(db: Db, explorerId: string, quest: unknown): R
 	const resolved = await resolvedBy(db, explorerId);
 	const reward = def.reward ?? {};
 	const result = await changeExplorer(db, explorerId, (explorer) => {
-		const record = reportTo(questsOf(explorer, resolved), def.id, Date.now(), contextOf(resolved));
+		const record = reportTo(questsOf(explorer), def.id, Date.now(), contextOf(resolved));
 		if (!record) return 'notReady';
 		const stash = explorer.stash.map((stack) => (stack ? { ...stack } : null));
 		for (const r of reward.items ?? [])
@@ -165,8 +158,7 @@ export async function buyFromNpc(db: Db, explorerId: string, npc: unknown, item:
 	if (!def || !sale || !ITEMS[sale.item]) return { error: 'unsold' };
 	const resolved = await resolvedBy(db, explorerId);
 	const result = await changeExplorer(db, explorerId, (explorer) => {
-		if (sale.when && !test(sale.when, questsOf(explorer, resolved), contextOf(resolved)))
-			return 'unsold';
+		if (sale.when && !test(sale.when, questsOf(explorer), contextOf(resolved))) return 'unsold';
 		if (explorer.money < sale.price) return 'money';
 		const stash = explorer.stash.map((stack) => (stack ? { ...stack } : null));
 		if (addToSlots(stash, newStack(sale.item, 1)) > 0) return 'stashFull';
@@ -212,7 +204,7 @@ export async function adminSetQuest(
 	const def = QUESTS[quest];
 	const explorer = await explorers(db).findOne({ _id: explorerId });
 	if (!def || !explorer) return false;
-	const record = structuredClone(questsOf(explorer, await resolvedBy(db, explorerId)));
+	const record = structuredClone(questsOf(explorer));
 	if (state === 'open') delete record.quests[quest];
 	else {
 		record.quests[quest] = {
@@ -236,7 +228,7 @@ export async function adminSetFlag(
 ): Promise<void> {
 	const explorer = await explorers(db).findOne({ _id: explorerId });
 	if (!explorer || !flag) return;
-	const record = structuredClone(questsOf(explorer, await resolvedBy(db, explorerId)));
+	const record = structuredClone(questsOf(explorer));
 	record.flags = record.flags.filter((f) => f !== flag);
 	if (on) record.flags.push(flag);
 	await setQuests(db, explorerId, record);

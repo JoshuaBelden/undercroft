@@ -167,23 +167,6 @@ describe('the run ends', () => {
 		expect(result.experience).toEqual({ earned: XP.extract[0] + XP.firstExtract, before: 1500 });
 		expect(kept).toHaveBeenCalledWith(owner, XP.extract[0] + XP.firstExtract, ['extract:1']);
 	});
-
-	it('a training ground (Rumors) pays only its firsts', () => {
-		const session = quiet({}, 'rumors');
-		const diver = new Diver(session);
-		session.experience.finish(diver.player, 'extracted');
-		expect(diver.player.experience.earned).toBe(XP.firstExtract);
-		// A lootable: the first of its kind only.
-		const crate = crateWith(session, 'rags');
-		const open = {
-			kind: 'crateOpen' as const,
-			id: crate.id,
-			player: diver.id,
-			position: crate.position
-		};
-		session.experience.count([open, open]);
-		expect(diver.player.experience.earned).toBe(XP.firstExtract + XP.lootable);
-	});
 });
 
 describe('skills down there', () => {

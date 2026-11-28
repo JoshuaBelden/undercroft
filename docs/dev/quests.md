@@ -59,13 +59,13 @@ Everything is data, read by one engine. A new quest is data only; a new kind of 
 
 Fontaine's order: one at a time, in `QUEST_ORDER`: each `requires` the one before it done (`MIDDLE` is the eight between the first and the last). The engine still allows several open at once: give them the same `requires` (or an `all`/`any`), and the list shows them together.
 
-**Older explorers** (`questsOf`): one with no quest record starts at the first quest, with its objective already met if they have been through Rumors, so they report it for the flask. Having resolved the Gloaming before skips nothing.
+**Older explorers** (`questsOf`): one with no quest record starts at the first quest. Having resolved the Gloaming before skips nothing.
 
 ## Room tasks
 
 A `task` objective names a room task (`TASKS`): something in a named room to hold interact on for 10 to 15 s. The whole time it is loud: heard `noise` away every `every` seconds through creature hearing (`CreatureDirector.hear`, with the worker as the prey), and each pulse is a `taskWork` event the client plays the task's sound for. One works while the others hold the door.
 
-- **The map has the room.** At descent (`Parties.begin`) the party's open tasks go to `Session.questTasks`, which builds the map again from the same seed with `require` (the generator's required rooms, [map-generation.md](map-generation.md#required-rooms)) and the tasks' objects in it. Not in a training map.
+- **The map has the room.** At descent (`Parties.begin`) the party's open tasks go to `Session.questTasks`, which builds the map again from the same seed with `require` (the generator's required rooms, [map-generation.md](map-generation.md#required-rooms)) and the tasks' objects in it.
 - **Where:** at the room's `spot-<name>` marker (`TaskDef.spot`, placed by `scripts/blender/task_spots.py`: on the floor, back to a wall, the Cistern's on its walkway); without one, on the dry standing floor nearest the room's middle. `layout.tasks` carries them to clients.
 - **Working it:** `TaskSystem.step`, with `PlayerState.tasking`. Interact takes a floor item, a crate or a door first, as on the client. Letting go starts it over. Done (`taskDone`, and `tick.tasks`), it stays done for the run; what it `yields` lies on the floor in front of it, toward whoever did it.
 - **Models:** `TaskDef.model` is its object in `shared/props`, standing at the spot with its front to the room: `lift` raises it off the floor (the bell, hung from a beam run out from the wall), `back` moves it toward the wall (or out, negative) to sit against it, and `done` is what stands there once the task is done (the niche broken open, `bricked-niche-open`; without one the object stays as it was). `TaskDef.size` is the object's size: its middle (`taskCentre`, `lift` included) is what a player looks at, and without a model it is drawn as a box in `color`. The bell, the winch and the oath's tablet (`oath_carving`, the rubbing's model) are generated props fitted by `PROP_FIT`; the niche is built by `props.py` ([asset-pipeline.md](asset-pipeline.md#props)).
@@ -87,7 +87,7 @@ The last quest's objective is `resolve gloaming`. The Gloaming's rite (`RiteSpec
 
 | #   | Quest                  | Teaches                | Objectives                                                            | Commit              | What Fontaine learns                  |
 | --- | ---------------------- | ---------------------- | --------------------------------------------------------------------- | ------------------- | ------------------------------------- |
-| 1   | Fontaine               | Basics                 | Get out of Rumors                                                     |                     | Reward: the powder flask              |
+| 1   | Fontaine               | Basics                 | Go down through the sewer and get back out                            |                     | Reward: the powder flask              |
 | 2   | The Moved Dead         | Rummaging              | Search 8 lootables in the Gloaming                                    | Bone rosary         | These dead were brought here          |
 | 3   | By Candle, Never Torch | Crafting               | Make 5 candles below                                                  | 5 candles           | The Lamplighter led the processions   |
 | 4   | The Walls of Bone      | Room tasks             | Rubbing of the oath (Ossuary Hall)                                    | The rubbing         | His oath, sworn on a hand             |

@@ -595,10 +595,7 @@ export async function accountView(db: Db, account: AccountDoc): Promise<AccountV
 			explorer.sold ?? 0,
 			progress.filter((doc) => doc.resolved).map((doc) => doc.affliction)
 		),
-		quests: questsOf(
-			explorer,
-			progress.filter((doc) => doc.resolved).map((doc) => doc.affliction)
-		)
+		quests: questsOf(explorer)
 	};
 	return {
 		id: account._id,

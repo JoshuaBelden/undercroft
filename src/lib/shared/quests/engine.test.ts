@@ -72,8 +72,8 @@ describe('advancing', () => {
 		let record = upTo('moved-dead');
 		for (let i = 0; i < 10; i++) record = apply(record, { kind: 'loot', affliction: 'gloaming' });
 		expect(record.quests['moved-dead'].counts).toEqual([8]);
-		// Rumors loot counts for nothing that asks for the Gloaming's.
-		expect(advance(upTo('moved-dead'), { kind: 'loot', affliction: 'rumors' })).toBeNull();
+		// Loot elsewhere counts for nothing that asks for the Gloaming's.
+		expect(advance(upTo('moved-dead'), { kind: 'loot', affliction: 'elsewhere' })).toBeNull();
 		// A locked quest doesn't count.
 		expect(
 			advance(emptyRecord(), { kind: 'kill', creature: 'witch', affliction: 'gloaming' })
@@ -140,7 +140,7 @@ describe('committing and reporting', () => {
 	it("won't commit to a quest that isn't open, or report one that isn't ready", () => {
 		expect(commit(emptyRecord(), 'moved-dead', 'rosary', 1).taken).toBe(0);
 		expect(report(emptyRecord(), 'fontaine', 1)).toBeNull();
-		const out = apply(emptyRecord(), { kind: 'extract', affliction: 'rumors' });
+		const out = apply(emptyRecord(), { kind: 'extract', affliction: 'gloaming' });
 		expect(report(out, 'fontaine', 1)).not.toBeNull();
 	});
 

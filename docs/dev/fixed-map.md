@@ -88,7 +88,7 @@ The diagnostics benchmark still walks a generated map, drawn with the generator'
 
 Tests run on the fixed map (the real built `ROOMS`): `src/lib/shared/map/fixed.test.ts` (the layout, the key, the doors, the ladder, the nav grid) and `server/fixed.test.ts`, which plays the way in end to end: the key from its crate, the door opened with it and the key used up, the seam shut, out by the ladder. `Diver.climbOut()` (`server/testing/harness.ts`) climbs the map's way out.
 
-Tests of what no room has yet (creatures, the Gloaming and his rite, kinds of lootable, webs, rubble walls, the gate, the stash, survey, room tasks, training) run on a map from the retired generator: `useSessions({ generated: true })` for a file, or `{ generated: true }` as `newSession`'s options for one test. They move to the fixed map as rooms with that content are built, or go with their feature.
+Tests of what no room has yet (creatures, the Gloaming and his rite, kinds of lootable, webs, rubble walls, the gate, the stash, survey, room tasks) run on a map from the retired generator: `useSessions({ generated: true })` for a file, or `{ generated: true }` as `newSession`'s options for one test. They move to the fixed map as rooms with that content are built, or go with their feature.
 
 ## Adding a room
 

@@ -24,7 +24,7 @@ export const LEVELS = {
 export const XP = {
 	/**
 	 * Opening any lootable first, whatever it is or holds, so every one is worth opening. A drop
-	 * box pays nothing. A training ground pays it once for each kind of lootable, ever.
+	 * box pays nothing.
 	 */
 	lootable: 25,
 	/** An item seen for the first time (as discovery works). */

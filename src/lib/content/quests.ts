@@ -41,20 +41,20 @@ const LIST: QuestDef[] = [
 		offer: say(
 			'fontaine.offer',
 			"You came. Good. I'm Fontaine. I pay for what comes up from under the city, and for what anyone down there can tell me about it.",
-			"Start small. There's a way in at the old keepers' vault: they called it Rumors. Go down, find your feet, and come back up in one piece.",
+			"Start small. There's a way in through the old sewer under the parish. Go down, find your feet, and come back up in one piece.",
 			'Do that, and I have real work for you.'
 		),
 		objectives: [
 			{
 				kind: 'extract',
-				affliction: 'rumors',
-				text: line('fontaine.obj.1', 'Go down into Rumors and get back out')
+				affliction: 'gloaming',
+				text: line('fontaine.obj.1', 'Go down through the sewer and get back out')
 			}
 		],
 		commit: [],
 		page: say(
 			'fontaine.page',
-			"The keepers' vault is sound, and the new hire came back with all their fingers. Worth keeping on.",
+			'The old sewer still goes through, and the new hire came back with all their fingers. Worth keeping on.',
 			"I've given them my father's powder flask. For emergencies, I said. They'll find out what kind."
 		),
 		reward: { coins: 50, items: [{ item: 'powder-flask', count: 1 }] }

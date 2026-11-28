@@ -94,7 +94,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			customLook: explorer.look !== undefined,
 			quests: (() => {
 				const done = resolved.get(explorer._id) ?? [];
-				const record = questsOf(explorer, done);
+				const record = questsOf(explorer);
 				const context = { resolved: (id: string) => done.includes(id) };
 				return {
 					list: QUEST_ORDER.map((id) => ({
