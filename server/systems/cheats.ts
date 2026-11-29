@@ -13,7 +13,6 @@ import {
 	sanitizeRef,
 	takeStack
 } from '../../src/lib/shared/items/inventory.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
 import { dropSpot, inFront, roomPoints, testPoints } from '../../src/lib/shared/map/points.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import type { ItemStack } from '../../src/lib/shared/player/types.ts';
@@ -104,9 +103,9 @@ export class CheatSystem implements SessionSystem {
 			player.state.conditions = [];
 		},
 		teleport: (player, command) => {
-			const { layout } = this.ctx;
+			const { layout, pieces } = this.ctx;
 			const at =
-				[...roomPoints(layout, PIECES, MAP_KIT), ...testPoints(layout, PIECES)].find(
+				[...roomPoints(layout, pieces, MAP_KIT), ...testPoints(layout, pieces)].find(
 					(r) => r.name === command.room
 				)?.position ?? this.secretPoint(command.room);
 			if (!at) return false;

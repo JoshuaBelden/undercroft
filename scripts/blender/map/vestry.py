@@ -55,6 +55,8 @@ PANEL = 2.6  # the panelling's height
 WALL_T = 0.6
 
 ENTRANCE = (3.0, 4.0)  # the Parish Walk's far doorway, through the hall
+# A doorway in the south wall, on to the Smugglers' Cellar (catalogue.py: its x, width, height).
+SOUTH_DOOR = (-5.0, 2.4, 3.0)
 
 # The gallery along the east wall, and its stair up the south wall to its south end.
 GALLERY_X = (HALF - 3.0, HALF)
@@ -93,9 +95,14 @@ def walls(mb):
     hole_high = [(HALF - dw, HALF + dw, 0.0, dh - PANEL)]
     common.wall_with_hole(mb, (-HALF, 0.0), (HALF, 0.0), 0.0, PANEL, P, (0, -1, 0), hole_low)
     common.wall_with_hole(mb, (-HALF, 0.0), (HALF, 0.0), PANEL, CEILING, S, (0, -1, 0), hole_high)
+    sx, sw, sh = SOUTH_DOOR
+    south = (sx - sw / 2 + HALF, sx + sw / 2 + HALF)
+    holes = {Y1: ([(*south, 0.0, PANEL)], [(*south, 0.0, sh - PANEL)])}
     for a, b, inside in (((-HALF, Y1), (HALF, Y1), (0, 1, 0)), ((-HALF, 0.0), (-HALF, Y1), (1, 0, 0)), ((HALF, 0.0), (HALF, Y1), (-1, 0, 0))):
-        common.wall_with_hole(mb, a, b, 0.0, PANEL, P, inside, [])
-        common.wall_with_hole(mb, a, b, PANEL, CEILING, S, inside, [])
+        low, high = holes.get(a[1] if a[1] == b[1] else None, ([], []))
+        common.wall_with_hole(mb, a, b, 0.0, PANEL, P, inside, low)
+        common.wall_with_hole(mb, a, b, PANEL, CEILING, S, inside, high)
+    common.inward_box(mb, (sx - sw / 2, Y1 - WALL_T, 0.0), (sx + sw / 2, Y1, sh), P, skip={"-y", "+y"})
     mb.face([(-HALF, Y1, 0), (HALF, Y1, 0), (HALF, 0, 0), (-HALF, 0, 0)], "mat-vestry-floor", facing=(0, 0, 1))
     mb.face([(-HALF, Y1, CEILING), (HALF, Y1, CEILING), (HALF, 0, CEILING), (-HALF, 0, CEILING)], "mat-vestry-ceiling", facing=(0, 0, -1))
     # The beams across, every 3 m.
@@ -188,7 +195,10 @@ def colliders(coll, root):
     span(coll, root, "col-wall-n-0", (-HALF - WALL_T, 0.0, -0.3), (-dw, WALL_T, top))
     span(coll, root, "col-wall-n-1", (dw, 0.0, -0.3), (HALF + WALL_T, WALL_T, top))
     span(coll, root, "col-wall-n-2", (-dw, 0.0, dh), (dw, WALL_T, top))
-    span(coll, root, "col-wall-s", (-HALF - WALL_T, Y1 - WALL_T, -0.3), (HALF + WALL_T, Y1, top))
+    sx, sw, sh = SOUTH_DOOR
+    span(coll, root, "col-wall-s-0", (-HALF - WALL_T, Y1 - WALL_T, -0.3), (sx - sw / 2, Y1, top))
+    span(coll, root, "col-wall-s-1", (sx + sw / 2, Y1 - WALL_T, -0.3), (HALF + WALL_T, Y1, top))
+    span(coll, root, "col-wall-s-2", (sx - sw / 2, Y1 - WALL_T, sh), (sx + sw / 2, Y1, top))
     span(coll, root, "col-wall-w", (-HALF - WALL_T, Y1, -0.3), (-HALF, 0.0, top))
     span(coll, root, "col-wall-e", (HALF, Y1, -0.3), (HALF + WALL_T, 0.0, top))
 
@@ -223,6 +233,7 @@ def markers(coll, root):
     m("extract-0", (0.0, -1.5, 0.0))
     # Where the hall from the Parish Walk joins: the entrance's far side.
     m("socket-door-0", (0.0, WALL_T + 0.05, 0.0))
+    m("socket-door-2", (SOUTH_DOOR[0], Y1 - WALL_T - 0.05, 0.0))
 
 
 def build():

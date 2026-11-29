@@ -29,6 +29,6 @@ export const UNDER_PARISH: MapDef = {
 	name: 'Under-Parish',
 	rooms: ASSEMBLIES.first_step,
 	// Building the map: start in the newest room (each has spawns and a way out). 'sewer' once it is done.
-	start: 'vestry',
+	start: 'ossuary-hall',
 	sealed: []
 };

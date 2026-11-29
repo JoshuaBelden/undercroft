@@ -1,0 +1,405 @@
+"""Grey-box rooms from a short description (docs/dev/fixed-map.md#grey-boxes).
+
+A `Room` is a box of a room: its size, its walls' height, a barrel vault or a flat ceiling, its
+doorways, and a list of parts added inside (pillars, stairs, pits, water, niches, lamps, ropes,
+props). Building one makes the room's collection, mesh, colliders and markers in the empty scene;
+`build_room` bakes its light (when it has lamps), saves art/blender/rooms/<room>.blend and exports
+art/export/rooms/<room>.glb, as each hand-written room script does.
+
+Room space (Blender axes, metres): the origin is the middle of the floor, x across (`w`), y along
+(`d`), the floor at z = 0. Every room gets spawn markers and a way out (`extract-0`) by its first
+doorway, for building the map: the map starts in any room, and the admin teleport goes to each.
+
+The spec half (Room, Door, the door's far side) uses no Blender, so the layout (catalogue.py) can
+place rooms from it without building them.
+"""
+
+import math
+
+WALL_T = 0.6
+DOOR = (2.4, 3.0)  # every doorway a hall joins: the halls are 3.2 m wide, 3 m to their springing
+OUT = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
+
+
+class Door:
+    """A doorway in a wall (`n`, `s`, `e` or `w`), `at` along it from the wall's middle (x for the
+    north and south walls, y for the east and west), its floor `z` over the room's floor. `joined`:
+    a hall joins it; one that isn't is dark past its doorway, a wall standing there."""
+
+    def __init__(self, name, wall, at=0.0, z=0.0, size=DOOR, joined=True):
+        self.name, self.wall, self.at, self.z, self.size, self.joined = name, wall, at, z, size, joined
+
+
+class Room:
+    def __init__(self, name, w, d, h, rise=0.0, axis="y", colours=None, doors=(), parts=(), lit=False):
+        self.name = name
+        self.w, self.d, self.h, self.rise, self.axis = w, d, h, rise, axis
+        self.colours = colours or {}
+        self.doors = list(doors)
+        self.parts = list(parts)
+        # Floor holes (pits, wells) cut by parts: (x0, y0, x1, y1).
+        self.holes = []
+        # Ceiling holes (a shaft down from the room above): (x0, y0, x1, y1).
+        self.ceiling_holes = []
+        self.lit = lit
+
+    def door(self, name):
+        return next(d for d in self.doors if d.name == name)
+
+    def far(self, name):
+        """A doorway's far side, where a hall starts (room space), and the way out of the room."""
+        d = self.door(name)
+        ox, oy = OUT[d.wall]
+        if d.wall in "ns":
+            return (d.at, oy * (self.d / 2 + WALL_T), d.z), (ox, oy)
+        return (ox * (self.w / 2 + WALL_T), d.at, d.z), (ox, oy)
+
+    @property
+    def top(self):
+        return self.h + self.rise
+
+    def bounds(self):
+        """Its extent in room space, walls and all: (lo, hi)."""
+        t = WALL_T
+        return (-self.w / 2 - t, -self.d / 2 - t, -0.5), (self.w / 2 + t, self.d / 2 + t, self.top + 0.5)
+
+
+# --------------------------------------------------------------------------------------------
+# Building (Blender from here on)
+
+
+class Builder:
+    """What a part builds with: the mesh, the collection, materials by use (`self.m("wall")`)."""
+
+    def __init__(self, room, common, kit):
+        self.room, self.common, self.kit = room, common, kit
+        self.coll, self.root = common.room_collection(room.name)
+        self.mb = kit.MeshBuilder(room.name + "-mesh")
+        self.prefix = "mat-" + room.name
+        palette = {
+            "wall": (0.6, 0.58, 0.54),
+            "vault": (0.55, 0.53, 0.5),
+            "floor": (0.42, 0.4, 0.37),
+            "accent": (0.5, 0.47, 0.42),
+            "dark": (0.01, 0.01, 0.01),
+            "metal": (0.14, 0.12, 0.1),
+            "wood": (0.3, 0.2, 0.12),
+            "bone": (0.78, 0.74, 0.62),
+            "water": (0.035, 0.045, 0.05),
+            "lamp": (0.12, 0.11, 0.1),
+        }
+        palette.update(room.colours)
+        common.add_materials({f"{self.prefix}-{k}": {"color": c, "roughness": 0.08 if k == "water" else 0.85} for k, c in palette.items()})
+        self.lamps = 0
+        self.markers = 0
+
+    def m(self, use):
+        return f"{self.prefix}-{use}"
+
+    def col(self, name, lo, hi):
+        return self.common.col_span(self.coll, self.root, f"col-{name}", lo, hi)
+
+    def marker(self, name, loc, toward=None, **props):
+        return self.common.marker(self.coll, self.root, name, loc, toward, **props)
+
+    # Parts' helpers --------------------------------------------------------------------------
+
+    def block(self, name, lo, hi, use="accent", solid=True, skip=()):
+        """A box of a thing (a table, a pump, a sarcophagus), solid unless told."""
+        self.mb.box(lo, hi, self.m(use), skip=set(skip) | ({"-z"} if lo[2] <= 1e-6 else set()))
+        if solid:
+            self.col(name, lo, hi)
+
+    def lamp(self, x, y, z, watts=120.0, colour=(1.0, 0.86, 0.62), size=0.3, cage=True):
+        """A bake lamp (never exported: the game's light is the lightmap), in a little dark cage."""
+        import bpy
+
+        if cage:
+            self.mb.box((x - 0.12, y - 0.12, z - 0.15), (x + 0.12, y + 0.12, z + 0.15), self.m("lamp"))
+        k = self.lamps
+        self.lamps += 1
+        data = bpy.data.lights.new(f"bake-lamp-{k}", "AREA")
+        data.shape = "SQUARE"
+        data.size = data.size_y = size
+        data.energy = watts
+        data.color = colour
+        data.spread = math.radians(175)
+        obj = bpy.data.objects.new(f"bake-lamp-{k}", data)
+        obj.location = (x, y, z - 0.2)
+        self.coll.objects.link(obj)
+        obj.parent = self.root
+
+    def stair(self, name, x0, y0, along, width, risers, rise=0.18, tread=0.32, z0=0.0, solid=True, use="accent"):
+        """A straight flight: its foot's near corner-middle at (x0, y0) on z0, rising `along` (one of
+        OUT's ways), `width` across. Solid beneath (`solid`), or a hanging flight 0.4 m thick."""
+        ax, ay = OUT[along]
+        lx, ly = -ay, ax  # across, to its left
+        mat = self.m(use)
+        half = width / 2
+
+        def at(s, t, z):
+            return (x0 + ax * s + lx * t, y0 + ay * s + ly * t, z)
+
+        for k in range(risers):
+            s, z_lo, z_hi = k * tread, z0 + k * rise, z0 + (k + 1) * rise
+            self.mb.face([at(s, -half, z_lo), at(s, half, z_lo), at(s, half, z_hi), at(s, -half, z_hi)], mat, facing=(-ax, -ay, 0))
+            self.mb.face([at(s, -half, z_hi), at(s, half, z_hi), at(s + tread, half, z_hi), at(s + tread, -half, z_hi)], mat, facing=(0, 0, 1))
+            bottom = z0 if solid else max(z0, z_hi - 0.5)
+            for t, side in ((-half, -1), (half, 1)):
+                self.mb.face([at(s, t, bottom), at(s + tread, t, bottom), at(s + tread, t, z_hi), at(s, t, z_hi)], mat, facing=(lx * side, ly * side, 0))
+            if not solid:
+                self.mb.face([at(s, -half, bottom), at(s + tread, -half, bottom), at(s + tread, half, bottom), at(s, half, bottom)], mat, facing=(0, 0, -1))
+        run, drop = risers * tread, risers * rise
+        length = math.hypot(run, drop)
+        pitch = math.atan2(drop, run)
+        thick = 2.5 if solid else 0.4
+        # The top runs from the foot to the head, a quarter step up; the slab under it.
+        cs = run / 2 + math.sin(pitch) * thick / 2
+        cz = z0 + drop / 2 + rise / 4 - math.cos(pitch) * thick / 2
+        cx, cy, _ = at(cs, 0.0, 0.0)
+        obj = self.common.col(self.coll, self.root, f"col-stair-{name}", (cx, cy, cz), (width, length, thick))
+        obj.rotation_euler = (pitch, 0, math.atan2(ay, ax) - math.pi / 2)
+        return at(run, 0.0, z0 + drop)
+
+    def platform(self, name, lo, hi, use="accent"):
+        """A raised floor, solid to the room's floor (a dais, a landing, a ledge)."""
+        self.block(name, lo, hi, use)
+
+    def pit(self, name, x0, y0, x1, y1, depth, use="dark", bottom=True):
+        """A hole in the floor down a shaft `depth` deep; with `bottom`, a floor at its foot."""
+        self.room.holes.append((x0, y0, x1, y1))
+        self.common.inward_box(self.mb, (x0, y0, -depth), (x1, y1, 0.0), self.m("wall"), skip={"+z", "-z"} if not bottom else {"+z"})
+        if bottom:
+            self.mb.face([(x0, y0, -depth + 0.01), (x1, y0, -depth + 0.01), (x1, y1, -depth + 0.01), (x0, y1, -depth + 0.01)], self.m(use), facing=(0, 0, 1))
+            self.col(f"{name}-bottom", (x0, y0, -depth - 0.3), (x1, y1, -depth))
+        t = 0.3
+        self.col(f"{name}-w", (x0 - t, y0, -depth), (x0, y1, 0.0))
+        self.col(f"{name}-e", (x1, y0, -depth), (x1 + t, y1, 0.0))
+        self.col(f"{name}-s", (x0 - t, y0 - t, -depth), (x1 + t, y0, 0.0))
+        self.col(f"{name}-n", (x0 - t, y1, -depth), (x1 + t, y1 + t, 0.0))
+
+    def water(self, name, x0, y0, x1, y1, z_floor, z_surface):
+        """Water over a sunken floor: a dark sheet on top, and a swimmable volume under it."""
+        self.mb.face([(x0, y0, z_surface), (x1, y0, z_surface), (x1, y1, z_surface), (x0, y1, z_surface)], self.m("water"), facing=(0, 0, 1))
+        vol = self.kit.vol_box(self.coll, self.root, f"vol-water-{name}", (x0, y0, z_floor), (x1, y1, z_surface))
+        return vol
+
+    def basin(self, name, x0, y0, x1, y1, depth, surface=None):
+        """A sunken floor (a pool, a flooded nave): the room's floor cut away, walls round it, its
+        floor `depth` down; water to `surface` (z, room space) if given."""
+        self.room.holes.append((x0, y0, x1, y1))
+        self.common.inward_box(self.mb, (x0, y0, -depth), (x1, y1, 0.0), self.m("wall"), skip={"+z", "-z"})
+        self.mb.face([(x0, y0, -depth), (x1, y0, -depth), (x1, y1, -depth), (x0, y1, -depth)], self.m("floor"), facing=(0, 0, 1))
+        self.col(f"{name}-floor", (x0, y0, -depth - 0.3), (x1, y1, -depth))
+        if surface is not None:
+            self.water(name, x0, y0, x1, y1, -depth, surface)
+
+    def pillars(self, name, xs, ys, size=1.0, use="accent"):
+        h = size / 2
+        k = 0
+        for x in xs:
+            for y in ys:
+                top = self.room.h + self.room.rise + 0.1
+                self.mb.box((x - h, y - h, 0.0), (x + h, y + h, top), self.m(use), skip={"-z", "+z"})
+                self.col(f"{name}-{k}", (x - h, y - h, 0.0), (x + h, y + h, top))
+                k += 1
+
+    def rope(self, x, y, z_top, length):
+        """A rope hanging from (x, y, z_top), `length` down: climbed (docs/dev/rope.md)."""
+        k = self.markers
+        self.markers += 1
+        self.marker(f"rope-{k}", (x, y, z_top), length=length)
+
+
+def niche_holes(room, wall, xs, zs, size):
+    """Holes for burial niches in a wall: (wall, [(s0, s1, z0, z1)]) as wall_with_hole measures."""
+    long, tall = size
+    span = room.w if wall in "ns" else room.d
+    return [(x + span / 2, x + span / 2 + long, z, z + tall) for x in xs for z in zs]
+
+
+def build(room, common, kit):
+    """Build `room` into the empty scene: shell, doorways, parts, colliders, markers."""
+    common.empty_scene()
+    b = Builder(room, common, kit)
+    # Parts first: they cut the floor (pits, basins) and add niches to the walls.
+    niches = {"n": [], "s": [], "e": [], "w": []}
+    b.niches = niches
+    for part in room.parts:
+        part(b)
+    shell(b, niches)
+    lightmap = b.mb.finish(b.coll, b.root)
+    common.lightmap_uv(lightmap)
+    # Somewhere to start, and a way out, by the first doorway (for building the map); in a room
+    # with no doorway (reached by rope), in its middle.
+    if room.doors:
+        (fx, fy, fz), (ox, oy) = room.far(room.doors[0].name)
+    else:
+        (fx, fy, fz), (ox, oy) = (0.0, room.d / 2 + WALL_T - 3.5, 0.0), (0, 1)
+    inside = 3.0 + WALL_T
+    sx, sy = fx - ox * inside, fy - oy * inside
+    lx, ly = -oy, ox
+    for k, t in enumerate((-1.5, 1.5, -3.0, 3.0)):
+        b.marker(f"spawn-{k}", (sx + lx * t, sy + ly * t, fz), toward=(-ox, -oy))
+    b.marker("extract-0", (fx - ox * (WALL_T + 1.5), fy - oy * (WALL_T + 1.5), fz))
+    for d in room.doors:
+        (dx, dy, dz), (ox, oy) = room.far(d.name)
+        b.marker(f"socket-{d.name}", (dx + ox * 0.05, dy + oy * 0.05, dz))
+    return b
+
+
+def floor_cells(room):
+    """The floor as rectangles, round the holes: the plan cut on every hole's edges."""
+    xs = sorted({-room.w / 2, room.w / 2, *[h[0] for h in room.holes], *[h[2] for h in room.holes]})
+    ys = sorted({-room.d / 2, room.d / 2, *[h[1] for h in room.holes], *[h[3] for h in room.holes]})
+    cells = []
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if any(h[0] < cx < h[2] and h[1] < cy < h[3] for h in room.holes):
+                continue
+            cells.append((x0, y0, x1, y1))
+    return cells
+
+
+def ceiling_cells(room):
+    xs = sorted({-room.w / 2, room.w / 2, *[h[0] for h in room.ceiling_holes], *[h[2] for h in room.ceiling_holes]})
+    ys = sorted({-room.d / 2, room.d / 2, *[h[1] for h in room.ceiling_holes], *[h[3] for h in room.ceiling_holes]})
+    cells = []
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if any(h[0] < cx < h[2] and h[1] < cy < h[3] for h in room.ceiling_holes):
+                continue
+            cells.append((x0, y0, x1, y1))
+    return cells
+
+
+def shell(b, niches):
+    room, mb, common = b.room, b.mb, b.common
+    hw, hd, h, t = room.w / 2, room.d / 2, room.h, WALL_T
+    W, V, F = b.m("wall"), b.m("vault"), b.m("floor")
+    for k, (x0, y0, x1, y1) in enumerate(floor_cells(room)):
+        mb.face([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], F, facing=(0, 0, 1))
+        b.col(f"floor-{k}", (x0, y0, -0.3), (x1, y1, 0.0))
+    # Walls: (wall, a, b, inside), measured from a.
+    walls = {
+        "s": ((-hw, -hd), (hw, -hd), (0, 1, 0)),
+        "n": ((-hw, hd), (hw, hd), (0, -1, 0)),
+        "w": ((-hw, -hd), (-hw, hd), (1, 0, 0)),
+        "e": ((hw, -hd), (hw, hd), (-1, 0, 0)),
+    }
+    top = room.top + 0.4
+    for wall, (a, bb, inside) in walls.items():
+        span = room.w if wall in "ns" else room.d
+        doors = [d for d in room.doors if d.wall == wall]
+        holes = [(d.at - d.size[0] / 2 + span / 2, d.at + d.size[0] / 2 + span / 2, d.z, d.z + d.size[1]) for d in doors]
+        common.wall_with_hole(mb, a, bb, 0.0, h, W, inside, holes + niches[wall])
+        for k, (s0, s1, z0, z1) in enumerate(niches[wall]):
+            # A niche's recess, 0.7 m into the wall.
+            p0 = _along(a, bb, s0)
+            p1 = _along(a, bb, s1)
+            out = (-inside[0], -inside[1])
+            lo = (min(p0[0], p1[0], p0[0] + out[0] * 0.7), min(p0[1], p1[1], p0[1] + out[1] * 0.7), z0)
+            hi = (max(p0[0], p1[0], p0[0] + out[0] * 0.7), max(p0[1], p1[1], p0[1] + out[1] * 0.7), z1)
+            face = {"s": "+y", "n": "-y", "w": "+x", "e": "-x"}[wall]
+            common.inward_box(mb, lo, hi, W, skip={face})
+        # The wall's collider, but where its doorways go through.
+        cuts = sorted({0.0, span, *[x for hole in holes for x in hole[:2]]})
+        for k, (s0, s1) in enumerate(zip(cuts, cuts[1:])):
+            door = next((d for d, hole in zip(doors, holes) if hole[0] <= s0 + 1e-6 and s1 <= hole[1] + 1e-6), None)
+            bands = [(-0.3, top)] if door is None else [(-0.3, door.z), (door.z + door.size[1], top)]
+            for j, (z0, z1) in enumerate(bands):
+                if z1 - z0 < 1e-3:
+                    continue
+                lo, hi = _slab(wall, a, bb, s0, s1, t, z0, z1)
+                b.col(f"wall-{wall}-{k}-{j}", lo, hi)
+        for d in doors:
+            (fx, fy, fz), (ox, oy) = room.far(d.name)
+            dw, dh = d.size[0] / 2, d.size[1]
+            if wall in "ns":
+                y0, y1 = sorted((fy, fy - oy * t))
+                common.inward_box(mb, (d.at - dw, y0, d.z), (d.at + dw, y1, d.z + dh), W, skip={"-y", "+y"})
+                plug = [(d.at - dw, fy, d.z), (d.at + dw, fy, d.z), (d.at + dw, fy, d.z + dh), (d.at - dw, fy, d.z + dh)]
+                shut = ((d.at - dw, min(fy, fy + oy * 0.3), d.z - 0.3), (d.at + dw, max(fy, fy + oy * 0.3), d.z + dh))
+            else:
+                x0, x1 = sorted((fx, fx - ox * t))
+                common.inward_box(mb, (x0, d.at - dw, d.z), (x1, d.at + dw, d.z + dh), W, skip={"-x", "+x"})
+                plug = [(fx, d.at - dw, d.z), (fx, d.at + dw, d.z), (fx, d.at + dw, d.z + dh), (fx, d.at - dw, d.z + dh)]
+                shut = ((min(fx, fx + ox * 0.3), d.at - dw, d.z - 0.3), (max(fx, fx + ox * 0.3), d.at + dw, d.z + dh))
+            if d.z > 1e-6:
+                # A doorway up the wall: a sill to stand on, its reveal's floor.
+                b.col(f"sill-{d.name}", (min(fx, fx - ox * t) if wall in "ew" else d.at - dw, min(fy, fy - oy * t) if wall in "ns" else d.at - dw, d.z - 0.3),
+                      (max(fx, fx - ox * t) if wall in "ew" else d.at + dw, max(fy, fy - oy * t) if wall in "ns" else d.at + dw, d.z))
+            if not d.joined:
+                mb.face(plug, b.m("dark"), facing=(-ox, -oy, 0))
+                b.col(f"shut-{d.name}", *shut)
+    # The ceiling: a barrel vault along `axis`, or flat (with any holes a shaft comes down through).
+    if room.rise > 0:
+        n = 18
+        across = hw if room.axis == "y" else hd
+        pts = [(across * math.cos(math.pi * k / n), h + room.rise * math.sqrt(max(0.0, 1 - math.cos(math.pi * k / n) ** 2))) for k in range(n + 1)]
+        for (l0, z0), (l1, z1) in zip(pts, pts[1:]):
+            mid = (l0 + l1) / 2
+            if room.axis == "y":
+                mb.face([(l0, -hd, z0), (l1, -hd, z1), (l1, hd, z1), (l0, hd, z0)], V, facing=(-mid, 0, h - (z0 + z1) / 2 - 1))
+            else:
+                mb.face([(-hw, l0, z0), (-hw, l1, z1), (hw, l1, z1), (hw, l0, z0)], V, facing=(0, -mid, h - (z0 + z1) / 2 - 1))
+        for sgn in (-1, 1):
+            if room.axis == "y":
+                mb.face([(l, sgn * hd, z) for l, z in pts], V, facing=(0, -sgn, 0))
+            else:
+                mb.face([(sgn * hw, l, z) for l, z in pts], V, facing=(-sgn, 0, 0))
+        b.col("ceiling", (-hw - t, -hd - t, room.top), (hw + t, hd + t, room.top + 0.4))
+    else:
+        for k, (x0, y0, x1, y1) in enumerate(ceiling_cells(room)):
+            mb.face([(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], V, facing=(0, 0, -1))
+            b.col(f"ceiling-{k}", (x0, y0, h), (x1, y1, h + 0.4))
+        for x0, y0, x1, y1 in room.ceiling_holes:
+            # The shaft up through the rock (a ShaftPart in the room above comes down to it).
+            common.inward_box(mb, (x0, y0, h), (x1, y1, h + 0.6), W, skip={"-z", "+z"})
+
+
+def _along(a, b, s):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy)
+    return (a[0] + dx / n * s, a[1] + dy / n * s)
+
+
+def _slab(wall, a, b, s0, s1, t, z0, z1):
+    p0, p1 = _along(a, b, s0), _along(a, b, s1)
+    if wall == "s":
+        return (p0[0], a[1] - t, z0), (p1[0], a[1], z1)
+    if wall == "n":
+        return (p0[0], a[1], z0), (p1[0], a[1] + t, z1)
+    if wall == "w":
+        return (a[0] - t, p0[1], z0), (a[0], p1[1], z1)
+    return (a[0], p0[1], z0), (a[0] + t, p1[1], z1)
+
+
+def build_room(room, common, kit, probes, force=False):
+    """Build, bake (if it has lamps), save and export a grey-box room."""
+    import os
+
+    import bpy
+
+    blend = os.path.join(common.BLEND_DIR, room.name + ".blend")
+    if os.path.exists(blend) and not force:
+        raise SystemExit(f"{os.path.relpath(blend, common.REPO)} exists: rebuild with -- --force")
+    b = build(room, common, kit)
+    mesh = bpy.data.objects[room.name + "-mesh"]
+    lightmap = os.path.join(common.EXPORT_DIR, room.name + ".lightmap.png")
+    probe_path = os.path.join(common.EXPORT_DIR, room.name + ".probes.bin")
+    if b.lamps:
+        path, peak = common.bake_lightmap(mesh, lightmap, samples=192)
+        print(f"  {os.path.relpath(path, common.REPO)} (brightest {peak:.2f})")
+        lamps = [o for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith("bake-")]
+        inside, total = probes.bake_probes(mesh, bpy.data.images[mesh.name + "-lightmap"], lamps, probe_path)
+        print(f"  {os.path.relpath(probe_path, common.REPO)}: {inside} of {total} probes")
+    else:
+        # Dark: no lamps, nothing baked; the headlamp lights it. Files from before go.
+        for stale in (lightmap, probe_path):
+            if os.path.exists(stale):
+                os.remove(stale)
+    print("  " + os.path.relpath(common.save_blend(room.name), common.REPO))
+    print("  " + os.path.relpath(common.export_room(room.name), common.REPO))

@@ -95,14 +95,15 @@ export function buildNav(
 	world = { ...world, openDoors: new Set(layout.doors.map((door) => door.id)) };
 	const grid: NavGrid = { points: [], columns: new Map(), closed: new Set() };
 	const seen = new Set<string>();
-	const sampled = new Set<string>();
 	for (const placement of layout.placements) {
 		const piece = pieces[placement.piece];
 		if (!piece) continue;
 		// A fixed room has no cells: the same lattice over its bounds, every floor in each column
-		// (the walkway, the Storeroom, the foot of a stair below them).
+		// (the walkway, the Storeroom, the foot of a stair below them). Each room samples its own
+		// height: rooms stack (a depth over another), so a column isn't done when one room has been
+		// through it; a floor two rooms both find is kept once (addColumn).
 		if (piece.bounds) {
-			sampleBounds(grid, world, placement, piece.bounds, sampled);
+			sampleBounds(grid, world, placement, piece.bounds);
 			continue;
 		}
 		for (const [cx, cz, level] of occupiedCells(piece, placement)) {
@@ -159,8 +160,7 @@ function sampleBounds(
 	grid: NavGrid,
 	world: CollisionWorld,
 	placement: Placement,
-	[lo, hi]: [Vec3, Vec3],
-	sampled: Set<string>
+	[lo, hi]: [Vec3, Vec3]
 ): void {
 	const a = toWorld(placement, lo);
 	const b = toWorld(placement, hi);
@@ -170,9 +170,6 @@ function sampleBounds(
 	const z1 = lattice(Math.max(a[2], b[2]));
 	for (let ix = x0; ix <= x1; ix++) {
 		for (let iz = z0; iz <= z1; iz++) {
-			const key = columnKey(ix, iz);
-			if (sampled.has(key)) continue;
-			sampled.add(key);
 			addColumn(
 				grid,
 				world,

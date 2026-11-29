@@ -2,10 +2,185 @@
 import type { RoomDef } from './types.ts';
 
 export const ROOMS: Record<string, RoomDef> = {
+	'bone-well': {
+		name: 'bone-well',
+		url: '/assets/shared/rooms/bone-well.9d84f0b4.gltf',
+		bytes: 863957,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[1.5, 16, -7],
+			[-1.5, 16, -7],
+			[3, 16, -7],
+			[-3, 16, -7]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-10.6, -2.1352, -10.6],
+			[10.6, 22.4, 10.6]
+		],
+		creatures: [],
+		extracts: [[0, 16, -8.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 17.6, -8], halfExtents: [0.6, 1.6, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [-0.5, 0.6, 0], halfExtents: [3.5, 0.6, 3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 22.2, 0], halfExtents: [10, 0.2, 10], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [10, 0.15, 10], rotation: [0, 0, 0, 1] },
+			{ center: [8.75, 4.4, 8.4], halfExtents: [1.25, 4.4, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, 8, -8], halfExtents: [10, 8, 2], rotation: [0, 0, 0, 1] },
+			{ center: [0, 15.85, -10.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{
+				center: [8.75, 11.3555, -0.2128],
+				halfExtents: [1.25, 1.25, 7.343],
+				rotation: [0.2534, 0, 0, 0.9674]
+			},
+			{
+				center: [0.2718, 3.3548, 8.75],
+				halfExtents: [1.25, 1.25, 8.9903],
+				rotation: [0.1789, -0.6841, 0.1789, 0.6841]
+			},
+			{ center: [10.3, 11.05, 0], halfExtents: [0.3, 11.35, 10], rotation: [0, 0, 0, 1] },
+			{ center: [-5.6, 11.05, -10.3], halfExtents: [4.4, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.85, -10.3], halfExtents: [1.2, 8.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 20.7, -10.3], halfExtents: [1.2, 1.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [5.6, 11.05, -10.3], halfExtents: [4.4, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 11.05, 10.3], halfExtents: [10, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 11.05, 4.6], halfExtents: [0.3, 11.35, 5.4], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, -0.15, -2], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 12.7, -2], halfExtents: [0.3, 9.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 11.05, -6.6], halfExtents: [0.3, 11.35, 3.4], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 804,
+		lightmap: { url: '/assets/shared/rooms/bone-well.lightmap.aa12d17f.webp', bytes: 580524 },
+		probes: { url: '/assets/shared/rooms/bone-well.probes.cece86a7.bin', bytes: 248436 },
+		sounds: []
+	},
+	'broken-stair': {
+		name: 'broken-stair',
+		url: '/assets/shared/rooms/broken-stair.7ddc3eff.gltf',
+		bytes: 25344,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-12, 16, -1.5],
+			[-12, 16, 1.5],
+			[-12, 16, -3],
+			[-12, 16, 3]
+		],
+		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		bounds: [
+			[-15.6, -0.3, -4.6],
+			[15.6, 22.4, 4.6]
+		],
+		creatures: [],
+		extracts: [[-13.5, 16, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [{ top: [7.22, 5.92, 0], length: 5.92 }],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 22.2, 0], halfExtents: [15, 0.2, 4], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [15, 0.15, 4], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 15.85, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{
+				center: [-2.1381, 10.8307, 0],
+				halfExtents: [2, 0.2, 10.2802],
+				rotation: [0.1792, 0.684, -0.1792, 0.684]
+			},
+			{ center: [-13, 8, 0], halfExtents: [2, 8, 4], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 11.05, 2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 12.7, 0], halfExtents: [0.3, 9.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 11.05, -2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] },
+			{ center: [0, 11.05, -4.3], halfExtents: [15, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 11.05, 4.3], halfExtents: [15, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 11.05, 2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 7.85, 0], halfExtents: [0.3, 8.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 20.7, 0], halfExtents: [0.3, 1.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 11.05, -2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 608,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'burial-gallery': {
+		name: 'burial-gallery',
+		url: '/assets/shared/rooms/burial-gallery.6c3b418a.gltf',
+		bytes: 709962,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[15, 0, 1.5],
+			[15, 0, -1.5],
+			[15, 0, 3],
+			[15, 0, -3]
+		],
+		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		bounds: [
+			[-18.6, -0.3, -5.6],
+			[18.6, 8.4, 5.6]
+		],
+		creatures: [],
+		extracts: [[16.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 8.2, 0], halfExtents: [18.6, 0.2, 5.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [18, 0.15, 5], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, 4.05, 3.1], halfExtents: [0.3, 4.35, 1.9], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, 5.7, 0], halfExtents: [0.3, 2.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, 4.05, -3.1], halfExtents: [0.3, 4.35, 1.9], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.05, -5.3], halfExtents: [18, 4.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.05, 5.3], halfExtents: [18, 4.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 4.05, 3.1], halfExtents: [0.3, 4.35, 1.9], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 5.7, 0], halfExtents: [0.3, 2.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 4.05, -3.1], halfExtents: [0.3, 4.35, 1.9], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 1168,
+		lightmap: { url: '/assets/shared/rooms/burial-gallery.lightmap.583de6cb.webp', bytes: 568182 },
+		probes: { url: '/assets/shared/rooms/burial-gallery.probes.d58891fc.bin', bytes: 101124 },
+		sounds: []
+	},
 	'charnel-house': {
 		name: 'charnel-house',
-		url: '/assets/shared/rooms/charnel-house.e25fe5ee.gltf',
-		bytes: 1044146,
+		url: '/assets/shared/rooms/charnel-house.8d6dd9b6.gltf',
+		bytes: 1067033,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -63,16 +238,448 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [22.3, 5.8, -3.1], halfExtents: [0.3, 6.1, 13.5], rotation: [0, 0, 0, 1] },
 			{ center: [22.3, 10.07, 12], halfExtents: [0.3, 1.83, 1.6], rotation: [0, 0, 0, 1] },
 			{ center: [22.3, 2.37, 12], halfExtents: [0.3, 2.67, 1.6], rotation: [0, 0, 0, 1] },
-			{ center: [11, 5.8, -16.3], halfExtents: [11.6, 6.1, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [11, 5.8, 16.3], halfExtents: [11.6, 6.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4.6, 5.8, -16.3], halfExtents: [5.2, 6.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [17.4, 5.8, -16.3], halfExtents: [5.2, 6.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [11, 7.45, -16.3], halfExtents: [1.2, 4.45, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4.6, 5.8, 16.3], halfExtents: [5.2, 6.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [17.4, 5.8, 16.3], halfExtents: [5.2, 6.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [11, 7.45, 16.3], halfExtents: [1.2, 4.45, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-0.3, 5.8, 8.9], halfExtents: [0.3, 6.1, 7.7], rotation: [0, 0, 0, 1] },
 			{ center: [-0.3, 5.8, -8.9], halfExtents: [0.3, 6.1, 7.7], rotation: [0, 0, 0, 1] },
 			{ center: [-0.3, 7.45, 0], halfExtents: [0.3, 4.45, 1.2], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 912,
-		lightmap: { url: '/assets/shared/rooms/charnel-house.lightmap.9e84fb0f.webp', bytes: 642890 },
-		probes: { url: '/assets/shared/rooms/charnel-house.probes.f948c618.bin', bytes: 356628 },
+		triangles: 936,
+		lightmap: { url: '/assets/shared/rooms/charnel-house.lightmap.dc3aaeef.webp', bytes: 648928 },
+		probes: { url: '/assets/shared/rooms/charnel-house.probes.cc1ce61e.bin', bytes: 372132 },
+		sounds: []
+	},
+	cistern: {
+		name: 'cistern',
+		url: '/assets/shared/rooms/cistern.65552ef0.gltf',
+		bytes: 11180,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[10, 0, 1.5],
+			[10, 0, -1.5],
+			[10, 0, 3],
+			[10, 0, -3]
+		],
+		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		bounds: [
+			[-13.6, -3.3, -15.6],
+			[13.6, 12.4, 15.6]
+		],
+		creatures: [],
+		extracts: [[11.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 12.2, 0], halfExtents: [13.6, 0.2, 15.6], rotation: [0, 0, 0, 1] },
+			{ center: [-11.5, -0.15, 0], halfExtents: [1.5, 0.15, 15], rotation: [0, 0, 0, 1] },
+			{ center: [11.5, -0.15, 0], halfExtents: [1.5, 0.15, 15], rotation: [0, 0, 0, 1] },
+			{ center: [13.3, 6.05, 8.1], halfExtents: [0.3, 6.35, 6.9], rotation: [0, 0, 0, 1] },
+			{ center: [13.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [13.3, 7.7, 0], halfExtents: [0.3, 4.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [13.3, 6.05, -8.1], halfExtents: [0.3, 6.35, 6.9], rotation: [0, 0, 0, 1] },
+			{ center: [0, 6.05, -15.3], halfExtents: [13, 6.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 6.05, 15.3], halfExtents: [13, 6.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-13.3, 6.05, 8.1], halfExtents: [0.3, 6.35, 6.9], rotation: [0, 0, 0, 1] },
+			{ center: [-13.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-13.3, 7.7, 0], halfExtents: [0.3, 4.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-13.3, 6.05, -8.1], halfExtents: [0.3, 6.35, 6.9], rotation: [0, 0, 0, 1] },
+			{ center: [0, -3.15, 0], halfExtents: [10, 0.15, 15], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [
+			{ kind: 'water', center: [0, -1.7, 0], halfExtents: [10, 1.3, 15], rotation: [0, 0, 0, 1] }
+		],
+		triangles: 118,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'drowned-chapel': {
+		name: 'drowned-chapel',
+		url: '/assets/shared/rooms/drowned-chapel.f768860a.gltf',
+		bytes: 21191,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[12, 0, 1.5],
+			[12, 0, -1.5],
+			[12, 0, 3],
+			[12, 0, -3]
+		],
+		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		bounds: [
+			[-15.6, -3.7409, -8.6],
+			[15.6, 13.4, 8.6]
+		],
+		creatures: [],
+		extracts: [[13.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-14, -0.6, 0], halfExtents: [1, 1, 2], rotation: [0, 0, 0, 1] },
+			{ center: [0, 13.2, 0], halfExtents: [15.6, 0.2, 8.6], rotation: [0, 0, 0, 1] },
+			{ center: [13, -0.15, 0], halfExtents: [2, 0.15, 8], rotation: [0, 0, 0, 1] },
+			{ center: [-11, -0.9, 4], halfExtents: [0.5, 0.7, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [-2, -1.75, 0], halfExtents: [13, 0.15, 8], rotation: [0, 0, 0, 1] },
+			{ center: [-9.7, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [-9.7, -1.175, 4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [-7.2, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [-7.2, -1.175, 4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [-4.7, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [-4.7, -1.175, 4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [-2.2, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [-2.2, -1.175, 4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [0.3, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [0.3, -1.175, 4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [2.8, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [2.8, -1.175, 4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [5.3, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [5.3, -1.175, 4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
+			{
+				center: [10.1671, -1.8483, 0],
+				halfExtents: [2, 1.25, 1.6473],
+				rotation: [0.1774, -0.6845, 0.1774, 0.6845]
+			},
+			{ center: [15.3, 6.55, 4.6], halfExtents: [0.3, 6.85, 3.4], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 8.2, 0], halfExtents: [0.3, 5.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 6.55, -4.6], halfExtents: [0.3, 6.85, 3.4], rotation: [0, 0, 0, 1] },
+			{ center: [0, 6.55, -8.3], halfExtents: [15, 6.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 6.55, 8.3], halfExtents: [15, 6.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 6.55, 0], halfExtents: [0.3, 6.85, 8], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [
+			{ kind: 'water', center: [-2, -0.95, 0], halfExtents: [13, 0.65, 8], rotation: [0, 0, 0, 1] }
+		],
+		triangles: 336,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'explorers-camp': {
+		name: 'explorers-camp',
+		url: '/assets/shared/rooms/explorers-camp.9d88fcfe.gltf',
+		bytes: 717925,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-1.5, 0, -5],
+			[-4.5, 0, -5],
+			[0, 0, -5],
+			[-6, 0, -5]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-9.6, -0.3, -8.6],
+			[9.6, 6.4, 8.6]
+		],
+		creatures: [],
+		extracts: [[-3, 0, -6.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 6.2, 0], halfExtents: [9, 0.2, 8], rotation: [0, 0, 0, 1] },
+			{ center: [5.5, 0.35, 4], halfExtents: [0.4, 0.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [6.4, 0.35, 4], halfExtents: [0.4, 0.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [5.9, 0.35, 5], halfExtents: [0.4, 0.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.15, 2], halfExtents: [0.8, 0.15, 0.8], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [9, 0.15, 8], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 1.2, -2.05], halfExtents: [0.05, 1.2, 0.05], rotation: [0, 0, 0, 1] },
+			{ center: [-1, 1.2, -2.05], halfExtents: [0.05, 1.2, 0.05], rotation: [0, 0, 0, 1] },
+			{ center: [1, 1.2, -2.05], halfExtents: [0.05, 1.2, 0.05], rotation: [0, 0, 0, 1] },
+			{ center: [5, 1.2, -2.05], halfExtents: [0.05, 1.2, 0.05], rotation: [0, 0, 0, 1] },
+			{ center: [9.3, 3.05, 0], halfExtents: [0.3, 3.35, 8], rotation: [0, 0, 0, 1] },
+			{ center: [-6.6, 3.05, -8.3], halfExtents: [2.4, 3.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-3, -0.15, -8.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-3, 4.7, -8.3], halfExtents: [1.2, 1.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [3.6, 3.05, -8.3], halfExtents: [5.4, 3.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-3.1, 3.05, 8.3], halfExtents: [5.9, 3.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4, -0.15, 8.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4, 4.7, 8.3], halfExtents: [1.2, 1.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [7.1, 3.05, 8.3], halfExtents: [1.9, 3.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-9.3, 3.05, 0], halfExtents: [0.3, 3.35, 8], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 172,
+		lightmap: { url: '/assets/shared/rooms/explorers-camp.lightmap.5a5b4c9e.webp', bytes: 642590 },
+		probes: { url: '/assets/shared/rooms/explorers-camp.probes.a16e5635.bin', bytes: 56820 },
+		sounds: []
+	},
+	'family-mausoleum': {
+		name: 'family-mausoleum',
+		url: '/assets/shared/rooms/family-mausoleum.52fbbb5a.gltf',
+		bytes: 29359,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[1.5, 0, -6],
+			[-1.5, 0, -6],
+			[3, 0, -6],
+			[-3, 0, -6]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-7.6, -0.3, -9.6],
+			[7.6, 9.4, 9.6]
+		],
+		creatures: [],
+		extracts: [[0, 0, -7.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 9.2, 0], halfExtents: [7.6, 0.2, 9.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [7, 0.15, 9], rotation: [0, 0, 0, 1] },
+			{ center: [4.25, 1.75, -6.525], halfExtents: [2.75, 1.75, 0.075], rotation: [0, 0, 0, 1] },
+			{ center: [-4.25, 1.75, -6.525], halfExtents: [2.75, 1.75, 0.075], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 0.2, 2.25], halfExtents: [1.2, 0.2, 1.75], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.2, 2.25], halfExtents: [1.2, 0.2, 1.75], rotation: [0, 0, 0, 1] },
+			{ center: [4, 0.2, 2.25], halfExtents: [1.2, 0.2, 1.75], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 0.9, 2.25], halfExtents: [0.9, 0.5, 1.45], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.9, 2.25], halfExtents: [0.9, 0.5, 1.45], rotation: [0, 0, 0, 1] },
+			{ center: [4, 0.9, 2.25], halfExtents: [0.9, 0.5, 1.45], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.35, 7.6], halfExtents: [0.6, 0.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, 4.55, 7.1], halfExtents: [0.3, 4.85, 1.9], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, -0.15, 4], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, 6.2, 4], halfExtents: [0.3, 3.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, 4.55, -3.1], halfExtents: [0.3, 4.85, 5.9], rotation: [0, 0, 0, 1] },
+			{ center: [-4.1, 4.55, -9.3], halfExtents: [2.9, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, -9.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 6.2, -9.3], halfExtents: [1.2, 3.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4.1, 4.55, -9.3], halfExtents: [2.9, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.55, 9.3], halfExtents: [7, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-7.3, 4.55, 0], halfExtents: [0.3, 4.85, 9], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 600,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'hoist-shaft': {
+		name: 'hoist-shaft',
+		url: '/assets/shared/rooms/hoist-shaft.293a88d6.gltf',
+		bytes: 713902,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[1.5, 0, -3],
+			[-1.5, 0, -3],
+			[3, 0, -3],
+			[-3, 0, -3]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-6.6, -0.3, -6.6],
+			[6.6, 26.4, 6.6]
+		],
+		creatures: [],
+		extracts: [
+			[0, 0, -4.5],
+			[0, 0, 3]
+		],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 1.5, 4.55], halfExtents: [1.6, 1.5, 0.05], rotation: [0, 0, 0, 1] },
+			{ center: [-1.55, 1.5, 3], halfExtents: [0.05, 1.5, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [1.55, 1.5, 3], halfExtents: [0.05, 1.5, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, 3.075, 3], halfExtents: [1.6, 0.075, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, 26.2, 0], halfExtents: [6, 0.2, 6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [6, 0.15, 6], rotation: [0, 0, 0, 1] },
+			{ center: [6.3, 13.05, 0], halfExtents: [0.3, 13.35, 6], rotation: [0, 0, 0, 1] },
+			{ center: [-3.6, 13.05, -6.3], halfExtents: [2.4, 13.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, -6.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 14.7, -6.3], halfExtents: [1.2, 11.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [3.6, 13.05, -6.3], halfExtents: [2.4, 13.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 13.05, 6.3], halfExtents: [6, 13.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-6.3, 13.05, 0], halfExtents: [0.3, 13.35, 6], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 98,
+		lightmap: { url: '/assets/shared/rooms/hoist-shaft.lightmap.b952442b.webp', bytes: 584730 },
+		probes: { url: '/assets/shared/rooms/hoist-shaft.probes.825e0cfe.bin', bytes: 116676 },
+		sounds: []
+	},
+	'lower-chapel': {
+		name: 'lower-chapel',
+		url: '/assets/shared/rooms/lower-chapel.50c18e0c.gltf',
+		bytes: 16081,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-15, 0, -1.5],
+			[-15, 0, 1.5],
+			[-15, 0, -3],
+			[-15, 0, 3]
+		],
+		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		bounds: [
+			[-18.6, -0.3, -11.6],
+			[18.6, 14.4, 11.6]
+		],
+		creatures: [],
+		extracts: [[-16.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [15.75, 1.275, 0], halfExtents: [0.75, 0.525, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [0, 14.2, 0], halfExtents: [18.6, 0.2, 11.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [18, 0.15, 11], rotation: [0, 0, 0, 1] },
+			{ center: [-9, 7.05, 6.5], halfExtents: [0.8, 7.05, 0.8], rotation: [0, 0, 0, 1] },
+			{ center: [-9, 7.05, -6.5], halfExtents: [0.8, 7.05, 0.8], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.05, 6.5], halfExtents: [0.8, 7.05, 0.8], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.05, -6.5], halfExtents: [0.8, 7.05, 0.8], rotation: [0, 0, 0, 1] },
+			{ center: [9, 7.05, 6.5], halfExtents: [0.8, 7.05, 0.8], rotation: [0, 0, 0, 1] },
+			{ center: [9, 7.05, -6.5], halfExtents: [0.8, 7.05, 0.8], rotation: [0, 0, 0, 1] },
+			{ center: [15, 0.125, 0], halfExtents: [3, 0.125, 4], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 0.25, 0], halfExtents: [2.7, 0.25, 4], rotation: [0, 0, 0, 1] },
+			{ center: [15.6, 0.375, 0], halfExtents: [2.4, 0.375, 4], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, 7.05, 0], halfExtents: [0.3, 7.35, 11], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.05, -11.3], halfExtents: [18, 7.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.05, 11.3], halfExtents: [18, 7.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 7.05, 6.1], halfExtents: [0.3, 7.35, 4.9], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 8.7, 0], halfExtents: [0.3, 5.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 7.05, -6.1], halfExtents: [0.3, 7.35, 4.9], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 302,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'ossuary-hall': {
+		name: 'ossuary-hall',
+		url: '/assets/shared/rooms/ossuary-hall.1be76443.gltf',
+		bytes: 893576,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[15, 0, 1.5],
+			[15, 0, -1.5],
+			[15, 0, 3],
+			[15, 0, -3]
+		],
+		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		bounds: [
+			[-18.6, -0.3, -12.6],
+			[18.6, 12.4, 12.6]
+		],
+		creatures: [],
+		extracts: [[16.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-9, 0.5, 9.5], halfExtents: [1.5, 0.5, 1], rotation: [0, 0, 0, 1] },
+			{ center: [9, 0.5, -9.5], halfExtents: [1.5, 0.5, 1], rotation: [0, 0, 0, 1] },
+			{ center: [-3, 0.5, -9.5], halfExtents: [1.5, 0.5, 1], rotation: [0, 0, 0, 1] },
+			{ center: [3, 0.5, 9.5], halfExtents: [1.5, 0.5, 1], rotation: [0, 0, 0, 1] },
+			{ center: [0, 12.2, 0], halfExtents: [18.6, 0.2, 12.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [18, 0.15, 12], rotation: [0, 0, 0, 1] },
+			{ center: [-12, 6.05, 6], halfExtents: [0.7, 6.05, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [-12, 6.05, -6], halfExtents: [0.7, 6.05, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [-6, 6.05, 6], halfExtents: [0.7, 6.05, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [-6, 6.05, -6], halfExtents: [0.7, 6.05, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [6, 6.05, 6], halfExtents: [0.7, 6.05, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [6, 6.05, -6], halfExtents: [0.7, 6.05, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [12, 6.05, 6], halfExtents: [0.7, 6.05, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [12, 6.05, -6], halfExtents: [0.7, 6.05, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, 6.05, 6.6], halfExtents: [0.3, 6.35, 5.4], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, 7.7, 0], halfExtents: [0.3, 4.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [18.3, 6.05, -6.6], halfExtents: [0.3, 6.35, 5.4], rotation: [0, 0, 0, 1] },
+			{ center: [-5.6, 6.05, -12.3], halfExtents: [12.4, 6.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [8, -0.15, -12.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [8, 7.7, -12.3], halfExtents: [1.2, 4.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [13.6, 6.05, -12.3], halfExtents: [4.4, 6.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-13.6, 6.05, 12.3], halfExtents: [4.4, 6.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-8, -0.15, 12.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-8, 7.7, 12.3], halfExtents: [1.2, 4.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [5.6, 6.05, 12.3], halfExtents: [12.4, 6.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 6.05, 6.6], halfExtents: [0.3, 6.35, 5.4], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 7.7, 0], halfExtents: [0.3, 4.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 6.05, -6.6], halfExtents: [0.3, 6.35, 5.4], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 268,
+		lightmap: { url: '/assets/shared/rooms/ossuary-hall.lightmap.cf9492f4.webp', bytes: 561836 },
+		probes: { url: '/assets/shared/rooms/ossuary-hall.probes.00c39905.bin', bytes: 314532 },
 		sounds: []
 	},
 	'parish-walk': {
@@ -152,6 +759,71 @@ export const ROOMS: Record<string, RoomDef> = {
 		triangles: 488,
 		lightmap: { url: '/assets/shared/rooms/parish-walk.lightmap.8c7e65f4.webp', bytes: 763736 },
 		probes: { url: '/assets/shared/rooms/parish-walk.probes.88171b9f.bin', bytes: 676836 },
+		sounds: []
+	},
+	'plague-pit': {
+		name: 'plague-pit',
+		url: '/assets/shared/rooms/plague-pit.6804cb9c.gltf',
+		bytes: 695971,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[1.5, 0, -8],
+			[-1.5, 0, -8],
+			[3, 0, -8],
+			[-3, 0, -8]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-11.6, -4.6384, -11.6],
+			[11.6, 9.4, 11.6]
+		],
+		creatures: [],
+		extracts: [[0, 0, -9.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 9.2, 0], halfExtents: [11.6, 0.2, 11.6], rotation: [0, 0, 0, 1] },
+			{ center: [-8, -0.15, 8], halfExtents: [3, 0.15, 3], rotation: [0, 0, 0, 1] },
+			{ center: [-8, -0.15, 0], halfExtents: [3, 0.15, 5], rotation: [0, 0, 0, 1] },
+			{ center: [-8, -0.15, -8], halfExtents: [3, 0.15, 3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 8], halfExtents: [5, 0.15, 3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, -8], halfExtents: [5, 0.15, 3], rotation: [0, 0, 0, 1] },
+			{ center: [8, -0.15, 8], halfExtents: [3, 0.15, 3], rotation: [0, 0, 0, 1] },
+			{ center: [8, -0.15, 0], halfExtents: [3, 0.15, 5], rotation: [0, 0, 0, 1] },
+			{ center: [8, -0.15, -8], halfExtents: [3, 0.15, 3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -1.85, 0.75], halfExtents: [3.5, 0.65, 2.75], rotation: [0, 0, 0, 1] },
+			{ center: [0, -2.65, 0], halfExtents: [5, 0.15, 5], rotation: [0, 0, 0, 1] },
+			{
+				center: [-3.5, -2.2969, -3.3691],
+				halfExtents: [1, 1.25, 2.5652],
+				rotation: [0.2518, 0, 0, 0.9678]
+			},
+			{ center: [11.3, 4.55, 0], halfExtents: [0.3, 4.85, 11], rotation: [0, 0, 0, 1] },
+			{ center: [-6.1, 4.55, -11.3], halfExtents: [4.9, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, -11.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 6.2, -11.3], halfExtents: [1.2, 3.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [6.1, 4.55, -11.3], halfExtents: [4.9, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-3.1, 4.55, 11.3], halfExtents: [7.9, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [6, -0.15, 11.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [6, 6.2, 11.3], halfExtents: [1.2, 3.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [9.1, 4.55, 11.3], halfExtents: [1.9, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-11.3, 4.55, 0], halfExtents: [0.3, 4.85, 11], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 262,
+		lightmap: { url: '/assets/shared/rooms/plague-pit.lightmap.caaddb1f.webp', bytes: 507276 },
+		probes: { url: '/assets/shared/rooms/plague-pit.probes.8c67a4e5.bin', bytes: 169764 },
 		sounds: []
 	},
 	'priests-crypt': {
@@ -246,6 +918,306 @@ export const ROOMS: Record<string, RoomDef> = {
 		triangles: 872,
 		lightmap: { url: '/assets/shared/rooms/priests-crypt.lightmap.51d1af08.webp', bytes: 484388 },
 		probes: { url: '/assets/shared/rooms/priests-crypt.probes.d6f494be.bin', bytes: 198756 },
+		sounds: []
+	},
+	'pump-room': {
+		name: 'pump-room',
+		url: '/assets/shared/rooms/pump-room.bf8d4da8.gltf',
+		bytes: 673812,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-1.5, 0, 8],
+			[1.5, 0, 8],
+			[-3, 0, 8],
+			[3, 0, 8]
+		],
+		spawnYaws: [0, 0, 0, 0],
+		bounds: [
+			[-10.6, -1.5, -11.9],
+			[10.6, 8.4, 11.6]
+		],
+		creatures: [],
+		extracts: [[0, 0, 9.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 8.2, 0], halfExtents: [10, 0.2, 11], rotation: [0, 0, 0, 1] },
+			{ center: [0, -1.35, -5.5], halfExtents: [10, 0.15, 5.5], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 5.5], halfExtents: [10, 0.15, 5.5], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 2, 5], halfExtents: [1.3, 2, 1.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 2, 5], halfExtents: [1.3, 2, 1.3], rotation: [0, 0, 0, 1] },
+			{ center: [5, 1.4, -5], halfExtents: [1.3, 2.6, 1.3], rotation: [0, 0, 0, 1] },
+			{ center: [6, 1.35, -11.75], halfExtents: [1.2, 1.65, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 4.05, 0], halfExtents: [0.3, 4.35, 11], rotation: [0, 0, 0, 1] },
+			{ center: [-2.6, 4.05, -11.3], halfExtents: [7.4, 4.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [6, -0.15, -11.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [6, 5.7, -11.3], halfExtents: [1.2, 2.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [8.6, 4.05, -11.3], halfExtents: [1.4, 4.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-5.6, 4.05, 11.3], halfExtents: [4.4, 4.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 11.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 5.7, 11.3], halfExtents: [1.2, 2.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [5.6, 4.05, 11.3], halfExtents: [4.4, 4.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 4.05, 0], halfExtents: [0.3, 4.35, 11], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [
+			{
+				kind: 'water',
+				center: [0, -0.725, -5.5],
+				halfExtents: [10, 0.475, 5.5],
+				rotation: [0, 0, 0, 1]
+			}
+		],
+		triangles: 128,
+		lightmap: { url: '/assets/shared/rooms/pump-room.lightmap.3fb6b2c1.webp', bytes: 521990 },
+		probes: { url: '/assets/shared/rooms/pump-room.probes.40949970.bin', bytes: 134676 },
+		sounds: []
+	},
+	'quarry-gallery': {
+		name: 'quarry-gallery',
+		url: '/assets/shared/rooms/quarry-gallery.572e11d2.gltf',
+		bytes: 13717,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[19, 0, 1.5],
+			[19, 0, -1.5],
+			[19, 0, 3],
+			[19, 0, -3]
+		],
+		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		bounds: [
+			[-22.6, -0.3, -20.6],
+			[22.6, 9.4, 20.6]
+		],
+		creatures: [],
+		extracts: [[20.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 9.2, 0], halfExtents: [22, 0.2, 20], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [22, 0.15, 20], rotation: [0, 0, 0, 1] },
+			{ center: [-15, 4.55, 12], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [-15, 4.55, 4], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [-15, 4.55, -4], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [-15, 4.55, -12], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 4.55, 12], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 4.55, 4], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 4.55, -4], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 4.55, -12], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [5, 4.55, 12], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [5, 4.55, 4], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [5, 4.55, -4], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [5, 4.55, -12], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [15, 4.55, 12], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [15, 4.55, 4], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [15, 4.55, -4], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [15, 4.55, -12], halfExtents: [1.5, 4.55, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [22.3, 4.55, 10.6], halfExtents: [0.3, 4.85, 9.4], rotation: [0, 0, 0, 1] },
+			{ center: [22.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [22.3, 6.2, 0], halfExtents: [0.3, 3.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [22.3, 4.55, -10.6], halfExtents: [0.3, 4.85, 9.4], rotation: [0, 0, 0, 1] },
+			{ center: [-16.6, 4.55, -20.3], halfExtents: [5.4, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-10, -0.15, -20.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-10, 6.2, -20.3], halfExtents: [1.2, 3.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [6.6, 4.55, -20.3], halfExtents: [15.4, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-6.6, 4.55, 20.3], halfExtents: [15.4, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [10, -0.15, 20.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [10, 6.2, 20.3], halfExtents: [1.2, 3.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [16.6, 4.55, 20.3], halfExtents: [5.4, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-22.3, 4.55, 10.6], halfExtents: [0.3, 4.85, 9.4], rotation: [0, 0, 0, 1] },
+			{ center: [-22.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-22.3, 6.2, 0], halfExtents: [0.3, 3.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-22.3, 4.55, -10.6], halfExtents: [0.3, 4.85, 9.4], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 212,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'quarrymens-lodge': {
+		name: 'quarrymens-lodge',
+		url: '/assets/shared/rooms/quarrymens-lodge.5c7908d4.gltf',
+		bytes: 541837,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-1.5, 0, 4],
+			[1.5, 0, 4],
+			[-3, 0, 4],
+			[3, 0, 4]
+		],
+		spawnYaws: [0, 0, 0, 0],
+		bounds: [
+			[-8.6, -0.3, -7.6],
+			[8.6, 4.9, 7.6]
+		],
+		creatures: [],
+		extracts: [[0, 0, 5.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 0.225, 1.5], halfExtents: [4, 0.225, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.225, -1.5], halfExtents: [4, 0.225, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.7, 0], halfExtents: [8, 0.2, 7], rotation: [0, 0, 0, 1] },
+			{ center: [-5.7, 0.4, -5.6], halfExtents: [0.8, 0.4, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [-3.7, 0.4, -5.6], halfExtents: [0.8, 0.4, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [8, 0.15, 7], rotation: [0, 0, 0, 1] },
+			{ center: [6.25, 0.6, -4.75], halfExtents: [0.75, 0.6, 0.75], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.4, 0], halfExtents: [4, 0.4, 0.7], rotation: [0, 0, 0, 1] },
+			{ center: [8.3, 2.3, 0], halfExtents: [0.3, 2.6, 7], rotation: [0, 0, 0, 1] },
+			{ center: [0, 2.3, -7.3], halfExtents: [8, 2.6, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-4.6, 2.3, 7.3], halfExtents: [3.4, 2.6, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 7.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 3.95, 7.3], halfExtents: [1.2, 0.95, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4.6, 2.3, 7.3], halfExtents: [3.4, 2.6, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-8.3, 2.3, 0], halfExtents: [0.3, 2.6, 7], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 108,
+		lightmap: {
+			url: '/assets/shared/rooms/quarrymens-lodge.lightmap.b5eefdd9.webp',
+			bytes: 489042
+		},
+		probes: { url: '/assets/shared/rooms/quarrymens-lodge.probes.1f7c1af4.bin', bytes: 38052 },
+		sounds: []
+	},
+	'rat-warren': {
+		name: 'rat-warren',
+		url: '/assets/shared/rooms/rat-warren.db709c4c.gltf',
+		bytes: 10547,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[7, 0, 1.5],
+			[7, 0, -1.5],
+			[7, 0, 3],
+			[7, 0, -3]
+		],
+		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		bounds: [
+			[-10.6, -0.3, -7.6],
+			[10.6, 3.4, 7.6]
+		],
+		creatures: [],
+		extracts: [[8.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 3.2, 0], halfExtents: [10, 0.2, 7], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.45, 0], halfExtents: [4, 0.45, 3.5], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [10, 0.15, 7], rotation: [0, 0, 0, 1] },
+			{ center: [0, 1.95, 0], halfExtents: [6, 1.05, 7], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 1.55, 4.1], halfExtents: [0.3, 1.85, 2.9], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 3.2, 0], halfExtents: [0.3, 0.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 1.55, -4.1], halfExtents: [0.3, 1.85, 2.9], rotation: [0, 0, 0, 1] },
+			{ center: [0, 1.55, -7.3], halfExtents: [10, 1.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 1.55, 7.3], halfExtents: [10, 1.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 1.55, 3.1], halfExtents: [0.3, 1.85, 3.9], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, -0.15, -2], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 3.2, -2], halfExtents: [0.3, 0.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 1.55, -5.1], halfExtents: [0.3, 1.85, 1.9], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 84,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'saints-crypt': {
+		name: 'saints-crypt',
+		url: '/assets/shared/rooms/saints-crypt.7cf5194b.gltf',
+		bytes: 646013,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-8, 0, -1.5],
+			[-8, 0, 1.5],
+			[-8, 0, -3],
+			[-8, 0, 3]
+		],
+		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		bounds: [
+			[-11.6, -0.3, -8.6],
+			[11.6, 9.4, 8.6]
+		],
+		creatures: [],
+		extracts: [[-9.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 9.2, 0], halfExtents: [11.6, 0.2, 8.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [11, 0.15, 8], rotation: [0, 0, 0, 1] },
+			{ center: [9.5, 0.5, 0], halfExtents: [1.5, 0.5, 3], rotation: [0, 0, 0, 1] },
+			{ center: [9.8, 1.4, 0], halfExtents: [0.6, 0.4, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 0.45, 4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.45, 4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 0.45, -4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.45, -4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
+			{ center: [11.3, 4.55, 0], halfExtents: [0.3, 4.85, 8], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.55, -8.3], halfExtents: [11, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.55, 8.3], halfExtents: [11, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-11.3, 4.55, 4.6], halfExtents: [0.3, 4.85, 3.4], rotation: [0, 0, 0, 1] },
+			{ center: [-11.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-11.3, 6.2, 0], halfExtents: [0.3, 3.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-11.3, 4.55, -4.6], halfExtents: [0.3, 4.85, 3.4], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 154,
+		lightmap: { url: '/assets/shared/rooms/saints-crypt.lightmap.78cc7fb2.webp', bytes: 533834 },
+		probes: { url: '/assets/shared/rooms/saints-crypt.probes.b78e6e59.bin', bytes: 97956 },
 		sounds: []
 	},
 	sewer: {
@@ -666,6 +1638,372 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ id: 'sewer.flow', position: [-24.7061, 0.3, 1.606] }
 		]
 	},
+	sinkhole: {
+		name: 'sinkhole',
+		url: '/assets/shared/rooms/sinkhole.7675d8f3.gltf',
+		bytes: 10186,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[7, 16, 1.5],
+			[7, 16, -1.5],
+			[7, 16, 3],
+			[7, 16, -3]
+		],
+		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		bounds: [
+			[-10.6, -0.3, -10.6],
+			[10.6, 22.4, 10.6]
+		],
+		creatures: [],
+		extracts: [[8.5, 16, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [{ top: [4.7, 16, 0], length: 16 }],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 22.2, 0], halfExtents: [10, 0.2, 10], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [10, 0.15, 10], rotation: [0, 0, 0, 1] },
+			{ center: [7.5, 8, 0], halfExtents: [2.5, 8, 10], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 1, 5], halfExtents: [3, 1, 3], rotation: [0, 0, 0, 1] },
+			{ center: [-6, 0.75, -4], halfExtents: [2.5, 0.75, 2.5], rotation: [0, 0, 0, 1] },
+			{ center: [1, 0.5, -6], halfExtents: [2, 0.5, 2], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 15.85, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 11.05, 5.6], halfExtents: [0.3, 11.35, 4.4], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 7.85, 0], halfExtents: [0.3, 8.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 20.7, 0], halfExtents: [0.3, 1.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 11.05, -5.6], halfExtents: [0.3, 11.35, 4.4], rotation: [0, 0, 0, 1] },
+			{ center: [0, 11.05, -10.3], halfExtents: [10, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 11.05, 10.3], halfExtents: [10, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 11.05, 5.6], halfExtents: [0.3, 11.35, 4.4], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 12.7, 0], halfExtents: [0.3, 9.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 11.05, -5.6], halfExtents: [0.3, 11.35, 4.4], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 78,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'smugglers-cellar': {
+		name: 'smugglers-cellar',
+		url: '/assets/shared/rooms/smugglers-cellar.5e946c11.gltf',
+		bytes: 641698,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[1.5, 0, -11],
+			[-1.5, 0, -11],
+			[3, 0, -11],
+			[-3, 0, -11]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-7.6, -0.3, -14.6],
+			[7.9, 7.4, 14.6]
+		],
+		creatures: [],
+		extracts: [[0, 0, -12.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-3, 0.55, 12], halfExtents: [0.5, 0.55, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [-1.6, 0.55, 12], halfExtents: [0.5, 0.55, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [-2.3, 0.55, 10.8], halfExtents: [0.5, 0.55, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [-4.4, 0.55, 12.6], halfExtents: [0.5, 0.55, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.2, 0], halfExtents: [7.6, 0.2, 14.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [7, 0.15, 14], rotation: [0, 0, 0, 1] },
+			{ center: [6.6, 1.1, 7.75], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [6.6, 1.1, 1.75], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [6.6, 1.1, -4.25], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [6.6, 1.1, -10.25], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [-6.6, 1.1, 7.75], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [-6.6, 1.1, 1.75], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [-6.6, 1.1, -4.25], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [-6.6, 1.1, -10.25], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [7.75, 1.35, -11], halfExtents: [0.15, 1.65, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, 3.55, 2.1], halfExtents: [0.3, 3.85, 11.9], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, -0.15, -11], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, 5.2, -11], halfExtents: [0.3, 2.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, 3.55, -13.1], halfExtents: [0.3, 3.85, 0.9], rotation: [0, 0, 0, 1] },
+			{ center: [-4.1, 3.55, -14.3], halfExtents: [2.9, 3.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, -14.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 5.2, -14.3], halfExtents: [1.2, 2.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4.1, 3.55, -14.3], halfExtents: [2.9, 3.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-2.6, 3.55, 14.3], halfExtents: [4.4, 3.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [3, -0.15, 14.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [3, 5.2, 14.3], halfExtents: [1.2, 2.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [5.6, 3.55, 14.3], halfExtents: [1.4, 3.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-7.3, 3.55, 0], halfExtents: [0.3, 3.85, 14], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 342,
+		lightmap: {
+			url: '/assets/shared/rooms/smugglers-cellar.lightmap.b2639d5e.webp',
+			bytes: 523656
+		},
+		probes: { url: '/assets/shared/rooms/smugglers-cellar.probes.99771bf2.bin', bytes: 96804 },
+		sounds: []
+	},
+	'sorting-vault': {
+		name: 'sorting-vault',
+		url: '/assets/shared/rooms/sorting-vault.8f74c31b.gltf',
+		bytes: 13111,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-1.5, 0, 6],
+			[1.5, 0, 6],
+			[-3, 0, 6],
+			[3, 0, 6]
+		],
+		spawnYaws: [0, 0, 0, 0],
+		bounds: [
+			[-9.6, -3, -9.6],
+			[9.6, 7.4, 9.6]
+		],
+		creatures: [],
+		extracts: [[0, 0, 7.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [{ top: [4, 0, 4], length: 8 }],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-7, 7.2, 3], halfExtents: [2, 0.2, 6], rotation: [0, 0, 0, 1] },
+			{ center: [-7, 7.2, -4], halfExtents: [2, 0.2, 1], rotation: [0, 0, 0, 1] },
+			{ center: [-7, 7.2, -7], halfExtents: [2, 0.2, 2], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 7.2, 3], halfExtents: [1, 0.2, 6], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 7.2, -7], halfExtents: [1, 0.2, 2], rotation: [0, 0, 0, 1] },
+			{ center: [3, 7.2, 3], halfExtents: [6, 0.2, 6], rotation: [0, 0, 0, 1] },
+			{ center: [3, 7.2, -4], halfExtents: [6, 0.2, 1], rotation: [0, 0, 0, 1] },
+			{ center: [3, 7.2, -7], halfExtents: [6, 0.2, 2], rotation: [0, 0, 0, 1] },
+			{ center: [-3, -0.15, 7], halfExtents: [6, 0.15, 2], rotation: [0, 0, 0, 1] },
+			{ center: [-3, -0.15, 4], halfExtents: [6, 0.15, 1], rotation: [0, 0, 0, 1] },
+			{ center: [-3, -0.15, -3], halfExtents: [6, 0.15, 6], rotation: [0, 0, 0, 1] },
+			{ center: [4, -0.15, 7], halfExtents: [1, 0.15, 2], rotation: [0, 0, 0, 1] },
+			{ center: [4, -0.15, -3], halfExtents: [1, 0.15, 6], rotation: [0, 0, 0, 1] },
+			{ center: [7, -0.15, 7], halfExtents: [2, 0.15, 2], rotation: [0, 0, 0, 1] },
+			{ center: [7, -0.15, 4], halfExtents: [2, 0.15, 1], rotation: [0, 0, 0, 1] },
+			{ center: [7, -0.15, -3], halfExtents: [2, 0.15, 6], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 1.25, -4], halfExtents: [2, 1.25, 2], rotation: [0, 0, 0, 1] },
+			{ center: [-6, 0.7, 4], halfExtents: [2, 0.7, 2], rotation: [0, 0, 0, 1] },
+			{ center: [5, 0.6, -5], halfExtents: [2, 0.6, 2], rotation: [0, 0, 0, 1] },
+			{ center: [5.15, -1.5, 4], halfExtents: [0.15, 1.5, 1], rotation: [0, 0, 0, 1] },
+			{ center: [4, -1.5, 2.85], halfExtents: [1.3, 1.5, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [4, -1.5, 5.15], halfExtents: [1.3, 1.5, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [2.85, -1.5, 4], halfExtents: [0.15, 1.5, 1], rotation: [0, 0, 0, 1] },
+			{ center: [9.3, 3.55, 5.1], halfExtents: [0.3, 3.85, 3.9], rotation: [0, 0, 0, 1] },
+			{ center: [9.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [9.3, 5.2, 0], halfExtents: [0.3, 2.2, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [9.3, 3.55, -5.1], halfExtents: [0.3, 3.85, 3.9], rotation: [0, 0, 0, 1] },
+			{ center: [0, 3.55, -9.3], halfExtents: [9, 3.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-5.1, 3.55, 9.3], halfExtents: [3.9, 3.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 9.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 5.2, 9.3], halfExtents: [1.2, 2.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [5.1, 3.55, 9.3], halfExtents: [3.9, 3.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-9.3, 3.55, 0], halfExtents: [0.3, 3.85, 9], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 130,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'stone-shaft': {
+		name: 'stone-shaft',
+		url: '/assets/shared/rooms/stone-shaft.0157f445.gltf',
+		bytes: 12584,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-1, 16, -1.5],
+			[-1, 16, 1.5],
+			[-1, 16, -3],
+			[-1, 16, 3]
+		],
+		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		bounds: [
+			[-4.6, -0.3, -4.6],
+			[4.6, 22.4, 4.6]
+		],
+		creatures: [],
+		extracts: [[-2.5, 16, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [{ top: [-0.8, 16, 0], length: 16 }],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-1.25, 19.15, 0], halfExtents: [0.15, 0.15, 2.7], rotation: [0, 0, 0, 1] },
+			{ center: [0, 22.2, 0], halfExtents: [4, 0.2, 4], rotation: [0, 0, 0, 1] },
+			{ center: [-2.3, 16.5, 0], halfExtents: [0.5, 0.5, 1], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [4, 0.15, 4], rotation: [0, 0, 0, 1] },
+			{ center: [-2.5, 8, 0], halfExtents: [1.5, 8, 4], rotation: [0, 0, 0, 1] },
+			{ center: [-1.25, 17.5, 2.5], halfExtents: [0.15, 1.5, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-1.25, 17.5, -2.5], halfExtents: [0.15, 1.5, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-4.3, 15.85, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [4.3, 11.05, 2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] },
+			{ center: [4.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [4.3, 12.7, 0], halfExtents: [0.3, 9.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [4.3, 11.05, -2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] },
+			{ center: [0, 11.05, -4.3], halfExtents: [4, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 11.05, 4.3], halfExtents: [4, 11.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-4.3, 11.05, 2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] },
+			{ center: [-4.3, 7.85, 0], halfExtents: [0.3, 8.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-4.3, 20.7, 0], halfExtents: [0.3, 1.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-4.3, 11.05, -2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 96,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'sunken-ossuary': {
+		name: 'sunken-ossuary',
+		url: '/assets/shared/rooms/sunken-ossuary.3f5d8580.gltf',
+		bytes: 15880,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[1.5, 0, -0.5],
+			[-1.5, 0, -0.5],
+			[3, 0, -0.5],
+			[-3, 0, -0.5]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-7.6, -0.3, -7.6],
+			[7.6, 5.4, 7.6]
+		],
+		creatures: [],
+		extracts: [[0, 0, -2]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-4, 5.2, 4], halfExtents: [3, 0.2, 3], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 5.2, 0], halfExtents: [3, 0.2, 1], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 5.2, -4], halfExtents: [3, 0.2, 3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 5.2, 4], halfExtents: [1, 0.2, 3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 5.2, -4], halfExtents: [1, 0.2, 3], rotation: [0, 0, 0, 1] },
+			{ center: [4, 5.2, 4], halfExtents: [3, 0.2, 3], rotation: [0, 0, 0, 1] },
+			{ center: [4, 5.2, 0], halfExtents: [3, 0.2, 1], rotation: [0, 0, 0, 1] },
+			{ center: [4, 5.2, -4], halfExtents: [3, 0.2, 3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [7, 0.15, 7], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.55, -4.5], halfExtents: [1.2, 0.55, 1], rotation: [0, 0, 0, 1] },
+			{ center: [7.3, 2.55, 0], halfExtents: [0.3, 2.85, 7], rotation: [0, 0, 0, 1] },
+			{ center: [0, 2.55, -7.3], halfExtents: [7, 2.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 2.55, 7.3], halfExtents: [7, 2.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-7.3, 2.55, 0], halfExtents: [0.3, 2.85, 7], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 284,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'survey-station': {
+		name: 'survey-station',
+		url: '/assets/shared/rooms/survey-station.3596e65a.gltf',
+		bytes: 552456,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[1.5, 0, -6],
+			[-1.5, 0, -6],
+			[3, 0, -6],
+			[-3, 0, -6]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-8.6, -0.3, -9.6],
+			[8.6, 4.9, 9.6]
+		],
+		creatures: [],
+		extracts: [[0, 0, -7.5]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [7.7, 0.8, 4.9], halfExtents: [0.3, 0.8, 1.1], rotation: [0, 0, 0, 1] },
+			{ center: [7.7, 0.8, 2.4], halfExtents: [0.3, 0.8, 1.1], rotation: [0, 0, 0, 1] },
+			{ center: [7.7, 0.8, -0.1], halfExtents: [0.3, 0.8, 1.1], rotation: [0, 0, 0, 1] },
+			{ center: [7.7, 0.8, -2.6], halfExtents: [0.3, 0.8, 1.1], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.7, 0], halfExtents: [8, 0.2, 9], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 0.4, -2], halfExtents: [1, 0.4, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.4, -2], halfExtents: [1, 0.4, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [4, 0.4, -2], halfExtents: [1, 0.4, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [-4, 0.4, 3], halfExtents: [1, 0.4, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [0, 0.4, 3], halfExtents: [1, 0.4, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [4, 0.4, 3], halfExtents: [1, 0.4, 0.5], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [8, 0.15, 9], rotation: [0, 0, 0, 1] },
+			{ center: [8.3, 2.3, 0], halfExtents: [0.3, 2.6, 9], rotation: [0, 0, 0, 1] },
+			{ center: [-4.6, 2.3, -9.3], halfExtents: [3.4, 2.6, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, -9.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 3.95, -9.3], halfExtents: [1.2, 0.95, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4.6, 2.3, -9.3], halfExtents: [3.4, 2.6, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 2.3, 9.3], halfExtents: [8, 2.6, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-8.3, 2.3, 0], halfExtents: [0.3, 2.6, 9], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 244,
+		lightmap: { url: '/assets/shared/rooms/survey-station.lightmap.6e7eaa34.webp', bytes: 483652 },
+		probes: { url: '/assets/shared/rooms/survey-station.probes.5bd83016.bin', bytes: 48420 },
+		sounds: []
+	},
 	'tunnel-0': {
 		name: 'tunnel-0',
 		url: '/assets/shared/rooms/tunnel-0.2d4a355f.gltf',
@@ -868,6 +2206,722 @@ export const ROOMS: Record<string, RoomDef> = {
 		probes: null,
 		sounds: []
 	},
+	'tunnel-10': {
+		name: 'tunnel-10',
+		url: '/assets/shared/rooms/tunnel-10.c9e3f65d.gltf',
+		bytes: 1547593,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-41.1, -25.1, 257.7],
+			[-31.5, -20.4, 261.9]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-40.45, -22.75, 261.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-40.45, -22.75, 258.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-40.45, -21.1, 259.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-36.3, -24.95, 259.8],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-32.15, -22.75, 258.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-32.15, -22.75, 261.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-32.15, -21.1, 259.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{ center: [-36.3, -20.6, 259.8], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 1, 0, 0] },
+			{ center: [-36.3, -20.7, 258.52], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-36.3, -20.7, 261.08], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-36.3, -22.75, 261.65], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [-36.3, -22.75, 257.95], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-11': {
+		name: 'tunnel-11',
+		url: '/assets/shared/rooms/tunnel-11.33f33a9c.gltf',
+		bytes: 1547800,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-86.3, -25.1, 257.7],
+			[-76.7, -20.4, 261.9]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-85.65, -22.75, 261.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-85.65, -22.75, 258.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-85.65, -21.1, 259.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-81.5, -24.95, 259.8],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-77.35, -22.75, 258.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-77.35, -22.75, 261.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-77.35, -21.1, 259.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{ center: [-81.5, -20.6, 259.8], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 1, 0, 0] },
+			{ center: [-81.5, -20.7, 258.52], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-81.5, -20.7, 261.08], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-81.5, -22.75, 261.65], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [-81.5, -22.75, 257.95], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-12': {
+		name: 'tunnel-12',
+		url: '/assets/shared/rooms/tunnel-12.935068c6.gltf',
+		bytes: 1547782,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-115.5, -25.1, 255.7],
+			[-105.9, -20.4, 259.9]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-114.85, -22.75, 259.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-114.85, -22.75, 256.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-114.85, -21.1, 257.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-110.7, -24.95, 257.8],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-106.55, -22.75, 256.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-106.55, -22.75, 259.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-106.55, -21.1, 257.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{ center: [-110.7, -20.6, 257.8], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 1, 0, 0] },
+			{ center: [-110.7, -20.7, 256.52], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-110.7, -20.7, 259.08], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-110.7, -22.75, 259.65], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [-110.7, -22.75, 255.95], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-13': {
+		name: 'tunnel-13',
+		url: '/assets/shared/rooms/tunnel-13.b5e933c9.gltf',
+		bytes: 1547800,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-7.8, -25.1, 238.4],
+			[-3.6, -20.4, 248]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-7.35, -22.75, 239.05], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-4.05, -22.75, 239.05], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-5.7, -21.1, 239.05], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-5.7, -24.95, 243.2], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 0, 0, 1] },
+			{ center: [-4.05, -22.75, 247.35], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-7.35, -22.75, 247.35], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-5.7, -21.1, 247.35], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{
+				center: [-5.7, -20.6, 243.2],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-4.42, -20.7, 243.2],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-6.98, -20.7, 243.2],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-7.55, -22.75, 243.2],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-3.85, -22.75, 243.2],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, 0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-14': {
+		name: 'tunnel-14',
+		url: '/assets/shared/rooms/tunnel-14.c6213277.gltf',
+		bytes: 1547865,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-23.8, -25.1, 271.6],
+			[-19.6, -20.4, 281.2]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-20.05, -22.75, 280.55], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-23.35, -22.75, 280.55], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-21.7, -21.1, 280.55], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-21.7, -24.95, 276.4], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 1, 0, 0] },
+			{ center: [-23.35, -22.75, 272.25], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-20.05, -22.75, 272.25], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-21.7, -21.1, 272.25], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [-21.7, -20.6, 276.4],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-22.98, -20.7, 276.4],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-20.42, -20.7, 276.4],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-19.85, -22.75, 276.4],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-23.55, -22.75, 276.4],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-15': {
+		name: 'tunnel-15',
+		url: '/assets/shared/rooms/tunnel-15.2f5bffc6.gltf',
+		bytes: 1547765,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-17.8, -25.1, 302.8],
+			[-13.6, -20.4, 312.4]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-14.05, -22.75, 311.75], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-17.35, -22.75, 311.75], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-15.7, -21.1, 311.75], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-15.7, -24.95, 307.6], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 1, 0, 0] },
+			{ center: [-17.35, -22.75, 303.45], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-14.05, -22.75, 303.45], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-15.7, -21.1, 303.45], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [-15.7, -20.6, 307.6],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-16.98, -20.7, 307.6],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-14.42, -20.7, 307.6],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-13.85, -22.75, 307.6],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-17.55, -22.75, 307.6],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-16': {
+		name: 'tunnel-16',
+		url: '/assets/shared/rooms/tunnel-16.a187ef60.gltf',
+		bytes: 1548034,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-154.7, -25.1, 253.7],
+			[-145.1, -20.4, 257.9]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-154.05, -22.75, 257.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-154.05, -22.75, 254.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-154.05, -21.1, 255.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-149.9, -24.95, 255.8],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-145.75, -22.75, 254.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-145.75, -22.75, 257.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-145.75, -21.1, 255.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{ center: [-149.9, -20.6, 255.8], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 1, 0, 0] },
+			{ center: [-149.9, -20.7, 254.52], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-149.9, -20.7, 257.08], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-149.9, -22.75, 257.65], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [-149.9, -22.75, 253.95], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-17': {
+		name: 'tunnel-17',
+		url: '/assets/shared/rooms/tunnel-17.ce044fa6.gltf',
+		bytes: 1547925,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-8.9, -25.1, 323.1],
+			[0.7, -20.4, 327.3]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [0.05, -22.75, 323.55],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [0.05, -22.75, 326.85],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [0.05, -21.1, 325.2],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-4.1, -24.95, 325.2],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-8.25, -22.75, 326.85],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-8.25, -22.75, 323.55],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-8.25, -21.1, 325.2],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{ center: [-4.1, -20.6, 325.2], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [-4.1, -20.7, 326.48], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [-4.1, -20.7, 323.92], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [-4.1, -22.75, 323.35], halfExtents: [4, 2.35, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [-4.1, -22.75, 327.05], halfExtents: [4, 2.35, 0.25], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-18': {
+		name: 'tunnel-18',
+		url: '/assets/shared/rooms/tunnel-18.c77910bb.gltf',
+		bytes: 1547873,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[3.1, -25.1, 227.5],
+			[12.7, -20.4, 231.7]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [12.05, -22.75, 227.95],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [12.05, -22.75, 231.25],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [12.05, -21.1, 229.6],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [7.9, -24.95, 229.6],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [3.75, -22.75, 231.25],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [3.75, -22.75, 227.95],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [3.75, -21.1, 229.6],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{ center: [7.9, -20.6, 229.6], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [7.9, -20.7, 230.88], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [7.9, -20.7, 228.32], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [7.9, -22.75, 227.75], halfExtents: [4, 2.35, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [7.9, -22.75, 231.45], halfExtents: [4, 2.35, 0.25], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-19': {
+		name: 'tunnel-19',
+		url: '/assets/shared/rooms/tunnel-19.ecb6fa6a.gltf',
+		bytes: 1547945,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-183.9, -41.1, 253.7],
+			[-174.3, -36.4, 257.9]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-183.25, -38.75, 257.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-183.25, -38.75, 254.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-183.25, -37.1, 255.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-179.1, -40.95, 255.8],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-174.95, -38.75, 254.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-174.95, -38.75, 257.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-174.95, -37.1, 255.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{ center: [-179.1, -36.6, 255.8], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 1, 0, 0] },
+			{ center: [-179.1, -36.7, 254.52], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-179.1, -36.7, 257.08], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-179.1, -38.75, 257.65], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [-179.1, -38.75, 253.95], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
 	'tunnel-2': {
 		name: 'tunnel-2',
 		url: '/assets/shared/rooms/tunnel-2.872e9fd5.gltf',
@@ -942,6 +2996,466 @@ export const ROOMS: Record<string, RoomDef> = {
 		probes: null,
 		sounds: []
 	},
+	'tunnel-20': {
+		name: 'tunnel-20',
+		url: '/assets/shared/rooms/tunnel-20.57bea905.gltf',
+		bytes: 1547728,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-217.8, -41.1, 226.4],
+			[-213.6, -36.4, 236]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-217.35, -38.75, 227.05],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0, 0, 1]
+			},
+			{
+				center: [-214.05, -38.75, 227.05],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0, 0, 1]
+			},
+			{ center: [-215.7, -37.1, 227.05], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-215.7, -40.95, 231.2], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 0, 0, 1] },
+			{
+				center: [-214.05, -38.75, 235.35],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 1, 0, 0]
+			},
+			{
+				center: [-217.35, -38.75, 235.35],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 1, 0, 0]
+			},
+			{ center: [-215.7, -37.1, 235.35], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{
+				center: [-215.7, -36.6, 231.2],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-214.42, -36.7, 231.2],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-216.98, -36.7, 231.2],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-217.55, -38.75, 231.2],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-213.85, -38.75, 231.2],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, 0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-21': {
+		name: 'tunnel-21',
+		url: '/assets/shared/rooms/tunnel-21.b65b3685.gltf',
+		bytes: 1548044,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-237.1, -41.1, 253.7],
+			[-227.5, -36.4, 257.9]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-236.45, -38.75, 257.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-236.45, -38.75, 254.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-236.45, -37.1, 255.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-232.3, -40.95, 255.8],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-228.15, -38.75, 254.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-228.15, -38.75, 257.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-228.15, -37.1, 255.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{ center: [-232.3, -36.6, 255.8], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 1, 0, 0] },
+			{ center: [-232.3, -36.7, 254.52], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-232.3, -36.7, 257.08], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-232.3, -38.75, 257.65], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [-232.3, -38.75, 253.95], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-22': {
+		name: 'tunnel-22',
+		url: '/assets/shared/rooms/tunnel-22.9ed879d0.gltf',
+		bytes: 1547636,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-272.3, -41.1, 253.7],
+			[-262.7, -36.4, 257.9]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-271.65, -38.75, 257.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-271.65, -38.75, 254.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-271.65, -37.1, 255.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-267.5, -40.95, 255.8],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-263.35, -38.75, 254.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-263.35, -38.75, 257.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-263.35, -37.1, 255.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{ center: [-267.5, -36.6, 255.8], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 1, 0, 0] },
+			{ center: [-267.5, -36.7, 254.52], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-267.5, -36.7, 257.08], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [-267.5, -38.75, 257.65], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [-267.5, -38.75, 253.95], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-23': {
+		name: 'tunnel-23',
+		url: '/assets/shared/rooms/tunnel-23.d86c4723.gltf',
+		bytes: 1547684,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-197.8, -41.1, 275.6],
+			[-193.6, -36.4, 285.2]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [-194.05, -38.75, 284.55],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 1, 0, 0]
+			},
+			{
+				center: [-197.35, -38.75, 284.55],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 1, 0, 0]
+			},
+			{ center: [-195.7, -37.1, 284.55], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-195.7, -40.95, 280.4], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 1, 0, 0] },
+			{
+				center: [-197.35, -38.75, 276.25],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0, 0, 1]
+			},
+			{
+				center: [-194.05, -38.75, 276.25],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0, 0, 1]
+			},
+			{ center: [-195.7, -37.1, 276.25], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [-195.7, -36.6, 280.4],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-196.98, -36.7, 280.4],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-194.42, -36.7, 280.4],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-193.85, -38.75, 280.4],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [-197.55, -38.75, 280.4],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-24': {
+		name: 'tunnel-24',
+		url: '/assets/shared/rooms/tunnel-24.ac412ed1.gltf',
+		bytes: 1548110,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[30.3, -41.1, 323.1],
+			[39.9, -36.4, 327.3]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [39.25, -38.75, 323.55],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [39.25, -38.75, 326.85],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [39.25, -37.1, 325.2],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [35.1, -40.95, 325.2],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [30.95, -38.75, 326.85],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [30.95, -38.75, 323.55],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [30.95, -37.1, 325.2],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{ center: [35.1, -36.6, 325.2], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [35.1, -36.7, 326.48], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [35.1, -36.7, 323.92], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [35.1, -38.75, 323.35], halfExtents: [4, 2.35, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [35.1, -38.75, 327.05], halfExtents: [4, 2.35, 0.25], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-25': {
+		name: 'tunnel-25',
+		url: '/assets/shared/rooms/tunnel-25.f40a66cb.gltf',
+		bytes: 1547748,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[20.3, -41.1, 227.5],
+			[29.9, -36.4, 231.7]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [29.25, -38.75, 227.95],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [29.25, -38.75, 231.25],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [29.25, -37.1, 229.6],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [25.1, -40.95, 229.6],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [20.95, -38.75, 231.25],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [20.95, -38.75, 227.95],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [20.95, -37.1, 229.6],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{ center: [25.1, -36.6, 229.6], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [25.1, -36.7, 230.88], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [25.1, -36.7, 228.32], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [25.1, -38.75, 227.75], halfExtents: [4, 2.35, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [25.1, -38.75, 231.45], halfExtents: [4, 2.35, 0.25], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
 	'tunnel-3': {
 		name: 'tunnel-3',
 		url: '/assets/shared/rooms/tunnel-3.4d82dcf5.gltf',
@@ -1008,10 +3522,414 @@ export const ROOMS: Record<string, RoomDef> = {
 		probes: null,
 		sounds: []
 	},
+	'tunnel-4': {
+		name: 'tunnel-4',
+		url: '/assets/shared/rooms/tunnel-4.5d67f54a.gltf',
+		bytes: 1547929,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[11.4, -9.1, 180],
+			[15.6, -4.4, 189.6]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [15.15, -6.75, 188.95], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [11.85, -6.75, 188.95], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [13.5, -5.1, 188.95], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [13.5, -8.95, 184.8], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 1, 0, 0] },
+			{ center: [11.85, -6.75, 180.65], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [15.15, -6.75, 180.65], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [13.5, -5.1, 180.65], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [13.5, -4.6, 184.8],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [12.22, -4.7, 184.8],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [14.78, -4.7, 184.8],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [15.35, -6.75, 184.8],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [11.65, -6.75, 184.8],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-5': {
+		name: 'tunnel-5',
+		url: '/assets/shared/rooms/tunnel-5.d6bad702.gltf',
+		bytes: 1547923,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[14.4, -9.1, 217.2],
+			[18.6, -4.4, 226.8]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [18.15, -6.75, 226.15], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [14.85, -6.75, 226.15], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [16.5, -5.1, 226.15], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [16.5, -8.95, 222], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 1, 0, 0] },
+			{ center: [14.85, -6.75, 217.85], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [18.15, -6.75, 217.85], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [16.5, -5.1, 217.85], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [16.5, -4.6, 222],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [15.22, -4.7, 222],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [17.78, -4.7, 222],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [18.35, -6.75, 222],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [14.65, -6.75, 222],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-6': {
+		name: 'tunnel-6',
+		url: '/assets/shared/rooms/tunnel-6.09b75a6b.gltf',
+		bytes: 1547813,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[21.4, -9.1, 242.4],
+			[25.6, -4.4, 252]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [25.15, -6.75, 251.35], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [21.85, -6.75, 251.35], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [23.5, -5.1, 251.35], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [23.5, -8.95, 247.2], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 1, 0, 0] },
+			{ center: [21.85, -6.75, 243.05], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [25.15, -6.75, 243.05], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [23.5, -5.1, 243.05], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [23.5, -4.6, 247.2],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [22.22, -4.7, 247.2],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [24.78, -4.7, 247.2],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [25.35, -6.75, 247.2],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [21.65, -6.75, 247.2],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-7': {
+		name: 'tunnel-7',
+		url: '/assets/shared/rooms/tunnel-7.a1be4f1e.gltf',
+		bytes: 1547647,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[51.6, -6.94, 85.56],
+			[55.8, -2.24, 95.16]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [52.05, -4.59, 86.21], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [55.35, -4.59, 86.21], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [53.7, -2.94, 86.21], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [53.7, -6.79, 90.36], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 0, 0, 1] },
+			{ center: [55.35, -4.59, 94.51], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [52.05, -4.59, 94.51], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [53.7, -2.94, 94.51], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{
+				center: [53.7, -2.44, 90.36],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [54.98, -2.54, 90.36],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [52.42, -2.54, 90.36],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [51.85, -4.59, 90.36],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [55.55, -4.59, 90.36],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, 0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-8': {
+		name: 'tunnel-8',
+		url: '/assets/shared/rooms/tunnel-8.bb648d29.gltf',
+		bytes: 1547624,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[51.6, -6.94, 126.76],
+			[55.8, -2.24, 136.36]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [55.35, -4.59, 135.71], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [52.05, -4.59, 135.71], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [53.7, -2.94, 135.71], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [53.7, -6.79, 131.56], halfExtents: [2.1, 0.15, 4.8], rotation: [0, 1, 0, 0] },
+			{ center: [52.05, -4.59, 127.41], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [55.35, -4.59, 127.41], halfExtents: [0.45, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [53.7, -2.94, 127.41], halfExtents: [1.2, 0.7, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [53.7, -2.44, 131.56],
+				halfExtents: [4.1, 0.2, 1.6],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [52.42, -2.54, 131.56],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [54.98, -2.54, 131.56],
+				halfExtents: [4.1, 0.3, 0.32],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [55.55, -4.59, 131.56],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [51.85, -4.59, 131.56],
+				halfExtents: [4, 2.35, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-9': {
+		name: 'tunnel-9',
+		url: '/assets/shared/rooms/tunnel-9.48dce514.gltf',
+		bytes: 1548028,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[4.1, -25.1, 257.7],
+			[13.7, -20.4, 261.9]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [4.75, -22.75, 261.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [4.75, -22.75, 258.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [4.75, -21.1, 259.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [8.9, -24.95, 259.8],
+				halfExtents: [2.1, 0.15, 4.8],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [13.05, -22.75, 258.15],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [13.05, -22.75, 261.45],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [13.05, -21.1, 259.8],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{ center: [8.9, -20.6, 259.8], halfExtents: [4.1, 0.2, 1.6], rotation: [0, 1, 0, 0] },
+			{ center: [8.9, -20.7, 258.52], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [8.9, -20.7, 261.08], halfExtents: [4.1, 0.3, 0.32], rotation: [0, 1, 0, 0] },
+			{ center: [8.9, -22.75, 261.65], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [8.9, -22.75, 257.95], halfExtents: [4, 2.35, 0.25], rotation: [0, 1, 0, 0] }
+		],
+		volumes: [],
+		triangles: 210,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
 	vestry: {
 		name: 'vestry',
-		url: '/assets/shared/rooms/vestry.03f3fffa.gltf',
-		bytes: 1276304,
+		url: '/assets/shared/rooms/vestry.e4d0a405.gltf',
+		bytes: 1267462,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1063,13 +3981,66 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-5.05, 3.8, -0.3], halfExtents: [3.55, 4.1, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [5.05, 3.8, -0.3], halfExtents: [3.55, 4.1, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, 5.95, -0.3], halfExtents: [1.5, 1.95, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [0, 3.8, 24.3], halfExtents: [8.6, 4.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-7.4, 3.8, 24.3], halfExtents: [1.2, 4.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [2.4, 3.8, 24.3], halfExtents: [6.2, 4.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-5, 5.45, 24.3], halfExtents: [1.2, 2.45, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-8.3, 3.8, 12], halfExtents: [0.3, 4.1, 12], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 968,
-		lightmap: { url: '/assets/shared/rooms/vestry.lightmap.eba8b692.webp', bytes: 1135640 },
-		probes: { url: '/assets/shared/rooms/vestry.probes.383bd46d.bin', bytes: 93348 },
+		triangles: 982,
+		lightmap: { url: '/assets/shared/rooms/vestry.lightmap.00bb9515.webp', bytes: 1126202 },
+		probes: { url: '/assets/shared/rooms/vestry.probes.269cd4d7.bin', bytes: 93348 },
+		sounds: []
+	},
+	'webbed-gallery': {
+		name: 'webbed-gallery',
+		url: '/assets/shared/rooms/webbed-gallery.bb046f81.gltf',
+		bytes: 31180,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[12, 0, 3.5],
+			[12, 0, 0.5],
+			[12, 0, 5],
+			[12, 0, -1]
+		],
+		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		bounds: [
+			[-15.6, -0.3, -5.6],
+			[15.6, 8.4, 5.6]
+		],
+		creatures: [],
+		extracts: [[13.5, 0, 2]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [0, 8.2, 0], halfExtents: [15.6, 0.2, 5.6], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.15, 0], halfExtents: [15, 0.15, 5], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 4.05, 4.1], halfExtents: [0.3, 4.35, 0.9], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, -0.15, 2], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 5.7, 2], halfExtents: [0.3, 2.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [15.3, 4.05, -2.1], halfExtents: [0.3, 4.35, 2.9], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.05, -5.3], halfExtents: [15, 4.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.05, 5.3], halfExtents: [15, 4.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 4.05, 3.1], halfExtents: [0.3, 4.35, 1.9], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 5.7, 0], halfExtents: [0.3, 2.7, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-15.3, 4.05, -3.1], halfExtents: [0.3, 4.35, 1.9], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 828,
+		lightmap: null,
+		probes: null,
 		sounds: []
 	}
 };

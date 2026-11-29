@@ -129,3 +129,55 @@ describe('the fixed map', () => {
 		expect(Math.max(...nav.points.map((p) => p.position[1]))).toBeLessThan(0.5);
 	});
 });
+
+/** Nav points inside a room of the map (its bounds, where it stands: rooms aren't turned). */
+function pointsIn(nav: ReturnType<typeof buildNav>, room: string): number {
+	const at = UNDER_PARISH.rooms.find((r) => r.room === room)!.position;
+	const [lo, hi] = MAP_PIECES[room].bounds!;
+	return nav.points.filter(({ position: p }) =>
+		[0, 1, 2].every((i) => p[i] >= lo[i] + at[i] && p[i] <= hi[i] + at[i])
+	).length;
+}
+
+/** The catalogue's grey boxes (scripts/blender/map/catalogue.py), joined by stand-in halls. */
+describe('the catalogue of rooms, walked', () => {
+	const layout = fixedLayout(1, { ...UNDER_PARISH, start: 'sewer' });
+	const world = buildCollisionWorld(layout, MAP_PIECES);
+
+	it('walks from the Sewer to every room of depths 1 and 2, down the Bone Well', () => {
+		const nav = buildNav(world, layout, MAP_PIECES, spawnPoint(layout, MAP_PIECES).position);
+		for (const room of [
+			'smugglers-cellar',
+			'explorers-camp',
+			'bone-well',
+			'pump-room',
+			'survey-station',
+			'ossuary-hall',
+			'burial-gallery',
+			'rat-warren',
+			'webbed-gallery',
+			'sorting-vault',
+			'plague-pit',
+			'family-mausoleum',
+			// The tops of the ways down to depth 3 (each a rope from there).
+			'sinkhole',
+			'broken-stair',
+			'stone-shaft'
+		]) {
+			expect(pointsIn(nav, room), room).toBeGreaterThan(0);
+		}
+	});
+
+	it('walks depth 3 from the foot of the Sinkhole: the gallery and every room off it', () => {
+		const start = spawnPoint(
+			fixedLayout(1, { ...UNDER_PARISH, start: 'quarry-gallery' }),
+			MAP_PIECES
+		).position;
+		const nav = buildNav(world, layout, MAP_PIECES, start);
+		for (const room of ['quarry-gallery', 'quarrymens-lodge', 'cistern', 'hoist-shaft']) {
+			expect(pointsIn(nav, room), room).toBeGreaterThan(0);
+		}
+		// And the Sinkhole's floor, under its rope.
+		expect(pointsIn(nav, 'sinkhole')).toBeGreaterThan(0);
+	});
+});

@@ -85,6 +85,32 @@ The first, `tunnel-0`, runs 52 m from the double door at the foot of the First S
 | `tunnel-3`      | the assembly (`tunnels.py`)            | 10 m from the Walk's far doorway (3 × 4 m) to the Vestry                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `vestry`        | `scripts/blender/map/vestry.py`        | Grey box. 16 × 24 m under a beamed timber ceiling 7.5 m up, dark panelling to 2.6 m and stone above. A wooden gallery 3.6 m up along the east wall (robes on hooks under it), its stair up the south wall; a run of tall vestry cabinets down the west wall; the font of holy water; the long vesting table. Lit by candles: sconces, a rack by the font, a candelabrum                                                                                                                                             |
 
+### The catalogue's rooms
+
+The rest of the handoff's room catalogue (23 rooms) is built from short descriptions in `scripts/blender/map/catalogue.py`, by the grey-box builder `scripts/blender/map/greybox.py`: a `Room` is its size (`w` across x, `d` along y, the walls' height `h`), a barrel vault (`rise`, along `axis`) or a flat ceiling, its `Door`s (a wall, where along it, the floor height of the doorway, joined by a hall or dark past it), and parts: blocks (furniture, machinery, sarcophagi; solid or not), pillars, platforms (rims, ledges, landings, daises), stairs (solid, or hanging), pits and basins (with water), niches, ropes and lamps. A room with lamps is baked; a dark one isn't (the headlamp lights it). Every one gets spawns and `extract-0` by its first doorway.
+
+```
+blender -b --factory-startup -P scripts/blender/map/catalogue.py -- build <room|all> [--force]
+blender -b art/blender/maps/first_step.blend -P scripts/blender/map/catalogue.py -- plan     # where each goes, nothing written
+blender -b art/blender/maps/first_step.blend -P scripts/blender/map/catalogue.py -- layout   # into the assembly, halls and all
+pnpm asset:rooms
+```
+
+**The layout** (`CONNECTIONS`): each line joins a doorway already placed (one of the first five rooms' `ANCHORS`, or a room an earlier line placed) to a new room's, across a straight hall 8 m long, or longer in 4 m steps until neither the hall nor the room overlaps anything (`TAKEN`: the first five rooms, roughly). Rooms aren't turned, so a doorway faces the one it joins. These halls (`tunnel-4` on) are stand-ins to walk and review every room; the real passages, which ways are blocked and the shortcuts come once the map is approved.
+
+**Depth** comes from the rooms built to go down, 16 m each (`DEPTH`): the Bone Well's rim is on depth 1 and its floor on depth 2, its stair down the walls; the Sinkhole, the Broken Stair and the Stone Shaft each go from a doorway on depth 2 to one on depth 3, down a rope (the stair breaks off 6 m over its landing). The Sunken Ossuary has no doorway: it is under a hole in the Sorting Vault's floor, a rope down a 3 m shaft into it.
+
+| Depth  | Rooms (from what)                                                                                                                                                                                                                  |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | Smugglers' Cellar (the Vestry's south doorway), Explorers' Camp, the Bone Well's rim; the Pump Room (the Charnel House's north doorway), the Survey Station (its south)                                                            |
+| 2      | Ossuary Hall (the Bone Well's floor), Burial Gallery, Rat Warren (a crawl round a solid core), Webbed Gallery; Sorting Vault, Sunken Ossuary (rope); Plague Pit, Family Mausoleum                                                  |
+| 2 to 3 | The Sinkhole (the Webbed Gallery), the Broken Stair (the Family Mausoleum), the Stone Shaft (the Sorting Vault)                                                                                                                    |
+| 3      | Quarry Gallery (the Sinkhole), Quarrymen's Lodge, the Cistern (swum), the Drowned Chapel; the Hoist Shaft (the deep extraction: `extract-1` in its cage); the Saints' Crypt (the Broken Stair); the Lower Chapel (the Stone Shaft) |
+
+Doorways no hall joins yet are dark past them: the Smugglers' Cellar's tunnel to the street and the Pump Room's storm drain (extractions, later).
+
+**Reviewing**: the admin screen's teleports (F10, Player) list every room of the fixed map (`roomPoints`: each one's first spawn), and the map starts in one of them (`UNDER_PARISH.start`).
+
 A room's flat floors run a little way over the head of a flight of stairs below them (0.35 m), so no gap opens between the floor and the flight's ramp: a nav column falling in one cuts the grid across the whole width.
 
 ## What a room's markers do

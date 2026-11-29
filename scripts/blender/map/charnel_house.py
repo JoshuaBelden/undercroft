@@ -56,6 +56,9 @@ WALL_T = 0.6
 ARC = 20
 
 ENTRANCE = (2.4, 3.0)  # from the Parish Walk's hall
+# Doorways in the north and south walls, on to the Pump Room and the Survey Station
+# (catalogue.py): their x along the wall, width and height.
+END_DOORS = (11.0, 2.4, 3.0)
 
 # The church stair, up the east wall to a landing in the south-east corner.
 STAIR_X = (W - 3.5, W)
@@ -109,8 +112,11 @@ def walls(mb):
     common.wall_with_hole(mb, (0.0, Y0), (0.0, Y1), 0.0, SPRING, Wm, (1, 0, 0), [(-ENTRANCE[0] / 2 - Y0, ENTRANCE[0] / 2 - Y0, 0.0, ENTRANCE[1])])
     (by0, by1), (bz0, bz1), depth = BRICKED
     common.wall_with_hole(mb, (W, Y0), (W, Y1), 0.0, SPRING, Wm, (-1, 0, 0), [(by0 - Y0, by1 - Y0, bz0, bz1)])
+    ex, ew, eh = END_DOORS
     for y, inside in ((Y0, (0, 1, 0)), (Y1, (0, -1, 0))):
-        mb.face([(0.0, y, 0.0), (W, y, 0.0), (W, y, SPRING), (0.0, y, SPRING)], Wm, facing=inside)
+        common.wall_with_hole(mb, (0.0, y), (W, y), 0.0, SPRING, Wm, inside, [(ex - ew / 2, ex + ew / 2, 0.0, eh)])
+        y0, y1 = sorted((y, y + (WALL_T if y > 0 else -WALL_T)))
+        common.inward_box(mb, (ex - ew / 2, y0, 0.0), (ex + ew / 2, y1, eh), Wm, skip={"-y", "+y"})
         mb.face([(x, y, z) for x, z in arc()], "mat-charnel-vault", facing=inside)
     pts = arc()
     for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
@@ -202,8 +208,11 @@ def colliders(coll, root):
     span(coll, root, "col-wall-e-2", (W, by0, bz1), (W + WALL_T, by1, top))
     span(coll, root, "col-wall-e-3", (W, by0, -0.3), (W + WALL_T, by1, bz0))
     span(coll, root, "col-bricked", (W + depth, by0, bz0), (W + depth + 0.3, by1, bz1))
-    span(coll, root, "col-wall-s", (-WALL_T, Y0 - WALL_T, -0.3), (W + WALL_T, Y0, top))
-    span(coll, root, "col-wall-n", (-WALL_T, Y1, -0.3), (W + WALL_T, Y1 + WALL_T, top))
+    ex, ew, eh = END_DOORS
+    for name, y0, y1 in (("s", Y0 - WALL_T, Y0), ("n", Y1, Y1 + WALL_T)):
+        span(coll, root, f"col-wall-{name}-0", (-WALL_T, y0, -0.3), (ex - ew / 2, y1, top))
+        span(coll, root, f"col-wall-{name}-1", (ex + ew / 2, y0, -0.3), (W + WALL_T, y1, top))
+        span(coll, root, f"col-wall-{name}-2", (ex - ew / 2, y0, eh), (ex + ew / 2, y1, top))
     span(coll, root, "col-vault", (-WALL_T, Y0, SPRING + RISE), (W + WALL_T, Y1, top))
 
 
@@ -238,6 +247,8 @@ def markers(coll, root):
     m("extract-0", (1.5, 0.0, 0.0))
     # Where the hall from the Parish Walk joins: the entrance's far side.
     m("socket-door-0", (-WALL_T - 0.05, 0.0, 0.0))
+    m("socket-door-2", (END_DOORS[0], Y1 + WALL_T + 0.05, 0.0))
+    m("socket-door-3", (END_DOORS[0], Y0 - WALL_T - 0.05, 0.0))
 
 
 def build():

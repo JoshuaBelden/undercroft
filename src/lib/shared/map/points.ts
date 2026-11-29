@@ -79,6 +79,13 @@ export function roomPoints(
 ): { name: string; position: Vec3 }[] {
 	const rooms = new Set(['start', 'major', 'extraction']);
 	const seen = new Map<string, number>();
+	// A fixed map's rooms (no kit entry): where players start in each, its first spawn.
+	const fixed = layout.placements
+		.filter((p) => !kit[p.piece] && (pieces[p.piece]?.spawns.length ?? 0) > 0)
+		.map((p) => {
+			const at = toWorld(p, pieces[p.piece].spawns[0]);
+			return { name: p.piece, position: [at[0], at[1] + 0.05, at[2]] as Vec3 };
+		});
 	const points: { name: string; position: Vec3 }[] = layout.placements
 		.filter((p) => rooms.has(kit[p.piece]?.role ?? ''))
 		.flatMap((p) => {
@@ -100,6 +107,7 @@ export function roomPoints(
 			const foot: Vec3 = [p.position[0], p.position[1] + 0.05, p.position[2]];
 			return [...start, { name: `${name}-foot`, position: foot }];
 		});
+	points.push(...fixed);
 	// The doors: in front of each, on the room side. A long stair's is named for the level it leads
 	// to (`level-2-door`), any other for its piece (`gloaming-chapel-door`).
 	for (const door of layout.doors) {
