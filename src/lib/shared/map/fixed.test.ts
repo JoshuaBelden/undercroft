@@ -118,6 +118,13 @@ describe('the fixed map', () => {
 			(p) => Math.abs(p.position[1] - (crypt[1] + 0.6)) < 0.05 && p.position[0] < crypt[0] - 26
 		);
 		expect(dais.length).toBeGreaterThan(0);
+		// Through the Walk's far doorway into the Vestry, and up its stair onto the gallery along its
+		// east wall (3.6 m up).
+		const vestry = UNDER_PARISH.rooms.find((r) => r.room === 'vestry')!.position;
+		const gallery = nav.points.filter(
+			(p) => Math.abs(p.position[1] - (vestry[1] + 3.6)) < 0.05 && p.position[0] > vestry[0] + 5
+		);
+		expect(gallery.length).toBeGreaterThan(0);
 		// Not out on top of anything: no point higher than the walkway's lip.
 		expect(Math.max(...nav.points.map((p) => p.position[1]))).toBeLessThan(0.5);
 	});

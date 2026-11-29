@@ -205,8 +205,6 @@ def colliders(coll, root):
         span(coll, root, f"col-end-{name}-0", (-HALF - WALL_T, y0, z - 0.3), (-dw, y1, top))
         span(coll, root, f"col-end-{name}-1", (dw, y0, z - 0.3), (HALF + WALL_T, y1, top))
         span(coll, root, f"col-end-{name}-2", (-dw, y0, z + dh), (dw, y1, top))
-    # The far doorway leads nowhere yet: a wall stands just past it.
-    span(coll, root, "col-end-s-shut", (-HALF, Y_END - WALL_T - 0.3, Z_LOWER - 0.3), (HALF, Y_END - WALL_T, top))
 
 
 LAMP_Z = 5.2  # cage lamps on brackets high on the walls, this far over the floor below
@@ -258,9 +256,7 @@ def build():
     end_wall(mb, Y_END, Z_LOWER, END_DOOR, (0, 1, 0))
     doorway(mb, coll, root, "door-0", 0.0, 0.0, ENTRANCE, 1)
     doorway(mb, coll, root, "door-1", Y_END, Z_LOWER, END_DOOR, -1)
-    far = Y_END - WALL_T
-    dw, dh = END_DOOR[0] / 2, END_DOOR[1]
-    mb.face([(-dw, far, Z_LOWER), (dw, far, Z_LOWER), (dw, far, Z_LOWER + dh), (-dw, far, Z_LOWER + dh)], "mat-walk-end", facing=(0, 1, 0))
+    # The far doorway opens on the hall to the Vestry (the assembly's tunnel-3).
     side_halls(mb, coll, root)
     lamps(mb, coll, root)
     # While the map is being built: somewhere to start (the map's start, under-parish.ts) and a

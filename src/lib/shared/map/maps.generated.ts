@@ -9,6 +9,8 @@ export const ASSEMBLIES: Record<string, MapRoom[]> = {
 		{ room: 'sewer', position: [0, 0, 0], rotation: 0, depth: 0 },
 		{ room: 'tunnel-0', position: [0, 0, 0], rotation: 0, depth: 0 },
 		{ room: 'tunnel-1', position: [0, 0, 0], rotation: 0, depth: 0 },
-		{ room: 'tunnel-2', position: [0, 0, 0], rotation: 0, depth: 0 }
+		{ room: 'tunnel-2', position: [0, 0, 0], rotation: 0, depth: 0 },
+		{ room: 'tunnel-3', position: [0, 0, 0], rotation: 0, depth: 0 },
+		{ room: 'vestry', position: [18.5, -8.8, 156.2], rotation: 0, depth: 1 }
 	]
 };

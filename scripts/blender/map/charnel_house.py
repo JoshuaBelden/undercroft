@@ -166,12 +166,11 @@ def church_stair(mb, coll, root):
         mb.face([(sx0, y, z_lo), (sx1, y, z_lo), (sx1, y, z_hi), (sx0, y, z_hi)], S, facing=(0, 1, 0))
         mb.face([(sx0, y - TREAD, z_hi), (sx1, y - TREAD, z_hi), (sx1, y, z_hi), (sx0, y, z_hi)], S, facing=(0, 0, 1))
     # Its open side, down to the floor, stepped.
-    side = [(STAIR_FOOT, 0.0)]
+    # (A strip under each tread: one stepped polygon would be concave, and doesn't triangulate
+    # cleanly.)
     for k in range(RISERS):
-        y = STAIR_FOOT - k * TREAD
-        side += [(y, (k + 1) * RISE_H), (y - TREAD, (k + 1) * RISE_H)]
-    side.append((STAIR_TOP, 0.0))
-    mb.face([(sx0, y, z) for y, z in side], S, facing=(-1, 0, 0))
+        y, h = STAIR_FOOT - k * TREAD, (k + 1) * RISE_H
+        mb.face([(sx0, y, 0.0), (sx0, y - TREAD, 0.0), (sx0, y - TREAD, h), (sx0, y, h)], S, facing=(-1, 0, 0))
     # The landing: a block of stone, its top level with the last step.
     mb.box((lx0, ly0, 0.0), (lx1, ly1, LANDING_Z), S, skip={"-z", "+x", "-y"})
     common.col_span(coll, root, "col-landing", (lx0, ly0, 0.0), (lx1, ly1, LANDING_Z))
