@@ -215,10 +215,13 @@ def wall_with_hole(mb, a, b, z0, z1, mat, inside, holes):
     length = (b - a).length
     cuts = sorted({0.0, length, *[h[0] for h in holes], *[h[1] for h in holes]})
     for s0, s1 in zip(cuts, cuts[1:]):
-        bands = [(z0, z1)]
-        for h in holes:
-            if h[0] <= s0 + 1e-6 and s1 <= h[1] + 1e-6:
-                bands = [(z0, z0 + h[2]), (z0 + h[3], z1)]
+        # The wall's height, less every hole across this strip (holes may stack one over another).
+        spans = sorted((z0 + h[2], z0 + h[3]) for h in holes if h[0] <= s0 + 1e-6 and s1 <= h[1] + 1e-6)
+        bands, at = [], z0
+        for lo, hi in spans:
+            bands.append((at, lo))
+            at = max(at, hi)
+        bands.append((at, z1))
         for za, zb in bands:
             if zb - za < 1e-6:
                 continue

@@ -111,6 +111,13 @@ describe('the fixed map', () => {
 				p.position[2] > charnel[2] + 8
 		);
 		expect(up.length).toBeGreaterThan(0);
+		// And off its west side into the Priests' Crypt, up the steps onto the altar's dais (0.6 m,
+		// at the crypt's far west end).
+		const crypt = UNDER_PARISH.rooms.find((r) => r.room === 'priests-crypt')!.position;
+		const dais = nav.points.filter(
+			(p) => Math.abs(p.position[1] - (crypt[1] + 0.6)) < 0.05 && p.position[0] < crypt[0] - 26
+		);
+		expect(dais.length).toBeGreaterThan(0);
 		// Not out on top of anything: no point higher than the walkway's lip.
 		expect(Math.max(...nav.points.map((p) => p.position[1]))).toBeLessThan(0.5);
 	});

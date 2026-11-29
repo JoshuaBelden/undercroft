@@ -70,7 +70,7 @@ SIDE_H = 5.0
 SIDE_LEN = 8.0
 SIDE_Y = (Y_LANDING + Y_STAIR_2) / 2
 SIDE_DOOR = (2.4, 3.0)  # the doorway at each one's far end
-SIDE_JOINED = {0}  # the halls (0 east, 1 west) a hall in the assembly joins: the Charnel House's
+SIDE_JOINED = {0, 1}  # the halls (0 east, 1 west) a hall in the assembly joins: the Charnel House's, the Priests' Crypt's
 
 ARC = 16  # points across the vault
 

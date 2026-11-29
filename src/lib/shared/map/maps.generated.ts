@@ -5,8 +5,10 @@ export const ASSEMBLIES: Record<string, MapRoom[]> = {
 	first_step: [
 		{ room: 'charnel-house', position: [42.7, -6.64, 110.96], rotation: 0, depth: 1 },
 		{ room: 'parish-walk', position: [18.5, -5.2, 78.6], rotation: 0, depth: 1 },
+		{ room: 'priests-crypt', position: [-5.7, -6.64, 110.96], rotation: 0, depth: 1 },
 		{ room: 'sewer', position: [0, 0, 0], rotation: 0, depth: 0 },
 		{ room: 'tunnel-0', position: [0, 0, 0], rotation: 0, depth: 0 },
-		{ room: 'tunnel-1', position: [0, 0, 0], rotation: 0, depth: 0 }
+		{ room: 'tunnel-1', position: [0, 0, 0], rotation: 0, depth: 0 },
+		{ room: 'tunnel-2', position: [0, 0, 0], rotation: 0, depth: 0 }
 	]
 };
