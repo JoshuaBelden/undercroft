@@ -15,7 +15,11 @@ describe('the fixed map', () => {
 	const layout = fixedLayout(1);
 
 	it('lays out every room the map names, one placement each', () => {
-		expect(layout.placements.map((p) => p.piece)).toEqual(UNDER_PARISH.rooms.map((r) => r.room));
+		expect(layout.placements.map((p) => p.piece).sort()).toEqual(
+			UNDER_PARISH.rooms.map((r) => r.room).sort()
+		);
+		// The start first: the room with the spawns.
+		expect(layout.placements[0].piece).toBe('sewer');
 	});
 
 	it('puts a lootable at every marker, and the key in the crate that holds it', () => {
@@ -82,6 +86,12 @@ describe('the fixed map', () => {
 		const far = nav.points.filter((p) => p.position[2] > 75);
 		expect(far.length).toBeGreaterThan(0);
 		expect(Math.min(...far.map((p) => p.position[1]))).toBeLessThan(-5);
+		// Into the Parish Walk, down both its flights to the lower hall (3.6 m under its entrance),
+		// and into the halls off its landing.
+		const walk = UNDER_PARISH.rooms.find((r) => r.room === 'parish-walk')!.position;
+		expect(lowest).toBeLessThan(walk[1] - 3.5);
+		const landing = nav.points.filter((p) => Math.abs(p.position[1] - (walk[1] - 1.44)) < 0.1);
+		expect(Math.max(...landing.map((p) => Math.abs(p.position[0] - walk[0])))).toBeGreaterThan(10);
 		// Not out on top of anything: no point higher than the walkway's lip.
 		expect(Math.max(...nav.points.map((p) => p.position[1]))).toBeLessThan(0.5);
 	});

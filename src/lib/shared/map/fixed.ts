@@ -25,7 +25,8 @@ export function fixedLayout(
 	const layout: MapLayout = {
 		seed,
 		affliction: null,
-		placements: map.rooms.map(({ room, position, rotation, depth }) => ({
+		// The room players start in first: a layout's first placement is its start (spawnPoint).
+		placements: startFirst(map.rooms, pieces).map(({ room, position, rotation, depth }) => ({
 			piece: room,
 			position,
 			rotation,
@@ -37,6 +38,13 @@ export function fixedLayout(
 	layout.crates = roomCrates(layout, pieces);
 	layout.doors = placeDoors(layout, pieces);
 	return layout;
+}
+
+/** The map's rooms, the one with spawn markers (the Sewer) first; the rest as they were. */
+function startFirst(rooms: MapDef['rooms'], pieces: Record<string, PieceDef>): MapDef['rooms'] {
+	const start = rooms.findIndex(({ room }) => (pieces[room]?.spawns.length ?? 0) > 0);
+	if (start < 0) throw new Error('No room in the map has a spawn marker');
+	return [rooms[start], ...rooms.filter((_, i) => i !== start)];
 }
 
 /** The ids of the doors the map keeps shut (`MapDef.sealed`: seams to rooms not built yet). */

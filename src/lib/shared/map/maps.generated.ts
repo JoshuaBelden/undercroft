@@ -3,6 +3,7 @@ import type { MapRoom } from './types.ts';
 
 export const ASSEMBLIES: Record<string, MapRoom[]> = {
 	first_step: [
+		{ room: 'parish-walk', position: [18.5, -5.2, 78.6], rotation: 0, depth: 1 },
 		{ room: 'sewer', position: [0, 0, 0], rotation: 0, depth: 0 },
 		{ room: 'tunnel-0', position: [0, 0, 0], rotation: 0, depth: 0 }
 	]

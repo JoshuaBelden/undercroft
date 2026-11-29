@@ -2,7 +2,9 @@
 
 Every expedition goes into one hand-built map, the Under-Parish, instead of a generated one ([#142](https://github.com/JoshuaBelden/undercroft/issues/142), part of the pivot: [handoff-pivot.md](../handoff-pivot.md#maps-a-place-not-a-maze-decided)). Players learn it run by run. Its rooms are built one at a time in Blender ([room-viewer.md](room-viewer.md#building-a-room)), shipped through the asset build, and laid out from data. The procedural generator is retired; it survives only for the tests that need content no room has yet (see [Tests](#tests)).
 
-For now the map is the way in (#150: the Sewer, the crack, the Storeroom and the First Stair, one room) and the first tunnel on from the door at the foot of the stair, laid out in the map's assembly file ([The assembly](#the-assembly)).
+For now the map is the way in (#150: the Sewer, the crack, the Storeroom and the First Stair, one room) the first tunnel on from the door at the foot of the stair, and at its end the Parish Walk (a grey box: [The rooms](#the-rooms)), laid out in the map's assembly file ([The assembly](#the-assembly)).
+
+The map is built room by room, each joined to the rest by a plain hall for now, to walk and check it. Which ways are blocked, which shortcuts open and what is wired to what comes after, once the whole static map is approved.
 
 ## Files
 
@@ -48,10 +50,13 @@ The whole map is laid out in one Blender file, `art/blender/maps/first_step.blen
 blender -b --factory-startup -P scripts/blender/map/first_step.py   # make the assembly (once): the Sewer, tunnel-0
 blender -b art/blender/maps/first_step.blend -P scripts/blender/map/first_step.py -- --tunnels   # tunnels again, and the manifest
 blender -b art/blender/maps/first_step.blend -P scripts/blender/map/first_step.py -- --manifest  # the manifest only
+blender -b art/blender/maps/first_step.blend -P scripts/blender/map/first_step.py -- --add <room> <x> <y> <z> [turns] [depth]  # link a room in
 pnpm asset:rooms
 ```
 
 After moving a room, `--manifest`; after drawing or changing a tunnel, `--tunnels`. Then `pnpm asset:rooms`.
+
+The manifest lists rooms by name; `fixedLayout` puts the room with spawn markers (the Sewer) first, since a layout's first placement is where the expedition starts.
 
 ## Tunnels
 
@@ -65,6 +70,16 @@ A tunnel is built from its curve as a room of its own (`tunnels.py`), in the map
 The first, `tunnel-0`, runs 52 m from the double door at the foot of the First Stair: south, a bend, and down 1.2 m to a dead end, where the Parish will join.
 
 `fixedLayout` turns it into a `MapLayout`, the same shape the generator made, so collision, doors, ropes and crates read it as they did: one placement per room (its `tier` is its depth), a crate at every lootable marker (`roomCrates`: nothing is rolled away or turned into another kind, as the generator's `placeCrates` did), and a door at every door marker (`placeDoors`).
+
+## The rooms
+
+| Room          | Script                               | What                                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sewer`       | `scripts/blender/map/sewer.py`       | The way in: the Sewer, the crack, the Storeroom, the First Stair                                                                                                                                                                                                                                                                                    |
+| `tunnel-0`    | the assembly (`tunnels.py`)          | 52 m from the First Stair's door to the Parish Walk                                                                                                                                                                                                                                                                                                 |
+| `parish-walk` | `scripts/blender/map/parish_walk.py` | Grey box. A grand lit hall, 10 m wide and 10 m to the vault's crown, its ceiling level while the floor steps down: a 22 m upper hall, wall-to-wall stairs (1.4 m) to a 14 m landing with a hall off each side (`socket-side-0`, `-1`), stairs again (2.2 m), a 22 m lower hall to a doorway on (`socket-door-1`). Cage lamps down both walls, baked |
+
+A room's flat floors run a little way over the head of a flight of stairs below them (0.35 m), so no gap opens between the floor and the flight's ramp: a nav column falling in one cuts the grid across the whole width.
 
 ## What a room's markers do
 

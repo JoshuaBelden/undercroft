@@ -14,8 +14,10 @@ Headless:
     blender -b --factory-startup -P scripts/blender/map/first_step.py   # make the assembly (once)
     blender -b art/blender/maps/first_step.blend -P scripts/blender/map/first_step.py -- --tunnels
     blender -b art/blender/maps/first_step.blend -P scripts/blender/map/first_step.py -- --manifest
+    blender -b art/blender/maps/first_step.blend -P scripts/blender/map/first_step.py -- --add <room> <x> <y> <z> [turns] [depth]
 
-The first builds the tunnels and writes the manifest too; `--tunnels` builds the tunnels again
+The first builds the tunnels and writes the manifest too; `--add` links a room in (then
+`--tunnels` or `--manifest` to write it out); `--tunnels` builds the tunnels again
 from their curves and writes the manifest; `--manifest` only writes it. Run one after moving a
 room or drawing a tunnel, then `pnpm asset:rooms`.
 
@@ -44,11 +46,12 @@ MANIFEST = os.path.join(common.kit.EXPORT, "maps", NAME + ".json")
 # Where things start when the assembly is first made; from then on, the assembly says.
 ROOMS = [("sewer", (0.0, 0.0, 0.0), 0)]
 # The first tunnel: on from the double door at the foot of the First Stair (the sewer's door-1:
-# its doorway's far side, sewer.py's STAIR_END - DOOR_DEPTH), south and down, a long way.
+# its doorway's far side, sewer.py's STAIR_END - DOOR_DEPTH), south and down, a long way, to the
+# Parish Walk's entrance.
 FIRST_TUNNEL = {
     "name": "tunnel-0",
     "points": [(15.0, -26.3, -4.0), (15.0, -46.0, -4.0), (18.5, -60.0, -4.6), (18.5, -78.0, -5.2)],
-    "props": {"width": 2.6, "spring": 2.6, "rise": 0.9, "start_door_width": 2.0, "start_door_height": 2.6},
+    "props": {"width": 2.6, "spring": 2.6, "rise": 0.9, "start_door_width": 2.0, "start_door_height": 2.6, "end_door_width": 2.0, "end_door_height": 2.6},
 }
 
 
@@ -198,8 +201,27 @@ def write_manifest():
     print(f"  {os.path.relpath(MANIFEST, common.REPO)}: {len(rooms)} room(s)")
 
 
+def add_room(args):
+    """`--add <room> <x> <y> <z> [quarter turns] [depth]`: link a room in where it stands."""
+    at = args.index("--add")
+    rest = args[at + 1 :]
+    if len(rest) < 4:
+        raise SystemExit("--add <room> <x> <y> <z> [quarter turns] [depth]")
+    room, x, y, z = rest[0], *map(float, rest[1:4])
+    turns = int(rest[4]) if len(rest) > 4 else 0
+    depth = int(rest[5]) if len(rest) > 5 else 0
+    if bpy.data.objects.get("room-" + room):
+        raise SystemExit(f"room-{room} is in the assembly already: move it there")
+    link_room(room, (x, y, z), turns, depth)
+    save()
+    print(f"  room-{room} at ({x}, {y}, {z}), {turns} quarter turn(s), depth {depth}")
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--add" in args:
+        add_room(args)
+        return
     if "--tunnels" not in args and "--manifest" not in args:
         if os.path.exists(ASSEMBLY):
             raise SystemExit(f"{os.path.relpath(ASSEMBLY, common.REPO)} exists: open it, or run -- --tunnels / -- --manifest")
