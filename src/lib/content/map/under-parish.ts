@@ -14,6 +14,11 @@ export interface MapDef {
 	/** As players see it, without "the" (the map screen's Under-Parish). */
 	name: string;
 	rooms: MapRoom[];
+	/**
+	 * The room expeditions start in (its spawn markers). The Sewer, the one way in; while the map is
+	 * being built, the room being worked on, so it is checked without walking the whole map there.
+	 */
+	start: string;
 	/** Doors that stay shut, `<room>/<door marker>`: seams to rooms not built yet. */
 	sealed: string[];
 }
@@ -23,5 +28,7 @@ export const UNDER_PARISH: MapDef = {
 	id: 'under-parish',
 	name: 'Under-Parish',
 	rooms: ASSEMBLIES.first_step,
+	// Building the map: start in the newest room (each has spawns and a way out). 'sewer' once it is done.
+	start: 'charnel-house',
 	sealed: []
 };

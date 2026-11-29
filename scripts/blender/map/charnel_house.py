@@ -1,0 +1,287 @@
+"""The Charnel House (docs/handoff-pivot.md, depth 1): where the dead were prepared before going below.
+
+Grey box, for scale: flat colours named by use. Builds art/blender/rooms/charnel-house.blend
+(refusing to replace one that exists: from then on the .blend is the source), bakes its light and
+exports art/export/rooms/charnel-house.glb. Headless:
+
+    blender -b --factory-startup -P scripts/blender/map/charnel_house.py            # build, bake, save, export
+    blender -b --factory-startup -P scripts/blender/map/charnel_house.py -- --force # rebuild over hand edits
+    blender -b art/blender/rooms/charnel-house.blend -P scripts/blender/map/charnel_house.py -- --bake
+    blender -b art/blender/rooms/charnel-house.blend -P scripts/blender/map/charnel_house.py -- --export
+
+Layout, Blender axes (+Y north, Z up, metres). The origin is the floor in the middle of the
+entrance, on the inside face of the west wall; the hall is 22 m east to west by 32 m north to
+south, under a vault running north-south:
+
+    west wall: the entrance (from the Parish Walk)
+    the middle: stone slab tables in rows, floor drains between
+    the south-west: the Bone Chute, a grate over a shaft
+    the east wall: the church stair, rising south to a landing 5 m up and the bricked-up arch
+                   where it once went on up into the church (a discovered extraction, later)
+
+Partly lit: cage lamps hang over the tables; the chute, the stair and the corners are dark.
+"""
+
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common  # noqa: E402
+from common import kit  # noqa: E402
+
+NAME = "charnel-house"
+
+common.add_materials(
+    {
+        "mat-charnel-wall": {"color": (0.6, 0.58, 0.54), "roughness": 0.9},  # stone
+        "mat-charnel-vault": {"color": (0.55, 0.53, 0.5), "roughness": 0.9},
+        "mat-charnel-floor": {"color": (0.62, 0.62, 0.6), "roughness": 0.5},  # tiled, to be washed down
+        "mat-charnel-slab": {"color": (0.5, 0.5, 0.48), "roughness": 0.7},  # the tables
+        "mat-charnel-stair": {"color": (0.45, 0.43, 0.4), "roughness": 0.85},
+        "mat-charnel-drain": {"color": (0.05, 0.05, 0.05), "roughness": 0.6},
+        "mat-charnel-grate": {"color": (0.12, 0.1, 0.09), "roughness": 0.6},  # iron
+        "mat-charnel-shaft": {"color": (0.3, 0.29, 0.27), "roughness": 0.95},
+        "mat-charnel-bricked": {"color": (0.55, 0.3, 0.22), "roughness": 0.9},  # newer brick: noticed
+        "mat-charnel-end": {"color": (0.01, 0.01, 0.01), "roughness": 1.0},  # on into the dark
+        "mat-charnel-lamp": {"color": (0.12, 0.11, 0.1), "roughness": 0.6},
+    }
+)
+
+W, D = 22.0, 32.0  # inside, east-west and north-south
+Y0, Y1 = -D / 2, D / 2
+SPRING = 8.5  # the walls' height...
+RISE = 3.0  # ...and the vault over them (11.5 m to the crown)
+WALL_T = 0.6
+ARC = 20
+
+ENTRANCE = (2.4, 3.0)  # from the Parish Walk's hall
+
+# The church stair, up the east wall to a landing in the south-east corner.
+STAIR_X = (W - 3.5, W)
+RISERS, RISE_H, TREAD = 28, 0.18, 0.36
+STAIR_FOOT = 2.0  # y where it starts...
+STAIR_TOP = STAIR_FOOT - RISERS * TREAD  # ...and where it reaches the landing
+LANDING_Z = RISERS * RISE_H
+LANDING = ((W - 6.0, W), (Y0, STAIR_TOP))
+# The bricked-up arch the stair once went on through, in the east wall over the landing.
+BRICKED = ((-13.6, -10.4), (LANDING_Z, LANDING_Z + 3.2), 0.6)  # y, z, its depth
+
+# The tables: three columns of four, each 1.1 by 2.4 m, waist high.
+TABLE = (1.1, 2.4, 0.9)
+TABLE_X = (6.0, 10.0, 14.0)
+TABLE_Y = (11.0, 6.5, 2.0, -2.5)
+
+# The Bone Chute: a square grate in the floor over a shaft.
+CHUTE = ((4.0, 8.0), (-12.0, -8.0))
+CHUTE_DEPTH = 6.0
+
+LAMPS = [(8.0, 9.0), (12.0, 9.0), (8.0, 0.0), (12.0, 0.0)]  # over the tables
+LAMP_Z = 6.0
+
+
+def vault_z(x):
+    half = W / 2
+    return SPRING + RISE * math.sqrt(max(0.0, 1 - ((x - half) / half) ** 2))
+
+
+def arc():
+    half = W / 2
+    return [(half - half * math.cos(math.pi * k / ARC), vault_z(half - half * math.cos(math.pi * k / ARC))) for k in range(ARC + 1)]
+
+
+def floor(mb):
+    """The floor, round the chute's hole."""
+    F = "mat-charnel-floor"
+    (cx0, cx1), (cy0, cy1) = CHUTE
+    rects = [
+        ((0.0, Y0), (W, cy0)),
+        ((0.0, cy1), (W, Y1)),
+        ((0.0, cy0), (cx0, cy1)),
+        ((cx1, cy0), (W, cy1)),
+    ]
+    for (x0, y0), (x1, y1) in rects:
+        mb.face([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], F, facing=(0, 0, 1))
+
+
+def walls(mb):
+    Wm = "mat-charnel-wall"
+    common.wall_with_hole(mb, (0.0, Y0), (0.0, Y1), 0.0, SPRING, Wm, (1, 0, 0), [(-ENTRANCE[0] / 2 - Y0, ENTRANCE[0] / 2 - Y0, 0.0, ENTRANCE[1])])
+    (by0, by1), (bz0, bz1), depth = BRICKED
+    common.wall_with_hole(mb, (W, Y0), (W, Y1), 0.0, SPRING, Wm, (-1, 0, 0), [(by0 - Y0, by1 - Y0, bz0, bz1)])
+    for y, inside in ((Y0, (0, 1, 0)), (Y1, (0, -1, 0))):
+        mb.face([(0.0, y, 0.0), (W, y, 0.0), (W, y, SPRING), (0.0, y, SPRING)], Wm, facing=inside)
+        mb.face([(x, y, z) for x, z in arc()], "mat-charnel-vault", facing=inside)
+    pts = arc()
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+        mid = (x0 + x1) / 2
+        mb.face([(x0, Y0, z0), (x1, Y0, z1), (x1, Y1, z1), (x0, Y1, z0)], "mat-charnel-vault", facing=(W / 2 - mid, 0, SPRING - (z0 + z1) / 2 - 1))
+    # The entrance's reveal, through the west wall: open at its far side, where the hall joins.
+    dw, dh = ENTRANCE[0] / 2, ENTRANCE[1]
+    common.inward_box(mb, (-WALL_T, -dw, 0.0), (0.0, dw, dh), Wm, skip={"-x", "+x"})
+    # The bricked-up arch: a shallow recess, its back the newer brick.
+    common.inward_box(mb, (W, by0, bz0), (W + depth, by1, bz1), Wm, skip={"-x", "+x"})
+    mb.face([(W + depth, by0, bz0), (W + depth, by1, bz0), (W + depth, by1, bz1), (W + depth, by0, bz1)], "mat-charnel-bricked", facing=(-1, 0, 0))
+
+
+def tables(mb, coll, root):
+    sx, sy, h = TABLE
+    k = 0
+    for x in TABLE_X:
+        for y in TABLE_Y:
+            # A thick slab on a plinth.
+            mb.box((x - sx / 2, y - sy / 2, h - 0.15), (x + sx / 2, y + sy / 2, h), "mat-charnel-slab")
+            mb.box((x - sx / 2 + 0.2, y - sy / 2 + 0.3, 0.0), (x + sx / 2 - 0.2, y + sy / 2 - 0.3, h - 0.15), "mat-charnel-slab", skip={"-z"})
+            common.col_span(coll, root, f"col-table-{k}", (x - sx / 2, y - sy / 2, 0.0), (x + sx / 2, y + sy / 2, h))
+            k += 1
+    # The drains between the columns, a hand above the tiles: dark squares to wash down into.
+    for x in ((TABLE_X[0] + TABLE_X[1]) / 2, (TABLE_X[1] + TABLE_X[2]) / 2):
+        for y in TABLE_Y:
+            mb.face([(x - 0.25, y - 0.25, 0.005), (x + 0.25, y - 0.25, 0.005), (x + 0.25, y + 0.25, 0.005), (x - 0.25, y + 0.25, 0.005)], "mat-charnel-drain", facing=(0, 0, 1))
+
+
+def chute(mb, coll, root):
+    """The Bone Chute: a shaft under a grate, its bottom dark. The grate holds (for now: it is
+    unlocked later, a drop into the Sorting Vault)."""
+    (x0, x1), (y0, y1) = CHUTE
+    common.inward_box(mb, (x0, y0, -CHUTE_DEPTH), (x1, y1, 0.0), "mat-charnel-shaft", skip={"+z"})
+    mb.face([(x0, y0, -CHUTE_DEPTH + 0.01), (x1, y0, -CHUTE_DEPTH + 0.01), (x1, y1, -CHUTE_DEPTH + 0.01), (x0, y1, -CHUTE_DEPTH + 0.01)], "mat-charnel-end", facing=(0, 0, 1))
+    x = x0 + 0.1
+    while x < x1:
+        mb.box((x - 0.03, y0, -0.12), (x + 0.03, y1, 0.0), "mat-charnel-grate")
+        x += 0.25
+    for y in (y0 + 1.0, (y0 + y1) / 2, y1 - 1.0):
+        mb.box((x0, y - 0.03, -0.12), (x1, y + 0.03, -0.02), "mat-charnel-grate")
+    common.col_span(coll, root, "col-chute-grate", (x0, y0, -0.3), (x1, y1, 0.0))
+
+
+def church_stair(mb, coll, root):
+    """Up the east wall, south, to a landing in the corner: a solid mass of stone under it."""
+    S = "mat-charnel-stair"
+    sx0, sx1 = STAIR_X
+    (lx0, lx1), (ly0, ly1) = LANDING
+    for k in range(RISERS):
+        y = STAIR_FOOT - k * TREAD
+        z_lo, z_hi = k * RISE_H, (k + 1) * RISE_H
+        mb.face([(sx0, y, z_lo), (sx1, y, z_lo), (sx1, y, z_hi), (sx0, y, z_hi)], S, facing=(0, 1, 0))
+        mb.face([(sx0, y - TREAD, z_hi), (sx1, y - TREAD, z_hi), (sx1, y, z_hi), (sx0, y, z_hi)], S, facing=(0, 0, 1))
+    # Its open side, down to the floor, stepped.
+    side = [(STAIR_FOOT, 0.0)]
+    for k in range(RISERS):
+        y = STAIR_FOOT - k * TREAD
+        side += [(y, (k + 1) * RISE_H), (y - TREAD, (k + 1) * RISE_H)]
+    side.append((STAIR_TOP, 0.0))
+    mb.face([(sx0, y, z) for y, z in side], S, facing=(-1, 0, 0))
+    # The landing: a block of stone, its top level with the last step.
+    mb.box((lx0, ly0, 0.0), (lx1, ly1, LANDING_Z), S, skip={"-z", "+x", "-y"})
+    common.col_span(coll, root, "col-landing", (lx0, ly0, 0.0), (lx1, ly1, LANDING_Z))
+    # The flight: a thick slab along its slope, solid underneath.
+    run, drop = RISERS * TREAD, LANDING_Z
+    length = math.hypot(run, drop)
+    pitch = math.atan2(drop, run)
+    thick = 3.0
+    # Its top runs from the floor at the foot to the landing at the head, a quarter step up.
+    cy = STAIR_FOOT - run / 2 - math.sin(pitch) * thick / 2
+    cz = drop / 2 + RISE_H / 4 - math.cos(pitch) * thick / 2
+    common.col(coll, root, "col-stair", ((sx0 + sx1) / 2, cy, cz), (sx1 - sx0, length, thick), pitch=-pitch)
+
+
+def colliders(coll, root):
+    top = SPRING + RISE + 0.4
+    span = common.col_span
+    span(coll, root, "col-floor-s", (0.0, Y0, -0.3), (W, CHUTE[1][0], 0.0))
+    span(coll, root, "col-floor-n", (0.0, CHUTE[1][1], -0.3), (W, Y1, 0.0))
+    span(coll, root, "col-floor-w", (0.0, CHUTE[1][0], -0.3), (CHUTE[0][0], CHUTE[1][1], 0.0))
+    span(coll, root, "col-floor-e", (CHUTE[0][1], CHUTE[1][0], -0.3), (W, CHUTE[1][1], 0.0))
+    dw, dh = ENTRANCE[0] / 2, ENTRANCE[1]
+    span(coll, root, "col-wall-w-0", (-WALL_T, Y0 - WALL_T, -0.3), (0.0, -dw, top))
+    span(coll, root, "col-wall-w-1", (-WALL_T, dw, -0.3), (0.0, Y1 + WALL_T, top))
+    span(coll, root, "col-wall-w-2", (-WALL_T, -dw, dh), (0.0, dw, top))
+    (by0, by1), (bz0, bz1), depth = BRICKED
+    span(coll, root, "col-wall-e-0", (W, Y0 - WALL_T, -0.3), (W + WALL_T, by0, top))
+    span(coll, root, "col-wall-e-1", (W, by1, -0.3), (W + WALL_T, Y1 + WALL_T, top))
+    span(coll, root, "col-wall-e-2", (W, by0, bz1), (W + WALL_T, by1, top))
+    span(coll, root, "col-wall-e-3", (W, by0, -0.3), (W + WALL_T, by1, bz0))
+    span(coll, root, "col-bricked", (W + depth, by0, bz0), (W + depth + 0.3, by1, bz1))
+    span(coll, root, "col-wall-s", (-WALL_T, Y0 - WALL_T, -0.3), (W + WALL_T, Y0, top))
+    span(coll, root, "col-wall-n", (-WALL_T, Y1, -0.3), (W + WALL_T, Y1 + WALL_T, top))
+    span(coll, root, "col-vault", (-WALL_T, Y0, SPRING + RISE), (W + WALL_T, Y1, top))
+
+
+def lamps(mb, coll, root):
+    """Cage lamps hung over the tables (bake lamps: the game's light is the lightmap)."""
+    import bpy
+
+    for k, (x, y) in enumerate(LAMPS):
+        mb.box((x - 0.2, y - 0.2, LAMP_Z - 0.25), (x + 0.2, y + 0.2, LAMP_Z + 0.25), "mat-charnel-lamp")
+        mb.box((x - 0.02, y - 0.02, LAMP_Z + 0.25), (x + 0.02, y + 0.02, vault_z(x) + 0.1), "mat-charnel-lamp")
+        data = bpy.data.lights.new(f"bake-cage-{k}", "AREA")
+        data.shape = "SQUARE"
+        data.size = 0.4
+        data.size_y = 0.4
+        data.energy = 260.0
+        data.color = (1.0, 0.86, 0.62)
+        data.spread = math.radians(170)
+        obj = bpy.data.objects.new(f"bake-cage-{k}", data)
+        obj.location = (x, y, LAMP_Z - 0.3)
+        coll.objects.link(obj)
+        obj.parent = root
+
+
+def markers(coll, root):
+    def m(name, loc, toward=None, **props):
+        return common.marker(coll, root, name, loc, toward, **props)
+
+    # While the map is being built: somewhere to start (the map's start, under-parish.ts) and a
+    # way out (stand by it and hold interact), so the room is checked without the walk here.
+    for k, y in enumerate((-1.5, 1.5, -3.0, 3.0)):
+        m(f"spawn-{k}", (2.5, y, 0.0), toward=(1, 0))
+    m("extract-0", (1.5, 0.0, 0.0))
+    # Where the hall from the Parish Walk joins: the entrance's far side.
+    m("socket-door-0", (-WALL_T - 0.05, 0.0, 0.0))
+
+
+def build():
+    common.empty_scene()
+    coll, root = common.room_collection(NAME)
+    mb = kit.MeshBuilder(NAME + "-mesh")
+    floor(mb)
+    walls(mb)
+    tables(mb, coll, root)
+    chute(mb, coll, root)
+    church_stair(mb, coll, root)
+    lamps(mb, coll, root)
+    common.lightmap_uv(mb.finish(coll, root))
+    colliders(coll, root)
+    markers(coll, root)
+    return coll
+
+
+def main():
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--export" not in args and "--bake" not in args:
+        blend = os.path.join(common.BLEND_DIR, NAME + ".blend")
+        if os.path.exists(blend) and "--force" not in args:
+            raise SystemExit(f"{os.path.relpath(blend, common.REPO)} exists: export it (-- --export), or rebuild with -- --force")
+        build()
+    if "--bake" in args or "--export" not in args:
+        import time
+
+        import bpy
+        import probes
+
+        mesh = bpy.data.objects[NAME + "-mesh"]
+        path, peak = common.bake_lightmap(mesh, os.path.join(common.EXPORT_DIR, NAME + ".lightmap.png"), samples=256)
+        print(f"  {os.path.relpath(path, common.REPO)} (brightest {peak:.2f})")
+        started = time.time()
+        lamps_ = [o for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith("bake-")]
+        probe_path = os.path.join(common.EXPORT_DIR, NAME + ".probes.bin")
+        inside, total = probes.bake_probes(mesh, bpy.data.images[mesh.name + "-lightmap"], lamps_, probe_path)
+        print(f"  {os.path.relpath(probe_path, common.REPO)}: {inside} of {total} probes in the room, {time.time() - started:.0f} s")
+    if "--export" not in args:
+        print("  " + os.path.relpath(common.save_blend(NAME), common.REPO))
+    print("  " + os.path.relpath(common.export_room(NAME), common.REPO))
+
+
+if __name__ == "__main__":
+    main()

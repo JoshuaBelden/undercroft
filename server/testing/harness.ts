@@ -79,10 +79,12 @@ export function fakeTime(): void {
 /**
  * Where a test's expedition goes: the fixed map (the default), or `generated`, a map from the
  * retired generator, for tests of what the fixed map has no room for yet (creatures, the
- * Affliction, kinds of lootable no room has). See docs/dev/fixed-map.md#tests.
+ * Affliction, kinds of lootable no room has). See docs/dev/fixed-map.md#tests. The fixed map starts
+ * in the Sewer, whichever room it starts in while being built (`MapDef.start`), unless `start` says.
  */
 export interface SessionOptions {
 	generated?: boolean;
+	start?: string;
 }
 
 /** A new expedition on a known map: `Session` picks its seed with Math.random. */
@@ -94,7 +96,7 @@ export function newSession(
 ): Session {
 	const random = vi.spyOn(Math, 'random').mockReturnValue(seed / 4294967296);
 	try {
-		return new Session(affliction, hooks, options);
+		return new Session(affliction, hooks, { start: 'sewer', ...options });
 	} finally {
 		random.mockRestore();
 	}

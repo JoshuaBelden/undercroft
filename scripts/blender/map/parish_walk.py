@@ -69,6 +69,8 @@ SIDE_W = 4.0
 SIDE_H = 5.0
 SIDE_LEN = 8.0
 SIDE_Y = (Y_LANDING + Y_STAIR_2) / 2
+SIDE_DOOR = (2.4, 3.0)  # the doorway at each one's far end
+SIDE_JOINED = {0}  # the halls (0 east, 1 west) a hall in the assembly joins: the Charnel House's
 
 ARC = 16  # points across the vault
 
@@ -143,22 +145,38 @@ def vault(mb):
 
 
 def side_halls(mb, coll, root):
-    """A hall off each side of the landing, its far end dark until a room joins on there."""
-    W, F = "mat-walk-wall", "mat-walk-floor"
+    """A hall off each side of the landing, ending in a wall with a doorway (SIDE_DOOR) through it.
+    A doorway in SIDE_JOINED opens onto the hall joined there (the assembly's); any other is dark
+    at its far side, a wall standing just past it, until one is."""
+    W = "mat-walk-wall"
     z = Z_LANDING
     y0, y1 = SIDE_Y - SIDE_W / 2, SIDE_Y + SIDE_W / 2
+    dw, dh = SIDE_DOOR[0] / 2, SIDE_DOOR[1]
+    top = z + SIDE_H
     for k, s in enumerate((1, -1)):
         x0, x1 = sorted((s * HALF, s * (HALF + SIDE_LEN)))
-        common.inward_box(mb, (x0, y0, z), (x1, y1, z + SIDE_H), W, skip={"-x" if s > 0 else "+x", "+x" if s > 0 else "-x"})
         end = s * (HALF + SIDE_LEN)
-        mb.face([(end, y0, z), (end, y1, z), (end, y1, z + SIDE_H), (end, y0, z + SIDE_H)], "mat-walk-end", facing=(-s, 0, 0))
+        far = end + s * WALL_T
+        common.inward_box(mb, (x0, y0, z), (x1, y1, top), W, skip={"-x", "+x"})
+        # The end wall round its doorway, seen from the hall.
+        inside = (-s, 0, 0)
+        mb.face([(end, y0, z), (end, SIDE_Y - dw, z), (end, SIDE_Y - dw, top), (end, y0, top)], W, facing=inside)
+        mb.face([(end, SIDE_Y + dw, z), (end, y1, z), (end, y1, top), (end, SIDE_Y + dw, top)], W, facing=inside)
+        mb.face([(end, SIDE_Y - dw, z + dh), (end, SIDE_Y + dw, z + dh), (end, SIDE_Y + dw, top), (end, SIDE_Y - dw, top)], W, facing=inside)
+        e0, e1 = sorted((end, far))
+        common.inward_box(mb, (e0, SIDE_Y - dw, z), (e1, SIDE_Y + dw, z + dh), W, skip={"-x", "+x"})
+        if k not in SIDE_JOINED:
+            mb.face([(far, SIDE_Y - dw, z), (far, SIDE_Y + dw, z), (far, SIDE_Y + dw, z + dh), (far, SIDE_Y - dw, z + dh)], "mat-walk-end", facing=inside)
+            f0, f1 = sorted((far, far + s * 0.3))
+            common.col_span(coll, root, f"col-side-shut-{k}", (f0, SIDE_Y - dw, z - 0.3), (f1, SIDE_Y + dw, z + dh))
         common.col_span(coll, root, f"col-side-floor-{k}", (x0, y0, z - 0.3), (x1, y1, z))
-        common.col_span(coll, root, f"col-side-roof-{k}", (x0, y0, z + SIDE_H), (x1, y1, z + SIDE_H + 0.4))
-        common.col_span(coll, root, f"col-side-n-{k}", (x0, y1, z), (x1, y1 + WALL_T, z + SIDE_H))
-        common.col_span(coll, root, f"col-side-s-{k}", (x0, y0 - WALL_T, z), (x1, y0, z + SIDE_H))
-        e0, e1 = sorted((end, end + s * WALL_T))
-        common.col_span(coll, root, f"col-side-end-{k}", (e0, y0, z), (e1, y1, z + SIDE_H))
-        common.marker(coll, root, f"socket-side-{k}", (end + s * 0.05, SIDE_Y, z))
+        common.col_span(coll, root, f"col-side-roof-{k}", (x0, y0, top), (x1, y1, top + 0.4))
+        common.col_span(coll, root, f"col-side-n-{k}", (x0, y1, z), (x1, y1 + WALL_T, top))
+        common.col_span(coll, root, f"col-side-s-{k}", (x0, y0 - WALL_T, z), (x1, y0, top))
+        common.col_span(coll, root, f"col-side-end-{k}-0", (e0, y0, z), (e1, SIDE_Y - dw, top))
+        common.col_span(coll, root, f"col-side-end-{k}-1", (e0, SIDE_Y + dw, z), (e1, y1, top))
+        common.col_span(coll, root, f"col-side-end-{k}-2", (e0, SIDE_Y - dw, z + dh), (e1, SIDE_Y + dw, top))
+        common.marker(coll, root, f"socket-side-{k}", (far + s * 0.05, SIDE_Y, z))
 
 
 def colliders(coll, root):
@@ -245,6 +263,11 @@ def build():
     mb.face([(-dw, far, Z_LOWER), (dw, far, Z_LOWER), (dw, far, Z_LOWER + dh), (-dw, far, Z_LOWER + dh)], "mat-walk-end", facing=(0, 1, 0))
     side_halls(mb, coll, root)
     lamps(mb, coll, root)
+    # While the map is being built: somewhere to start (the map's start, under-parish.ts) and a
+    # way out (stand by it and hold interact), so the room is checked without the walk here.
+    for k, x in enumerate((-1.5, 1.5, -3.0, 3.0)):
+        common.marker(coll, root, f"spawn-{k}", (x, -3.0, 0.0), toward=(0, -1))
+    common.marker(coll, root, "extract-0", (0.0, -1.5, 0.0))
     common.lightmap_uv(mb.finish(coll, root))
     colliders(coll, root)
     return coll

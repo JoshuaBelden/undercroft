@@ -2,21 +2,99 @@
 import type { RoomDef } from './types.ts';
 
 export const ROOMS: Record<string, RoomDef> = {
-	'parish-walk': {
-		name: 'parish-walk',
-		url: '/assets/shared/rooms/parish-walk.38cb68b4.gltf',
-		bytes: 1433801,
+	'charnel-house': {
+		name: 'charnel-house',
+		url: '/assets/shared/rooms/charnel-house.819ea158.gltf',
+		bytes: 1037648,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
-		spawns: [],
-		spawnYaws: [],
+		spawns: [
+			[2.5, 0, 1.5],
+			[2.5, 0, -1.5],
+			[2.5, 0, 3],
+			[2.5, 0, -3]
+		],
+		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
 		bounds: [
-			[-13.6, -3.9779, -0.6],
+			[-0.6, -2.6383, -16.6],
+			[22.9, 11.9, 16.6]
+		],
+		creatures: [],
+		extracts: [[1.5, 0, 0]],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [22.75, 6.64, 12], halfExtents: [0.15, 1.6, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [6, -0.15, 10], halfExtents: [2, 0.15, 2], rotation: [0, 0, 0, 1] },
+			{ center: [15, -0.15, 10], halfExtents: [7, 0.15, 2], rotation: [0, 0, 0, 1] },
+			{ center: [11, -0.15, -4], halfExtents: [11, 0.15, 12], rotation: [0, 0, 0, 1] },
+			{ center: [11, -0.15, 14], halfExtents: [11, 0.15, 2], rotation: [0, 0, 0, 1] },
+			{ center: [2, -0.15, 10], halfExtents: [2, 0.15, 2], rotation: [0, 0, 0, 1] },
+			{ center: [19, 2.52, 12.04], halfExtents: [3, 2.52, 3.96], rotation: [0, 0, 0, 1] },
+			{
+				center: [20.25, 1.2234, 3.7108],
+				halfExtents: [1.75, 1.5, 5.6349],
+				rotation: [-0.2298, 0, 0, 0.9732]
+			},
+			{ center: [6, 0.45, -11], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [6, 0.45, -6.5], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [6, 0.45, -2], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [6, 0.45, 2.5], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10, 0.45, -11], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10, 0.45, -6.5], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10, 0.45, -2], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [10, 0.45, 2.5], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [14, 0.45, -11], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [14, 0.45, -6.5], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [14, 0.45, -2], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [14, 0.45, 2.5], halfExtents: [0.55, 0.45, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [11, 11.7, 0], halfExtents: [11.6, 0.2, 16], rotation: [0, 0, 0, 1] },
+			{ center: [22.3, 5.8, 15.1], halfExtents: [0.3, 6.1, 1.5], rotation: [0, 0, 0, 1] },
+			{ center: [22.3, 5.8, -3.1], halfExtents: [0.3, 6.1, 13.5], rotation: [0, 0, 0, 1] },
+			{ center: [22.3, 10.07, 12], halfExtents: [0.3, 1.83, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [22.3, 2.37, 12], halfExtents: [0.3, 2.67, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [11, 5.8, -16.3], halfExtents: [11.6, 6.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [11, 5.8, 16.3], halfExtents: [11.6, 6.1, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-0.3, 5.8, 8.9], halfExtents: [0.3, 6.1, 7.7], rotation: [0, 0, 0, 1] },
+			{ center: [-0.3, 5.8, -8.9], halfExtents: [0.3, 6.1, 7.7], rotation: [0, 0, 0, 1] },
+			{ center: [-0.3, 7.45, 0], halfExtents: [0.3, 4.45, 1.2], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 912,
+		lightmap: { url: '/assets/shared/rooms/charnel-house.lightmap.f3fdd3a8.webp', bytes: 636292 },
+		probes: { url: '/assets/shared/rooms/charnel-house.probes.a81f4dfb.bin', bytes: 356628 },
+		sounds: []
+	},
+	'parish-walk': {
+		name: 'parish-walk',
+		url: '/assets/shared/rooms/parish-walk.fbe02fda.gltf',
+		bytes: 1472151,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [
+			[-1.5, 0, 3],
+			[1.5, 0, 3],
+			[-3, 0, 3],
+			[3, 0, 3]
+		],
+		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		bounds: [
+			[-13.9, -3.9779, -0.6],
 			[13.6, 10.4, 67.3]
 		],
 		creatures: [],
-		extracts: [],
+		extracts: [[0, 0, 1.5]],
 		rites: [],
 		altars: [],
 		crates: [],
@@ -38,8 +116,12 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [0, 3.25, 67.15], halfExtents: [5, 7.15, 0.15], rotation: [0, 0, 0, 1] },
 			{ center: [0, -1.59, 32.535], halfExtents: [5, 0.15, 7.175], rotation: [0, 0, 0, 1] },
 			{ center: [0, -3.75, 55.4], halfExtents: [5, 0.15, 11], rotation: [0, 0, 0, 1] },
-			{ center: [13.3, 1.06, 32.36], halfExtents: [0.3, 2.5, 2], rotation: [0, 0, 0, 1] },
-			{ center: [-13.3, 1.06, 32.36], halfExtents: [0.3, 2.5, 2], rotation: [0, 0, 0, 1] },
+			{ center: [13.3, 1.06, 33.96], halfExtents: [0.3, 2.5, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [13.3, 1.06, 30.76], halfExtents: [0.3, 2.5, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [13.3, 2.56, 32.36], halfExtents: [0.3, 1, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-13.3, 1.06, 33.96], halfExtents: [0.3, 2.5, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-13.3, 1.06, 30.76], halfExtents: [0.3, 2.5, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-13.3, 2.56, 32.36], halfExtents: [0.3, 1, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [9, -1.59, 32.36], halfExtents: [4, 0.15, 2], rotation: [0, 0, 0, 1] },
 			{ center: [-9, -1.59, 32.36], halfExtents: [4, 0.15, 2], rotation: [0, 0, 0, 1] },
 			{ center: [9, 1.06, 30.06], halfExtents: [4, 2.5, 0.3], rotation: [0, 0, 0, 1] },
@@ -48,6 +130,7 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-9, 3.76, 32.36], halfExtents: [4, 0.2, 2], rotation: [0, 0, 0, 1] },
 			{ center: [9, 1.06, 34.66], halfExtents: [4, 2.5, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-9, 1.06, 34.66], halfExtents: [4, 2.5, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-13.75, -0.09, 32.36], halfExtents: [0.15, 1.65, 1.2], rotation: [0, 0, 0, 1] },
 			{
 				center: [0, -0.96, 23.68],
 				halfExtents: [5, 0.15, 1.8278],
@@ -68,9 +151,9 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-5.3, 6.98, 32.36], halfExtents: [0.3, 3.42, 2], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 466,
-		lightmap: { url: '/assets/shared/rooms/parish-walk.lightmap.f12be35f.webp', bytes: 767282 },
-		probes: { url: '/assets/shared/rooms/parish-walk.probes.4e744098.bin', bytes: 642996 },
+		triangles: 492,
+		lightmap: { url: '/assets/shared/rooms/parish-walk.lightmap.2e4fc045.webp', bytes: 770940 },
+		probes: { url: '/assets/shared/rooms/parish-walk.probes.a92cf414.bin', bytes: 676836 },
 		sounds: []
 	},
 	sewer: {
@@ -615,6 +698,80 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 1140,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-1': {
+		name: 'tunnel-1',
+		url: '/assets/shared/rooms/tunnel-1.a60301ff.gltf',
+		bytes: 1548009,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[31.3, -6.94, 108.86],
+			[42.9, -2.24, 113.06]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{
+				center: [42.25, -4.59, 109.31],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [42.25, -4.59, 112.61],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [42.25, -2.94, 110.96],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [37.1, -6.79, 110.96],
+				halfExtents: [2.1, 0.15, 5.8],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [31.95, -4.59, 112.61],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [31.95, -4.59, 109.31],
+				halfExtents: [0.45, 2.35, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [31.95, -2.94, 110.96],
+				halfExtents: [1.2, 0.7, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{ center: [37.1, -2.44, 110.96], halfExtents: [5.1, 0.2, 1.6], rotation: [0, 0, 0, 1] },
+			{ center: [37.1, -2.54, 112.24], halfExtents: [5.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [37.1, -2.54, 109.68], halfExtents: [5.1, 0.3, 0.32], rotation: [0, 0, 0, 1] },
+			{ center: [37.1, -4.59, 109.11], halfExtents: [5, 2.35, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [37.1, -4.59, 112.81], halfExtents: [5, 2.35, 0.25], rotation: [0, 0, 0, 1] }
+		],
+		volumes: [],
+		triangles: 240,
 		lightmap: null,
 		probes: null,
 		sounds: []

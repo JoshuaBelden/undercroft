@@ -33,6 +33,7 @@ import {
 } from '../src/lib/shared/map/points.ts';
 import type { MapLayout, PieceDef, Vec3 } from '../src/lib/shared/map/types.ts';
 import { fixedLayout, MAP_PIECES, sealedDoors } from '../src/lib/shared/map/fixed.ts';
+import { UNDER_PARISH } from '../src/lib/content/map/under-parish.ts';
 import { headlampOutput } from '../src/lib/shared/player/headlamp.ts';
 import { createPlayerState, sanitizeFrame, stepPlayer } from '../src/lib/shared/player/simulate.ts';
 import type {
@@ -133,6 +134,8 @@ export class Session implements SessionContext {
 	 * Affliction, which have no rooms of their own yet (docs/dev/fixed-map.md).
 	 */
 	private readonly generated: boolean;
+	/** The room the fixed map starts in, in place of its own (`MapDef.start`): tests start in the Sewer. */
+	private readonly startRoom: string | undefined;
 	// Everything built from the map: set by `build`, from the constructor and `regenerate`.
 	world!: CollisionWorld;
 	nav!: NavGrid;
@@ -180,10 +183,11 @@ export class Session implements SessionContext {
 	constructor(
 		private chosen: string,
 		readonly hooks: SessionHooks = {},
-		options: { generated?: boolean } = {}
+		options: { generated?: boolean; start?: string } = {}
 	) {
 		if (!AFFLICTIONS[chosen]) this.chosen = DEFAULT_AFFLICTION.id;
 		this.generated = options.generated ?? false;
+		this.startRoom = options.start;
 		this.pieces = this.generated ? PIECES : MAP_PIECES;
 		this.build(this.seed);
 	}
@@ -192,7 +196,10 @@ export class Session implements SessionContext {
 	private build(seed: number): void {
 		this.layout = this.generated
 			? generate(seed, this.chosen, this.systems.tasks.wantedRooms)
-			: fixedLayout(seed);
+			: fixedLayout(
+					seed,
+					this.startRoom ? { ...UNDER_PARISH, start: this.startRoom } : UNDER_PARISH
+				);
 		this.world = buildCollisionWorld(this.layout, this.pieces);
 		this.nav = this.buildNav();
 		this.doors = new Doors(this.world, this.nav, this.layout.doors);

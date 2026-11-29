@@ -12,14 +12,23 @@ import { spawnPoint } from './points.ts';
 
 /** The way in (#150), as built from art/export/rooms into rooms.generated.ts. */
 describe('the fixed map', () => {
-	const layout = fixedLayout(1);
+	// From the way in, the Sewer (the map starts in the room being built while it is built).
+	const layout = fixedLayout(1, { ...UNDER_PARISH, start: 'sewer' });
 
-	it('lays out every room the map names, one placement each', () => {
+	it('lays out every room the map names, one placement each, its start first', () => {
 		expect(layout.placements.map((p) => p.piece).sort()).toEqual(
 			UNDER_PARISH.rooms.map((r) => r.room).sort()
 		);
-		// The start first: the room with the spawns.
 		expect(layout.placements[0].piece).toBe('sewer');
+		expect(fixedLayout(1).placements[0].piece).toBe(UNDER_PARISH.start);
+	});
+
+	it('gives every room built since the way in somewhere to start and a way out (for building)', () => {
+		for (const { room } of UNDER_PARISH.rooms) {
+			if (room === 'sewer' || room.startsWith('tunnel-')) continue;
+			expect(MAP_PIECES[room].spawns.length, room).toBeGreaterThan(0);
+			expect(MAP_PIECES[room].extracts.length, room).toBeGreaterThan(0);
+		}
 	});
 
 	it('puts a lootable at every marker, and the key in the crate that holds it', () => {
@@ -92,6 +101,16 @@ describe('the fixed map', () => {
 		expect(lowest).toBeLessThan(walk[1] - 3.5);
 		const landing = nav.points.filter((p) => Math.abs(p.position[1] - (walk[1] - 1.44)) < 0.1);
 		expect(Math.max(...landing.map((p) => Math.abs(p.position[0] - walk[0])))).toBeGreaterThan(10);
+		// Along the hall off its east side into the Charnel House, and up the church stair to the
+		// landing 5 m over its floor (in its south-east corner: east, and Blender's south is +z).
+		const charnel = UNDER_PARISH.rooms.find((r) => r.room === 'charnel-house')!.position;
+		const up = nav.points.filter(
+			(p) =>
+				Math.abs(p.position[1] - (charnel[1] + 5.04)) < 0.1 &&
+				p.position[0] > charnel[0] + 16 &&
+				p.position[2] > charnel[2] + 8
+		);
+		expect(up.length).toBeGreaterThan(0);
 		// Not out on top of anything: no point higher than the walkway's lip.
 		expect(Math.max(...nav.points.map((p) => p.position[1]))).toBeLessThan(0.5);
 	});
