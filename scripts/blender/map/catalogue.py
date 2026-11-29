@@ -264,7 +264,6 @@ SORTING_VAULT = Room(
 
 def plague_pit(b):
     b.basin("pit", -5.0, -5.0, 5.0, 5.0, 2.5)
-    b.block("mass", (-3.5, -3.5, -2.5), (3.5, 2.0, -1.2), "bone")
     # Steps down into it, along its west side.
     b.stair("steps", -3.5, 5.0 - 14 * 0.32, "n", 2.0, 14, rise=2.5 / 14, z0=-2.5)
     b.lamp(0.0, 8.0, 6.5, 35.0)
@@ -328,6 +327,15 @@ def broken_stair(b):
     b.stair("flight", foot, 0.0, "w", 4.0, risers, z0=DEPTH - risers * 0.18, solid=False)
     end_z = DEPTH - risers * 0.18
     b.rope(foot + 0.3, 0.0, end_z, end_z)
+    # Stone piers under it in pairs, every 3.2 m, from the floor to its underside; none at the
+    # broken end, which hangs out over the drop.
+    s = 2.4
+    while s < run - 1.0:
+        top = end_z + (math.floor(s / 0.32) + 1) * 0.18 - 0.45
+        x = foot - s
+        for k, y in enumerate((-1.4, 1.4)):
+            b.block(f"pier-{s:.1f}-{k}", (x - 0.4, y - 0.4, 0.0), (x + 0.4, y + 0.4, top), "wall")
+        s += 3.2
 
 
 BROKEN_STAIR = Room(

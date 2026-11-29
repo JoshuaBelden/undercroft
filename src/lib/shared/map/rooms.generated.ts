@@ -70,8 +70,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'broken-stair': {
 		name: 'broken-stair',
-		url: '/assets/shared/rooms/broken-stair.7ddc3eff.gltf',
-		bytes: 25344,
+		url: '/assets/shared/rooms/broken-stair.5eb86194.gltf',
+		bytes: 28210,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -102,6 +102,16 @@ export const ROOMS: Record<string, RoomDef> = {
 		colliders: [
 			{ center: [0, 22.2, 0], halfExtents: [15, 0.2, 4], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 0], halfExtents: [15, 0.15, 4], rotation: [0, 0, 0, 1] },
+			{ center: [4.52, 3.455, 1.4], halfExtents: [0.4, 3.455, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [4.52, 3.455, -1.4], halfExtents: [0.4, 3.455, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [1.32, 4.355, 1.4], halfExtents: [0.4, 4.355, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [1.32, 4.355, -1.4], halfExtents: [0.4, 4.355, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-1.88, 5.255, 1.4], halfExtents: [0.4, 5.255, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-1.88, 5.255, -1.4], halfExtents: [0.4, 5.255, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-5.08, 6.155, 1.4], halfExtents: [0.4, 6.155, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-5.08, 6.155, -1.4], halfExtents: [0.4, 6.155, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-8.28, 7.055, 1.4], halfExtents: [0.4, 7.055, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-8.28, 7.055, -1.4], halfExtents: [0.4, 7.055, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-15.3, 15.85, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
 			{
 				center: [-2.1381, 10.8307, 0],
@@ -121,7 +131,7 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-15.3, 11.05, -2.6], halfExtents: [0.3, 11.35, 1.4], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 608,
+		triangles: 708,
 		lightmap: null,
 		probes: null,
 		sounds: []
@@ -763,8 +773,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'plague-pit': {
 		name: 'plague-pit',
-		url: '/assets/shared/rooms/plague-pit.6804cb9c.gltf',
-		bytes: 695971,
+		url: '/assets/shared/rooms/plague-pit.398bc8c5.gltf',
+		bytes: 683309,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -802,7 +812,6 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [8, -0.15, 8], halfExtents: [3, 0.15, 3], rotation: [0, 0, 0, 1] },
 			{ center: [8, -0.15, 0], halfExtents: [3, 0.15, 5], rotation: [0, 0, 0, 1] },
 			{ center: [8, -0.15, -8], halfExtents: [3, 0.15, 3], rotation: [0, 0, 0, 1] },
-			{ center: [0, -1.85, 0.75], halfExtents: [3.5, 0.65, 2.75], rotation: [0, 0, 0, 1] },
 			{ center: [0, -2.65, 0], halfExtents: [5, 0.15, 5], rotation: [0, 0, 0, 1] },
 			{
 				center: [-3.5, -2.2969, -3.3691],
@@ -821,9 +830,9 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-11.3, 4.55, 0], halfExtents: [0.3, 4.85, 11], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 262,
-		lightmap: { url: '/assets/shared/rooms/plague-pit.lightmap.caaddb1f.webp', bytes: 507276 },
-		probes: { url: '/assets/shared/rooms/plague-pit.probes.8c67a4e5.bin', bytes: 169764 },
+		triangles: 252,
+		lightmap: { url: '/assets/shared/rooms/plague-pit.lightmap.bfd91575.webp', bytes: 496774 },
+		probes: { url: '/assets/shared/rooms/plague-pit.probes.c927472a.bin', bytes: 169764 },
 		sounds: []
 	},
 	'priests-crypt': {
