@@ -179,7 +179,10 @@ export function buildCollisionWorld(
 		for (const box of piece.colliders) {
 			world.boxes.push(toWorldBox(box, placement.rotation, toWorld(placement, box.center)));
 		}
-		const ways = MAP_KIT[placement.piece]?.final ? world.sealedExtracts : world.extracts;
+		// The generator's final room keeps its way out sealed till the end; a fixed room (bounds:
+		// some share a retired piece's name) is never that.
+		const final = !piece.bounds && MAP_KIT[placement.piece]?.final;
+		const ways = final ? world.sealedExtracts : world.extracts;
 		for (const point of piece.extracts) ways.push(toWorld(placement, point));
 		for (const rope of piece.ropes) {
 			const top = toWorld(placement, rope.top);

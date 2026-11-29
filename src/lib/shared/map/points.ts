@@ -70,7 +70,9 @@ const ENTRY_REACH = 8;
  * Floor-level centre of each major and extraction room, for admin teleports. A piece used more
  * than once (extraction rooms) is numbered from the second on: `extraction-gate-2`. The start
  * room is its first spawn, and a start room over a pit also has `<name>-foot`, the floor under
- * the pit (its origin), to skip the climb down. Then the room side of each door.
+ * the pit (its origin), to skip the climb down. A fixed map's rooms (they have bounds): each one's
+ * first spawn. Then the room side of each door (a fixed room's by its marker: `sewer-door-1`).
+ * Every name is used once (the admin screen lists them by name): a repeat gets a number.
  */
 export function roomPoints(
 	layout: MapLayout,
@@ -79,15 +81,16 @@ export function roomPoints(
 ): { name: string; position: Vec3 }[] {
 	const rooms = new Set(['start', 'major', 'extraction']);
 	const seen = new Map<string, number>();
-	// A fixed map's rooms (no kit entry): where players start in each, its first spawn.
+	// A fixed map's rooms (they have bounds, a generated piece cells): each one's first spawn.
 	const fixed = layout.placements
-		.filter((p) => !kit[p.piece] && (pieces[p.piece]?.spawns.length ?? 0) > 0)
+		.filter((p) => pieces[p.piece]?.bounds && pieces[p.piece].spawns.length > 0)
 		.map((p) => {
 			const at = toWorld(p, pieces[p.piece].spawns[0]);
 			return { name: p.piece, position: [at[0], at[1] + 0.05, at[2]] as Vec3 };
 		});
 	const points: { name: string; position: Vec3 }[] = layout.placements
-		.filter((p) => rooms.has(kit[p.piece]?.role ?? ''))
+		// The generator's pieces (a fixed room may share a retired piece's name: not this way).
+		.filter((p) => !pieces[p.piece]?.bounds && rooms.has(kit[p.piece]?.role ?? ''))
 		.flatMap((p) => {
 			const floor = pieces[p.piece]?.sockets[0]?.level ?? 0;
 			const n = (seen.get(p.piece) ?? 0) + 1;
@@ -112,12 +115,25 @@ export function roomPoints(
 	// to (`level-2-door`), any other for its piece (`gloaming-chapel-door`).
 	for (const door of layout.doors) {
 		const [x, y, z] = door.position;
+		// A fixed room's door by its marker (`sewer-door-1`): a room can have several.
+		const base =
+			door.piece === 'stairs-deep'
+				? `level-${door.tier + 1}-door`
+				: door.marker
+					? `${door.piece}-${door.marker}`
+					: `${door.piece}-door`;
 		points.push({
-			name: door.piece === 'stairs-deep' ? `level-${door.tier + 1}-door` : `${door.piece}-door`,
+			name: base,
 			position: [x - Math.sin(door.yaw) * 1.5, y + 0.05, z - Math.cos(door.yaw) * 1.5]
 		});
 	}
-	return points;
+	// Every name once (the admin screen lists them by name): a repeat gets a number.
+	const named = new Map<string, number>();
+	return points.map((point) => {
+		const n = (named.get(point.name) ?? 0) + 1;
+		named.set(point.name, n);
+		return n > 1 ? { ...point, name: `${point.name}-${n}` } : point;
+	});
 }
 
 /**

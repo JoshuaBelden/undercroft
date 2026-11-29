@@ -8,7 +8,8 @@ import { buildCollisionWorld } from './collision.ts';
 import { doorSize } from './doors.ts';
 import { fixedLayout, MAP_PIECES, sealedDoors } from './fixed.ts';
 import { buildNav } from './nav.ts';
-import { spawnPoint } from './points.ts';
+import { roomPoints, spawnPoint } from './points.ts';
+import { MAP_KIT } from '../../content/map/kit.ts';
 
 /** The way in (#150), as built from art/export/rooms into rooms.generated.ts. */
 describe('the fixed map', () => {
@@ -179,5 +180,17 @@ describe('the catalogue of rooms, walked', () => {
 		}
 		// And the Sinkhole's floor, under its rope.
 		expect(pointsIn(nav, 'sinkhole')).toBeGreaterThan(0);
+	});
+});
+
+describe('admin teleports on the fixed map', () => {
+	it('go to every room, each name once (the admin screen lists them by name: #152)', () => {
+		const names = roomPoints(fixedLayout(1), MAP_PIECES, MAP_KIT).map((p) => p.name);
+		expect(new Set(names).size).toBe(names.length);
+		for (const { room } of UNDER_PARISH.rooms) {
+			if (MAP_PIECES[room].spawns.length) expect(names, room).toContain(room);
+		}
+		// The Sewer's two doors, each by its marker.
+		expect(names).toEqual(expect.arrayContaining(['sewer-door-0', 'sewer-door-1']));
 	});
 });
