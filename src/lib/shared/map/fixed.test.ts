@@ -25,15 +25,14 @@ describe('the fixed map', () => {
 		expect(layout.crates.filter((c) => c.holds === 'key')).toHaveLength(1);
 	});
 
-	it('locks the Storeroom door with the key, a plank door fitted to its doorway, and seals the seam', () => {
+	it('locks the Storeroom door with the key, a plank door fitted to its doorway; nothing sealed', () => {
 		const keyed = layout.doors.filter((d) => d.key === 'key');
 		expect(keyed).toHaveLength(1);
 		// A plank door of its own, fitted to its doorway.
 		expect(keyed[0].type).toBe('simple-wood-door');
 		expect(doorSize(keyed[0])[0]).toBeCloseTo(1.2);
-		const sealed = sealedDoors(layout);
-		expect(sealed).toHaveLength(1);
-		expect(layout.doors.find((d) => d.id === sealed[0])?.marker).toBe('door-1');
+		// The stair's door opens onto the first tunnel: no seam is left shut.
+		expect(sealedDoors(layout)).toEqual([]);
 	});
 
 	it('opens the locked door only for someone carrying its key', () => {
@@ -71,13 +70,18 @@ describe('the fixed map', () => {
 		expect(spawn.yaw).toBeCloseTo(MAP_PIECES.sewer.spawnYaws![0]);
 	});
 
-	it('has a nav grid from the spawn to the Storeroom and down the stair to its last door', () => {
+	it('has a nav grid from the spawn to the Storeroom, down the stair and along the tunnel', () => {
 		const world = buildCollisionWorld(layout, MAP_PIECES);
 		const nav = buildNav(world, layout, MAP_PIECES, spawnPoint(layout, MAP_PIECES).position);
 		const lowest = Math.min(...nav.points.map((p) => p.position[1]));
 		// The walkway is at 0, the channel 0.35 below it, the stair's foot 4 m down.
 		expect(nav.points.length).toBeGreaterThan(500);
 		expect(lowest).toBeLessThan(-3.9);
+		// On through the stair's door and down the first tunnel to its far end (5.2 m down, at
+		// z 78: Blender's -y).
+		const far = nav.points.filter((p) => p.position[2] > 75);
+		expect(far.length).toBeGreaterThan(0);
+		expect(Math.min(...far.map((p) => p.position[1]))).toBeLessThan(-5);
 		// Not out on top of anything: no point higher than the walkway's lip.
 		expect(Math.max(...nav.points.map((p) => p.position[1]))).toBeLessThan(0.5);
 	});

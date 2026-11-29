@@ -1,9 +1,13 @@
-import type { Vec3 } from '../../shared/map/types.ts';
+import { ASSEMBLIES } from '../../shared/map/maps.generated.ts';
+import type { MapRoom } from '../../shared/map/types.ts';
+
+export type { MapRoom };
 
 /**
  * A fixed map: its rooms (built from art/export/rooms, ROOMS in rooms.generated.ts) and where each
- * stands, by hand until the assembly file places them (docs/handoff-pivot.md#blender). The server
- * lays every expedition out from this; nothing is generated. See docs/dev/fixed-map.md.
+ * stands, as its assembly file places them (art/blender/maps/<assembly>.blend, written out by
+ * scripts/blender/map/first_step.py; ASSEMBLIES in maps.generated.ts). The server lays every
+ * expedition out from this; nothing is generated. See docs/dev/fixed-map.md.
  */
 export interface MapDef {
 	id: string;
@@ -14,21 +18,10 @@ export interface MapDef {
 	sealed: string[];
 }
 
-export interface MapRoom {
-	/** A room in ROOMS. */
-	room: string;
-	/** Where its origin stands in the map (m). */
-	position: Vec3;
-	/** Quarter turns about +Y (counter-clockwise seen from above), 0-3. */
-	rotation: number;
-	/** Its depth: 0 above (the Sewer), then the Parish (1), the Ossuary (2), the Quarries (3). */
-	depth: number;
-}
-
-/** The Under-Parish: for now the way in alone (#150), the Parish Walk to come past its last door. */
+/** The Under-Parish: for now the way in (#150) and the first tunnel on from its last door. */
 export const UNDER_PARISH: MapDef = {
 	id: 'under-parish',
 	name: 'Under-Parish',
-	rooms: [{ room: 'sewer', position: [0, 0, 0], rotation: 0, depth: 0 }],
-	sealed: ['sewer/door-1']
+	rooms: ASSEMBLIES.first_step,
+	sealed: []
 };

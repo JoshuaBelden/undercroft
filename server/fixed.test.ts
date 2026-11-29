@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GATES } from '../src/lib/content/doors.ts';
+import { DOORS, GATES } from '../src/lib/content/doors.ts';
 import { CRATES } from '../src/lib/content/loot.ts';
 import { carriedCount } from '../src/lib/shared/items/inventory.ts';
 import { lootableOf } from '../src/lib/shared/items/lootables.ts';
@@ -12,8 +12,8 @@ import { Diver, useSessions } from './testing/harness.ts';
 
 /**
  * The fixed map, played on the server end to end (#142): the way in (#150). Down the ladder onto
- * the walkway, the key from the crate that holds it, the Storeroom's door opened with it, the seam
- * at the foot of the stair shut, and back up the ladder. See docs/dev/fixed-map.md.
+ * the walkway, the key from the crate that holds it, the Storeroom's door opened with it, the door
+ * at the foot of the stair opened onto the tunnel beyond, and back up the ladder. See docs/dev/fixed-map.md.
  */
 
 const SEED = 1;
@@ -80,7 +80,7 @@ describe('the way in, played', () => {
 		expect(session['doors'].isOpen(door.id)).toBe(false);
 	});
 
-	it('the key from the body by the door opens it, and is used up; the seam stays shut; the ladder gets you out', () => {
+	it("the key from the body by the door opens it, and is used up; the stair's door opens on the tunnel; the ladder gets you out", () => {
 		const session = open(SEED);
 		const diver = new Diver(session);
 
@@ -96,10 +96,11 @@ describe('the way in, played', () => {
 		expect(session['doors'].isOpen(door.id)).toBe(true);
 		expect(carriedCount(diver.state.inventory, 'key')).toBe(0);
 
-		const seam = session.layout.doors.find((d) => d.marker === 'door-1')!;
-		expect(session['doors'].isBarred(seam.id)).toBe(true);
-		tryDoor(session, diver, seam, 3);
-		expect(session['doors'].isOpen(seam.id)).toBe(false);
+		// The double door at the foot of the stair: no key, nothing sealing it now the tunnel is there.
+		const stair = session.layout.doors.find((d) => d.marker === 'door-1')!;
+		expect(session['doors'].isBarred(stair.id)).toBe(false);
+		tryDoor(session, diver, stair, DOORS.openSeconds + 0.5);
+		expect(session['doors'].isOpen(stair.id)).toBe(true);
 
 		diver.climbOut();
 		expect(diver.socket.last('extracted')).toBeDefined();

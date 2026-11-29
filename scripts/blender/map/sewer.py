@@ -19,7 +19,7 @@ cement up into the vault. The walkway is on the north side, the ladder's; the ch
 fills the rest. The manhole and two light tubes rise through the vault to the street, letting the
 daylight in. The crack is a squeeze south from the channel to the Storeroom (two rows of tall
 metal shelves); its locked door, in a thick stone wall, opens onto the First Stair down to the
-next door (the seam to the Parish Walk).
+next door, where the assembly's first tunnel (first_step.py) goes on.
 """
 
 import math
@@ -677,17 +677,12 @@ def stair(mb, coll, root):
     ]
     mb.face([(x0, y, z) for y, z in outline], W, facing=(1, 0, 0))
     mb.face([(x1, y, z) for y, z in outline], W, facing=(-1, 0, 0))
-    # The far end, round the next door: where the Parish Walk joins. Until it does, dark stone
-    # just behind the doorway stands in for it.
+    # The far end, round the next door: its doorway goes through the wall, open at its far side,
+    # where the assembly's tunnel joins on (first_step.py: tunnel-0 starts there).
     common.wall_with_hole(
         mb, (x0, STAIR_END), (x1, STAIR_END), -DROP, top, W, (0, 1, 0), [(DOOR[0] - x0, DOOR[1] - x0, 0, DOOR_H)]
     )
     behind = STAIR_END - DOOR_DEPTH
-    mb.face(
-        [(DOOR[0], behind, -DROP), (DOOR[1], behind, -DROP), (DOOR[1], behind, -DROP + DOOR_H), (DOOR[0], behind, -DROP + DOOR_H)],
-        "mat-sewer-end",
-        facing=(0, 1, 0),
-    )
     common.inward_box(mb, (DOOR[0], behind, -DROP), (DOOR[1], STAIR_END, -DROP + DOOR_H), W, skip={"+y", "-y"})
 
     common.col_span(coll, root, "col-stair-top", (x0, STAIR_TOP, -0.3), (x1, yd, 0.0))
@@ -699,8 +694,10 @@ def stair(mb, coll, root):
     common.col_span(coll, root, "col-stair-w", (x0 - WALL_T, STAIR_END, -DROP), (x0, yd, HEADROOM))
     common.col_span(coll, root, "col-stair-e", (x1, STAIR_END, -DROP), (x1 + WALL_T, yd, HEADROOM))
     common.col_span(coll, root, "col-stair-ceiling", (x0, STAIR_END, top), (x1, yd, top + 0.4))
-    # Until the Parish Walk is joined on, nothing is past the next door: a wall stands in for it.
-    common.col_span(coll, root, "col-seam-0", (x0, STAIR_END - WALL_T, -DROP), (x1, STAIR_END, top))
+    # The wall round the next door, as deep as its doorway (the tunnel's own wall is past it).
+    common.col_span(coll, root, "col-seam-0", (x0, behind, -DROP), (DOOR[0], STAIR_END, top))
+    common.col_span(coll, root, "col-seam-1", (DOOR[1], behind, -DROP), (x1, STAIR_END, top))
+    common.col_span(coll, root, "col-seam-2", (DOOR[0], behind, -DROP + DOOR_H), (DOOR[1], STAIR_END, top))
 
 
 def markers(coll, root, frames):

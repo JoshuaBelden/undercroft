@@ -339,3 +339,15 @@ export interface RoomDef extends PieceDef {
 	/** Where its sound-<id>-<n> markers place each sound, in room space. */
 	sounds: { id: string; position: Vec3 }[];
 }
+
+/** A room of a fixed map, where it stands: from the map's assembly (maps.generated.ts). */
+export interface MapRoom {
+	/** A room in ROOMS. */
+	room: string;
+	/** Where its origin stands in the map (m). */
+	position: Vec3;
+	/** Quarter turns about +Y (counter-clockwise seen from above), 0-3. */
+	rotation: number;
+	/** Its depth: 0 above (the Sewer), then the Parish (1), the Ossuary (2), the Quarries (3). */
+	depth: number;
+}

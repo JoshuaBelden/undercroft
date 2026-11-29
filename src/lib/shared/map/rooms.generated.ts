@@ -4,8 +4,8 @@ import type { RoomDef } from './types.ts';
 export const ROOMS: Record<string, RoomDef> = {
 	sewer: {
 		name: 'sewer',
-		url: '/assets/shared/rooms/sewer.2536f96d.gltf',
-		bytes: 6499128,
+		url: '/assets/shared/rooms/sewer.9d1e7d2d.gltf',
+		bytes: 6499928,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -18,7 +18,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		spawnYaws: [-1.249, 1.249, -1.3909, 1.3909],
 		bounds: [
 			[-28.6516, -4.3, -3],
-			[28.4681, 8.5, 26.4]
+			[28.4681, 8.5, 26.3]
 		],
 		creatures: [],
 		extracts: [],
@@ -270,7 +270,9 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [0, 5.8858, -0.35], halfExtents: [0.6, 2.6142, 0.25], rotation: [0, 0, 0, 1] },
 			{ center: [0, 8.25, -1.2], halfExtents: [0.6, 0.25, 0.6], rotation: [0, 0, 0, 1] },
 			{ center: [-0.85, 5.8858, -1.2], halfExtents: [0.25, 2.6142, 1.1], rotation: [0, 0, 0, 1] },
-			{ center: [15, -0.4, 26.15], halfExtents: [1.5, 3.6, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [13.75, -0.4, 26.1], halfExtents: [0.25, 3.6, 0.2], rotation: [0, 0, 0, 1] },
+			{ center: [16.25, -0.4, 26.1], halfExtents: [0.25, 3.6, 0.2], rotation: [0, 0, 0, 1] },
+			{ center: [15, 0.9, 26.1], halfExtents: [1, 2.3, 0.2], rotation: [0, 0, 0, 1] },
 			{ center: [14.45, 1.7, 9.1], halfExtents: [1.15, 1.7, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [17.55, 1.7, 9.1], halfExtents: [1.15, 1.7, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [20.65, 1.7, 9.1], halfExtents: [1.15, 1.7, 0.3], rotation: [0, 0, 0, 1] },
@@ -409,13 +411,139 @@ export const ROOMS: Record<string, RoomDef> = {
 				rotation: [0, -0.203, 0, 0.9792]
 			}
 		],
-		triangles: 40191,
-		lightmap: { url: '/assets/shared/rooms/sewer.lightmap.bf14bd0c.webp', bytes: 15348 },
-		probes: { url: '/assets/shared/rooms/sewer.probes.3b147f11.bin', bytes: 511092 },
+		triangles: 40189,
+		lightmap: { url: '/assets/shared/rooms/sewer.lightmap.a50678c7.webp', bytes: 16364 },
+		probes: { url: '/assets/shared/rooms/sewer.probes.c294f04a.bin', bytes: 511092 },
 		sounds: [
 			{ id: 'sewer.drip', position: [5, 3.6, -0.6] },
 			{ id: 'sewer.drip', position: [-8, 3.6, 0.6] },
 			{ id: 'sewer.flow', position: [-24.7061, 0.3, 1.606] }
 		]
+	},
+	'tunnel-0': {
+		name: 'tunnel-0',
+		url: '/assets/shared/rooms/tunnel-0.635d08ac.gltf',
+		bytes: 1560562,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[13.0947, -5.5215, 25.65],
+			[20.4053, 0.05, 78.6546]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [18.5, -3.4, 78.25], halfExtents: [1.8, 2.1, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [15, -4.15, 36.15], halfExtents: [1.8, 0.15, 10.5], rotation: [0, 1, 0, 0] },
+			{
+				center: [16.75, -4.4499, 53],
+				halfExtents: [1.8, 0.15, 7.8717],
+				rotation: [0.0025, 0.9923, 0.0206, -0.1222]
+			},
+			{
+				center: [18.5, -5.0499, 69],
+				halfExtents: [1.8, 0.15, 9.655],
+				rotation: [0, 0.9999, 0.0167, 0]
+			},
+			{ center: [16.55, -2.05, 45.8092], halfExtents: [0.25, 2.1, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [16.95, -2.65, 60.1908], halfExtents: [0.25, 2.1, 0.25], rotation: [0, 0, 0, 1] },
+			{ center: [13.6, -2.2, 26.15], halfExtents: [0.4, 2.1, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [16.4, -2.2, 26.15], halfExtents: [0.4, 2.1, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [15, -0.75, 26.15], halfExtents: [1, 0.65, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [15, -0.3, 36.15],
+				halfExtents: [9.95, 0.2, 1.3],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [16.75, -0.6, 53],
+				halfExtents: [7.3217, 0.5, 1.3],
+				rotation: [0, -0.6154, 0, 0.7882]
+			},
+			{
+				center: [18.5, -1.2, 69],
+				halfExtents: [9.105, 0.5, 1.3],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [13.96, -0.39, 36.15],
+				halfExtents: [9.95, 0.29, 0.26],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [15.7411, -0.69, 53.2522],
+				halfExtents: [7.3217, 0.59, 0.26],
+				rotation: [0, -0.6154, 0, 0.7882]
+			},
+			{
+				center: [17.46, -1.29, 69],
+				halfExtents: [9.105, 0.59, 0.26],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [16.04, -0.39, 36.15],
+				halfExtents: [9.95, 0.29, 0.26],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [17.7589, -0.69, 52.7478],
+				halfExtents: [7.3217, 0.59, 0.26],
+				rotation: [0, -0.6154, 0, 0.7882]
+			},
+			{
+				center: [19.54, -1.29, 69],
+				halfExtents: [9.105, 0.59, 0.26],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [16.55, -2.2, 36.07],
+				halfExtents: [9.77, 2.1, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [18.2925, -2.5, 52.7793],
+				halfExtents: [7.2154, 2.4, 0.25],
+				rotation: [0, -0.6154, 0, 0.7882]
+			},
+			{
+				center: [20.05, -3.1, 68.92],
+				halfExtents: [9.08, 2.4, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [13.45, -2.2, 36.23],
+				halfExtents: [9.93, 2.1, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			},
+			{
+				center: [15.2075, -2.5, 53.2207],
+				halfExtents: [7.2154, 2.4, 0.25],
+				rotation: [0, -0.6154, 0, 0.7882]
+			},
+			{
+				center: [16.95, -3.1, 69.08],
+				halfExtents: [8.92, 2.4, 0.25],
+				rotation: [0, -0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 1138,
+		lightmap: null,
+		probes: null,
+		sounds: []
 	}
 };

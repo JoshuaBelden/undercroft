@@ -48,6 +48,8 @@ export class MapRenderer {
 				model.rotation.y = (placement.rotation * Math.PI) / 2;
 				model.traverse((object) => {
 					if (object instanceof THREE.Mesh) object.castShadow = object.receiveShadow = true;
+					// Part of a room: lit by its lightmap (or the headlamp alone), never by the probes.
+					object.userData.room = true;
 				});
 				// The map doesn't move: no need to recompute the matrices every frame.
 				model.updateMatrixWorld(true);

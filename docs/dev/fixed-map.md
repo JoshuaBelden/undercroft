@@ -2,13 +2,16 @@
 
 Every expedition goes into one hand-built map, the Under-Parish, instead of a generated one ([#142](https://github.com/JoshuaBelden/undercroft/issues/142), part of the pivot: [handoff-pivot.md](../handoff-pivot.md#maps-a-place-not-a-maze-decided)). Players learn it run by run. Its rooms are built one at a time in Blender ([room-viewer.md](room-viewer.md#building-a-room)), shipped through the asset build, and laid out from data. The procedural generator is retired; it survives only for the tests that need content no room has yet (see [Tests](#tests)).
 
-For now the map is a single room, the way in (#150): the Sewer, the crack, the Storeroom and the First Stair.
+For now the map is the way in (#150: the Sewer, the crack, the Storeroom and the First Stair, one room) and the first tunnel on from the door at the foot of the stair, laid out in the map's assembly file ([The assembly](#the-assembly)).
 
 ## Files
 
 | File                                    | What                                                                                                   |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/lib/content/map/under-parish.ts`   | `UNDER_PARISH` (`MapDef`): its rooms, where each stands and its depth; the doors that stay shut        |
+| `src/lib/content/map/under-parish.ts`   | `UNDER_PARISH` (`MapDef`): its name, its rooms (from its assembly), the doors that stay shut           |
+| `scripts/blender/map/first_step.py`     | The assembly, `art/blender/maps/first_step.blend`: rooms linked in, tunnels drawn; writes the manifest |
+| `scripts/blender/map/tunnels.py`        | A tunnel, swept along its curve, built as a room of its own                                            |
+| `src/lib/shared/map/maps.generated.ts`  | `ASSEMBLIES`: each assembly's rooms, where each stands and its depth (from `art/export/maps/*.json`)   |
 | `scripts/build-rooms.ts`                | `pnpm asset:rooms` (and `asset:build`): `art/export/rooms` -> `static/assets/shared/rooms` + `ROOMS`   |
 | `src/lib/shared/map/rooms.generated.ts` | `ROOMS`: each room's markers, colliders, volumes, sounds, model and lightmap URLs. The server reads it |
 | `src/lib/shared/map/room.ts`            | `readRoom` / `roomPiece`: a room's nodes into markers and a `PieceDef` (shared with the room viewer)   |
@@ -31,7 +34,35 @@ The output is cleared first and the names are content-hashed, so an unchanged ro
 
 ## The map as data
 
-`UNDER_PARISH` lists each room by name (a key of `ROOMS`), its `position`, its quarter-turn `rotation` and its `depth` (0 above, the Sewer; then the Parish, the Ossuary, the Quarries). Until the assembly file places them (the handoff's [Blender](../handoff-pivot.md#blender)), rooms are placed here by hand. `sealed` lists doors that stay shut, as `<room>/<door marker>`: the seams to rooms not built yet (`sewer/door-1`, at the foot of the First Stair).
+`UNDER_PARISH` takes its rooms from its assembly (`ASSEMBLIES.first_step`): each room by name (a key of `ROOMS`), its `position`, its quarter-turn `rotation` and its `depth` (0 above, the Sewer; then the Parish, the Ossuary, the Quarries). `sealed` lists doors that stay shut, as `<room>/<door marker>`: seams to rooms not built yet. None, now the stair's door opens on the first tunnel.
+
+## The assembly
+
+The whole map is laid out in one Blender file, `art/blender/maps/first_step.blend` (the handoff's [Blender](../handoff-pivot.md#blender)). It is never exported; what the game reads is its manifest.
+
+- **Rooms** are linked in from their own `.blend` (File > Link, collection `<room>`), each as an instance named `room-<room>`. Move it, and turn it in quarter turns about Z, to where it stands; its custom property `depth` is its depth. Edit a room in its own file, never here: the link shows the change when the assembly is opened again.
+- **Tunnels** are drawn here, as poly curves in the `tunnels` collection, `tunnel-<n>`, each point the middle of its floor ([Tunnels](#tunnels)).
+- **The manifest**, `art/export/maps/first_step.json`: each room instance's place, in game axes (Blender's x, z, -y; a turn about Z is the same turn about +Y). `pnpm asset:rooms` turns it into `ASSEMBLIES` (`maps.generated.ts`), and fails if it names a room that isn't built.
+
+```
+blender -b --factory-startup -P scripts/blender/map/first_step.py   # make the assembly (once): the Sewer, tunnel-0
+blender -b art/blender/maps/first_step.blend -P scripts/blender/map/first_step.py -- --tunnels   # tunnels again, and the manifest
+blender -b art/blender/maps/first_step.blend -P scripts/blender/map/first_step.py -- --manifest  # the manifest only
+pnpm asset:rooms
+```
+
+After moving a room, `--manifest`; after drawing or changing a tunnel, `--tunnels`. Then `pnpm asset:rooms`.
+
+## Tunnels
+
+A tunnel is built from its curve as a room of its own (`tunnels.py`), in the map's place (its origin is the map's, so it stands at 0, 0, 0): `art/blender/rooms/tunnel-<n>.blend`, rebuilt every time (the curve is its source; don't edit the `.blend`), and `art/export/rooms/tunnel-<n>.glb`, linked back into the assembly. It ships like any room.
+
+- **Its cross-section**: dressed stone walls (`mat-tunnel-wall`) to the springing line, a shallow brick barrel vault (`mat-tunnel-vault`), a rough rock floor (`mat-tunnel-floor`). The curve's custom properties set its `width` (2.6 m), `spring` (the walls, 2.6 m) and `rise` (the vault over them, 0.9 m). The floor follows the curve's height, so a tunnel can slope.
+- **Its ends**: a wall with a doorway, `start_door_width` / `start_door_height` (or `end_...`): the size of the doorway of the room it joins, so the two line up; with none, a dead end. Start a tunnel on the far side of a room's doorway (its door marker's position, back through the wall's depth).
+- **Its collision**: a floor slab per stretch along its slope, each wall from mitre to mitre (a wall run on past a bend would stick out across the passage), a post on the outside of each bend, the vault, and the wall round each doorway, only as deep as the room's own doorway behind it.
+- **No light**: a tunnel has no lamps, so nothing is baked (no lightmap, no probes): the headlamp lights it. Room meshes are marked (`userData.room`, `MapRenderer`), so `ProbeLight` never takes one for something that moves.
+
+The first, `tunnel-0`, runs 52 m from the double door at the foot of the First Stair: south, a bend, and down 1.2 m to a dead end, where the Parish will join.
 
 `fixedLayout` turns it into a `MapLayout`, the same shape the generator made, so collision, doors, ropes and crates read it as they did: one placement per room (its `tier` is its depth), a crate at every lootable marker (`roomCrates`: nothing is rolled away or turned into another kind, as the generator's `placeCrates` did), and a door at every door marker (`placeDoors`).
 
@@ -43,7 +74,7 @@ The marker names are the kit's ([asset-pipeline.md](asset-pipeline.md#convention
 - **Lootables** with `holds` always hold that item (`CratePlacement.holds`): the crate is never jammed or locked, and the item is put back whenever the crates are filled again, unless it is still in there.
 - **Doors** carry their marker's name and their kind, `type` (see [Doors](#doors)). With no type, a door is the double door, fitted to its doorway by `width` and `height` (`DoorPlacement.size`).
 - **Locked doors** (`key`): `doorSeconds` (`src/lib/shared/items/lootables.ts`) opens them only for someone carrying that item, in `GATES.keySeconds`; opening one uses the item up. The client's prompt says what it needs.
-- **Sealed doors** (the map's `sealed`) are barred (`Doors.bar`): they rattle and won't open, "(it won't open)".
+- **Sealed doors** (the map's `sealed`) are barred (`Doors.bar`): they rattle and won't open, "(it won't open)". None are sealed now.
 - **Ladders** are ropes (`rope-<n>` with `ladder = 1`, and `exit` for a way out): climbed as a rope is, drawn by the room's model, so `HangingRopes` leaves them out.
 - **Sounds** are listed in `RoomDef.sounds`, for sound along the tunnels (Phase 3) to play.
 
@@ -76,7 +107,7 @@ A room's lightmap lights its own surfaces. Anything that moves (an explorer, a c
 
 ## The nav grid
 
-A fixed room has no cells on the generator's grid, so `buildNav` samples its bounds (`PieceDef.bounds`, from its colliders) on the same 0.5 m lattice, every floor in each column from the top down: the walkway, the channel, the Storeroom, the foot of the stair 4 m below. Points not connected to the spawn are dropped. A passage the grid has to thread must leave a body's radius (0.28 m) either side of a lattice line: the Sewer's squeeze is 0.8 m wide with its middle no more than 0.1 m off a line (`fixed.test.ts` checks the grid reaches the stair's foot).
+A fixed room has no cells on the generator's grid, so `buildNav` samples its bounds (`PieceDef.bounds`, from its colliders) on the same 0.5 m lattice, every floor in each column from the top down: the walkway, the channel, the Storeroom, the foot of the stair 4 m below. Points not connected to the spawn are dropped. A passage the grid has to thread must leave a body's radius (0.28 m) either side of a lattice line: the Sewer's squeeze is 0.8 m wide with its middle no more than 0.1 m off a line (`fixed.test.ts` checks the grid reaches the stair's foot, and on through its door to the far end of the first tunnel).
 
 ## The client
 
@@ -86,7 +117,7 @@ The diagnostics benchmark still walks a generated map, drawn with the generator'
 
 ## Tests
 
-Tests run on the fixed map (the real built `ROOMS`): `src/lib/shared/map/fixed.test.ts` (the layout, the key, the doors, the ladder, the nav grid) and `server/fixed.test.ts`, which plays the way in end to end: the key from its crate, the door opened with it and the key used up, the seam shut, out by the ladder. `Diver.climbOut()` (`server/testing/harness.ts`) climbs the map's way out.
+Tests run on the fixed map (the real built `ROOMS`): `src/lib/shared/map/fixed.test.ts` (the layout, the key, the doors, the ladder, the nav grid) and `server/fixed.test.ts`, which plays the way in end to end: the key from its crate, the door opened with it and the key used up, the stair's door opened onto the tunnel, out by the ladder. `Diver.climbOut()` (`server/testing/harness.ts`) climbs the map's way out.
 
 Tests of what no room has yet (creatures, the Gloaming and his rite, kinds of lootable, webs, rubble walls, the gate, the stash, survey, room tasks) run on a map from the retired generator: `useSessions({ generated: true })` for a file, or `{ generated: true }` as `newSession`'s options for one test. They move to the fixed map as rooms with that content are built, or go with their feature.
 
@@ -94,4 +125,4 @@ Tests of what no room has yet (creatures, the Gloaming and his rite, kinds of lo
 
 1. Build it ([room-viewer.md](room-viewer.md#building-a-room)) and export it to `art/export/rooms/<room>.glb`, with its lightmap.
 2. `pnpm asset:rooms`.
-3. Add it to `UNDER_PARISH.rooms` where it stands, and unseal the door it joins (`sealed`).
+3. Link it into the assembly where it stands ([The assembly](#the-assembly)), join it to the rest with a tunnel if it needs one, write the manifest (`-- --tunnels` or `-- --manifest`) and `pnpm asset:rooms` again. Unseal the door it joins, if one is in `sealed`.

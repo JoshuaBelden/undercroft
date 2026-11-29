@@ -111,8 +111,10 @@ export class ProbeLight {
 			const materials = Array.isArray(object.material) ? object.material : [object.material];
 			// Done already, unless its materials have changed since (an explorer dressed again).
 			if (object.userData.probeLit === materials[0]) return;
-			// The rooms themselves are lit by their lightmaps.
-			if (!materials.some(isLit) || materials.some((m) => isLit(m) && m.lightMap)) return;
+			// The rooms themselves are lit by their lightmaps (a room with none, a tunnel, by the
+			// headlamp alone).
+			if (object.userData.room || !materials.some(isLit)) return;
+			if (materials.some((m) => isLit(m) && m.lightMap)) return;
 			object.userData.probeLit = materials[0];
 			const patched = materials.filter(isLit).map(patch);
 			object.onBeforeRender = () => {
