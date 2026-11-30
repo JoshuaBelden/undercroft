@@ -41,8 +41,11 @@ class Room:
     above's, and no shaft up through the rock round a ceiling hole (`ceiling_shaft`)."""
 
     def __init__(self, name, w, d, h, rise=0.0, axis="y", colours=None, doors=(), parts=(), lit=False,
-                 extract=None, spawns=True, ceiling_solid=True, ceiling_shaft=0.6, sets=None):
+                 extract=None, spawns=True, ceiling_solid=True, ceiling_shaft=0.6, sets=None, loot=()):
         self.name = name
+        # Its lootables (`Builder.loot`): (type, wall, at) against a wall, or (type, (x, y, z),
+        # (toward x, toward y)) standing where it is put.
+        self.loot = list(loot)
         # Texture sets by use over its depth's (common.DEPTH_SETS); None keeps that use's colour.
         self.sets = sets or {}
         self.depth = None  # set from the layout before a build
@@ -79,6 +82,53 @@ class Room:
         """Its extent in room space, walls and all: (lo, hi)."""
         t = WALL_T
         return (-self.w / 2 - t, -self.d / 2 - t, -0.5), (self.w / 2 + t, self.d / 2 + t, self.top + 0.5)
+
+
+# Lootables' footprints, across (along its wall), high, deep (out from it), m: as `size` in
+# src/lib/content/lootables.ts (fixed.test.ts checks each one placed fits where it stands).
+LOOT_SIZE = {
+    "crate": (0.94, 0.55, 0.64),
+    "corpse": (1.3, 0.52, 1.05),
+    "trunk": (0.9, 0.73, 0.67),
+    "niche": (0.7, 0.45, 0.35),
+    "bonePile": (0.91, 0.21, 0.88),
+    "sarcophagus": (2.0, 0.8, 0.9),
+    "toolChest": (1.0, 0.6, 0.55),
+    "locker": (0.6, 1.8, 0.5),
+    "satchel": (0.45, 0.3, 0.3),
+    "offeringBox": (0.4, 0.5, 0.3),
+    "vestryCabinet": (1.0, 1.6, 0.5),
+    "ratNest": (0.9, 0.35, 0.8),
+    "cocoon": (1.8, 0.6, 0.6),
+    "stash": (0.4, 0.3, 0.3),
+    "cache": (0.5, 0.35, 0.35),
+    "alcove": (0.8, 1.2, 0.4),
+    "font": (0.7, 1.0, 0.7),
+}
+
+
+def _footprint(centre, w, d, toward):
+    """A lootable's footprint (x0, y0, x1, y1), `w` across and `d` deep, facing `toward`."""
+    x, y = centre
+    across_x = abs(toward[1]) > abs(toward[0])
+    hx, hy = (w / 2, d / 2) if across_x else (d / 2, w / 2)
+    return (x - hx, y - hy, x + hx, y + hy)
+
+
+def _overlaps(a, b, pad):
+    return a[0] < b[2] + pad and b[0] < a[2] + pad and a[1] < b[3] + pad and b[1] < a[3] + pad
+
+
+def _apron(room, door):
+    """The floor in front of a doorway, kept clear: its width and a bit, 1.6 m into the room."""
+    hw, hd = room.w / 2, room.d / 2
+    half = door.size[0] / 2 + 0.3
+    return {
+        "n": (door.at - half, hd - 1.6, door.at + half, hd),
+        "s": (door.at - half, -hd, door.at + half, -hd + 1.6),
+        "e": (hw - 1.6, door.at - half, hw, door.at + half),
+        "w": (-hw, door.at - half, -hw + 1.6, door.at + half),
+    }[door.wall]
 
 
 # --------------------------------------------------------------------------------------------
@@ -122,6 +172,48 @@ class Builder:
 
     def m(self, use):
         return f"{self.prefix}-{use}"
+
+    def loot(self, kind, where, at):
+        """A lootable (a `lootable-<kind>-<n>` marker: what it is and holds is the game's).
+
+        `where` a wall ("n", "e", "s", "w"): against it, its back to the wall, facing in, at `at`
+        along it, or the nearest place to that along it clear of the doorways, the holes in the
+        floor, solid parts and the other lootables (raises if there is none). Or `where` an
+        (x, y, z) and `at` the way it faces: just there (on a plinth, under the water)."""
+        w, _, d = LOOT_SIZE[kind]
+        hw, hd = self.room.w / 2, self.room.d / 2
+        taken = getattr(self, "looted", [])
+        self.looted = taken
+        if not isinstance(where, str):
+            x, y, z = where
+            self._loot_marker(kind, (x, y, z), at)
+            taken.append(_footprint((x, y), w, d, at))
+            return
+        inward = {"n": (0, -1), "s": (0, 1), "e": (-1, 0), "w": (1, 0)}[where]
+        span = self.room.w if where in "ns" else self.room.d
+        for k in range(0, 41):
+            along = at + (k + 1) // 2 * 0.5 * (1 if k % 2 else -1)
+            if abs(along) > span / 2 - w / 2 - 0.3:
+                continue
+            gap = d / 2 + 0.05
+            x, y = {"n": (along, hd - gap), "s": (along, -hd + gap), "e": (hw - gap, along), "w": (-hw + gap, along)}[where]
+            box = _footprint((x, y), w, d, inward)
+            if any(_overlaps(box, other, 0.3) for other in taken):
+                continue
+            if any(_overlaps(box, (h[0], h[1], h[2], h[3]), 0.3) for h in self.room.holes):
+                continue
+            if any(lo[2] < 1.8 and _overlaps(box, (lo[0], lo[1], hi[0], hi[1]), 0.2) for lo, hi in self.solids):
+                continue
+            if any(_overlaps(box, _apron(self.room, door), 0.0) for door in self.room.doors if door.z < 1.5):
+                continue
+            self._loot_marker(kind, (x, y, 0.0), inward)
+            taken.append(box)
+            return
+        raise SystemExit(f"{self.room.name}: nowhere on its {where} wall near {at} for a {kind}")
+
+    def _loot_marker(self, kind, at, toward):
+        k = sum(1 for o in self.coll.objects if o.name.startswith(f"lootable-{kind}-"))
+        self.marker(f"lootable-{kind}-{k}", at, toward=toward)
 
     def col(self, name, lo, hi):
         return self.common.col_span(self.coll, self.root, f"col-{name}", lo, hi)
@@ -272,6 +364,9 @@ def build(room, common, kit):
     b.niches = niches
     for part in room.parts:
         part(b)
+    # The lootables, once the parts are in (they keep clear of them).
+    for spec in room.loot:
+        b.loot(*spec)
     shell(b, niches)
     lightmap = b.mb.finish(b.coll, b.root)
     common.lightmap_uv(lightmap)
@@ -295,6 +390,8 @@ def build(room, common, kit):
             if any(h[0] - 0.8 < x < h[2] + 0.8 and h[1] - 0.8 < y < h[3] + 0.8 for h in room.holes):
                 continue
             if any(lo[0] - 0.6 < x < hi[0] + 0.6 and lo[1] - 0.6 < y < hi[1] + 0.6 and lo[2] < fz + 1.8 for lo, hi in b.solids):
+                continue
+            if any(_overlaps((x, y, x, y), box, 0.6) for box in getattr(b, "looted", [])):
                 continue
             b.marker(f"spawn-{k}", (x, y, fz), toward=(-ox, -oy))
             k += 1

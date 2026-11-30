@@ -6,7 +6,7 @@
  */
 
 import type { DoorTypeId } from '../../content/doors.ts';
-import type { LootableId } from '../../content/lootables.ts';
+import type { LootableId, RoomKind } from '../../content/lootables.ts';
 
 export type Vec3 = [number, number, number];
 export type Quat = [number, number, number, number];
@@ -252,6 +252,11 @@ export interface CratePlacement {
 	kind?: Exclude<LootableId, 'crate'>;
 	/** The piece it stands in (what its room makes searching it cost). */
 	piece?: string;
+	/**
+	 * The kinds of room it is in, on a fixed map (`MapDef.kinds`; none in a passage): loot tagged
+	 * for other kinds of room isn't rolled in it. Left out on a generated map: anything is.
+	 */
+	rooms?: RoomKind[];
 	/** The level of the map it is on (its piece's tier): what it can hold depends on it. */
 	tier: number;
 	/** An item it always holds (LootableMarker.holds): never jammed, never pushed out. */

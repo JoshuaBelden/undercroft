@@ -15,6 +15,7 @@ import {
 	whereaboutsLookup
 } from './fixed.ts';
 import { toWorld } from './grid.ts';
+import { fitsWhereItIs } from './crates.ts';
 import { buildNav } from './nav.ts';
 import { byDepth, roomPoints, spawnPoint } from './points.ts';
 import { MAP_KIT } from '../../content/map/kit.ts';
@@ -22,6 +23,7 @@ import { MOVEMENT } from '../../content/player/movement.ts';
 import { SIM_RATE } from '../constants.ts';
 import { createPlayerState, idleFrame, stepPlayer } from '../player/simulate.ts';
 import type { InputFrame, PlayerState } from '../player/types.ts';
+import type { CratePlacement } from './types.ts';
 
 /** The way in (#150), as built from art/export/rooms into rooms.generated.ts. */
 describe('the fixed map', () => {
@@ -74,8 +76,10 @@ describe('the fixed map', () => {
 	});
 
 	it('puts a lootable at every marker, and the key in the crate that holds it', () => {
-		const sewer = MAP_PIECES.sewer;
-		const markers = (sewer.crates.length ?? 0) + (sewer.lootables?.length ?? 0);
+		const markers = layout.placements.reduce((sum, { piece }) => {
+			const def = MAP_PIECES[piece];
+			return sum + def.crates.length + (def.lootables?.length ?? 0);
+		}, 0);
 		expect(layout.crates).toHaveLength(markers);
 		expect(layout.crates.filter((c) => c.holds === 'key')).toHaveLength(1);
 	});
@@ -352,6 +356,29 @@ describe('room names on the fixed map', () => {
 			expect(found?.title).toBe(UNDER_PARISH.titles[placement.piece]);
 		}
 		expect(where([99999, 0, 99999])).toBeNull();
+	});
+});
+
+describe('the lootables of the Under-Parish', () => {
+	const layout = fixedLayout(1);
+	// The rooms alone: a solid lootable is in the collision world, and would be in its own way.
+	const world = buildCollisionWorld({ ...layout, crates: [] }, MAP_PIECES);
+
+	it('stand where they fit: clear of walls and each other, on the floor', () => {
+		// The Sewer's bone pile, at the walkway's end, hangs a little over its edge (stepped over).
+		const known = (c: CratePlacement) => c.piece === 'sewer' && c.kind === 'bonePile';
+		const bad = layout.crates
+			.filter((crate) => !known(crate) && !fitsWhereItIs(crate, world, layout.crates))
+			.map((c) => `${c.piece} ${c.kind ?? 'crate'} at ${c.position.join(', ')}`);
+		expect(bad).toEqual([]);
+	});
+
+	it('are in every room with a name, but the junctions and passages', () => {
+		const rooms = new Set(layout.crates.map((c) => c.piece));
+		for (const [room, title] of Object.entries(UNDER_PARISH.titles)) {
+			if (title.minor || room === 'parish-walk') continue;
+			expect(rooms.has(room), room).toBe(true);
+		}
 	});
 });
 

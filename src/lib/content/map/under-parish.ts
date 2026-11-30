@@ -1,6 +1,7 @@
 import { ASSEMBLIES } from '../../shared/map/maps.generated.ts';
 import type { SketchFrame } from '../../shared/map/sketch.ts';
 import type { MapRoom } from '../../shared/map/types.ts';
+import type { RoomKind } from '../lootables.ts';
 
 export type { MapRoom };
 
@@ -36,6 +37,11 @@ export interface MapDef {
 	 * to spare round the map, so a rebuilt map leaves every sketch where it was drawn.
 	 */
 	frame: SketchFrame;
+	/**
+	 * What kind of room each is, for loot that belongs in some rooms and not others
+	 * (`LootEntry.rooms`, docs/dev/lootables.md#room-tagged-loot). None for a passage or junction.
+	 */
+	kinds: Record<string, RoomKind[]>;
 }
 
 /**
@@ -51,6 +57,40 @@ export const UNDER_PARISH: MapDef = {
 	sealed: [],
 	// 384 m square on each depth, round the map's blocks (bx -29..28, bz -1..62 when it was set).
 	frame: { bx: -48, bz: -16, size: 96, depths: 3 },
+	kinds: {
+		// The Storeroom is in the Sewer's room.
+		sewer: ['parish'],
+		'parish-walk': ['parish'],
+		'charnel-house': ['parish', 'ossuary'],
+		'priests-crypt': ['parish', 'chapel', 'crypt'],
+		vestry: ['parish', 'chapel'],
+		'smugglers-cellar': ['smugglers'],
+		'pump-room': ['works', 'water'],
+		'survey-station': ['explorers'],
+		'explorers-camp': ['explorers'],
+		'bone-well-rim': ['ossuary'],
+		'bone-well-gallery': ['ossuary'],
+		'explorers-crack': ['explorers'],
+		'ossuary-hall': ['ossuary'],
+		'sorting-vault': ['ossuary', 'vermin'],
+		'burial-gallery': ['crypt'],
+		'family-mausoleum': ['crypt'],
+		'plague-pit': ['ossuary'],
+		'webbed-gallery': ['crypt', 'vermin'],
+		'rat-warren': ['vermin'],
+		'sunken-ossuary': ['ossuary', 'crypt'],
+		sinkhole: ['quarry'],
+		'broken-stair': ['quarry'],
+		'stone-shaft': ['quarry', 'works'],
+		'bone-well-floor': ['ossuary'],
+		'quarry-gallery': ['quarry'],
+		'quarrymens-lodge': ['quarry', 'works'],
+		cistern: ['water'],
+		'drowned-chapel': ['chapel', 'water'],
+		'hoist-shaft': ['quarry', 'works'],
+		'saints-crypt': ['chapel', 'crypt'],
+		'lower-chapel': ['chapel', 'quarry']
+	},
 	titles: {
 		// The way in.
 		sewer: { title: 'The Sewer', line: 'The one way in' },

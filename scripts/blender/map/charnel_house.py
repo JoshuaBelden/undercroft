@@ -256,6 +256,11 @@ def markers(coll, root):
     m("socket-door-0", (-WALL_T - 0.05, 0.0, 0.0))
     m("socket-door-2", (END_DOORS[0], Y1 + WALL_T + 0.05, 0.0))
     m("socket-door-3", (END_DOORS[0], Y0 - WALL_T - 0.05, 0.0))
+    # Its lootables (what they hold is the game's): bones swept into a corner below the chute, a
+    # crate in the north-west corner, a workman's locker on the west wall.
+    m("lootable-bonePile-0", (2.0, Y0 + 0.6, 0.0), toward=(0, 1))
+    m("lootable-crate-0", (1.5, Y1 - 0.45, 0.0), toward=(0, -1))
+    m("lootable-locker-0", (0.3, 8.0, 0.0), toward=(1, 0))
 
 
 def build():

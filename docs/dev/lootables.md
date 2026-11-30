@@ -95,6 +95,17 @@ Each kind has its own **table** (`loot`: item, how many come together, weight ne
 
 **Loose loot** is drawn from the crate's table (`rollLoose`, `LOOSE_LOOT.rarities`).
 
+### Room-tagged loot
+
+On the fixed map ([fixed-map.md](fixed-map.md)) a lootable rolls from what fits both its kind and the room it is in, so players learn where to hunt for what.
+
+- **Room kinds** (`ROOM_KINDS` in `src/lib/content/lootables.ts`): `parish`, `chapel`, `crypt`, `ossuary`, `works`, `smugglers`, `explorers`, `vermin`, `quarry`, `water`. Each room of the map has one or more (`MapDef.kinds` in `src/lib/content/map/under-parish.ts`: the Priests' Crypt is `parish`, `chapel` and `crypt`); passages and junctions have none.
+- **A tagged entry** (`LootEntry.rooms`, the fourth argument of `entry`) is only rolled in a lootable in a room of one of its kinds: candles in `parish` and `chapel` rooms, the pickaxe in `quarry` and `works` rooms. An untagged one is rolled anywhere its lootable is. A lootable in a passage rolls only untagged entries; one on a generated map (no kinds) rolls them all.
+- **How it gets there:** `roomCrates` puts the room's kinds on each lootable (`CratePlacement.rooms`), and `Crates.fill` hands them to `rollLootable`, which keeps only what fits (`inRoom`).
+- **What is tagged** is what a kind of lootable holds that belongs in some of the rooms it turns up in, not others: in crates, candles, rosaries, candlesticks, chalices, relics, tarot cards and dolls; lamp oil in lockers; the pickaxe, the sledgehammer and rock salt in tool chests; grave dirt in niches. Lootables found in one kind of room (vestry cabinets, tool chests in the lodge, satchels in the water) need no tags: where they stand already says it. Corpses aren't tagged (explorers die everywhere), nor are ammunition and medicine.
+
+**The fixed map's lootables** are markers in each room ([fixed-map.md](fixed-map.md#the-catalogue)): the grey-box rooms list theirs in `LOOT` (`scripts/blender/map/catalogue.py`), each against a wall and slid along it to the nearest place clear of doorways, holes, solid parts and the rest, or set just where it is (a sarcophagus on its plinth, a satchel under the water); the hand-built rooms place theirs in their own scripts. `fixed.test.ts` checks each fits where it stands (`fitsWhereItIs`) and that every named room but the Parish Walk has some.
+
 ## Drop boxes
 
 Not every item has a model to lie on the floor as (materials, treasure). Dropped underground, one of those goes into a **drop box** instead ([#104](https://github.com/JoshuaBelden/undercroft/issues/104)): `LOOTABLES.dropBox`, an iron strongbox (`drop_box.glb`), `dropped: true` so no map ever places one (the script and its tests leave it out).
