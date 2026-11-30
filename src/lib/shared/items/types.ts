@@ -97,8 +97,6 @@ export interface HazardsSnapshot {
 	fires: { id: string; position: Vec3; radius: number }[];
 	snares: { id: string; item: string; position: Vec3; yaw: number }[];
 	wards: { id: string; item: string; a: Vec3; b: Vec3 }[];
-	/** Glow sticks lying lit: `left` of `seconds` (they fade at the end). */
-	glows: { id: string; item: string; position: Vec3; left: number; seconds: number }[];
 	/** Bait lying where it landed. */
 	baits: { id: string; item: string; position: Vec3 }[];
 	/** Tripwire bells set across the way. */
@@ -276,7 +274,7 @@ export type GameEvent =
 	 * The surveyor (`creature`) shared his map with a player: `cells` new ones drawn into theirs
 	 * (none if they'd already seen everywhere he has).
 	 */
-	| { kind: 'surveyorMap'; player: string; creature: string; cells: number; position: Vec3 }
+	| { kind: 'surveyorMap'; player: string; creature: string; blocks: number; position: Vec3 }
 	/** A player used what was in their hand on a teammate (`patient`): a bandage, a battery. */
 	| { kind: 'tend'; player: string; patient: string; item: string; position: Vec3 }
 	/** The Affliction reached a new omen stage. */

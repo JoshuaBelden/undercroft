@@ -1,20 +1,20 @@
 import { CREATURES } from '../../src/lib/content/creatures.ts';
 import { lookedAtFriendly } from '../../src/lib/shared/creature/talk.ts';
 import { aimRay } from '../../src/lib/shared/items/weapons.ts';
-import { cellAt } from '../../src/lib/shared/map/survey.ts';
+
 import { eyeHeight } from '../../src/lib/shared/player/simulate.ts';
 import { log } from '../log.ts';
 import { TICK_DT, type SessionContext, type SessionSystem } from './system.ts';
 
 /**
  * The surveyor (docs/dev/creatures.md#the-surveyor): a friendly creature who wanders the
- * catacombs, crouching in corners. Every cell he walks through goes into his map, and he has
+ * catacombs, crouching in corners. Every block he walks through goes into his map, and he has
  * walked a few routes before anyone arrives. Holding interact on him (when no floor item or
  * crate is what interact would take) for `friendly.seconds` draws his map into yours, once each.
  */
 export class SurveyorSystem implements SessionSystem {
-	/** Each friendly creature's map: the cells (cellKey) it has been through. */
-	private routes = new Map<string, Set<string>>();
+	/** Each friendly creature's map: the blocks of the floor plan it has been through. */
+	private routes = new Map<string, Set<number>>();
 	/** `<creature>:<player>`: who has had each one's map. */
 	private shared = new Set<string>();
 
@@ -25,14 +25,14 @@ export class SurveyorSystem implements SessionSystem {
 		this.shared.clear();
 	}
 
-	/** The cells a friendly creature has been through (tests, admin). */
-	route(id: string): ReadonlySet<string> {
+	/** The blocks a friendly creature has been through (tests, admin). */
+	route(id: string): ReadonlySet<number> {
 		return this.routes.get(id) ?? new Set();
 	}
 
 	step(): void {
 		const ctx = this.ctx;
-		const map = ctx.systems.survey.map;
+		const survey = ctx.systems.survey;
 		const friendlies = ctx.creatures.friendlies();
 		for (const f of friendlies) {
 			let route = this.routes.get(f.id);
@@ -42,12 +42,12 @@ export class SurveyorSystem implements SessionSystem {
 				this.routes.set(f.id, route);
 				const legs = CREATURES[f.kind]?.friendly?.legs ?? 0;
 				for (const p of ctx.creatures.wanderRoute(f.id, legs)) {
-					const cell = cellAt(map, p);
-					if (cell) route.add(cell);
+					const block = survey.blockAt(p);
+					if (block >= 0) route.add(block);
 				}
 			}
-			const cell = cellAt(map, f.position);
-			if (cell) route.add(cell);
+			const block = survey.blockAt(f.position);
+			if (block >= 0) route.add(block);
 		}
 		for (const player of ctx.players.values()) {
 			const s = player.state;
@@ -73,10 +73,10 @@ export class SurveyorSystem implements SessionSystem {
 				kind: 'surveyorMap',
 				player: player.id,
 				creature: friendly.id,
-				cells,
+				blocks: cells,
 				position: [...friendly.position]
 			});
-			log.info(`${player.name} took the surveyor's map (${cells} cells) in ${ctx.id.slice(0, 8)}`);
+			log.info(`${player.name} took the surveyor's map (${cells} blocks) in ${ctx.id.slice(0, 8)}`);
 		}
 	}
 }

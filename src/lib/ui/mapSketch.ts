@@ -1,14 +1,21 @@
 import { MARK_SYMBOLS } from '#lib/content/marks.ts';
 import type { MarkSnapshot } from '#lib/shared/items/types.ts';
-import { CELL, EDGE_DIR, LEVEL_HEIGHT, cellKey } from '#lib/shared/map/grid.ts';
-import type { SurveyCell, SurveyFeature, SurveyMap } from '#lib/shared/map/survey.ts';
-import type { Edge } from '#lib/shared/map/types.ts';
+import {
+	BLOCK,
+	PLAN_CELL,
+	ROCK,
+	WATER,
+	type DepthPlan,
+	type PlanLabel,
+	type SketchMap
+} from '#lib/shared/map/plan.ts';
 
 /**
- * The map screen's page (docs/dev/map.md): what an explorer has drawn in their notebook, in
- * pencil on squared paper, north up. Passages are drawn 2 m wide down the middle of their cells,
- * rooms fill theirs, and a way out of a drawn cell into one not drawn yet is a short open stub.
- * Every line wobbles a little, the same way each time (seeded by where it is).
+ * The map page (docs/dev/map.md): what an explorer has drawn in their sketchbook, in pencil on
+ * squared paper, north up, a depth at a time. Each drawn block of the floor plan has its floor
+ * washed in, and the walls are traced along the edge of the floor; water is washed blue-grey with
+ * a few waves. Names, ways out and ropes show once their block is drawn. Every line wobbles a
+ * little, the same way each time (seeded by where it is). The minimap draws the same, smaller.
  */
 
 /** What part of the map is on the page, and how big. */
@@ -18,29 +25,69 @@ export interface SketchView {
 	z: number;
 	/** Pixels per metre. */
 	zoom: number;
-	/** The level shown. */
-	level: number;
+	/** The depth shown (1-3). */
+	depth: number;
 }
 
 export interface SketchContent {
-	map: SurveyMap;
-	/** Cells drawn so far (by `cellKey`). */
-	drawn: ReadonlySet<string>;
-	/** Where you are, if on the map: world position (m) and the way you face. */
-	self: { x: number; z: number; level: number; yaw: number } | null;
-	marks: readonly MarkSnapshot[];
+	map: SketchMap;
+	/** A byte per block of the plan, 1 where drawn. */
+	drawn: Uint8Array;
+	/** Where you are, if on the map: world position (m), its depth and the way you face. */
+	self: { x: number; z: number; depth: number; yaw: number } | null;
+	/** Chalk marks, each with the depth it is on. */
+	marks: readonly { mark: MarkSnapshot; depth: number | null }[];
+	/**
+	 * Small (the minimap): no paper, compass or squared paper, fewer words, and drawn in white
+	 * over what is behind it (its frame dims the view).
+	 */
+	small?: boolean;
 }
 
-const PAPER = '#e6dbc1';
-const WASH = '#d6c59f';
-const GRID = 'rgb(90 110 140 / 0.16)';
-const INK = '#3b2f24';
-const PENCIL = 'rgb(59 47 36 / 0.55)';
-const RED = '#8c2f22';
-/** Half a passage's width (m). */
-const HALF = 1;
-const HALF_CELL = CELL / 2;
-const EDGES: Edge[] = ['n', 'e', 's', 'w'];
+/** What the drawing is in: pencil on paper (the page), or white over the game (the minimap). */
+interface Palette {
+	/** Null: nothing behind the drawing. */
+	paper: string | null;
+	wash: string;
+	water: string;
+	grid: string;
+	ink: string;
+	red: string;
+	/** Round you, the arrowhead. */
+	outline: string;
+}
+
+const PAGE: Palette = {
+	paper: '#e6dbc1',
+	wash: '#d6c59f',
+	water: '#b7bfbd',
+	grid: 'rgb(90 110 140 / 0.16)',
+	ink: '#3b2f24',
+	red: '#8c2f22',
+	outline: '#e6dbc1'
+};
+
+const OVERLAY: Palette = {
+	paper: null,
+	wash: 'rgb(255 255 255 / 0.08)',
+	water: 'rgb(150 190 230 / 0.22)',
+	grid: 'transparent',
+	ink: 'rgb(255 255 255 / 0.9)',
+	red: '#ef6a4f',
+	outline: 'rgb(0 0 0 / 0.7)'
+};
+
+/** The palette of the drawing being made (drawSketch sets it; drawing is synchronous). */
+let C: Palette = PAGE;
+
+/** What a depth's drawn blocks come to, in world metres: worked out once per sketch. */
+interface Drawing {
+	floor: [number, number, number, number][];
+	water: [number, number, number, number][];
+	walls: [[number, number], [number, number]][];
+}
+
+const drawings = new WeakMap<Uint8Array, Map<number, Drawing>>();
 
 export function drawSketch(
 	ctx: CanvasRenderingContext2D,
@@ -53,36 +100,144 @@ export function drawSketch(
 		(x - view.x) * view.zoom + width / 2,
 		(z - view.z) * view.zoom + height / 2
 	];
-	ctx.fillStyle = PAPER;
-	ctx.fillRect(0, 0, width, height);
-	drawGrid(ctx, width, height, view, toScreen);
-	const cells = [...content.drawn]
-		.map((key) => content.map.cells.get(key))
-		.filter((c): c is SurveyCell => !!c && c.cell[2] === view.level);
+	// What is on the page, in world metres (with a little over).
+	const half = [width / 2 / view.zoom + 2, height / 2 / view.zoom + 2];
+	const inView = (x0: number, z0: number, x1: number, z1: number): boolean =>
+		x1 >= view.x - half[0] &&
+		x0 <= view.x + half[0] &&
+		z1 >= view.z - half[1] &&
+		z0 <= view.z + half[1];
+	C = content.small ? OVERLAY : PAGE;
+	if (C.paper) {
+		ctx.fillStyle = C.paper;
+		ctx.fillRect(0, 0, width, height);
+	} else ctx.clearRect(0, 0, width, height);
+	if (!content.small) drawGrid(ctx, width, height, view, toScreen);
 	const pen = new Pen(ctx, toScreen, view.zoom);
-	// The floor first, then the walls over it.
-	ctx.fillStyle = WASH;
-	for (const cell of cells) for (const [x0, z0, x1, z1] of floor(cell)) pen.fill(x0, z0, x1, z1);
-	for (const cell of cells) walls(pen, cell, content);
-	const shown = (piece: number) => cells.some((c) => c.piece === piece && c.cell[2] === view.level);
-	for (const feature of content.map.features) {
-		if (feature.level === view.level && shown(feature.piece)) symbol(pen, feature);
+	const drawing = drawingOf(content, view.depth);
+	ctx.fillStyle = C.wash;
+	for (const r of drawing.floor) if (inView(...r)) pen.fill(...r);
+	ctx.fillStyle = C.water;
+	for (const r of drawing.water) if (inView(...r)) pen.fill(...r);
+	for (const [x0, z0, x1, z1] of drawing.water) {
+		if (!inView(x0, z0, x1, z1) || x1 - x0 < 2) continue;
+		for (let x = x0 + 0.4; x + 1.4 <= x1; x += 3) pen.wave([x, (z0 + z1) / 2], 1.2);
 	}
-	ctx.fillStyle = INK;
-	ctx.textAlign = 'center';
-	ctx.textBaseline = 'middle';
-	ctx.font = `${Math.round(Math.max(11, Math.min(18, view.zoom * 1.6)))}px Cinzel, serif`;
-	for (const room of content.map.rooms) {
-		if (room.level !== view.level || !shown(room.piece)) continue;
-		const [sx, sy] = toScreen(room.at[0], room.at[1]);
-		ctx.fillText(room.title, sx, sy - view.zoom * 1.5);
+	for (const [a, b] of drawing.walls) {
+		if (
+			inView(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]))
+		)
+			pen.line(a, b);
 	}
-	for (const mark of content.marks) chalk(pen, mark, content, view.level);
-	if (content.self && content.self.level === view.level) you(ctx, toScreen, content.self);
-	compass(ctx, width);
+	for (const label of content.map.labels) {
+		if (label.depth !== view.depth || label.block < 0 || !content.drawn[label.block]) continue;
+		if (!inView(label.at[0], label.at[1], label.at[0], label.at[1])) continue;
+		mark(pen, ctx, toScreen, label, view.zoom, !!content.small);
+	}
+	for (const { mark: chalkMark, depth } of content.marks) {
+		if (depth === view.depth) chalk(pen, chalkMark, content, view.depth);
+	}
+	if (content.self && content.self.depth === view.depth) you(ctx, toScreen, content.self);
+	if (!content.small) compass(ctx, width);
 }
 
-/** The squared paper. */
+/** The floor, water and walls of a depth's drawn blocks (cached for each sketch). */
+function drawingOf(content: SketchContent, depth: number): Drawing {
+	let byDepth = drawings.get(content.drawn);
+	if (!byDepth) {
+		byDepth = new Map();
+		drawings.set(content.drawn, byDepth);
+	}
+	let drawing = byDepth.get(depth);
+	if (!drawing) {
+		drawing = trace(content, depth);
+		byDepth.set(depth, drawing);
+	}
+	return drawing;
+}
+
+function trace({ map, drawn }: SketchContent, depth: number): Drawing {
+	const out: Drawing = { floor: [], water: [], walls: [] };
+	const d = map.plan.depths.get(depth);
+	if (!d) return out;
+	// Which plan cells are in a drawn block.
+	const shown = new Uint8Array(d.w * d.h);
+	map.plan.blocks.forEach((block, index) => {
+		if (block.depth !== depth || !drawn[index]) return;
+		const i0 = Math.round((block.bx * BLOCK - d.x0) / PLAN_CELL);
+		const j0 = Math.round((block.bz * BLOCK - d.z0) / PLAN_CELL);
+		const n = BLOCK / PLAN_CELL;
+		for (let j = Math.max(0, j0); j < Math.min(d.h, j0 + n); j++) {
+			for (let i = Math.max(0, i0); i < Math.min(d.w, i0 + n); i++) shown[j * d.w + i] = 1;
+		}
+	});
+	const at = (i: number, j: number): number =>
+		i < 0 || j < 0 || i >= d.w || j >= d.h ? ROCK : d.cells[j * d.w + i];
+	const isShown = (i: number, j: number): boolean =>
+		i >= 0 && j >= 0 && i < d.w && j < d.h && shown[j * d.w + i] === 1 && at(i, j) !== ROCK;
+	const x = (i: number) => d.x0 + i * PLAN_CELL;
+	const z = (j: number) => d.z0 + j * PLAN_CELL;
+	// Floor and water, a row at a time, in runs.
+	for (let j = 0; j < d.h; j++) {
+		let start = -1;
+		let kind = ROCK;
+		for (let i = 0; i <= d.w; i++) {
+			const here = i < d.w && isShown(i, j) ? at(i, j) : ROCK;
+			if (here === kind) continue;
+			if (kind !== ROCK)
+				(kind === WATER ? out.water : out.floor).push([x(start), z(j), x(i), z(j + 1)]);
+			kind = here;
+			start = i;
+		}
+	}
+	// Walls: a shown cell's side against rock, in straight runs.
+	edges(d, out, isShown, at, x, z);
+	return out;
+}
+
+function edges(
+	d: DepthPlan,
+	out: Drawing,
+	isShown: (i: number, j: number) => boolean,
+	at: (i: number, j: number) => number,
+	x: (i: number) => number,
+	z: (j: number) => number
+): void {
+	const wall = (i: number, j: number, ni: number, nj: number) =>
+		isShown(i, j) && at(ni, nj) === ROCK;
+	// Along rows: the north and south sides of each cell.
+	for (let j = 0; j <= d.h; j++) {
+		let start = -1;
+		for (let i = 0; i <= d.w; i++) {
+			const on = i < d.w && (wall(i, j, i, j - 1) || wall(i, j - 1, i, j));
+			if (on && start < 0) start = i;
+			if (!on && start >= 0) {
+				out.walls.push([
+					[x(start), z(j)],
+					[x(i), z(j)]
+				]);
+				start = -1;
+			}
+		}
+	}
+	// Down columns: the west and east sides.
+	for (let i = 0; i <= d.w; i++) {
+		let start = -1;
+		for (let j = 0; j <= d.h; j++) {
+			const on = j < d.h && (wall(i, j, i - 1, j) || wall(i - 1, j, i, j));
+			if (on && start < 0) start = j;
+			if (!on && start >= 0) {
+				out.walls.push([
+					[x(i), z(start)],
+					[x(i), z(j)]
+				]);
+				start = -1;
+			}
+		}
+	}
+}
+
+/** The squared paper: a square a block. */
 function drawGrid(
 	ctx: CanvasRenderingContext2D,
 	width: number,
@@ -90,9 +245,9 @@ function drawGrid(
 	view: SketchView,
 	toScreen: (x: number, z: number) => [number, number]
 ): void {
-	const step = CELL * view.zoom;
-	const [ox, oy] = toScreen(-HALF_CELL, -HALF_CELL);
-	ctx.strokeStyle = GRID;
+	const step = BLOCK * view.zoom;
+	const [ox, oy] = toScreen(0, 0);
+	ctx.strokeStyle = C.grid;
 	ctx.lineWidth = 1;
 	ctx.beginPath();
 	for (let x = ((ox % step) + step) % step; x < width; x += step) {
@@ -106,123 +261,51 @@ function drawGrid(
 	ctx.stroke();
 }
 
-/** The floor of a cell as rectangles [x0, z0, x1, z1] in metres. */
-function floor(info: SurveyCell): [number, number, number, number][] {
-	const [cx, cz] = [info.cell[0] * CELL, info.cell[1] * CELL];
-	if (info.room) return [[cx - HALF_CELL, cz - HALF_CELL, cx + HALF_CELL, cz + HALF_CELL]];
-	const out: [number, number, number, number][] = [[cx - HALF, cz - HALF, cx + HALF, cz + HALF]];
-	for (const edge of EDGES) {
-		if (info.sides[edge] === 'wall') continue;
-		const [dx, dz] = EDGE_DIR[edge];
-		const ex = cx + dx * HALF_CELL;
-		const ez = cz + dz * HALF_CELL;
-		out.push([
-			Math.min(cx + dx * HALF, ex) - (dx ? 0 : HALF),
-			Math.min(cz + dz * HALF, ez) - (dz ? 0 : HALF),
-			Math.max(cx + dx * HALF, ex) + (dx ? 0 : HALF),
-			Math.max(cz + dz * HALF, ez) + (dz ? 0 : HALF)
-		]);
+/** A room's name, a way out (a ladder in a ring) or a rope (a line with an arrow), with its words. */
+function mark(
+	pen: Pen,
+	ctx: CanvasRenderingContext2D,
+	toScreen: (x: number, z: number) => [number, number],
+	label: PlanLabel,
+	zoom: number,
+	small: boolean
+): void {
+	const [x, z] = label.at;
+	if (label.kind === 'room' || label.kind === 'minor') {
+		if (small && label.kind === 'minor') return;
+		const [sx, sy] = toScreen(x, z);
+		const size = label.kind === 'minor' ? zoom * 1.1 : zoom * 1.6;
+		ctx.fillStyle = C.ink;
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'middle';
+		ctx.font = `${label.kind === 'minor' ? 'italic ' : ''}${Math.round(Math.max(small ? 9 : 11, Math.min(18, size)))}px Cinzel, serif`;
+		ctx.fillText(label.text, sx, sy);
+		return;
 	}
-	return out;
-}
-
-/**
- * A cell's walls: stone where there is no way on, and the sides of each way out. A way into a
- * cell not drawn yet trails off as a short stub.
- */
-function walls(pen: Pen, info: SurveyCell, content: SketchContent): void {
-	const [x, z, level] = info.cell;
-	const [cx, cz] = [x * CELL, z * CELL];
-	for (const edge of EDGES) {
-		const side = info.sides[edge];
-		const [dx, dz] = EDGE_DIR[edge];
-		// Along the side (u) and out of the cell (d).
-		const [ux, uz] = [-dz, dx];
-		const across = cellKey(x + dx, z + dz, level);
-		const acrossDrawn = content.drawn.has(across);
-		const at = (along: number, out: number): [number, number] => [
-			cx + ux * along + dx * out,
-			cz + uz * along + dz * out
-		];
-		if (info.room) {
-			if (side === 'open') continue;
-			const edgeOut = HALF_CELL;
-			if (side === 'wall') {
-				pen.line(at(-HALF_CELL, edgeOut), at(HALF_CELL, edgeOut));
-				continue;
-			}
-			pen.line(at(-HALF_CELL, edgeOut), at(-HALF, edgeOut));
-			pen.line(at(HALF, edgeOut), at(HALF_CELL, edgeOut));
-			if (!acrossDrawn) stub(pen, at);
-			continue;
-		}
-		if (side === 'wall') {
-			pen.line(at(-HALF, HALF), at(HALF, HALF));
-			continue;
-		}
-		pen.line(at(-HALF, HALF), at(-HALF, HALF_CELL));
-		pen.line(at(HALF, HALF), at(HALF, HALF_CELL));
-		if (side === 'way' && !acrossDrawn) stub(pen, at);
+	if (label.kind === 'out') {
+		pen.ring([x, z], 1.4, C.red);
+		pen.line([x - 0.4, z - 1], [x - 0.4, z + 1], C.red);
+		pen.line([x + 0.4, z - 1], [x + 0.4, z + 1], C.red);
+		for (const t of [-0.5, 0, 0.5]) pen.line([x - 0.4, z + t], [x + 0.4, z + t], C.red);
+		if (!small) pen.label(label.text, [x, z + 2.2], C.red);
+		return;
 	}
+	// A rope: a line down the page with an arrow the way it goes.
+	const tip = label.kind === 'down' ? 1.4 : -1.4;
+	pen.ring([x, z], 0.5, C.red);
+	pen.line([x, z - tip], [x, z + tip], C.red);
+	pen.line([x - 0.5, z + tip * 0.6], [x, z + tip], C.red);
+	pen.line([x + 0.5, z + tip * 0.6], [x, z + tip], C.red);
+	if (!small) pen.label(label.text, [x, z + 2.4], C.red);
 }
 
-/** The sides of a way on, a little past the edge of what is drawn, fading out. */
-function stub(pen: Pen, at: (along: number, out: number) => [number, number]): void {
-	pen.line(at(-HALF, HALF_CELL), at(-HALF, HALF_CELL + 1.2), PENCIL);
-	pen.line(at(HALF, HALF_CELL), at(HALF, HALF_CELL + 1.2), PENCIL);
-}
-
-/** A symbol for a stair, the way out, water, a crawl or a squeeze. */
-function symbol(pen: Pen, feature: SurveyFeature): void {
-	const [x, z] = feature.at;
-	switch (feature.kind) {
-		case 'down':
-		case 'up': {
-			// Treads, and an arrow the way the stair goes.
-			for (let i = -2; i <= 2; i++) pen.line([x - 0.8, z + i * 0.4], [x + 0.8, z + i * 0.4]);
-			const tip = feature.kind === 'down' ? 1.4 : -1.4;
-			pen.line([x, z - tip], [x, z + tip], RED);
-			pen.line([x - 0.5, z + tip * 0.6], [x, z + tip], RED);
-			pen.line([x + 0.5, z + tip * 0.6], [x, z + tip], RED);
-			const next = feature.level + (feature.kind === 'down' ? -1 : 1);
-			pen.label(`to level ${levelNumber(next)}`, [x, z + 2.4], RED);
-			break;
-		}
-		case 'extraction':
-			// A ladder up the shaft, in a ring.
-			pen.ring([x, z], 1.4, RED);
-			pen.line([x - 0.4, z - 1], [x - 0.4, z + 1], RED);
-			pen.line([x + 0.4, z - 1], [x + 0.4, z + 1], RED);
-			for (const t of [-0.5, 0, 0.5]) pen.line([x - 0.4, z + t], [x + 0.4, z + t], RED);
-			pen.label('way out', [x, z + 2.2], RED);
-			break;
-		case 'water':
-			for (const t of [-0.5, 0, 0.5]) pen.wave([x - 0.9, z + t], 1.8);
-			break;
-		case 'crawl':
-			pen.label('crawl', [x, z], INK);
-			break;
-		// A ledge to climb (hall-ledge): a step drawn across, and the word.
-		case 'ledge':
-			pen.line([x - 0.9, z], [x + 0.9, z]);
-			pen.label('ledge', [x, z + 1.2], INK);
-			break;
-		case 'squeeze':
-			pen.line([x - 1, z - 0.6], [x - 0.2, z], INK);
-			pen.line([x - 1, z + 0.6], [x - 0.2, z], INK);
-			pen.line([x + 1, z - 0.6], [x + 0.2, z], INK);
-			pen.line([x + 1, z + 0.6], [x + 0.2, z], INK);
-			break;
-	}
-}
-
-/** A chalk mark in a drawn cell, as its symbol, small. */
-function chalk(pen: Pen, mark: MarkSnapshot, content: SketchContent, level: number): void {
-	const [x, y, z] = mark.position;
-	// Floor to ceiling of a level, a little slack for a mark on the floor itself.
-	const markLevel = Math.floor(y / LEVEL_HEIGHT + 0.05);
-	if (markLevel !== level) return;
-	if (!content.drawn.has(cellKey(Math.round(x / CELL), Math.round(z / CELL), level))) return;
+/** A chalk mark in a drawn block, as its symbol, small. */
+function chalk(pen: Pen, mark: MarkSnapshot, content: SketchContent, depth: number): void {
+	const [x, , z] = mark.position;
+	const block = content.map.plan.index.get(
+		`${depth},${Math.floor(x / BLOCK)},${Math.floor(z / BLOCK)}`
+	);
+	if (block === undefined || !content.drawn[block]) return;
 	const strokes = MARK_SYMBOLS[mark.symbol]?.strokes;
 	if (!strokes) return;
 	const size = 1.2;
@@ -232,7 +315,7 @@ function chalk(pen: Pen, mark: MarkSnapshot, content: SketchContent, level: numb
 			z + (v - 0.5) * size
 		]);
 		if (points.length === 1) points.push([points[0][0] + 0.05, points[0][1]]);
-		for (let i = 1; i < points.length; i++) pen.line(points[i - 1], points[i], RED, 0);
+		for (let i = 1; i < points.length; i++) pen.line(points[i - 1], points[i], C.red, 0);
 	}
 }
 
@@ -247,8 +330,8 @@ function you(
 	const fx = -Math.sin(self.yaw);
 	const fy = -Math.cos(self.yaw);
 	const r = 9;
-	ctx.fillStyle = RED;
-	ctx.strokeStyle = PAPER;
+	ctx.fillStyle = C.red;
+	ctx.strokeStyle = C.outline;
 	ctx.lineWidth = 2;
 	ctx.beginPath();
 	ctx.moveTo(sx + fx * r * 1.4, sy + fy * r * 1.4);
@@ -263,8 +346,8 @@ function you(
 /** North, in the top right corner. */
 function compass(ctx: CanvasRenderingContext2D, width: number): void {
 	const [x, y] = [width - 36, 44];
-	ctx.strokeStyle = INK;
-	ctx.fillStyle = INK;
+	ctx.strokeStyle = C.ink;
+	ctx.fillStyle = C.ink;
 	ctx.lineWidth = 1.5;
 	ctx.beginPath();
 	ctx.arc(x, y, 16, 0, Math.PI * 2);
@@ -282,11 +365,6 @@ function compass(ctx: CanvasRenderingContext2D, width: number): void {
 	ctx.fillText('N', x, y - 18);
 }
 
-/** Levels as the player counts them: the start is level 1, the next one down level 2. */
-export function levelNumber(level: number): number {
-	return 1 - level;
-}
-
 /** A pencil that wobbles: lines a little uneven, the same each time for the same line. */
 class Pen {
 	constructor(
@@ -302,7 +380,7 @@ class Pen {
 	}
 
 	/** From a to b (metres), in two light passes. `wobble` is how much it strays, in metres. */
-	line(a: [number, number], b: [number, number], color = INK, wobble = 0.12): void {
+	line(a: [number, number], b: [number, number], color = C.ink, wobble = 0.12): void {
 		const ctx = this.ctx;
 		ctx.strokeStyle = color;
 		ctx.lineCap = 'round';
@@ -314,7 +392,11 @@ class Pen {
 			ctx.beginPath();
 			for (let i = 0; i <= steps; i++) {
 				const t = i / steps;
-				const stray = (noise(a[0] + b[0] * 3, a[1] + b[1] * 3, i + pass * 17) - 0.5) * 2 * wobble;
+				// The ends stay put, so traced walls meet at their corners.
+				const stray =
+					i === 0 || i === steps
+						? 0
+						: (noise(a[0] + b[0] * 3, a[1] + b[1] * 3, i + pass * 17) - 0.5) * 2 * wobble;
 				const [sx, sy] = this.toScreen(
 					a[0] + (b[0] - a[0]) * t + nx * stray,
 					a[1] + (b[1] - a[1]) * t + nz * stray
@@ -338,11 +420,11 @@ class Pen {
 	/** A wavy line from `from`, `length` metres east: water. */
 	wave(from: [number, number], length: number): void {
 		const ctx = this.ctx;
-		ctx.strokeStyle = INK;
-		ctx.lineWidth = 1.2;
+		ctx.strokeStyle = C.ink;
+		ctx.lineWidth = 1;
 		ctx.beginPath();
-		for (let i = 0; i <= 16; i++) {
-			const t = i / 16;
+		for (let i = 0; i <= 12; i++) {
+			const t = i / 12;
 			const [sx, sy] = this.toScreen(
 				from[0] + t * length,
 				from[1] + Math.sin(t * Math.PI * 4) * 0.15

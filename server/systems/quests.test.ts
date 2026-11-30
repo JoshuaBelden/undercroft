@@ -44,17 +44,21 @@ describe('quests below', () => {
 		expect(kept).toHaveBeenCalledWith(b.player.owner, expect.anything());
 	});
 
-	it('getting out counts only for whoever got out', () => {
-		const kept = vi.fn();
-		const session = quiet({ onQuests: kept });
+	it('getting into a room of the map counts for the party, once', () => {
+		const session = quiet();
 		const a = questing(session, 'A', emptyRecord());
-		questing(session, 'B', emptyRecord());
-		const owner = a.player.owner;
-		a.state.extracted = true;
-		session['leaving']();
-		const record = kept.mock.calls.find(([o]) => o === owner)![1] as QuestRecord;
-		expect(record.quests.fontaine.counts).toEqual([1]);
-		expect(kept.mock.calls.some(([o]) => o !== owner)).toBe(false);
+		const b = questing(session, 'B', emptyRecord());
+		const counts = (d: typeof a) =>
+			session.systems.quests.of(d.player)!.record.quests.fontaine?.counts;
+		session.systems.quests.count([]);
+		expect(counts(a)).toBeUndefined();
+		// Fontaine's first: into the Parish Walk.
+		session.admin(a.id, { kind: 'teleport', room: 'parish-walk' });
+		session.systems.quests.count([]);
+		expect(counts(a)).toEqual([1]);
+		expect(counts(b)).toEqual([1]);
+		session.systems.quests.count([]);
+		expect(counts(a)).toEqual([1]);
 	});
 
 	it('reaching a level counts once', () => {

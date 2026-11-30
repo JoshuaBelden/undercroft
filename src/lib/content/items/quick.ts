@@ -48,28 +48,6 @@ export const QUICK: Record<string, ItemDef> = {
 			dose: { condition: 'laudanum', seconds: 1.5, sound: 'laudanum.drink' }
 		}
 	),
-	// Thrown, a light that fades: in the light budget, and moths come to it.
-	'glow-sticks': quick(
-		'glow-sticks',
-		'Glow sticks',
-		'Snap one and shake it, and it glows a sick green for a few minutes. Throw it where you need to see.',
-		{
-			model: modelUrl('shared/items/glow_sticks.glb'),
-			kind: 'throwable',
-			weight: 0.05,
-			maxStack: 6,
-			price: 5,
-			color: 0x6aff6a,
-			throwable: {
-				speed: 13,
-				damage: 0,
-				landNoise: 2,
-				sound: 'glowstick.crack',
-				land: 'knife.land',
-				glow: { seconds: 180, range: 7, color: 0x7dff8a }
-			}
-		}
-	),
 	pitons: quick('pitons', 'Climbing pitons', 'Iron spikes with an eye for the rope.', {
 		model: modelUrl('shared/items/piton.glb'),
 		weight: 0.2,

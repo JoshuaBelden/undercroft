@@ -15,6 +15,7 @@ import {
 	addToSlots,
 	emptyInventory,
 	emptySlots,
+	withoutRetired,
 	type Slots
 } from '../../shared/items/inventory.ts';
 import type { Inventory, ItemStack } from '../../shared/player/types.ts';
@@ -509,7 +510,9 @@ export async function redeemTicket(
 /** The account's explorer, created with nothing the first time it is asked for. */
 export async function explorerFor(db: Db, accountId: string): Promise<ExplorerDoc> {
 	const existing = await explorers(db).findOne({ account: accountId });
-	if (existing) return existing.layout === LAYOUT ? existing : upgrade(db, existing);
+	if (existing && existing.layout !== LAYOUT) return upgrade(db, existing);
+	// Items the game no longer has drop out of what they kept (saved as it is next written).
+	if (existing) return { ...existing, ...withoutRetired(existing.stash, existing.loadout) };
 	const explorer: ExplorerDoc = {
 		_id: randomUUID(),
 		account: accountId,

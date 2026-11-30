@@ -4,13 +4,24 @@ import path from 'node:path';
 import { UNDER_PARISH } from '../../content/map/under-parish.ts';
 import { addItem, emptyInventory } from '../items/inventory.ts';
 import { doorSeconds } from '../items/lootables.ts';
-import { buildCollisionWorld } from './collision.ts';
-import { doorSize } from './doors.ts';
-import { fixedLayout, MAP_PIECES, sealedDoors } from './fixed.ts';
-import { tierLookup } from './doors.ts';
+import { buildCollisionWorld, floorHeightAt, type CollisionWorld } from './collision.ts';
+import { doorSize, isPassage, placementLookup, tierLookup } from './doors.ts';
+import {
+	fixedLayout,
+	MAP_PIECES,
+	placementNeighbours,
+	placementsAround,
+	sealedDoors,
+	whereaboutsLookup
+} from './fixed.ts';
+import { toWorld } from './grid.ts';
 import { buildNav } from './nav.ts';
 import { byDepth, roomPoints, spawnPoint } from './points.ts';
 import { MAP_KIT } from '../../content/map/kit.ts';
+import { MOVEMENT } from '../../content/player/movement.ts';
+import { SIM_RATE } from '../constants.ts';
+import { createPlayerState, idleFrame, stepPlayer } from '../player/simulate.ts';
+import type { InputFrame, PlayerState } from '../player/types.ts';
 
 /** The way in (#150), as built from art/export/rooms into rooms.generated.ts. */
 describe('the fixed map', () => {
@@ -177,8 +188,9 @@ describe('the Under-Parish, walked', () => {
 	const nav = buildNav(world, layout, MAP_PIECES, spawnPoint(layout, MAP_PIECES).position);
 
 	it('walks from the Sewer to every room on all three depths, down the Bone Well', () => {
-		// Every way down but the Bone Well's stair is a rope. The Sunken Ossuary is only reached on a
-		// rope, the Drowned Chapel only by swimming the Cistern (the grid walks the floor).
+		// Every way down but the Bone Well's stair is a drop, for your own rope. The Sunken Ossuary
+		// is only reached on one, the Drowned Chapel only by swimming the Cistern (the grid walks
+		// the floor).
 		const apart = ['sunken-ossuary', 'drowned-chapel'];
 		for (const { room } of UNDER_PARISH.rooms) {
 			if (room.startsWith('tunnel-') || apart.includes(room)) continue;
@@ -196,13 +208,178 @@ describe('the Under-Parish, walked', () => {
 		expect(low).toContain('crawl');
 	});
 
-	it('hangs a rope down the Bone Chute into the Sorting Vault', () => {
-		const vault = UNDER_PARISH.rooms.find((r) => r.room === 'sorting-vault')!.position;
-		const charnel = UNDER_PARISH.rooms.find((r) => r.room === 'charnel-house')!.position;
-		const chute = world.ropes.find(
-			(r) => Math.abs(r.top[1] - charnel[1]) < 0.1 && r.bottom < vault[1] + 3
+	it('hangs no rope but the Sewer ladder: explorers bring their own, and pitons', () => {
+		expect(world.ropes.map((r) => r.exitY !== undefined)).toEqual([true]);
+		expect(world.anchors).toEqual([]);
+	});
+
+	// From every room's spawns, rope-only rooms too: every passage meets what it joins, by floor a
+	// body fits through, with no step up a player can't take in their stride.
+	const roots = layout.placements.flatMap((p) =>
+		MAP_PIECES[p.piece].spawns.map((s) => toWorld(p, s))
+	);
+	const all = buildNav(world, layout, MAP_PIECES, roots);
+	const placementAt = placementLookup(layout, MAP_PIECES);
+	const where = all.points.map((p) => placementAt(p.position));
+	const joins = new Map<number, Set<number>>();
+	let step = { dy: 0, between: '' };
+	all.points.forEach((point, i) => {
+		for (const n of point.neighbours) {
+			const [a, b] = [where[i], where[n]];
+			if (a === null || b === null || a === b) continue;
+			joins.set(a, (joins.get(a) ?? new Set()).add(b));
+			// A doorway: a room on one side, a passage on the other (a stair is steps of its own).
+			if (isPassage(layout.placements[a].piece) === isPassage(layout.placements[b].piece)) continue;
+			const dy = Math.abs(all.points[n].position[1] - point.position[1]);
+			if (dy > step.dy) {
+				step = { dy, between: `${layout.placements[a].piece} / ${layout.placements[b].piece}` };
+			}
+		}
+	});
+
+	it('joins every passage to both its ends (a dead end, one)', () => {
+		// At least: a long passage's box also takes in passages it goes by (`placementLookup`).
+		const deadEnds = ['tunnel-outfall'];
+		layout.placements.forEach((p, i) => {
+			if (!isPassage(p.piece)) return;
+			const ends = deadEnds.includes(p.piece) ? 1 : 2;
+			expect(joins.get(i)?.size ?? 0, p.piece).toBeGreaterThanOrEqual(ends);
+		});
+	});
+
+	it('has no lip where a room and a passage meet', () => {
+		expect(step.dy, step.between).toBeLessThan(MOVEMENT.stepHeight - 0.05);
+	});
+});
+
+/**
+ * Every room of the map with water in it, standing alone: from the middle of the water, a
+ * swimmer can get out (a grey-box basin once had only the thin floor round it, nothing to
+ * mantle against).
+ */
+describe('the Under-Parish, swum', () => {
+	const watery = Object.values(MAP_PIECES).filter(
+		(p) => !isPassage(p.name) && p.volumes.some((v) => v.kind === 'water')
+	);
+	it.each(watery.map((p) => p.name))('%s: a swimmer can get out of the water', (name) => {
+		const world = buildCollisionWorld(
+			{
+				seed: 0,
+				affliction: null,
+				placements: [{ piece: name, position: [0, 0, 0], rotation: 0, tier: 0 }],
+				crates: [],
+				doors: []
+			},
+			MAP_PIECES
 		);
-		expect(chute).toBeDefined();
+		for (const water of MAP_PIECES[name].volumes.filter((v) => v.kind === 'water')) {
+			const surface = water.center[1] + water.halfExtents[1];
+			const out = [0, 1, 2, 3].filter((quarter) => {
+				const s = createPlayerState(
+					[water.center[0], water.center[1], water.center[2]],
+					(quarter * Math.PI) / 2
+				);
+				swim(s, {}, SIM_RATE, world);
+				// Long enough to swim the length of the Cistern.
+				for (let i = 0; i < SIM_RATE * 25; i++) {
+					swim(s, { moveZ: 1, climb: true }, 1, world);
+					if (!s.swimming && !s.wading && s.grounded && s.position[1] > surface) return true;
+				}
+				return false;
+			});
+			expect(out.length, `ways out of the water at ${water.center.join(', ')}`).toBeGreaterThan(0);
+		}
+	});
+});
+
+describe('the Priests’ Crypt', () => {
+	it('lets you climb out of the robbed grave in front of the altar', () => {
+		const world = buildCollisionWorld(
+			{
+				seed: 0,
+				affliction: null,
+				placements: [{ piece: 'priests-crypt', position: [0, 0, 0], rotation: 0, tier: 0 }],
+				crates: [],
+				doors: []
+			},
+			MAP_PIECES
+		);
+		// Its floor: in the grave (priests_crypt.py's GRAVE), under the dais's top.
+		const floor = floorHeightAt(world, -26.3, 0, 0.5, -2)!;
+		expect(floor).toBeLessThan(0);
+		const out = [0, 1, 2, 3].filter((quarter) => {
+			const s = createPlayerState([-26.3, floor + 0.05, 0], (quarter * Math.PI) / 2);
+			swim(s, {}, SIM_RATE / 2, world);
+			swim(s, { moveZ: 1, climb: true }, SIM_RATE * 3, world);
+			return s.position[1] > floor + 0.9;
+		});
+		expect(out.length).toBeGreaterThan(0);
+	});
+});
+
+/** `frames` steps of the shared simulation, the same input each. */
+function swim(
+	s: PlayerState,
+	input: Partial<InputFrame>,
+	frames: number,
+	world: CollisionWorld
+): void {
+	for (let i = 0; i < frames; i++) {
+		stepPlayer(s, { ...idleFrame(i, s), ...input, seq: i }, world, 1 / SIM_RATE);
+	}
+}
+
+describe('room names on the fixed map', () => {
+	const layout = fixedLayout(1);
+	const where = whereaboutsLookup(layout);
+
+	it('names every room (the passages have none)', () => {
+		expect(layout.map).toBe(UNDER_PARISH.id);
+		for (const { room } of UNDER_PARISH.rooms) {
+			if (isPassage(room)) expect(UNDER_PARISH.titles[room], room).toBeUndefined();
+			else expect(UNDER_PARISH.titles[room]?.title, room).toBeTruthy();
+		}
+	});
+
+	it('knows the room, its name and depth where each room starts you', () => {
+		for (const placement of layout.placements) {
+			const spawn = MAP_PIECES[placement.piece].spawns[0];
+			if (!spawn) continue;
+			const at = toWorld(placement, spawn);
+			const found = where([at[0], at[1] + 0.1, at[2]]);
+			expect(found?.room, placement.piece).toBe(placement.piece);
+			expect(found?.depth).toBe(placement.tier + 1);
+			expect(found?.title).toBe(UNDER_PARISH.titles[placement.piece]);
+		}
+		expect(where([99999, 0, 99999])).toBeNull();
+	});
+});
+
+describe('drawing only what is near', () => {
+	const layout = fixedLayout(1);
+	const neighbours = placementNeighbours(layout);
+	const index = (room: string) => layout.placements.findIndex((p) => p.piece === room);
+	const names = (set: Set<number>) => [...set].map((i) => layout.placements[i].piece);
+
+	it('joins each room to the passages at its doorways, both ways', () => {
+		neighbours.forEach((mine, i) => {
+			for (const j of mine) expect(neighbours[j], layout.placements[j].piece).toContain(i);
+		});
+		const rim = neighbours[index('bone-well-rim')].map((i) => layout.placements[i].piece);
+		expect(rim).toContain('bone-well-gallery');
+		expect(rim.filter(isPassage).length).toBeGreaterThanOrEqual(3);
+	});
+
+	it('draws the passage out of a room, what is at its end, and on, but not the whole map', () => {
+		const near = placementsAround(neighbours, index('ossuary-hall'), 3);
+		expect(names(near)).toEqual(expect.arrayContaining(['ossuary-hall', 'bone-well-gallery']));
+		expect(near.size).toBeLessThan(layout.placements.length / 2);
+		expect(placementsAround(neighbours, index('sewer'), 0)).toEqual(new Set([index('sewer')]));
+	});
+
+	it('draws everything on a generated map (no bounds)', () => {
+		const pieces = { ...MAP_PIECES, sewer: { ...MAP_PIECES.sewer, bounds: undefined } };
+		expect(placementNeighbours(layout, pieces)).toEqual([]);
 	});
 });
 

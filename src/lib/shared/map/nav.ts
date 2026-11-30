@@ -86,8 +86,12 @@ export function buildNav(
 	world: CollisionWorld,
 	layout: MapLayout,
 	pieces: Record<string, PieceDef>,
-	/** A point known to be reachable (the start spawn); everything not connected to it is dropped. */
-	root: Vec3
+	/**
+	 * A point known to be reachable (the start spawn), or several (every room's spawns, for the
+	 * map's floor plan: rooms reached only by rope or by swimming too); everything not connected
+	 * to one is dropped.
+	 */
+	root: Vec3 | Vec3[]
 ): NavGrid {
 	// Built with every door open, so the levels below are in it. Then the doorways are marked, and
 	// the doors still shut in `world` close them (NavGrid.closed).
@@ -149,7 +153,11 @@ export function buildNav(
 			}
 		}
 	});
-	const nav = reachableFrom(grid, nearestPoint(grid, root));
+	const roots = typeof root[0] === 'number' ? [root as Vec3] : (root as Vec3[]);
+	const nav = reachableFrom(
+		grid,
+		roots.map((p) => nearestPoint(grid, p))
+	);
 	markDoorways(nav, layout);
 	for (const door of layout.doors) if (!shut.openDoors.has(door.id)) nav.closed.add(door.id);
 	return nav;
@@ -264,10 +272,14 @@ function addColumn(
  * Keeps only the points reachable from `start`. Floors sampled on the roofs of lower pieces
  * (and other pockets nothing can walk into) form islands, which this drops.
  */
-function reachableFrom(grid: NavGrid, start: number): NavGrid {
-	if (start < 0) return { points: [], columns: new Map(), closed: new Set() };
-	const remap = new Map<number, number>([[start, 0]]);
-	const order = [start];
+function reachableFrom(grid: NavGrid, starts: number[]): NavGrid {
+	const remap = new Map<number, number>();
+	const order: number[] = [];
+	for (const start of starts) {
+		if (start < 0 || remap.has(start)) continue;
+		remap.set(start, order.length);
+		order.push(start);
+	}
 	for (let i = 0; i < order.length; i++) {
 		for (const n of grid.points[order[i]].neighbours) {
 			if (remap.has(n)) continue;

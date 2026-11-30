@@ -134,7 +134,7 @@ def well_lap(b, top=True, bottom=True):
     if bottom:
         corners.append(("ne", (5.0, 5.0), 0.0))
     for name, (x, y), z in corners:
-        b.block(f"landing-{name}", (x, y, z - 0.4), (x + 2.0, y + 2.0, z), "accent")
+        b.block(f"landing-{name}", (x, y, z - 0.4), (x + 2.0, y + 2.0, z), "stone")
 
 
 def bone_well_rim(b):
@@ -180,9 +180,9 @@ BONE_WELL_FLOOR = Room(
 
 
 def explorers_crack(b):
-    """A crack down from the Explorers' Camp: a ledge at the top, a rope down to a squeeze at its foot."""
+    """A crack down from the Explorers' Camp: a ledge at the top, a drop (your own rope, on a
+    piton) to a squeeze at its foot."""
     b.platform("ledge", (-2.5, 0.5, 0.0), (2.5, 2.5, DEPTH))
-    b.rope(0.0, 0.2, DEPTH, DEPTH)
 
 
 EXPLORERS_CRACK = Room(
@@ -316,13 +316,12 @@ SHAFT = 4.0  # m of rock between them
 def sorting_vault(b):
     for k, (x, y, h) in enumerate(((-4.0, 4.0, 2.5), (-6.0, -4.0, 1.4), (5.0, 5.0, 1.2))):
         b.block(f"heap-{k}", (x - 2.0, y - 2.0, 0.0), (x + 2.0, y + 2.0, h), "bone")
-    # Where the Bone Chute comes down from the Charnel House, over the tallest heap: its rope
-    # hangs from up there (charnel_house.py).
+    # Where the Bone Chute comes down from the Charnel House, over the tallest heap (a rope from
+    # up there lands on it: charnel_house.py).
     b.room.ceiling_holes.append(CHUTE_HOLE)
-    # A hole in the floor down a shaft to the Sunken Ossuary: a rope down it, to its floor.
+    # A hole in the floor down a shaft to the Sunken Ossuary: your own rope down it, to its floor.
     x0, y0, x1, y1 = SORTING_HOLE
     b.pit("sunken", x0, y0, x1, y1, SHAFT, bottom=False)
-    b.rope((x0 + x1) / 2, (y0 + y1) / 2, 0.0, SHAFT + SUNKEN_OSSUARY.h)
     for k, (x, y) in enumerate(((7.0, -7.0), (-7.0, 7.5))):
         b.block(f"nest-{k}", (x - 0.6, y - 0.6, 0.0), (x + 0.6, y + 0.6, 0.4), "accent", solid=False)
 
@@ -397,7 +396,6 @@ FAMILY_MAUSOLEUM = Room(
 def sinkhole(b):
     hw = b.room.w / 2
     b.platform("ledge", (hw - 5.0, -b.room.d / 2, 0.0), (hw, b.room.d / 2, DEPTH))
-    b.rope(hw - 5.3, 0.0, DEPTH, DEPTH)
     for k, (x, y, s, h) in enumerate(((-4.0, -5.0, 3.0, 2.0), (-6.0, 4.0, 2.5, 1.5), (1.0, 6.0, 2.0, 1.0))):
         b.block(f"rubble-{k}", (x - s, y - s, 0.0), (x + s, y + s, h), "accent")
 
@@ -411,8 +409,8 @@ SINKHOLE = Room(
 
 
 def broken_stair(b):
-    """A quarry stair down from the top doorway that breaks off 6 m over the landing below; a rope
-    hangs from its broken end (to be made accessible, later)."""
+    """A quarry stair down from the top doorway that breaks off 6 m over the landing below: a drop
+    from its broken end, for your own rope on a piton."""
     hw = b.room.w / 2
     b.platform("top", (-hw, -b.room.d / 2, 0.0), (-hw + 4.0, b.room.d / 2, DEPTH))
     risers = 56
@@ -421,7 +419,6 @@ def broken_stair(b):
     foot = head + run
     b.stair("flight", foot, 0.0, "w", 4.0, risers, z0=DEPTH - risers * 0.18, solid=False)
     end_z = DEPTH - risers * 0.18
-    b.rope(foot + 0.3, 0.0, end_z, end_z)
     # Stone piers under it in pairs, every 3.2 m, from the floor to its underside; none at the
     # broken end, which hangs out over the drop.
     s = 2.4
@@ -448,7 +445,6 @@ def stone_shaft(b):
         b.block(f"post-{k}", (-hw + 2.6, y - 0.15, DEPTH), (-hw + 2.9, y + 0.15, DEPTH + 3.0), "wood")
     b.block("beam", (-hw + 2.6, -2.7, DEPTH + 3.0), (-hw + 2.9, 2.7, DEPTH + 3.3), "wood")
     b.block("drum", (-hw + 1.2, -1.0, DEPTH), (-hw + 2.2, 1.0, DEPTH + 1.0), "wood")
-    b.rope(-hw + 3.2, 0.0, DEPTH, DEPTH)
 
 
 STONE_SHAFT = Room(

@@ -33,6 +33,7 @@ import {
 } from '../src/lib/shared/map/points.ts';
 import type { MapLayout, PieceDef, Vec3 } from '../src/lib/shared/map/types.ts';
 import { fixedLayout, MAP_PIECES, sealedDoors } from '../src/lib/shared/map/fixed.ts';
+import { withoutSketches } from '../src/lib/shared/map/sketch.ts';
 import { UNDER_PARISH } from '../src/lib/content/map/under-parish.ts';
 import { headlampOutput } from '../src/lib/shared/player/headlamp.ts';
 import { createPlayerState, sanitizeFrame, stepPlayer } from '../src/lib/shared/player/simulate.ts';
@@ -765,13 +766,17 @@ export class Session implements SessionContext {
 	}
 
 	private broadcastTick(): void {
-		const players = [...this.players.values()].map((p) => ({
-			id: p.id,
-			name: p.name,
-			look: p.look,
-			state: p.state,
-			ack: p.ack
-		}));
+		const players = [...this.players.values()].map((p) => {
+			// What is drawn in a sketchbook isn't sent with the tick: each player has their own (survey).
+			const inventory = withoutSketches(p.state.inventory);
+			return {
+				id: p.id,
+				name: p.name,
+				look: p.look,
+				state: inventory === p.state.inventory ? p.state : { ...p.state, inventory },
+				ack: p.ack
+			};
+		});
 		const items = this.items.snapshots();
 		const itemsKey = JSON.stringify(items);
 		const itemsChanged = itemsKey !== this.itemsSent;

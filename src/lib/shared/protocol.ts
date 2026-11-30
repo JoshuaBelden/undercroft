@@ -271,10 +271,12 @@ export type ServerMessage =
 	/** Points added to ropes being laid since the last tick. */
 	| { type: 'ropeGrow'; ropes: { id: string; points: Vec3[] }[] }
 	/**
-	 * Your map: every cell you have sketched (or been shown), [x, z, level]. Sent whenever it
-	 * changes, and to a player arriving or coming back. See docs/dev/map.md.
+	 * Your map: the sketchbook you would draw this map in (`sketchbookFor`), what is drawn in it
+	 * (`Sketch.drawn`, empty for a blank one) and whether you carry one at all (`book`). Sent
+	 * whenever any of it changes, and to a player arriving or coming back; the tick leaves the
+	 * sketch out of everyone's inventory. See docs/dev/map.md.
 	 */
-	| { type: 'survey'; cells: [number, number, number][] }
+	| { type: 'survey'; book: boolean; drawn: string }
 	/** The map changed (admin regenerate); players have been respawned. */
 	| { type: 'map'; layout: MapLayout }
 	/**

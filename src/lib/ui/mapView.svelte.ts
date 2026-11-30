@@ -1,16 +1,16 @@
 import { SURVEY } from '#lib/content/map/survey.ts';
 import { settings } from '#lib/settings/settings.svelte.ts';
-import type { SurveyMap } from '#lib/shared/map/survey.ts';
+import type { SketchMap } from '#lib/shared/map/plan.ts';
 import type { SurveyHold } from '#lib/shared/player/types.ts';
 import type { SketchContent } from './mapSketch.ts';
 
 /**
- * Where the map page is looking (docs/dev/map.md): the level shown, the point in the middle, the
+ * Where the map page is looking (docs/dev/map.md): the depth shown, the point in the middle, the
  * zoom, and whether it follows you. Shared by the page (MapPane) and its buttons in the menu's
- * header (MapTools). It opens on your level, centred on you.
+ * header (MapTools). It opens on your depth, centred on you.
  */
 export class MapView {
-	level = $state(0);
+	depth = $state(1);
 	centre = $state({ x: 0, z: 0 });
 	/** Keep you in the middle until the page is dragged away. */
 	follow = $state(true);
@@ -19,17 +19,17 @@ export class MapView {
 	padHold = $state<SurveyHold>(null);
 
 	constructor(
-		private map: () => SurveyMap,
+		private map: () => SketchMap,
 		private self: () => SketchContent['self']
 	) {
 		const start = self();
-		this.level = start?.level ?? map().levels[0] ?? 0;
+		this.depth = start?.depth ?? map().depths[0] ?? 1;
 		this.centre = { x: start?.x ?? 0, z: start?.z ?? 0 };
 	}
 
-	/** Position of the level shown in the map's list of levels. */
+	/** Position of the depth shown in the map's list of depths. */
 	get index(): number {
-		return this.map().levels.indexOf(this.level);
+		return this.map().depths.indexOf(this.depth);
 	}
 
 	get first(): boolean {
@@ -37,15 +37,15 @@ export class MapView {
 	}
 
 	get last(): boolean {
-		return this.index < 0 || this.index >= this.map().levels.length - 1;
+		return this.index < 0 || this.index >= this.map().depths.length - 1;
 	}
 
-	/** -1: the level above; 1: the one below. */
-	changeLevel(by: -1 | 1): void {
-		const next = this.map().levels[this.index + by];
+	/** -1: the depth above; 1: the one below. */
+	changeDepth(by: -1 | 1): void {
+		const next = this.map().depths[this.index + by];
 		if (next === undefined) return;
-		this.level = next;
-		this.follow = this.level === this.self()?.level;
+		this.depth = next;
+		this.follow = this.depth === this.self()?.depth;
 	}
 
 	zoomBy(factor: number): void {
@@ -59,11 +59,11 @@ export class MapView {
 		else if (this.padHold === hold) this.padHold = null;
 	}
 
-	/** Back to your level, centred on you. */
+	/** Back to your depth, centred on you. */
 	findMe(): void {
 		const self = this.self();
 		if (!self) return;
-		this.level = self.level;
+		this.depth = self.depth;
 		this.follow = true;
 	}
 }

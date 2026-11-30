@@ -67,7 +67,7 @@ The first defense item, the `coat`, is a stand-in so the slot has something to h
 
 `chalk` (quick-use, with a model) and `candle` (backpack, unlit, a placeholder box) are rite supplies, sold in the store and found in crates. Chalk draws marks on walls (`chalk: { marks }`, see [marks.md](marks.md)). Candles do nothing in the hand yet: lighting them comes with light sources ([#26](https://github.com/JoshuaBelden/undercroft/issues/26)).
 
-The `notebook` (backpack, a placeholder box) has `survey: true`: carried anywhere, it lets you open, draw in and show your map ([map.md](map.md)).
+The `notebook` (the Sketchbook; backpack, a placeholder box) has `survey: true`: carried anywhere, it lets you open, draw in and show your map, and keeps what is drawn in it (`ItemStack.sketch`, [map.md](map.md#the-sketchbook)).
 
 ## Inventory
 
@@ -98,7 +98,7 @@ The rules are all in `src/lib/shared/items/inventory.ts`, and work on `Belonging
 
 ### The in-game menu
 
-Underground, the `inventory` action (Tab or I, View on the controller) opens `GameMenu`: a **Pack** tab (`PackPanel`, below), a **Map** tab with a notebook in the pack (`MapPane`, see [map.md](map.md#the-screen); the `map` action opens the menu there) and a **Rite** tab (`RitePanel` and Abandon expedition, see [rite.md](rite.md#the-rite-tab)). The tabs are pills at the left of the header; a tab's own buttons go in the middle of it (the Map tab's `MapTools`). Click a tab, or press LB/RB with the controller (the menu's `tabs`). The same action, B or Close (a pill at the bottom right) puts it away. It doesn't pause anything: the server can't pause a co-op game.
+Underground, the `inventory` action (Tab or I, View on the controller) opens `GameMenu`: a **Pack** tab (`PackPanel`, below), a **Map** tab with a sketchbook in the pack (`MapPane`, see [map.md](map.md#the-screen); the `map` action opens the menu there) and a **Rite** tab (`RitePanel` and Abandon expedition, see [rite.md](rite.md#the-rite-tab)). The tabs are pills at the left of the header; a tab's own buttons go in the middle of it (the Map tab's `MapTools`). Click a tab, or press LB/RB with the controller (the menu's `tabs`). The same action, B or Close (a pill at the bottom right) puts it away. It doesn't pause anything: the server can't pause a co-op game.
 
 - **It opens on the Pack tab.** It only opens while you are down there and on your feet: never while downed, or dead and spectating. Going down closes it.
 - **Hands busy.** While it is open the client sends `reading: true` in its `InputFrame`s, and `handsBusy` (`src/lib/shared/player/simulate.ts`) takes away sprint, interact, attack, aim, reload and `select`: no fighting, using, picking up, climbing out, reviving, swapping or running. Walking, stance and the headlamp still work. The server applies it in `sanitizeFrame`, the client to the frames it predicts with, so they agree and a client can't keep its hands by not using them. The movement keys walk (`LocalPlayer.update`'s `reading`); the controller's left stick stays the menu's, so with a controller you stand still. The look stays put: the pointer is free for the menu.
@@ -311,7 +311,7 @@ New fields:
 - `melee.sound` (its own swing and hit) and `melee.stagger` (a sledgehammer's blow staggers that long, `CreatureDirector.stagger`).
 - `dose` (laudanum, grave dirt): held, attack held standing still for `seconds` gives its condition (`laudanum`: no sanity lost to the dark or sights, 10% slower, aim sways (`aimSway`, in the shot's ray); `buried`: creatures can't find you, `unseen`), and it is used up.
 - `whistle`: attack blows it, heard `noise` away; the `whistle` event shows everyone where for `seconds` (Bearings).
-- `throwable.glow` (a glow stick: a light where it lands, in the light budget, that moths come to), `throwable.lure` (bait: creatures of its kind within reach go to it, off whoever they were after). Both are used up as they land; the hazard system keeps them.
+- `throwable.lure` (bait: creatures of its kind within reach go to it, off whoever they were after): used up as it lands; the hazard system keeps it. (Glow sticks, a thrown light, were taken out with the pivot: the map is lit by its lamps, `docs/handoff-pivot.md`.)
 - `place.tripwire` (a tripwire bell): a line across the way; a creature crossing it rings it (`tripwire`, heard `noise` away, a note alert for everyone), it sets itself again after 3 s, a use of its wear each time.
 - `censer` (held): creatures of `repels` don't come within `radius` (`CreatureDirector.repels`, set by GearSystem), a swing heard `noise` away every 2 s, and it burns by the second.
 - `spoils` (bait): gone from what is carried out.

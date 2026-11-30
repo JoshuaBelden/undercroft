@@ -31,8 +31,8 @@ export class Surveyor implements PlayFeature {
 		if (event.player !== this.ctx.client.playerId) return;
 		this.shared.add(event.creature);
 		this.ctx.ui.banner(
-			event.cells > 0 ? 'He marks your map' : 'Nothing new',
-			event.cells > 0 ? 'Where he has been is in your map now.' : 'You had been everywhere he has.'
+			event.blocks > 0 ? 'He marks your map' : 'Nothing new',
+			event.blocks > 0 ? 'Where he has been is in your map now.' : 'You had been everywhere he has.'
 		);
 	}
 

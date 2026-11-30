@@ -145,6 +145,8 @@ function matches(objective: Objective, event: QuestEvent): boolean {
 				event.affliction === objective.affliction &&
 				event.level >= objective.level
 			);
+		case 'room':
+			return event.kind === 'room' && event.room === objective.room;
 		case 'loot':
 			return (
 				event.kind === 'loot' &&

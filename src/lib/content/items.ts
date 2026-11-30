@@ -150,11 +150,6 @@ export interface ThrowSpec {
 	 * burns. Used up when it lands. `sound`: the burst; the burning is `fire.burn`.
 	 */
 	fire?: { radius: number; dps: number; seconds: number; sound: SoundId };
-	/**
-	 * A light where it lands (a glow stick): `range` m, for `seconds`, fading at the end. It counts
-	 * toward the light budget, and moths come to it.
-	 */
-	glow?: { seconds: number; range: number; color: number };
 	/** Creatures of a kind within `radius` go to it and stay, for `seconds` (bait: rats). */
 	lure?: { creature: string; radius: number; seconds: number };
 }
@@ -336,8 +331,8 @@ export interface ItemDef {
 	/** It wears out with use and breaks (see DurabilitySpec). Without one it never wears. */
 	durability?: DurabilitySpec;
 	/**
-	 * Carried anywhere, it lets you open your map, sketch into it and show it to a teammate
-	 * (the surveyor's notebook, see docs/dev/map.md).
+	 * Carried anywhere, it lets you open your map, sketch into it and show it to a teammate; what
+	 * is drawn is kept in it (the sketchbook, see docs/dev/map.md).
 	 */
 	survey?: boolean;
 	/**
@@ -451,7 +446,6 @@ export const PICTURES: Record<string, string> = {
 	gloves: 'gloves',
 	compass: 'pocket_compass',
 	laudanum: 'laudanum',
-	'glow-sticks': 'glow_sticks',
 	pitons: 'climbing_pitons',
 	lockpicks: 'lockpicks',
 	snare: 'snare',
@@ -775,14 +769,14 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		rarity: 'rare',
 		rope: { length: 40 }
 	},
-	// Your map: without one there is none to open (see docs/dev/map.md).
+	// Your map, kept in it: without one there is none to open (see docs/dev/map.md).
 	notebook: {
 		id: 'notebook',
-		name: "Surveyor's notebook",
+		name: 'Sketchbook',
 		kind: 'consumable',
 		category: 'other',
 		flavor:
-			'Squared paper and a stub of pencil. What you draw in it is all you will know of the way back.',
+			'Squared paper and a stub of pencil. What you draw in it stays drawn, for as long as you keep it.',
 		image: 'notebook',
 		model: modelUrl('shared/items/notebook.glb'),
 		maxStack: 1,

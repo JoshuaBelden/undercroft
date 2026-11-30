@@ -1,58 +1,44 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MAP_KIT } from '../src/lib/content/map/kit.ts';
+import { describe, expect, it } from 'vitest';
 import { SURVEY } from '../src/lib/content/map/survey.ts';
-import { addItem, emptyInventory, newStack } from '../src/lib/shared/items/inventory.ts';
-import { PIECES } from '../src/lib/shared/map/pieces.generated.ts';
-import { roomPoints } from '../src/lib/shared/map/points.ts';
+import { emptyInventory } from '../src/lib/shared/items/inventory.ts';
+import { drawnBlocks } from '../src/lib/shared/map/sketch.ts';
 import type { Inventory } from '../src/lib/shared/player/types.ts';
-import { config } from './config.ts';
 import type { Session } from './session.ts';
-import { Diver, FakeSocket, fakeTime, newSession } from './testing/harness.ts';
+import { Diver, FakeSocket, kit, useSessions } from './testing/harness.ts';
 
 const SEED = 1;
+const open = useSessions();
 
-let sessions: Session[] = [];
-function open(seed = SEED): Session {
-	const session = newSession(seed, {}, 'gloaming', { generated: true });
-	sessions.push(session);
-	return session;
-}
-
-beforeEach(() => {
-	fakeTime();
-	config.devMode = true;
-});
-afterEach(() => {
-	for (const session of sessions) session.stop();
-	sessions = [];
-	vi.useRealTimers();
-	config.devMode = false;
-});
-
-function notebook(): Inventory {
-	const inv = emptyInventory();
-	addItem(inv, newStack('notebook'));
-	return inv;
-}
-
-/** A diver in a quiet session, settled on the floor. */
-function diver(session: Session, name: string, inventory = notebook()): Diver {
+/** A diver in a quiet session, on the floor where the map starts them. */
+function diver(session: Session, name: string, inventory: Inventory = kit(['notebook'])): Diver {
 	const d = new Diver(session, name, inventory);
 	session.admin(d.id, { kind: 'clearCreatures' });
+	d.descend();
 	d.hold({}, 0.3);
 	return d;
 }
 
-const cells = (d: Diver) => d.socket.last('survey')!.cells.map((c) => c.join(','));
+/** The blocks drawn in what a diver was last sent. */
+function drawn(session: Session, d: Diver): number[] {
+	const sketch = d.socket.last('survey')!.drawn;
+	const bits = drawnBlocks({ map: '', drawn: sketch }, session.systems.survey.space!);
+	return [...bits.keys()].filter((i) => bits[i]);
+}
+
+/** The sketchbook in a diver's pack. */
+const book = (d: Diver) => d.state.inventory.backpack.find((s) => s?.item === 'notebook')!;
 
 describe('the map', () => {
-	it('starts empty, and standing still with a notebook sketches what is around you, once a hold', () => {
-		const session = open();
+	it('starts blank, and standing still with a sketchbook sketches what is around you, once a hold', () => {
+		const session = open(SEED);
 		const a = diver(session, 'A');
-		expect(a.socket.last('survey')!.cells).toEqual([]);
+		expect(a.socket.last('survey')).toEqual({ type: 'survey', book: true, drawn: '' });
 		a.hold({ survey: 'sketch' }, SURVEY.sketchSeconds + 0.2);
-		const drawn = cells(a);
-		expect(drawn.length).toBeGreaterThan(0);
+		const first = drawn(session, a);
+		expect(first.length).toBeGreaterThan(0);
+		// Where they stand is drawn, and the sketchbook is this map's now.
+		expect(first).toContain(session.systems.survey.blockAt(a.state.position));
+		expect(book(a).sketch?.map).toBe('under-parish');
 		expect(a.state.sketching).toBe(-1);
 		// Still holding: no second sketch until it is let go.
 		const sent = a.socket.all('survey').length;
@@ -62,74 +48,98 @@ describe('the map', () => {
 		expect(a.state.sketching).toBe(0);
 	});
 
-	it('needs a notebook, and to stand still', () => {
-		const session = open();
+	it('needs a sketchbook, of this map or a blank one, and to stand still', () => {
+		const session = open(SEED);
 		const bare = diver(session, 'Bare', emptyInventory());
+		expect(bare.socket.last('survey')).toEqual({ type: 'survey', book: false, drawn: '' });
 		bare.hold({ survey: 'sketch' }, SURVEY.sketchSeconds + 0.2);
-		expect(bare.socket.all('survey')).toHaveLength(1);
 		expect(bare.state.sketching).toBe(0);
+		const elsewhere = kit(['notebook']);
+		elsewhere.backpack[0]!.sketch = { map: 'somewhere-else', drawn: '' };
+		const stranger = diver(session, 'Stranger', elsewhere);
+		expect(stranger.socket.last('survey')!.book).toBe(false);
 		const walker = diver(session, 'Walker');
-		// Along the chapel's wall (straight ahead is the pit).
-		walker.hold({ survey: 'sketch', moveZ: 1, yaw: walker.state.yaw + Math.PI / 2 }, 0.5);
+		walker.hold({ survey: 'sketch', moveZ: 1 }, 0.5);
 		expect(walker.state.sketching).toBe(0);
-		walker.hold({ survey: 'sketch' }, 0.5);
-		expect(walker.state.sketching).toBeGreaterThan(0);
 	});
 
-	it('is your own: showing it to a teammate close by gives you both everything either had', () => {
-		const session = open();
+	it('keeps what is drawn in the sketchbook: carried into another expedition, it is all there', () => {
+		const first = open(SEED);
+		const a = diver(first, 'A');
+		a.hold({ survey: 'sketch' }, SURVEY.sketchSeconds + 0.2);
+		const kept = drawn(first, a);
+		// What they carry out is what they bring down next time.
+		const pack = structuredClone(a.state.inventory);
+		const next = open(SEED + 1);
+		const again = diver(next, 'A', pack);
+		expect(drawn(next, again)).toEqual(kept);
+	});
+
+	it('leaves what is drawn out of the tick: each player is sent their own', () => {
+		const session = open(SEED);
 		const a = diver(session, 'A');
 		const b = diver(session, 'B');
 		a.hold({ survey: 'sketch' }, SURVEY.sketchSeconds + 0.2);
-		const far = roomPoints(session.layout, PIECES, MAP_KIT).find(
-			(r) => MAP_KIT[r.name]?.role === 'major'
-		)!;
-		session.admin(b.id, { kind: 'teleport', room: far.name });
+		expect(book(a).sketch).toBeDefined();
+		const tick = b.socket.last('tick')!;
+		const seen = tick.players.find((p) => p.id === a.id)!.state.inventory;
+		expect(seen.backpack.find((s) => s?.item === 'notebook')).toEqual({
+			item: 'notebook',
+			count: 1
+		});
+		expect(b.socket.last('survey')!.drawn).toBe('');
+	});
+
+	it('shown to a teammate close by, both sketchbooks have everything either had', () => {
+		const session = open(SEED);
+		const a = diver(session, 'A');
+		const b = diver(session, 'B');
+		a.hold({ survey: 'sketch' }, SURVEY.sketchSeconds + 0.2);
+		session.admin(b.id, { kind: 'teleport', room: 'parish-walk' });
+		b.hold({}, 0.3);
 		b.hold({ survey: 'sketch' }, SURVEY.sketchSeconds + 0.2);
-		const mine = cells(a);
-		const theirs = cells(b);
-		expect(theirs.some((cell) => !mine.includes(cell))).toBe(true);
-		// Sketching added nothing to the other's map, and showing needs them close.
-		expect(cells(a)).toEqual(mine);
+		const mine = drawn(session, a);
+		const theirs = drawn(session, b);
+		expect(theirs.some((block) => !mine.includes(block))).toBe(true);
+		// Showing needs them close.
 		a.hold({ survey: 'share' }, SURVEY.shareSeconds + 0.2);
 		expect(a.state.sharing).toBe(0);
 		const [x, y, z] = a.state.position;
 		b.put([x + 1, y, z]);
 		a.hold({ survey: 'share' }, SURVEY.shareSeconds + 0.2);
-		const both = new Set([...mine, ...theirs]);
-		expect(new Set(cells(a))).toEqual(both);
-		expect(new Set(cells(b))).toEqual(both);
+		const both = [...new Set([...mine, ...theirs])].sort((p, q) => p - q);
+		expect(drawn(session, a)).toEqual(both);
+		expect(drawn(session, b)).toEqual(both);
 	});
 
-	it('is only shown to a teammate with a notebook of their own', () => {
-		const session = open();
+	it('takes the surveyor’s map into a sketchbook, and nothing without one', () => {
+		const session = open(SEED);
 		const a = diver(session, 'A');
 		const bare = diver(session, 'Bare', emptyInventory());
-		const [x, y, z] = a.state.position;
-		bare.put([x + 1, y, z]);
-		a.hold({ survey: 'share' }, SURVEY.shareSeconds + 0.2);
-		expect(a.state.sharing).toBe(0);
-		expect(bare.socket.all('survey')).toHaveLength(1);
+		const survey = session.systems.survey;
+		expect(survey.reveal(a.player, [0, 1, 2])).toBe(3);
+		expect(survey.reveal(a.player, [1, 2, 3])).toBe(1);
+		expect(drawn(session, a)).toEqual([0, 1, 2, 3]);
+		expect(survey.reveal(bare.player, [0, 1])).toBe(0);
 	});
 
-	it('comes back on a reconnect, and starts over on a new map', () => {
-		const session = open();
+	it('comes back on a reconnect', () => {
+		const session = open(SEED);
 		const a = diver(session, 'A');
 		a.hold({ survey: 'sketch' }, SURVEY.sketchSeconds + 0.2);
-		const drawn = cells(a);
+		const sent = a.socket.last('survey')!;
 		const socket = new FakeSocket();
 		expect(session.reattach(a.id, socket.ws)).toBe(true);
-		expect(socket.last('survey')!.cells.map((c) => c.join(','))).toEqual(drawn);
-		session.admin(a.id, { kind: 'regenerate', seed: 77 });
-		expect(socket.last('survey')!.cells).toEqual([]);
+		expect(socket.last('survey')).toEqual(sent);
 	});
 
 	it('admin: reveal the whole map, and clear it', () => {
-		const session = open();
+		const session = open(SEED);
 		const a = diver(session, 'A');
 		session.admin(a.id, { kind: 'revealMap' });
-		expect(a.socket.last('survey')!.cells).toHaveLength(session.systems.survey.map.cells.size);
+		expect(drawn(session, a)).toHaveLength(session.systems.survey.plan!.blocks.length);
 		session.admin(a.id, { kind: 'clearMap' });
-		expect(a.socket.last('survey')!.cells).toEqual([]);
+		expect(a.socket.last('survey')!.drawn).toBe('');
+		expect(book(a).sketch).toBeUndefined();
 	});
 });

@@ -4,28 +4,27 @@
 	import { device } from '#lib/game/input/device.svelte.ts';
 	import type { InputMap } from '#lib/game/input/InputMap.ts';
 	import { saveSettings, settings } from '#lib/settings/settings.svelte.ts';
-	import type { MarkSnapshot } from '#lib/shared/items/types.ts';
-	import { CELL } from '#lib/shared/map/grid.ts';
-	import type { SurveyMap } from '#lib/shared/map/survey.ts';
+	import { BLOCK, type SketchMap } from '#lib/shared/map/plan.ts';
 	import type { SurveyHold } from '#lib/shared/player/types.ts';
 	import ButtonHint from './ButtonHint.svelte';
 	import KeyCap from './KeyCap.svelte';
-	import { drawSketch, levelNumber, type SketchContent } from './mapSketch.ts';
+	import { drawSketch, type SketchContent } from './mapSketch.ts';
 	import type { MapView } from './mapView.svelte.ts';
 
 	/**
 	 * Your map underground, the Map tab of the in-game menu (docs/dev/map.md): what you have drawn
-	 * in your notebook, a level at a time. Nothing pauses while it shows. Holding Sketch (standing
-	 * still) draws what is around you; holding Show, next to a teammate with a notebook, swaps what
-	 * you both know. The server counts the holds (`sketch` and `share`, 0..1, come back from it).
-	 * The level buttons are in the menu's header (MapTools), sharing `view`.
+	 * in your sketchbook, a depth at a time. Nothing pauses while it shows. Holding Sketch (standing
+	 * still) draws what is around you; holding Show, next to a teammate with a sketchbook, swaps
+	 * what you both know. The server counts the holds (`sketch` and `share`, 0..1, come back from
+	 * it). The depth buttons are in the menu's header (MapTools), sharing `view`.
 	 */
 	interface Props {
 		view: MapView;
-		map: SurveyMap;
-		drawn: ReadonlySet<string>;
+		map: SketchMap;
+		/** A byte per block of the plan, 1 where drawn. */
+		drawn: Uint8Array;
 		self: SketchContent['self'];
-		marks: readonly MarkSnapshot[];
+		marks: SketchContent['marks'];
 		input: InputMap;
 		/** How far along the sketch and the showing are, 0..1 (1 once done, until let go). */
 		sketch: number;
@@ -45,7 +44,7 @@
 	let pointerHold = $state<SurveyHold>(null);
 	let sent: SurveyHold = null;
 
-	const empty = $derived(![...drawn].some((key) => map.cells.get(key)?.cell[2] === view.level));
+	const empty = $derived(!map.plan.blocks.some((b, i) => drawn[i] && b.depth === view.depth));
 	const usingPad = $derived(device.kind === 'pad');
 
 	function press(hold: SurveyHold, event: PointerEvent): void {
@@ -85,8 +84,8 @@
 
 	onMount(() => {
 		const unsubscribe = input.onPressed((action) => {
-			if (action === 'mapLevelUp') view.changeLevel(-1);
-			else if (action === 'mapLevelDown') view.changeLevel(1);
+			if (action === 'mapLevelUp') view.changeDepth(-1);
+			else if (action === 'mapLevelDown') view.changeDepth(1);
 		});
 		let frame = 0;
 		let last = performance.now();
@@ -122,15 +121,15 @@
 		if (input.isDown('mapZoomOut')) view.zoomBy(Math.exp(-seconds * 1.5));
 		const stick = input.lookStick();
 		if (stick.x || stick.y) {
-			// About two cells a second at full push, whatever the zoom.
-			const speed = (CELL * 2 * SURVEY.zoom.initial) / view.zoom;
+			// About two blocks a second at full push, whatever the zoom.
+			const speed = (BLOCK * 2 * SURVEY.zoom.initial) / view.zoom;
 			view.centre = {
 				x: view.centre.x + stick.x * speed * seconds * 4,
 				z: view.centre.z + stick.y * speed * seconds * 4
 			};
 			view.follow = false;
 		}
-		if (view.follow && self && self.level === view.level) view.centre = { x: self.x, z: self.z };
+		if (view.follow && self && self.depth === view.depth) view.centre = { x: self.x, z: self.z };
 		draw();
 	}
 
@@ -149,7 +148,7 @@
 			ctx,
 			width,
 			height,
-			{ x: view.centre.x, z: view.centre.z, zoom: view.zoom, level: view.level },
+			{ x: view.centre.x, z: view.centre.z, zoom: view.zoom, depth: view.depth },
 			{ map, drawn, self, marks }
 		);
 	}
@@ -162,7 +161,7 @@
 	<div class="page" bind:clientWidth={width} bind:clientHeight={height}>
 		<canvas
 			bind:this={canvas}
-			aria-label="Your map of level {levelNumber(view.level)}"
+			aria-label="Your map of depth {view.depth}"
 			onpointerdown={dragStart}
 			onpointermove={dragMove}
 			onpointerup={dragEnd}

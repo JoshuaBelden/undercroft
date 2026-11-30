@@ -1,9 +1,15 @@
 import * as THREE from 'three';
 import { loadModel } from '#lib/game/assets.ts';
 import { applyLightmap, loadLightmap } from '#lib/game/rooms/roomModel.ts';
-import { MAP_PIECES } from '#lib/shared/map/fixed.ts';
+import { MAP_PIECES, placementNeighbours, placementsAround } from '#lib/shared/map/fixed.ts';
 import { PIECES } from '#lib/shared/map/pieces.generated.ts';
 import type { MapLayout } from '#lib/shared/map/types.ts';
+
+/**
+ * How many joins away from the room you are in a room or passage is still drawn: the passage out,
+ * the junction or room at its end, and the next passage on (a junction is seen through).
+ */
+const DRAW_HOPS = 3;
 
 /** How far above its place (m) the final room's ladder starts, and how long (s) it takes to come down. */
 const LADDER_DROP = 5;
@@ -14,12 +20,20 @@ const LADDER_SECONDS = 2.2;
  * baked lightmap. Rooms are a few big models each (not the generator's hundreds of small pieces,
  * which were merged into chunks), so each is added as it is and never moves.
  *
+ * Only what is near is drawn (`showAround`): the room you are in and those within DRAW_HOPS joins
+ * of it (`placementNeighbours`); everything when you are in none (the map view, a generated map).
+ *
  * `lowerLadders` is the rite's ladder coming down in the final room: no room has one yet, so it has
  * nothing to lower until the rite returns (Phase 7).
  */
 export class MapRenderer {
 	readonly root = new THREE.Group();
 	private buildId = 0;
+	/** Each placement's model, by its index in the layout. */
+	private models: THREE.Object3D[] = [];
+	private neighbours: number[][] = [];
+	/** The placement drawn around (null: everything is drawn). */
+	private around: number | null = null;
 	/** The final room's ladders, kept apart: hidden, or coming down. None in the fixed map yet. */
 	private ladders = new THREE.Group();
 	/** 0..1 of the way down; null while still hidden. */
@@ -60,8 +74,27 @@ export class MapRenderer {
 		// A newer build started while this one was loading.
 		if (id !== this.buildId) return;
 		this.clearMeshes();
+		this.models = models;
+		this.neighbours = placementNeighbours(layout, MAP_PIECES);
 		this.root.add(...models, this.ladders);
 		this.pose();
+		const around = this.around;
+		this.around = null;
+		this.showAround(around);
+	}
+
+	/**
+	 * Draw only the rooms and passages near this placement (its index in the layout); null draws
+	 * everything.
+	 */
+	showAround(index: number | null): void {
+		if (index === this.around) return;
+		this.around = index;
+		const shown =
+			index === null || this.neighbours.length === 0
+				? null
+				: placementsAround(this.neighbours, index, DRAW_HOPS);
+		this.models.forEach((model, i) => (model.visible = !shown || shown.has(i)));
 	}
 
 	/** The Affliction is resolved: the final room's ladder comes down (`instant`: it is down). */
@@ -94,6 +127,7 @@ export class MapRenderer {
 	clear(): void {
 		this.buildId++;
 		this.lowered = null;
+		this.around = null;
 		this.clearMeshes();
 	}
 
@@ -101,5 +135,7 @@ export class MapRenderer {
 	private clearMeshes(): void {
 		this.root.clear();
 		this.ladders.clear();
+		this.models = [];
+		this.neighbours = [];
 	}
 }

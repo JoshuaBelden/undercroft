@@ -37,6 +37,7 @@ Everything is data, read by one engine. A new quest is data only; a new kind of 
 | --------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
 | `extract` | getting out of that Affliction alive                            | `QuestSystem.left` (that player only)                      |
 | `reach`   | reaching level `level` (1 is the top) or deeper                 | the deepest level each tick (`QuestSystem.count`)          |
+| `room`    | getting into room `room` of the fixed map (`parish-walk`)       | the room each player is in each tick, once an expedition   |
 | `loot`    | a lootable searched the first time (in that Affliction, or any) | `crateOpen` events                                         |
 | `craft`   | one of a recipe made below                                      | `CraftSystem.finish`                                       |
 | `kill`    | a creature of that kind put down                                | `creatureDie` events (kind from `CreatureDirector.kindOf`) |
@@ -87,7 +88,7 @@ The last quest's objective is `resolve gloaming`. The Gloaming's rite (`RiteSpec
 
 | #   | Quest                  | Teaches                | Objectives                                                            | Commit              | What Fontaine learns                  |
 | --- | ---------------------- | ---------------------- | --------------------------------------------------------------------- | ------------------- | ------------------------------------- |
-| 1   | Fontaine               | Basics                 | Go down through the sewer and get back out                            |                     | Reward: the powder flask              |
+| 1   | Get into the Parish    | Basics                 | Find the storeroom key and get into the Parish Walk                   |                     | Reward: the powder flask              |
 | 2   | The Moved Dead         | Rummaging              | Search 8 lootables in the Gloaming                                    | Bone rosary         | These dead were brought here          |
 | 3   | By Candle, Never Torch | Crafting               | Make 5 candles below                                                  | 5 candles           | The Lamplighter led the processions   |
 | 4   | The Walls of Bone      | Room tasks             | Rubbing of the oath (Ossuary Hall)                                    | The rubbing         | His oath, sworn on a hand             |

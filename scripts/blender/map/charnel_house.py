@@ -16,7 +16,7 @@ south, under a vault running north-south:
     west wall: the entrance (from the Parish Walk)
     the middle: stone slab tables in rows, floor drains between
     the south-west: the Bone Chute, a shaft (its grate long gone) down to the Sorting Vault on
-                    depth 2, a rope down it
+                    depth 2: a drop, for your own rope and a piton
     the east wall: the church stair, rising south to a landing 5 m up and the bricked-up arch
                    where it once went on up into the church: depth 1's way out there
     the north and south walls: doorways on to Pump Lane and the Bearers' passage (layout.py)
@@ -78,11 +78,10 @@ TABLE_X = (6.0, 10.0, 14.0)
 TABLE_Y = (11.0, 6.5, 2.0, -2.5)
 
 # The Bone Chute: a square shaft down through the floor, on into the Sorting Vault's ceiling
-# (catalogue.py's CHUTE_HOLE, layout.py puts the vault under it). A rope hangs down it from the
-# floor's edge to the top of the bone heap under it, CHUTE_ROPE down.
+# (catalogue.py's CHUTE_HOLE, layout.py puts the vault under it): about 11 m from the floor's edge
+# to the top of the bone heap under it. No rope: the explorers bring their own, and a piton.
 CHUTE = ((4.0, 8.0), (-12.0, -8.0))
 CHUTE_DEPTH = 6.0
-CHUTE_ROPE = 11.0
 
 LAMPS = [(8.0, 9.0), (12.0, 9.0), (8.0, 0.0), (12.0, 0.0)]  # over the tables
 LAMP_Z = 6.0
@@ -249,12 +248,10 @@ def markers(coll, root):
         return common.marker(coll, root, name, loc, toward, **props)
 
     # Somewhere to start (the admin teleport); the way out on the church stair's landing, at the
-    # bricked-up arch; the rope down the Bone Chute.
+    # bricked-up arch.
     for k, y in enumerate((-1.5, 1.5, -3.0, 3.0)):
         m(f"spawn-{k}", (2.5, y, 0.0), toward=(1, 0))
     m("extract-0", (W - 2.0, sum(BRICKED[0]) / 2, LANDING_Z))
-    (cx0, cx1), (cy0, cy1) = CHUTE
-    m("rope-0", (cx0 + 0.6, (cy0 + cy1) / 2, 0.0), length=CHUTE_ROPE)  # by the edge, in reach
     # Where the hall from the Parish Walk joins: the entrance's far side.
     m("socket-door-0", (-WALL_T - 0.05, 0.0, 0.0))
     m("socket-door-2", (END_DOORS[0], Y1 + WALL_T + 0.05, 0.0))

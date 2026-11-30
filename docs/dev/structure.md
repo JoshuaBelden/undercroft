@@ -107,7 +107,6 @@ server/
   items.ts                  WorldItems: items in the map, pickups, thrown items
   crates.ts                 Crates: what loot crates hold, revealing it, who has one open
   marks.ts                  Marks: chalk marks on the walls, checking a new one
-  survey.ts                 Surveys: what each player has drawn in their map
   errors.ts                 errors on the game server: recorded, told to the players they hit
   suspensions.ts            closes the connections of suspended accounts
   stats.ts                  writes runs and the server status for the admin app

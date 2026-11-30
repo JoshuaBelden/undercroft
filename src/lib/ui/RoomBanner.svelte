@@ -3,7 +3,7 @@
 		title: string;
 		/** A line under it, in ordinary case and wrapping (a hint's words, a room's own line). */
 		subtitle?: string;
-		/** Which level of the map it is on ("Level 2"), small, under the title. */
+		/** Which depth of the map it is on ("Depth 2"), small, under the title. */
 		level?: string;
 	}
 

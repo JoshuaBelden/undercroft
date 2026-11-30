@@ -23,6 +23,7 @@ builds them (first_step.py --tunnels) and writes the manifest. Then `pnpm asset:
 
 import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -34,7 +35,7 @@ KINDS = {
     "hall": {"width": 3.2, "spring": 3.0, "rise": 1.0, "door": DOOR},
     "road": {"width": 5.0, "spring": 4.0, "rise": 1.5, "door": ROAD},  # a quarry road, a processional way
     "squeeze": {"width": 1.4, "spring": 2.2, "rise": 0.3, "door": SQUEEZE},  # a crack
-    "crawl": {"width": 1.6, "spring": 0.8, "rise": 0.25, "door": CRAWL},  # a low culvert, a burrow
+    "crawl": {"width": 1.6, "spring": 1.0, "rise": 0.15, "door": CRAWL},  # a low culvert, a burrow: too low to crouch
     "flooded": {"width": 3.2, "spring": 3.0, "rise": 1.0, "door": DOOR},  # water standing in it
     "ledge": {"width": 3.2, "spring": 3.0, "rise": 1.0, "door": DOOR},  # a gallery, a rock shelf (a hall, for now)
 }
@@ -171,7 +172,8 @@ PASSAGES = [
     P("rat-runs", "crawl", "burial-gallery/door-1", [(-60.0, -200.0), (-60.0, -185.0)], "rat-warren/door-0"),
     P("bearers-way-west", "hall", "bearers-cross/door-3", [], "webbed-gallery/door-0"),
     P("rat-runs-west", "crawl", "rat-warren/door-1", [], "webbed-gallery/door-1"),
-    P("crack-foot", "squeeze", "explorers-crack/door-1", [(-71.0, -230.5), (-71.0, -199.0), "crawl"], "rat-warren/door-2"),
+    # Out of the crack a squeeze, then a hall across to the Rat Warren, and a crawl into it at the end.
+    P("crack-foot", "squeeze", "explorers-crack/door-1", [(-22.0, -230.5), "hall", (-36.0, -227.0), (-46.0, -221.0), (-56.0, -215.0), (-64.0, -209.0), (-71.0, -204.0), (-71.0, -198.0), "crawl"], "rat-warren/door-2"),
     # Down: the Sinkhole, the Broken Stair, the Stone Shaft (and the Bone Well, its own way).
     P("sinkhole-lip", "ledge", "webbed-gallery/door-2", [], "sinkhole/door-0"),
     P("stair-head", "hall", "family-mausoleum/door-1", [], "broken-stair/door-0"),
@@ -294,10 +296,15 @@ def check(built):
             boxes.append((f"{name}#{i}", (lo, hi)))
             if abs(b[2] - a[2]) / n > 0.25:
                 raise SystemExit(f"{name}: stretch {i} is too steep ({abs(b[2] - a[2]) / n:.2f})")
+    def passage(name):
+        """A tunnel's passage: its kinds' tunnels (tunnel-old-drain-0, -1) meet end to end."""
+        base = name.split("#")[0]
+        return re.sub(r"-\d+$", "", base) if base.startswith("tunnel-") else base
+
     clashes = []
     for i, (na, a) in enumerate(boxes):
         for nb, b in boxes[i + 1 :]:
-            if na.split("#")[0] == nb.split("#")[0] or {na, nb} in STACKED or (na.startswith("fixed-") and nb.startswith("fixed-")):
+            if passage(na) == passage(nb) or {na, nb} in STACKED or (na.startswith("fixed-") and nb.startswith("fixed-")):
                 continue
             if _overlap(a, b):
                 clashes.append((na, nb))

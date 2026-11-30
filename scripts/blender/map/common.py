@@ -36,6 +36,7 @@ DEPTH_SETS = {
         "floor": {"set": "PavingStones127", "tile": 2.0},
         "wood": {"set": "Planks025A", "tile": 1.0},
         "metal": METAL,
+        "stone": {"set": "PavingStones127", "tile": 1.5},  # stairs, landings, pillars: cut stone
     },
     2: {
         "wall": {"set": "Road015C", "tile": 2.5},
@@ -43,6 +44,7 @@ DEPTH_SETS = {
         "floor": {"set": "Tiles093", "tile": 2.0},
         "wood": {"set": "Planks025B", "tile": 1.0},
         "metal": METAL,
+        "stone": {"set": "PavingStones127", "tile": 1.5},  # stairs, landings, pillars: cut stone
         "marble": {"set": "Marble023", "tile": 1.5},
     },
     3: {
@@ -51,6 +53,7 @@ DEPTH_SETS = {
         "floor": {"set": "Ground051", "tile": 3.0},  # packed earth
         "wood": {"set": "Planks025B", "tile": 1.0},
         "metal": METAL,
+        "stone": {"set": "PavingStones127", "tile": 1.5},  # stairs, landings, pillars: cut stone
         "marble": {"set": "Marble023", "tile": 1.5},
     },
 }

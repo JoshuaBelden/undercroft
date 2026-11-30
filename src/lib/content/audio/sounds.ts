@@ -578,12 +578,6 @@ export const SOUNDS = {
 		variation: 0.1,
 		caption: 'salt pours'
 	},
-	'glowstick.crack': {
-		file: 'glowstick.crack',
-		category: 'sfx',
-		volume: 0.35,
-		variation: 0.1
-	},
 	'oilbottle.shatter': {
 		file: 'oilbottle.shatter',
 		category: 'sfx',
@@ -1110,7 +1104,7 @@ export const SOUNDS = {
 		rate: 0.85,
 		variation: 0.06
 	},
-	// The map (docs/dev/map.md): the notebook opened and shut, the pencil, and a map shown.
+	// The map (docs/dev/map.md): the sketchbook opened and shut, the pencil, and a map shown.
 	'map.open': {
 		file: 'map.open',
 		category: 'sfx',

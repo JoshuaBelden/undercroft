@@ -58,7 +58,7 @@ ARC = 18
 ENTRANCE = (2.4, 3.0)
 # The doorways through the south wall (behind its niches: NICHE's depth and the wall), clear of the
 # niches: x, width, height. door-1, the processional way; door-2, the crack (a squeeze).
-SOUTH_DOORS = {"door-1": (-1.8, 2.4, 3.0), "door-2": (-28.0, 1.0, 2.0)}
+SOUTH_DOORS = {"door-1": (-1.8, 2.4, 3.0), "door-2": (-28.0, 1.2, 2.0)}
 
 # Two rows of square pillars down the crypt, splitting the nave from the aisles.
 PILLAR = 1.0
@@ -76,7 +76,8 @@ DAIS_Y = 7.0  # half its width
 STEP_H, STEP_D, STEPS = 0.2, 0.45, 3
 DAIS_Z = STEP_H * STEPS
 TOMB = ((X0 + 2.5, X0 + 4.5), (-1.4, 1.4), 1.2)  # x, y, height
-GRAVE = ((X0 + 4.9, X0 + 6.5), (-1.0, 1.0), 1.4)  # in front of it, dug out: x, y, depth
+# In front of it, dug out: x, y, depth (shallow enough to mantle out of: MOVEMENT.mantle.maxHeight).
+GRAVE = ((X0 + 4.9, X0 + 6.5), (-1.0, 1.0), 1.1)
 
 # At the altar, on the dais; and two left in niches (on a niche's floor, inside it).
 CANDLES = [(X0 + 4.7, -1.8), (X0 + 4.7, 1.8), (X0 + 2.0, -2.0), (X0 + 2.0, 2.0), (-13.6, HALF + 0.4), (-19.6, -HALF - 0.4)]
@@ -206,6 +207,9 @@ def colliders(coll, root):
                         cut.append(((x1, a[1], a[2]), b))
                     if b[2] > h:
                         cut.append(((max(a[0], x0), a[1], h), (min(b[0], x1), b[1], b[2])))
+                    # Under the doorway's floor the wall stays: the floor through the doorway.
+                    if a[2] < 0.0:
+                        cut.append(((max(a[0], x0), a[1], a[2]), (min(b[0], x1), b[1], min(b[2], 0.0))))
                 pieces = cut
         for k, (a, b) in enumerate(pieces):
             common.col_span(coll, root, name if len(pieces) == 1 else f"{name}-{k}", a, b)
