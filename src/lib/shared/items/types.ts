@@ -1,4 +1,5 @@
 import type { Vec3 } from '../map/types.ts';
+import type { Anchor } from '../map/collision.ts';
 import type { EquipmentSlot, ItemStack } from '../player/types.ts';
 
 /** An item lying in the map, as broadcast in each tick. See docs/dev/items.md. */
@@ -40,6 +41,15 @@ export interface TiedRopeSnapshot {
 	name: string;
 	/** The rope item tied there: untying it gives that back. */
 	item: string;
+}
+
+/**
+ * The pitons hammered in and the ropes tied to them, as a host's catacombs keep them from one
+ * expedition to the next (server/catacombs.ts, docs/dev/persistence.md).
+ */
+export interface KeptRopes {
+	pitons: Anchor[];
+	tied: TiedRopeSnapshot[];
 }
 
 /**

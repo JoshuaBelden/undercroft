@@ -182,7 +182,7 @@ You can also give up from anywhere, as long as you're on your feet: press {actio
 
 The depth you are on is the depth of the room or passage you are in, not how high you stand: a stair inside a room keeps you on its depth. When you walk into a room, its name comes up, with the depth you are on. The first time you reach a new depth, its number comes up instead.
 
-The ways down are few, and each is a place of its own: the great stair round the Bone Well goes all the way to the bottom, and the rest are drops: a chute, a crack, a sinkhole, a shaft and a stair that ends in the air. Nobody has left a rope down them. Bring your own, and pitons to tie it to the edge.
+The ways down are few, and each is a place of its own: the great stair round the Bone Well goes all the way to the bottom, and the rest are drops: a chute, a crack, a sinkhole, a shaft and a stair that ends in the air. Nobody has left a rope down them. Bring your own, and pitons to tie it to the edge: what you tie stays there for your next expedition.
 
 Some passages are a squeeze, some low enough to crawl, some flooded to the waist. Some doors are barred: hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
 
@@ -658,7 +658,9 @@ You won't find a stash by walking past it. Get close to a wall and look properly
 		id: 'pitons',
 		title: 'Climbing pitons',
 		category: 'Gear and loot',
-		body: `A piton is a rope anchor you carry. Where there is a drop and nothing to tie a rope to, stand at the edge facing over it, take a piton in your hand and hold {action:attack} to hammer it in. It is loud. From then on it is an anchor like any other: anyone can tie a rope there and climb down. If there is no drop in front of you, the piton isn't used.`
+		body: `A piton is a rope anchor you carry. Where there is a drop and nothing to tie a rope to, stand at the edge facing over it, take a piton in your hand and hold {action:attack} to hammer it in. It is loud. From then on it is an anchor like any other: anyone can tie a rope there and climb down. If there is no drop in front of you, the piton isn't used.
+
+Pitons, and the ropes tied to them, stay where you left them. Whenever your party's host goes down again, they are all still there, whoever put them in, until someone unties a rope and takes it.`
 	},
 	{
 		id: 'chalk',

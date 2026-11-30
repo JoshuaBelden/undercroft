@@ -28,6 +28,7 @@ import {
 } from './belongings.ts';
 import { forgetGuest } from './guests.ts';
 import { log } from './log.ts';
+import { Catacombs } from './catacombs.ts';
 import { Progress } from './progress.ts';
 import { Session } from './session.ts';
 
@@ -103,6 +104,8 @@ export class Parties {
 	private byAccount = new Map<string, Member>();
 	/** What players have learned about the rite on earlier expeditions. */
 	private progress = new Progress();
+	/** What each host's expeditions have left in the catacombs: pitons and tied ropes. */
+	private catacombs = new Catacombs();
 
 	/**
 	 * A new connection from a signed-in player. If their account is already here (a dropped
@@ -323,7 +326,12 @@ export class Parties {
 		/** Everyone who went down, whether or not they are still alive. */
 		const descended = (): string[] =>
 			party.members.filter((m) => m.playerId).map((m) => m.explorer);
+		// Whatever anyone leaves in the catacombs is kept under the host (docs/dev/persistence.md).
+		const host = party.members.find((m) => m.id === party.leader)?.explorer ?? null;
 		const session = new Session(party.affliction, {
+			onRopes: (ropes) => {
+				if (host && session.mapId) this.catacombs.keepRopes(host, session.mapId, ropes);
+			},
 			onClues: (clues) => this.progress.record(descended(), session.afflictionId, { clues }),
 			onResolved: (owners) =>
 				this.progress.record(owners, session.afflictionId, { resolved: true }),
@@ -347,6 +355,7 @@ export class Parties {
 			}
 		});
 		party.session = session;
+		session.host = host;
 		log.info(
 			`Party ${tag(party)}: expedition ${session.id.slice(0, 8)} against ${party.affliction} started with seed ${session.seed} (${party.members.length} players)`
 		);
@@ -365,14 +374,16 @@ export class Parties {
 	 */
 	private async begin(party: Party, session: Session, descended: () => string[]): Promise<void> {
 		const going = [...party.members];
-		const [kits, onSurface, wheels, known, levels, quests, dressed] = await Promise.all([
+		const map = session.mapId;
+		const [kits, onSurface, wheels, known, levels, quests, dressed, kept] = await Promise.all([
 			Promise.all(going.map((m) => takeKit(m.explorer, session.id, m.free))),
 			owned(going.map((m) => m.explorer)),
 			markWheels(going.map((m) => m.explorer)),
 			discoveries(going.map((m) => m.explorer)),
 			progressions(going.map((m) => m.explorer)),
 			questRecords(going.map((m) => m.explorer)),
-			looks(going.map((m) => m.explorer))
+			looks(going.map((m) => m.explorer)),
+			session.host && map ? this.catacombs.ropes(session.host, map) : null
 		]);
 		// The rooms and objects of the party's open room tasks (docs/dev/quests.md#room-tasks).
 		session.questTasks(
@@ -382,6 +393,8 @@ export class Parties {
 			})
 		);
 		// A quest item someone already owns (kept on the surface, or brought down) isn't put in the map.
+		// The host's pitons and tied ropes from before, where they were left.
+		if (kept) session.rememberRopes(kept);
 		const quest =
 			AFFLICTIONS[session.afflictionId]?.rite.requirements
 				.map((r) => r.item)

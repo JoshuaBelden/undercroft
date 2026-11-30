@@ -23,7 +23,7 @@ import { DEFAULT_HEADLAMP } from '../src/lib/content/items/headlamps.ts';
 import { ITEMS } from '../src/lib/content/items.ts';
 import { discoverable, recipesUsing } from '../src/lib/shared/items/crafting.ts';
 import { allStacks, removeItem } from '../src/lib/shared/items/inventory.ts';
-import type { GameEvent } from '../src/lib/shared/items/types.ts';
+import type { GameEvent, KeptRopes } from '../src/lib/shared/items/types.ts';
 import { placeCrates } from '../src/lib/shared/map/crates.ts';
 import {
 	creatureSpawns,
@@ -112,6 +112,11 @@ export interface SessionHooks {
 	onExperience?: (owner: string, earned: number, firsts: string[]) => void;
 	/** A player's quests moved on (docs/dev/quests.md): kept at once, the whole record. */
 	onQuests?: (owner: string, record: QuestRecord) => void;
+	/**
+	 * A piton went in, or a rope was tied or untied, on a fixed map: what is there now, for the
+	 * host's catacombs to keep (docs/dev/persistence.md).
+	 */
+	onRopes?: (ropes: KeptRopes) => void;
 }
 
 /**
@@ -322,6 +327,23 @@ export class Session implements SessionContext {
 			this.crates.removeItem(item);
 			this.items.removeAll(item);
 		}
+	}
+
+	/**
+	 * Before anyone comes down (after `questTasks`, which builds the map again): the pitons and
+	 * tied ropes the host's earlier expeditions left in this map (docs/dev/persistence.md).
+	 */
+	rememberRopes(kept: KeptRopes): void {
+		if (this.players.size > 0) return;
+		this.systems.ropes.remember(kept);
+	}
+
+	/** The host's explorer: whose catacombs this expedition's pitons and ropes are kept in. */
+	host: string | null = null;
+
+	/** The fixed map this expedition is in (`MapLayout.map`); null on a generated one. */
+	get mapId(): string | null {
+		return this.layout.map ?? null;
 	}
 
 	/** Which Affliction this expedition is against (key into AFFLICTIONS). */
