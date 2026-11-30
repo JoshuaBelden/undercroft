@@ -36,6 +36,7 @@
 	import { saveSettings, settings } from '#lib/settings/settings.svelte.ts';
 	import type { InventoryAction } from '#lib/shared/items/types.ts';
 	import type { Inventory, PlayerFlags } from '#lib/shared/player/types.ts';
+	import type { TeleportGroup } from '#lib/shared/map/points.ts';
 	import AdminCatalogue from './AdminCatalogue.svelte';
 	import type { AdminCommand } from '#lib/shared/protocol.ts';
 	import StepperField from './StepperField.svelte';
@@ -51,8 +52,8 @@
 		sessionId: string | null;
 		playerId: string | null;
 		seed: number | null;
-		/** Start, major and extraction rooms that can be teleported to. */
-		rooms: string[];
+		/** The teleports (rooms, doors, things to try out), by the depth each is on. */
+		rooms: TeleportGroup[];
 		flags: PlayerFlags | null;
 		mapView: boolean;
 		/** The map view flown through (F9) instead of orbited. */
@@ -424,8 +425,11 @@
 			/>
 			{@render action('Clear conditions', () => onadmin({ kind: 'clearConditions' }))}
 			<p class="hint">Teleport to a room, or to something to try out:</p>
-			{#each rooms as room (room)}
-				{@render action(room, () => onadmin({ kind: 'teleport', room }))}
+			{#each rooms as group (group.heading)}
+				<p class="depth">{group.heading}</p>
+				{#each group.names as room (room)}
+					{@render action(room, () => onadmin({ kind: 'teleport', room }))}
+				{/each}
 			{/each}
 		{:else if group === 'Items'}
 			{@render action(
@@ -676,14 +680,9 @@
 			)}
 			{@render action('Forget discoveries', () => void account({ action: 'resetDiscoveries' }))}
 			{@render action(
-				'Rumors done',
-				() => void account({ action: 'completeTraining' }),
-				'As if you had got out of Rumors: the Gloaming opens.'
-			)}
-			{@render action(
 				'Forget Afflictions',
 				() => void account({ action: 'forgetAfflictions' }),
-				'Every hint and resolution forgotten: Rumors to do again, the Gloaming locked.'
+				'Every hint and resolution forgotten.'
 			)}
 			<form
 				class="setting"
@@ -732,5 +731,13 @@
 		margin: 0;
 		color: var(--muted);
 		font-size: 0.85rem;
+	}
+
+	.depth {
+		margin: 0.6rem 0 0;
+		color: var(--muted);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 </style>

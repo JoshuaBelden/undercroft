@@ -168,8 +168,8 @@ export class AfflictionDirector {
 	) {
 		this.def = AFFLICTIONS[id] ?? AFFLICTIONS.gloaming;
 		this.rng = new Rng(seed ^ 0xaff1c7);
-		// A training ground (Rumors): no meter, no omens, nothing to summon, from the start.
-		if (this.def.training || !this.def.manifestation) this.calmed = true;
+		// Nothing to summon: no meter, no omens, from the start.
+		if (!this.def.manifestation) this.calmed = true;
 	}
 
 	/** What the rite summons. Only read once something is out, which a calmed one never is. */
@@ -284,7 +284,7 @@ export class AfflictionDirector {
 	 */
 	strobe(state: PlayerState): boolean {
 		const d = this.manifestation;
-		// Nothing out (always so in a training ground, which has no manifestation): read no spec.
+		// Nothing out (never, for one with no manifestation): read no spec.
 		if (!d || d.state === 'banished' || d.state === 'vanished') return false;
 		const m = this.spec;
 		if (!m.vulnerable.includes('strobe')) return false;

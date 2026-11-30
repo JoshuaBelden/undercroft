@@ -1,6 +1,6 @@
 import { Rng } from '../rng.ts';
 import { placeDoors } from './doors.ts';
-import { placeWalls, trainingWalls } from './walls.ts';
+import { placeWalls } from './walls.ts';
 import {
 	CELL,
 	EDGE_DIR,
@@ -66,8 +66,6 @@ export interface GenerateOptions {
 	attempts: number;
 	/** The Affliction the map is for: pieces owned by any other Affliction are left out. */
 	affliction: string | null;
-	/** A training map (Rumors): only the start, these two pieces and dead ends (`tryTraining`). */
-	training: { walk: string; vault: string } | null;
 	/**
 	 * Rooms (kit entry ids) the map must have, on the main route like a major room, on a level
 	 * their `levels` allow: a room a quest's task is in (docs/dev/quests.md#room-tasks).
@@ -89,7 +87,6 @@ const DEFAULTS: GenerateOptions = {
 	deadEndChance: 0.55,
 	attempts: 64,
 	affliction: null,
-	training: null,
 	require: []
 };
 
@@ -388,43 +385,6 @@ function seal(state: LayoutState, caps: PieceDef[], ends: PieceDef[], deadEndCha
 }
 
 /**
- * A training map (an Affliction with `training`: Rumors, docs/dev/rumors.md): the start room and
- * its exit, the walk, and the vault at the end of it, every other opening a dead end. No levels,
- * branches, drops or loops: nothing to get lost in.
- */
-function tryTraining(
-	rng: Rng,
-	pieces: Record<string, PieceDef>,
-	kit: MapKit,
-	training: { walk: string; vault: string }
-): Placement[] {
-	const state = new LayoutState(rng, pieces, kit);
-	const start = rng.pick(state.role('start'));
-	const rotation = rng.int(0, 3);
-	const [ox, oz] = rotateXZ(cellOffset(start, [0, 0]), rotation);
-	let tips = state.place(start, { piece: start.name, position: [-ox, 0, -oz], rotation, tier: 0 });
-	const exit = kit[start.name].exit;
-	if (exit) {
-		const next = state.attach(rng.pick(tips), pieces[exit]);
-		if (!next?.length) throw new GenerationFailed();
-		tips = next;
-	}
-	for (const name of [training.walk, training.vault]) {
-		const piece = pieces[name];
-		let next: OpenSocket[] | null = null;
-		for (const tip of rng.shuffle(tips)) {
-			if (tip.connected) continue;
-			next = state.attach(tip, piece);
-			if (next) break;
-		}
-		if (!next) throw new GenerationFailed();
-		tips = next;
-	}
-	seal(state, state.role('cap'), state.role('end'), 1);
-	return state.placements;
-}
-
-/**
  * The rooms on each level's main route, in order: the major rooms (and any the map is required to
  * have) shared out evenly (in random order, each on a level its `levels` allows, the emptiest of those), then the level's last room:
  * an extraction room, or on the deepest level the final room. A room with no level it may go on
@@ -654,16 +614,12 @@ export function generateLayout(
 			const layout: MapLayout = {
 				seed,
 				affliction: opts.affliction,
-				placements: opts.training
-					? tryTraining(rng, pieces, own, opts.training)
-					: tryGenerate(rng, pieces, own, opts, dropRng),
+				placements: tryGenerate(rng, pieces, own, opts, dropRng),
 				crates: [],
 				doors: []
 			};
 			layout.doors = placeDoors(layout, pieces);
-			layout.walls = opts.training
-				? trainingWalls(layout, pieces, own, opts.training.vault)
-				: placeWalls(layout, pieces, own, seed);
+			layout.walls = placeWalls(layout, pieces, own, seed);
 			return layout;
 		} catch (error) {
 			if (!(error instanceof GenerationFailed)) throw error;

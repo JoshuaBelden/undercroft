@@ -207,8 +207,8 @@ export async function resetExplorer(db: Db, explorerId: string): Result {
 		return null;
 	});
 	if ('explorer' in result) {
-		// As if they had just signed up: nothing discovered, no trust, no Affliction progress
-		// (Rumors to do again, the Gloaming locked until then). Their chalk wheel is a preference.
+		// As if they had just signed up: nothing discovered, no trust, no Affliction progress.
+		// Their chalk wheel is a preference.
 		await db
 			.collection<ExplorerDoc>('explorers')
 			.updateOne(

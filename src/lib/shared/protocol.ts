@@ -258,11 +258,6 @@ export type ServerMessage =
 	 * started, stopped, gathered up, tied or untied (see docs/dev/rope.md).
 	 */
 	| { type: 'ropes'; laid: LaidRopeSnapshot[]; tied: TiedRopeSnapshot[]; pitons: Anchor[] }
-	/**
-	 * In a training ground (Rumors): whether its tutorial's crates and things are stocked this
-	 * time (anyone's first time through), so the steps about them are told only then.
-	 */
-	| { type: 'tutorial'; firstTime: boolean }
 	/** You made something below (`count`), or mended it (`count` 0). */
 	| { type: 'crafted'; item: string; count: number }
 	/** Your open quests, in short, and the recipes quests have taught you: on arriving and as they change. */
@@ -400,8 +395,7 @@ const SERVER_TYPE_TABLE: Record<ServerMessage['type'], true> = {
 	discovered: true,
 	fragment: true,
 	crafted: true,
-	quests: true,
-	tutorial: true
+	quests: true
 };
 const CLIENT_TYPES = new Set<string>(Object.keys(CLIENT_TYPE_TABLE));
 const SERVER_TYPES = new Set<string>(Object.keys(SERVER_TYPE_TABLE));

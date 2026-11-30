@@ -1,13 +1,10 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
-	import { AFFLICTIONS, AFFLICTION_ORDER, afflictionLocked } from '#lib/content/afflictions.ts';
+	import { AFFLICTION_ORDER } from '#lib/content/afflictions.ts';
 	import type { ExplorerView } from '#lib/shared/account/types.ts';
 	import AfflictionPane from './AfflictionPane.svelte';
 	import { dragScroll } from './dragScroll.ts';
 
 	interface Props {
-		/** Whose page it is (their explorer id): what has faded in is remembered for them. */
-		explorer: string;
 		/** The explorer's rite progress (only Afflictions with any). */
 		progress: ExplorerView['afflictions'];
 		/** Given, each known pane has a Join Expedition button that calls this with its id. */
@@ -18,52 +15,13 @@
 		owned?: Record<string, number>;
 	}
 
-	let { explorer, progress, onjoin, joinBlocked, owned }: Props = $props();
-
-	/**
-	 * Afflictions unlocked since this page was last seen here (by this explorer, in this browser):
-	 * each fades in from unknown once. Remembered in localStorage; without it, nothing fades.
-	 */
-	const KEY = 'undercroft.afflictionsRevealed';
-	let revealing = $state<string[]>([]);
-	$effect(() => {
-		const unlocked = AFFLICTION_ORDER.filter(
-			(id) =>
-				!!AFFLICTIONS[id]?.requires &&
-				!afflictionLocked(id, (done) => progress.some((p) => p.id === done && p.resolved))
-		);
-		const who = explorer;
-		untrack(() => {
-			let seen: Record<string, string[]>;
-			try {
-				seen = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, string[]>;
-			} catch {
-				return;
-			}
-			const mine = seen[who] ?? [];
-			const fresh = unlocked.filter((id) => !mine.includes(id));
-			if (!fresh.length) return;
-			revealing = [...revealing, ...fresh];
-			try {
-				localStorage.setItem(KEY, JSON.stringify({ ...seen, [who]: [...mine, ...fresh] }));
-			} catch {
-				// Not kept: it fades in again next time.
-			}
-		});
-	});
+	let { progress, onjoin, joinBlocked, owned }: Props = $props();
 </script>
 
 <div class="afflictions">
 	<div class="track" use:dragScroll>
 		{#each AFFLICTION_ORDER as id (id)}
-			<AfflictionPane
-				{id}
-				{progress}
-				{owned}
-				{joinBlocked}
-				reveal={revealing.includes(id)}
-				onjoin={onjoin && (() => onjoin(id))}
-			/>
+			<AfflictionPane {id} {progress} {owned} {joinBlocked} onjoin={onjoin && (() => onjoin(id))} />
 		{/each}
 	</div>
 	<p class="note">

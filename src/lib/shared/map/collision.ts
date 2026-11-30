@@ -1,4 +1,4 @@
-import { DOORS, GATES } from '../../content/doors.ts';
+import { DOOR_TYPES, DOORS, GATES } from '../../content/doors.ts';
 import { LOOTABLES } from '../../content/lootables.ts';
 import { MAP_KIT } from '../../content/map/kit.ts';
 import { toWorld } from './grid.ts';
@@ -50,6 +50,8 @@ export interface RopeLine {
 	 */
 	knot?: Vec3;
 	lip?: Vec3;
+	/** A ladder in the room's model, climbed as a rope: nothing to draw (RopeMarker.ladder). */
+	ladder?: boolean;
 }
 
 /**
@@ -177,7 +179,10 @@ export function buildCollisionWorld(
 		for (const box of piece.colliders) {
 			world.boxes.push(toWorldBox(box, placement.rotation, toWorld(placement, box.center)));
 		}
-		const ways = MAP_KIT[placement.piece]?.final ? world.sealedExtracts : world.extracts;
+		// The generator's final room keeps its way out sealed till the end; a fixed room (bounds:
+		// some share a retired piece's name) is never that.
+		const final = !piece.bounds && MAP_KIT[placement.piece]?.final;
+		const ways = final ? world.sealedExtracts : world.extracts;
 		for (const point of piece.extracts) ways.push(toWorld(placement, point));
 		for (const rope of piece.ropes) {
 			const top = toWorld(placement, rope.top);
@@ -185,7 +190,8 @@ export function buildCollisionWorld(
 				id: `map-${world.ropes.length}`,
 				top,
 				bottom: top[1] - rope.length,
-				...(rope.exit !== undefined && { exitY: top[1] - rope.length + rope.exit })
+				...(rope.exit !== undefined && { exitY: top[1] - rope.length + rope.exit }),
+				...(rope.ladder && { ladder: true })
 			});
 		}
 		for (const anchor of piece.anchors) {
@@ -233,7 +239,9 @@ export function buildCollisionWorld(
 	// Doors between levels are solid until opened (openDoor).
 	for (const door of layout.doors) {
 		// The same box as doorBox (doors.ts), which imports this file.
-		const [w, h, d] = door.kind === 'gate' ? GATES.size : DOORS.size;
+		const [w, h, d] =
+			door.size ??
+			(door.type ? DOOR_TYPES[door.type].size : door.kind === 'gate' ? GATES.size : DOORS.size);
 		const center: Vec3 = [door.position[0], door.position[1] + h / 2, door.position[2]];
 		const half: Vec3 = [w / 2, h / 2, d / 2];
 		const q: Quat = [0, Math.sin(door.yaw / 2), 0, Math.cos(door.yaw / 2)];

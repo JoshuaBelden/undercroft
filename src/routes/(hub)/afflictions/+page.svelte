@@ -33,13 +33,7 @@
 </script>
 
 {#if explorer}
-	<Afflictions
-		explorer={explorer.id}
-		progress={explorer.afflictions}
-		{owned}
-		onjoin={join}
-		{joinBlocked}
-	/>
+	<Afflictions progress={explorer.afflictions} {owned} onjoin={join} {joinBlocked} />
 {:else}
 	<p class="muted">Loading...</p>
 {/if}

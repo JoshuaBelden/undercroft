@@ -26,13 +26,12 @@ What explorers earn across expeditions, and what they spend it on (issue #18). P
 
 What pays, and from where:
 
-- **Looting** (`crateOpen` events, counted in `Session.tally`): the first opener of any lootable gets `XP.lootable` (25), whatever it is, sealed or not, and whatever it holds: every one is worth opening. A drop box pays nothing. In a training ground it is a first (`loot:<kind>`), once for each kind, ever.
+- **Looting** (`crateOpen` events, counted in `Session.tally`): the first opener of any lootable gets `XP.lootable` (25), whatever it is, sealed or not, and whatever it holds: every one is worth opening. A drop box pays nothing.
 - **Discovery**: `Session.discover`, when an item is new to the player: `XP.discovery`, as a first.
 - **Field crafting**: `CraftSystem.finish` calls `Experience.crafted`. The recipe's `xp`, for its first `XP.recipeRepeats` makes in a run, and `XP.firstRecipe` once. The Workshop pays only that first-time bonus (`workshopCrafted` in the store): crafting from the stash is safe and unlimited.
-- **Kills** (`creatureDie`, with `by`): the creature's `xp` to the killer, with `XP.firstKill` once; teammates within `XP.shareRange` m get `XP.killShare` of it. Moths, the surveyor and training dummies are 0. Banishing the manifestation (`resolved`) pays `XP.banish` to everyone still down there.
+- **Kills** (`creatureDie`, with `by`): the creature's `xp` to the killer, with `XP.firstKill` once; teammates within `XP.shareRange` m get `XP.killShare` of it. Moths and the surveyor are 0. Banishing the manifestation (`resolved`) pays `XP.banish` to everyone still down there.
 - **Hints and the rite**: a hint found (`clue`) pays `XP.clue` to everyone on the expedition who hasn't learned it before; the rite performed (`rite`) pays `XP.rite` to everyone present, with `XP.firstRite` the first time for that Affliction.
 - **The way out**: `Experience.finish(player, outcome)`, once per player, from `leaving`, `abandon` and `logRun`. Getting out pays `XP.extract` by the deepest level reached, with `XP.firstExtract` the first time from that level. Dying or running out of time pays `XP.died` of it; abandoning or leaving the party, nothing.
-- **A training ground** (Rumors) pays its firsts and nothing else, so the safe map can't be farmed.
 
 Awards build up in `PlayerExperience.pending`. `Experience.flush` sends each player one `experience` message a tick, and the play page shows it a third of the way down the screen (`ExperienceGain`). When the run ends, `ExpeditionSummary.experience` (earned, and what they had before) goes to the results screen (`ExpeditionResult`): the experience earned, the level they are at now, a bar of the way to the next (`levelProgress`), and the skill points a level gained gives. A level gained also rises over the screen as a Level up banner that fades after a few seconds, with the `skills.mastered` sting (the play page's `playUi`). The `onExperience` hook keeps it (`addExperience`: `$inc` the XP, `$addToSet` the firsts) for every outcome, so experience survives a death, and the run log gets `xp` and `xpBySource`.
 
@@ -90,4 +89,4 @@ Sounds: `skills.unlock`, `skills.rank`, `skills.mastered` (rank 3), `skills.deni
 
 ## Testing
 
-`src/lib/shared/progression/progression.test.ts` covers levels, spending, respec, modifiers and the tooltip numbers. `server/experience.test.ts` runs a real `Session` for each way to earn, the firsts, the kill share, the run's end and the results, Rumors, and a skill changing the simulation.
+`src/lib/shared/progression/progression.test.ts` covers levels, spending, respec, modifiers and the tooltip numbers. `server/experience.test.ts` runs a real `Session` for each way to earn, the firsts, the kill share, the run's end and the results, and a skill changing the simulation.

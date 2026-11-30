@@ -37,7 +37,7 @@ Rooms are lit by baking: the light falling on every surface is worked out once i
 
 - **The second UV map**, `Lightmap` (`common.lightmap_uv`, Smart UV Project): every face its own place on the page, with a margin so light doesn't bleed between faces. The first UV map stays the textures'. Both are exported (`TEXCOORD_0`, `TEXCOORD_1`).
 - **What lights it**: the room's own lights (the Sewer's `bake-daylight-*`: an area lamp just under the manhole and under each light tube, shining down; their watts and spread are `DAYLIGHT` in `sewer.py`), emissive surfaces (`mat-daylight`), and nothing else: the world is black underground. The lights are in the .blend to tune by hand, and never exported.
-- **The bake** (`common.bake_lightmap`): Cycles, Diffuse with direct and indirect light and no colour, 1024 px and 1024 samples, saved as `art/export/rooms/<room>.lightmap.png`. It takes about 20 seconds for the way in. Light over 1 clips in the PNG: the bake prints its brightest value; keep the lamps under it except where a surface should burn white.
+- **The bake** (`common.bake_lightmap`): Cycles, Diffuse with direct and indirect light and no colour, 1024 px and 1024 samples, saved as `art/export/rooms/<room>.lightmap.png`. It takes about 20 seconds for the way in. The light probes are baked right after it, from it ([fixed-map.md](fixed-map.md#light-probes)). Light over 1 clips in the PNG: the bake prints its brightest value; keep the lamps under it except where a surface should burn white.
 - **Checking for holes**: the game draws only the front of a face, and Blender's Cycles renders both, so a face turned the wrong way looks fine in a Cycles render and is a hole in the game. Render with Workbench, backface culling on and a bright world colour to see them as the game would. `common.sweep` turns every face from its cross-section's winding, so swept walls never come out backwards.
 - **Metalness**: a texture set's metalness map shines hard under the headlamp. Rusted iron sets `"metallic": 0.15` in its material spec instead (the kit's `get_material` then leaves the map out).
 - **Faces laid over each other** (a ragged edge over a wall, a trim over another) need a gap between them, a few millimetres: two faces in one plane shade, and bake, black.
@@ -47,7 +47,7 @@ Rooms are lit by baking: the light falling on every surface is worked out once i
 
 Custom properties on markers say what a name can't:
 
-- `door-<n>` with `key = "<item>"`: locked until opened with that item (the Storeroom's door, `key`).
+- `door-<n>` with `type = "<door>"`: the kind of door (`DOOR_TYPES`, [fixed-map.md](fixed-map.md#doors); none: the double door, fitted by `width` and `height`). With `key = "<item>"`: locked until opened with that item (the Storeroom's door, `key`).
 - `lootable-<type>-<n>` with `holds = "<item>"`: that lootable always holds it (the Storeroom's crate with the key).
 - A ladder is a `rope-<n>` at its top (its `length` down to the floor, `exit` for a way out, `ladder = 1`): it climbs as a rope does ([rope.md](rope.md#climbing)), so the way out of the Sewer is climbed, not walked onto. The room viewer's walk climbs it too.
 - `sound-<id>-<n>`: the sound `<id>` from `sounds.ts` plays there (`sound-sewer.drip-1` plays `sewer.drip`).

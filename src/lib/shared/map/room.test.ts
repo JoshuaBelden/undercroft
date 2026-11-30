@@ -103,11 +103,46 @@ describe('locks, keys and sounds', () => {
 		]);
 	});
 
+	it('keeps a door its type, and warns about a type there is no such door of', () => {
+		const room = readRoom('store', [
+			node('door-0', { extras: { type: 'simple-wood-door' } }),
+			node('door-1', { extras: { type: 'portcullis' } })
+		]);
+		expect(roomPiece(room).doors[0].type).toBe('simple-wood-door');
+		expect(room.warnings).toEqual(['door-1 names no door type (double, simple-wood-door)']);
+	});
+
 	it('reads the sound a marker plays, and warns about one sounds.ts lacks', () => {
 		const room = readRoom('sewer', [node('sound-sewer.drip-1'), node('sound-sewer.gurgle-0')]);
 		expect(room.markers.map(soundOf)).toEqual(['sewer.drip', 'sewer.gurgle']);
 		expect(room.warnings).toEqual([
 			'sound-sewer.gurgle-0 names no sound in sounds.ts ("sewer.gurgle")'
+		]);
+	});
+});
+
+describe('what a room tells the game', () => {
+	it('keeps a door its key and size, a crate what it holds, a ladder and the spawns facing', () => {
+		const piece = roomPiece(
+			readRoom('store', [
+				node('spawn-0', { rotation: aboutY(Math.PI / 2) }),
+				node('door-0', { extras: { key: 'key', width: 2, height: 2.6 } }),
+				node('door-1'),
+				node('lootable-crate-0', { extras: { holds: 'key' } }),
+				node('rope-0', { position: [0, 7.8, 0], extras: { length: 7.8, exit: 6, ladder: 1 } }),
+				node('col-floor', { position: [0, -0.1, 0], scale: [10, 0.2, 8], mesh: true })
+			])
+		);
+		expect(piece.spawnYaws?.[0]).toBeCloseTo(Math.PI / 2);
+		expect(piece.doors).toEqual([
+			{ position: [0, 0, 0], yaw: 0, marker: 'door-0', key: 'key', size: [2, 2.6, 0.2] },
+			{ position: [0, 0, 0], yaw: 0, marker: 'door-1' }
+		]);
+		expect(piece.lootables).toMatchObject([{ type: 'crate', holds: 'key' }]);
+		expect(piece.ropes).toEqual([{ top: [0, 7.8, 0], length: 7.8, exit: 6, ladder: true }]);
+		expect(piece.bounds).toEqual([
+			[-5, -0.2, -4],
+			[5, 0, 4]
 		]);
 	});
 });

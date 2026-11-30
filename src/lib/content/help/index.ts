@@ -38,15 +38,13 @@ export const HELP_TOPICS: HelpTopic[] = [
 
 You land on the dashboard's Expedition page. Your party is only you for now; friends can join you from the Social page. First choose the Affliction you go against: the Gloaming, for now. Then press Launch Expedition, confirm your loadout, and the descent begins.
 
-You start with nothing but a headlamp and your hands, in a candlelit chapel over a pit. Click the screen to take control, and press {action:headlamp} to switch the lamp on. The time at the top of your view is how long you have.
+You start with nothing but a headlamp and your hands, in an old sewer under the parish, at the foot of the ladder you came down. Click the screen to take control, and press {action:headlamp} to switch the lamp on. The time at the top of your view is how long you have.
 
-The way down is the rope tied on the pit's edge. Stand where it is tied, look at it and press {action:interact} to take hold, then {action:moveBack} to climb down. It stops short of the floor: at its end you let go and drop the last little way, unhurt.
-
-Look for crates along the walls of rooms and dead ends, and for the dead lying where they fell. Hold {action:interact} on one to search it. What you find takes a moment to turn up; drag it into your pack. Treasure, marked with a small diamond, is what sells.
+Look for crates along the walls and for the dead lying where they fell. Hold {action:interact} on one to search it. What you find takes a moment to turn up; drag it into your pack. Treasure, marked with a small diamond, is what sells.
 
 You are not alone. Keep quiet, keep your light off what you don't want to see, and listen.
 
-The rope you came down can't be reached from the floor: there is no going back up it. The first way out is a rope at the end of the first level, beside the door down to the next. When your pack is full, or the time is running short, make for it. If you die, everything you carried stays down there.
+The ladder you came down is the way out: look at it, press {action:interact} to take hold, and {action:moveForward} to climb up through the manhole. When your pack is full, or the time is running short, make for it. If you die, everything you carried stays down there.
 
 On the surface, open the Loadout page and sell your treasure. Then click your money to open the store, and buy a knife, a bandage and smelling salts before you go deeper.
 
@@ -166,11 +164,9 @@ Flooded passages dip under the water: the ceiling comes down to meet it, and the
 		id: 'extraction',
 		title: 'Getting out',
 		category: 'Expeditions',
-		body: `There are three ways out of the catacombs, and none is the way you came in: the rope down from the chapel where you start ends out of reach of the floor, so it can't be climbed back up. At the end of the first and second levels is a shaft with a rope going up into the dark, beside the door down to the next level. The last is a ladder in the deepest room of all, on the third level, but it only comes down once the Affliction has been banished there.
+		body: `The way out is the ladder you came down, up through the manhole into the street. Deeper ways out save you the long walk back with your haul: a few on the first level, one on the second, and none at all at the bottom. Remember where you saw them.
 
-The deeper ways out save you the long walk back with your haul. Remember where you saw them.
-
-At a rope, look at it and press {action:interact} to take hold of it, then {action:moveForward} to climb: a few metres up, you are out. At the foot of the ladder, hold {action:interact} to climb out. It takes a few seconds: moving or letting go starts it over.
+At a ladder or a rope up, look at it and press {action:interact} to take hold of it, then {action:moveForward} to climb: a few metres up, you are out.
 
 Don't stay too long. The time at the top of your view is how long you have left. When it runs out, anyone still down here is lost in the dark: it is as if they had died, and what they carried stays below.
 
@@ -182,15 +178,15 @@ You can also give up from anywhere, as long as you're on your feet: press {actio
 		id: 'levels',
 		title: 'Levels and doors',
 		category: 'Expeditions',
-		body: `The catacombs go down in three levels, one under the other. Each is a maze of its own: passages, junctions, burial rooms and dead ends.
+		body: `The Under-Parish goes down in three levels: the Parish under the church, the Ossuary under that, and at the bottom the old quarries and the water. It is the same place every time you go down, so learn it: there is more than one way between most places, and some are tighter than others.
 
-When you walk into a room with a name, its name comes up, with the level you are on. The first time you reach a new level, its number comes up instead.
+The level you are on is the level of the room or passage you are in, not how high you stand: a stair inside a room keeps you on its level. When you walk into a room with a name, its name comes up, with the level you are on. The first time you reach a new level, its number comes up instead.
 
-At the far end of the first and second levels is a room with a shaft up to the surface, and a great double door. Behind the door a long stair leads down to the next level. It is the only way down.
+The ways down are few, and each is a place of its own: the great stair round the Bone Well goes all the way to the bottom, and the rest are ropes, down a chute, a crack, a sinkhole, a shaft and a stair that ends in the air.
 
-The doors are barred. Hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
+Some passages are a squeeze, some low enough to crawl, some flooded to the waist. Some doors are barred: hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
 
-Some rooms are only found on the deeper levels: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on a rope: a sinkhole, a stair that ends in the air, a chamber under a grate.
+Some rooms are only found on the deeper levels: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on a rope.
 
 The deeper you go, the better the finds. Most of what lies on the first two levels is everyday, though the dead were buried with fine things wherever they lie; the rarest of all lies on the third, where the rite is done.`
 	},
@@ -244,7 +240,7 @@ Press {action:toggleFullscreen} on any screen, or choose Display under Graphics 
 		category: 'The surface',
 		body: `Fontaine hired you. She is an archaeologist, a historian, and a student of things that should stay buried, and she pays for what comes up from under the city. She never goes down herself. Find her under Contacts on the dashboard.
 
-Her first quest is the first thing to do: go down into Rumors and get back out. After that she has nine more, one at a time: each comes once you have reported the one before.
+Her first quest is the first thing to do: go down through the old sewer and get back out. After that she has nine more, one at a time: each comes once you have reported the one before.
 
 - Each quest says what to do below. A search, a kill, something made or a task done counts for everyone down there with you who has that quest, and it counts the moment it happens, even if you die after.
 - Most also ask you to bring something back. Each of you brings your own. On her page under Contacts, drag it from your stash onto the quest, or choose Commit: it is given up for good. What you were lent for a descent can't be.
@@ -302,7 +298,7 @@ Guns and rounds are never made. They are mended, and broken down.`
 		category: 'The surface',
 		body: `Everything you do down there earns experience: "+ Experience" shows on screen as it comes. Being the first to open any lootable pays 25, whatever it is and whatever is inside, so open everything. So does making things below, killing what hunts you (a teammate near a kill gets a share), being there for the rite and for laying it to rest, and getting out: more the deeper you went. The first time you do each thing (each recipe, creature, hint, each level you get out from) pays extra, once.
 
-Experience is kept as you earn it. If you die you lose what you carried, not what you learned: dying pays a quarter of what getting out would have, and abandoning pays nothing for the way out. Rumors pays only its firsts.
+Experience is kept as you earn it. If you die you lose what you carried, not what you learned: dying pays a quarter of what getting out would have, and abandoning pays nothing for the way out.
 
 Every 1000 experience is a level, up to 60, and every level is a skill point. The results screen after each expedition shows what you earned, your level and how far you are to the next. Your level sits beside your avatar on the dashboard; while you have skill points to spend it turns yellow and pulses. It opens the Skills page, where hovering a category tells you what it is good for.`
 	},
@@ -589,6 +585,16 @@ Carry a tarot deck down and you draw a card as you arrive: a small blessing, or 
 You can't tell a false wall by looking. Take a crowbar in your hand and walk up to the wall at the end of any dead end: the prompt reads Pry. Hold {action:interact} for five seconds. If it is solid rock, nothing happens. If it is false, it comes down. Either way it is loud, and the wall coming down is louder.`
 	},
 	{
+		id: 'locked-doors',
+		title: 'Locked doors',
+		category: 'Gear and loot',
+		body: `Some doors are locked. Look at one and the prompt says so. Its key is somewhere near: on the dead, in a crate, often on the far side of a squeeze or another way round.
+
+With the key in your pack (it doesn't need to be in your hand), look at the door and hold {action:interact}. It unlocks and swings open, and stays open. The key stays in the lock.
+
+Some doors won't open at all, however you try. Not yet.`
+	},
+	{
 		id: 'jammed-and-locked',
 		title: 'Jammed crates and locked trunks',
 		category: 'Gear and loot',
@@ -711,18 +717,6 @@ Captions tell you what a sound is like, not what made it.`
 Listen. Knocking that comes more often. Whispers where no one is. A low hum under everything. Lamps that won't hold steady, that dim and fail for no reason.
 
 These are warnings. When they come thick and close together, it is time to think about the way out.`
-	},
-	{
-		id: 'rumors',
-		title: 'Rumors',
-		category: 'The Gloaming',
-		body: `Everyone starts with Rumors: a short way into the catacombs, and an old vault where the keepers trained. Nothing down there wants you, and nobody goes down, though things still hurt.
-
-On the way in you are shown, a step at a time, what you need: the rope and your lamp, opening a crate, discovering what is in it, making a bandage with the field crafting kit, the Library, chalk. The first time through, the crates and the kit are there for you, and what you take comes out with you.
-
-The vault has training dummies at 5, 10, 20 and 40 metres, one running along a track, bricks by the door, a web across one arch and rubble in the other. Every hit on a dummy shows how hard it was. Everything works as it does anywhere else: rounds are spent, things wear out, what you use is gone.
-
-Climb the ladder at the far end to get out. Once you have, the Gloaming is open to you. Rumors stays open after, as a place to train.`
 	},
 	{
 		id: 'the-gloaming',

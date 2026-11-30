@@ -51,18 +51,13 @@ export function playerExperience(progression: Progression | null | undefined): P
 export class Experience {
 	constructor(private ctx: SessionContext) {}
 
-	/** A training ground (Rumors) pays its firsts and nothing else, so the safe map can't be farmed. */
-	private get training(): boolean {
-		return !!this.ctx.affliction.def.training;
-	}
-
 	/**
 	 * Pay `amount` for something, and `bonus` on top if `first` (a key, see `Progression.firsts`)
 	 * hasn't been paid to them before.
 	 */
 	award(player: Player, source: XpSource, amount: number, first?: string, bonus = 0): number {
 		const e = player.experience;
-		let total = this.training ? 0 : Math.max(0, Math.round(amount));
+		let total = Math.max(0, Math.round(amount));
 		if (first && !e.firsts.has(first)) {
 			e.firsts.add(first);
 			e.added.push(first);
@@ -104,14 +99,11 @@ export class Experience {
 		return [...this.ctx.players.values()].filter((p) => !p.state.dead && !p.state.extracted);
 	}
 
-	/**
-	 * The first to open a lootable: `XP.lootable`, whatever it is. A training ground pays only
-	 * firsts, so there it is the first of each kind, ever.
-	 */
+	/** The first to open a lootable: `XP.lootable`, whatever it is. */
 	private looted(player: Player, crate: Crate): void {
 		const def = lootableOf(crate);
 		if (def.dropped) return;
-		this.award(player, 'loot', XP.lootable, `loot:${def.id}`, this.training ? XP.lootable : 0);
+		this.award(player, 'loot', XP.lootable);
 	}
 
 	/** To the killer; teammates near get a share (a first kill pays only the killer its bonus). */

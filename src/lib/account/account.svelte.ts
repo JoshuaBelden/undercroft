@@ -247,7 +247,6 @@ export async function adminAccount(
 		| { action: 'discoverAll' }
 		| { action: 'resetDiscoveries' }
 		| { action: 'setTrust'; sold: number }
-		| { action: 'completeTraining' }
 		| { action: 'forgetAfflictions' }
 		| { action: 'grantExperience'; amount: number }
 		| { action: 'resetProgression' }

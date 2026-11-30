@@ -46,7 +46,7 @@ describe('quests below', () => {
 
 	it('getting out counts only for whoever got out', () => {
 		const kept = vi.fn();
-		const session = quiet({ onQuests: kept }, 'rumors');
+		const session = quiet({ onQuests: kept });
 		const a = questing(session, 'A', emptyRecord());
 		questing(session, 'B', emptyRecord());
 		const owner = a.player.owner;
