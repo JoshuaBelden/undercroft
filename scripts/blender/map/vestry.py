@@ -256,6 +256,10 @@ def markers(coll, root):
     m("socket-door-2", (SOUTH_DOOR[0], Y1 - WALL_T - 0.05, 0.0))
     m("socket-door-3", (HALF + WALL_T + 0.05, EAST_DOOR[0], 0.0))
     m("socket-door-4", (-HALF - WALL_T - 0.05, WEST_DOOR[0], 0.0))
+    # Its lootables, along the east wall under the gallery: two vestry cabinets, an offering box.
+    m("lootable-vestryCabinet-0", (HALF - 0.3, -6.0, 0.0), toward=(-1, 0))
+    m("lootable-vestryCabinet-1", (HALF - 0.3, -15.0, 0.0), toward=(-1, 0))
+    m("lootable-offeringBox-0", (HALF - 0.2, -19.0, 0.0), toward=(-1, 0))
 
 
 def build():

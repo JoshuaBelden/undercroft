@@ -330,7 +330,7 @@ def sunken_ossuary(b):
     b.room.ceiling_holes.append(SUNKEN_HOLE)
     for wall in ("e", "w"):
         b.niches[wall] += niche_holes(b.room, wall, (-5.0, -1.1, 2.8), (0.4, 1.3, 2.2), (2.2, 0.7))
-    b.block("sarcophagus", (-1.2, 3.5, 0.0), (1.2, 5.5, 1.1), "accent")
+    # Its sarcophagus is a lootable (LOOT).
 
 
 SUNKEN_OSSUARY = Room(
@@ -365,8 +365,7 @@ PLAGUE_PIT = Room(
 def family_mausoleum(b):
     for k, x in enumerate((-4.0, 0.0, 4.0)):
         b.block(f"plinth-{k}", (x - 1.2, -4.0, 0.0), (x + 1.2, -0.5, 0.4), "accent")
-        b.block(f"sarcophagus-{k}", (x - 0.9, -3.7, 0.4), (x + 0.9, -0.8, 1.4), "marble")
-    b.block("trunk", (-0.6, -8.0, 0.0), (0.6, -7.2, 0.7), "wood")
+    # Sarcophagi on the plinths, and the locked trunk: lootables (LOOT).
     # The iron gate across inside the entrance (locked, later): bars either side of its opening.
     hw, hd = b.room.w / 2, b.room.d / 2
     for x in [x * 0.25 for x in range(-27, 28) if abs(x * 0.25) > 1.5]:
@@ -478,8 +477,7 @@ def quarrymens_lodge(b):
         b.block(f"bench-{k}", (-4.0, y - 0.25, 0.0), (4.0, y + 0.25, 0.45), "wood")
     b.block("table", (-4.0, -0.7, 0.0), (4.0, 0.7, 0.8), "wood")
     b.block("stove", (5.5, 4.0, 0.0), (7.0, 5.5, 1.2), "metal")
-    for k, x in enumerate((-6.5, -4.5)):
-        b.block(f"chest-{k}", (x, 5.0, 0.0), (x + 1.6, 6.2, 0.8), "wood")
+    # The tool chests are lootables (LOOT).
     b.block("picks", (-7.95, -4.0, 1.2), (-7.9, 2.0, 2.4), "metal", solid=False)
     b.lamp(0.0, 0.0, 4.0, 40.0, colour=(1.0, 0.75, 0.45), size=0.15)  # the lantern left burning
 
@@ -544,7 +542,7 @@ HOIST_SHAFT = Room(
 def saints_crypt(b):
     hw = b.room.w / 2
     b.platform("reliquary", (hw - 3.0, -3.0, 0.0), (hw, 3.0, 1.0), "silver")
-    b.block("reliquary-box", (hw - 1.8, -0.6, 1.0), (hw - 0.6, 0.6, 1.8), "silver")
+    # The reliquary alcove on it is a lootable (LOOT).
     for k, (x, y) in enumerate(((-5.0, -4.5), (0.0, -4.5), (-5.0, 4.5), (0.0, 4.5))):
         b.block(f"tomb-{k}", (x - 1.0, y - 1.8, 0.0), (x + 1.0, y + 1.8, 0.9), "accent")
     for x, y in ((hw - 3.4, -2.6), (hw - 3.4, 2.6), (-8.0, 0.0)):
@@ -614,6 +612,45 @@ ROOMS = {
         *JUNCTIONS,
     )
 }
+
+
+# Each room's lootables (`Room.loot`, greybox.Builder.loot): against a wall, (kind, wall, along
+# it), slid along to the nearest place clear of the rest; or (kind, (x, y, z), facing), just
+# there. What they hold is the game's (src/lib/content/lootables.ts), by their kind and the room's.
+SUNK = 3.0  # the Cistern's floor under its water
+LOOT = {
+    # Depth 1.
+    "smugglers-cellar": [("stash", "w", -2.0), ("stash", "e", 3.0), ("stash", "s", -4.0), ("crate", "n", 4.0), ("crate", "s", 5.0), ("trunk", "n", -4.0)],
+    "pump-room": [("locker", "w", -6.0), ("locker", "w", -8.5), ("toolChest", "e", -8.0), ("crate", "s", 6.0), ("satchel", (0.0, 6.0, -1.2), (0, 1))],
+    "survey-station": [("cache", "w", 2.0), ("cache", "e", 4.0), ("locker", "n", 4.0), ("crate", "s", 5.0)],
+    "explorers-camp": [("corpse", "n", -4.0), ("corpse", "s", -5.0), ("crate", "w", 4.0), ("cache", "n", 5.0)],
+    "bone-well-rim": [("bonePile", "n", -5.0), ("bonePile", "s", 5.0), ("offeringBox", "n", 3.0)],
+    # Depth 2.
+    "bone-well-gallery": [("bonePile", "w", -6.0), ("niche", "n", -3.0)],
+    "explorers-crack": [("cache", "s", 1.0)],
+    "ossuary-hall": [("niche", "n", -10.0), ("niche", "n", 10.0), ("niche", "s", -10.0), ("niche", "s", 10.0), ("niche", "n", -15.0), ("niche", "s", 15.0), ("bonePile", "e", 6.0), ("bonePile", "w", -6.0), ("offeringBox", "n", 5.0)],
+    "sorting-vault": [("ratNest", "n", -2.0), ("ratNest", "s", 6.0), ("bonePile", "e", 5.0), ("bonePile", "w", 6.0)],
+    "burial-gallery": [("niche", "n", x) for x in (-14.0, -10.0, -6.0, -2.0, 2.0, 6.0, 10.0, 14.0)] + [("niche", "s", x) for x in (-12.0, -6.0, 0.0, 6.0)],
+    "family-mausoleum": [("sarcophagus", (x, -2.25, 0.4), (0, 1)) for x in (-4.0, 0.0, 4.0)] + [("trunk", "s", 0.0), ("offeringBox", "n", 4.0)],
+    "plague-pit": [("bonePile", "n", 4.0), ("bonePile", "e", 4.0), ("bonePile", "w", 6.0), ("corpse", "s", 4.0)],
+    "webbed-gallery": [("cocoon", "n", -8.0), ("cocoon", "n", 6.0), ("cocoon", "s", 8.0), ("niche", "s", -10.0)],
+    "rat-warren": [("ratNest", "n", 5.0), ("ratNest", "s", -5.0), ("ratNest", "e", 4.0), ("ratNest", "w", -3.0)],
+    "sunken-ossuary": [("sarcophagus", (0.0, 4.5, 0.0), (0, -1)), ("niche", "e", 2.0), ("niche", "w", -3.0)],
+    # Depth 3.
+    "sinkhole": [("corpse", "s", -5.0), ("crate", "w", 4.0)],
+    "broken-stair": [("corpse", "e", 2.5)],
+    "stone-shaft": [("toolChest", "n", 1.0)],
+    "bone-well-floor": [("bonePile", "n", -5.0), ("bonePile", "s", -6.0), ("niche", "e", 6.0)],
+    "quarry-gallery": [("toolChest", "n", 6.0), ("crate", "w", 10.0), ("corpse", "s", -10.0), ("crate", "e", -10.0), ("locker", "n", -6.0)],
+    "quarrymens-lodge": [("toolChest", "n", -5.5), ("toolChest", "n", -3.5), ("locker", "w", -4.0), ("crate", "e", -4.0)],
+    "cistern": [("satchel", (x, y, -SUNK), (0, 1)) for x, y in ((-5.0, -6.0), (4.0, 3.0), (0.0, 10.0))] + [("crate", "w", 6.0)],
+    "drowned-chapel": [("satchel", (-6.0, 0.0, -1.6), (1, 0)), ("satchel", (2.0, -4.0, -1.6), (1, 0)), ("offeringBox", "e", -5.0), ("font", (13.0, 4.0, 0.0), (-1, 0))],
+    "hoist-shaft": [("crate", "s", 3.0), ("locker", "e", -3.0)],
+    "saints-crypt": [("alcove", (10.75, 0.0, 1.0), (-1, 0)), ("niche", "n", 4.0), ("niche", "s", -4.0), ("offeringBox", "w", -5.0)],
+    "lower-chapel": [("offeringBox", "w", 5.0), ("niche", "n", 8.0), ("niche", "s", 8.0), ("corpse", "e", 0.0)],
+}
+for _name, _specs in LOOT.items():
+    ROOMS[_name].loot = _specs
 
 
 def main():

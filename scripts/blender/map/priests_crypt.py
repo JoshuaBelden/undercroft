@@ -268,6 +268,12 @@ def markers(coll, root):
     m("socket-door-0", (WALL_T + 0.05, 0.0, 0.0))
     for name, (x, _, _) in SOUTH_DOORS.items():
         m(f"socket-{name}", (x, SOUTH_FAR - 0.05, 0.0))
+    # Its lootables: a niche at the foot of a burial niche here and there, on its lowest shelf;
+    # the offering box on the dais, by the robbed tomb.
+    for k, (niche, side) in enumerate(((1, 1), (4, 1), (2, -1), (5, -1))):
+        x = NICHE_X[niche] - NICHE[0] / 2
+        m(f"lootable-niche-{k}", (x, side * (HALF + 0.4), NICHE_Z[0]), toward=(0, -side))
+    m("lootable-offeringBox-0", (X0 + 1.0, 4.0, DAIS_Z), toward=(1, 0))
 
 
 def build():

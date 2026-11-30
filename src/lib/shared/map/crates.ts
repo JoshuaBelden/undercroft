@@ -1,6 +1,7 @@
 import { CORPSES, CRATES, TRUNKS } from '../../content/loot.ts';
 import { LOOTABLES, type LootableId } from '../../content/lootables.ts';
 import { MAP_KIT } from '../../content/map/kit.ts';
+import { MAPS } from '../../content/map/under-parish.ts';
 import { lootableCentre, lootableOf, openable } from '../items/lootables.ts';
 import { Rng } from '../rng.ts';
 import { boxesNear, buildCollisionWorld, hasFloor, sphereVsBox, volumesAt } from './collision.ts';
@@ -130,6 +131,8 @@ export function roomCrates(layout: MapLayout, pieces: Record<string, PieceDef>):
 				yaw: round(marker.yaw + (placement.rotation * Math.PI) / 2),
 				tier: placement.tier,
 				piece: placement.piece,
+				// What kind of room it is in, for loot that belongs in some rooms (none: a passage).
+				rooms: (layout.map && MAPS[layout.map]?.kinds[placement.piece]) || [],
 				...(marker.type && marker.type !== 'crate' ? { kind: marker.type } : {}),
 				...(marker.holds ? { holds: marker.holds } : {})
 			});
@@ -171,6 +174,22 @@ function turn(
 	crate.position = centre.map(round) as Vec3;
 	crate.kind = type;
 	return true;
+}
+
+/**
+ * Whether a lootable placed in the map fits where it stands: clear of walls, the rest and each
+ * other, on floor all over, out of the water unless it lies in it (rooms' markers are checked
+ * by this in fixed.test.ts).
+ */
+export function fitsWhereItIs(
+	crate: CratePlacement,
+	world: CollisionWorld,
+	all: CratePlacement[]
+): boolean {
+	const def = lootableOf(crate);
+	const others = all.filter((other) => other !== crate);
+	if (others.some((other) => crowds(other, crate.position, crate.yaw, def.size))) return false;
+	return fits(world, crate.position, crate.yaw, def.size, def.wet);
 }
 
 /**

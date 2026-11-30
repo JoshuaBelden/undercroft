@@ -72,6 +72,35 @@ export type LootCatch =
 /** How many things of each rarity it holds: the fewest and most, and the chance of each more. */
 export type RarityCounts = Record<Rarity, { count: [number, number]; chance: [number, number] }>;
 
+/**
+ * The kinds of room a fixed map's rooms are (`MapDef.kinds`), for loot that belongs in some
+ * rooms and not others (docs/dev/lootables.md#room-tagged-loot). A room can be more than one.
+ */
+export const ROOM_KINDS = [
+	/** The church's own underground: storerooms, the Walk, the charnel house. */
+	'parish',
+	/** Consecrated: crypts with altars, vestries, chapels. */
+	'chapel',
+	/** The named dead, laid out and buried with things: crypts, galleries, mausoleums. */
+	'crypt',
+	/** The heaped dead, tipped and sorted: the Bone Well, the ossuaries, the plague pit. */
+	'ossuary',
+	/** Machinery and the men who ran it: the pumps, the hoist. */
+	'works',
+	/** The smugglers' cellar and its stashes. */
+	'smugglers',
+	/** Explorers and inspectors of this century: the camp, the survey station. */
+	'explorers',
+	/** Where the rats and the spiders live. */
+	'vermin',
+	/** The old stone workings: galleries, the lodge, the shafts. */
+	'quarry',
+	/** Flooded: the cistern, the drowned chapel, the pump room. */
+	'water'
+] as const;
+
+export type RoomKind = (typeof ROOM_KINDS)[number];
+
 /** What it can hold: an item, how many come together, and its weight shallow and deep. */
 export interface LootEntry {
 	/** Key into ITEMS. Its rarity decides which of the lootable's picks it competes for. */
@@ -83,6 +112,12 @@ export interface LootEntry {
 	 * end of it. In between it slides from one to the other.
 	 */
 	weight: [number, number];
+	/**
+	 * Only in a lootable in a room of one of these kinds (the black candle: `chapel`); anywhere
+	 * the lootable is when left out. A lootable on a map with no room kinds (a generated one)
+	 * rolls from the lot.
+	 */
+	rooms?: RoomKind[];
 }
 
 export interface LootableDef {
@@ -198,13 +233,14 @@ const CRATE_SHALLOW = counts({ common: CRATE.common, uncommon: CRATE.uncommon })
 const entry = (
 	item: string,
 	count: [number, number],
-	weight: [number, number] = [1, 1]
-): LootEntry => ({ item, count, weight });
+	weight: [number, number] = [1, 1],
+	rooms?: RoomKind[]
+): LootEntry => ({ item, count, weight, ...(rooms ? { rooms } : {}) });
 
 /** The mixed table (crates, and things lying loose). */
 const MIXED: LootEntry[] = [
 	entry('coins', [2, 8], [10, 8]),
-	entry('rosary', [1, 1], [6, 6]),
+	entry('rosary', [1, 1], [6, 6], ['parish', 'chapel', 'crypt', 'ossuary']),
 	entry('bandage', [1, 2], [3, 3]),
 	entry('medkit', [1, 1], [1, 2]),
 	entry('ammo.revolver', [3, 8], [2, 3]),
@@ -212,13 +248,13 @@ const MIXED: LootEntry[] = [
 	entry('salts', [1, 1], [1, 2]),
 	entry('chalk', [1, 2], [3, 2]),
 	entry('rope-bundle', [1, 1], [2, 2]),
-	entry('candle', [1, 3], [4, 3]),
+	entry('candle', [1, 3], [4, 3], ['parish', 'chapel']),
 	entry('tooth', [1, 2], [5, 4]),
 	entry('signet', [1, 1], [3, 4]),
 	entry('battery', [1, 1], [5, 5]),
-	entry('candlestick', [1, 1], [1, 1]),
-	entry('chalice', [1, 1], [1, 1]),
-	entry('relic', [1, 1], [1, 1]),
+	entry('candlestick', [1, 1], [1, 1], ['parish', 'chapel', 'crypt']),
+	entry('chalice', [1, 1], [1, 1], ['chapel', 'crypt']),
+	entry('relic', [1, 1], [1, 1], ['chapel', 'crypt']),
 	entry('rags', [1, 3], [3, 2]),
 	entry('twine', [1, 2], [2, 2]),
 	entry('glass-bottle', [1, 1], [2, 2]),
@@ -227,8 +263,8 @@ const MIXED: LootEntry[] = [
 	entry('firecrackers', [1, 2], [2, 2]),
 	entry('bait', [1, 1], [2, 2]),
 	entry('apothecary-jar', [1, 1], [1, 1]),
-	entry('tarot', [1, 1], [0, 1]),
-	entry('doll', [1, 1], [0, 1])
+	entry('tarot', [1, 1], [0, 1], ['smugglers', 'explorers']),
+	entry('doll', [1, 1], [0, 1], ['smugglers', 'explorers', 'crypt'])
 ];
 
 /** Burial goods: what the dead were laid to rest with. */
@@ -428,7 +464,7 @@ export const LOOTABLES: Record<LootableId, LootableDef> = {
 			entry('jet-rosary', [1, 1], [1, 2]),
 			entry('cameo-brooch', [1, 1], [1, 1]),
 			entry('candlestick', [1, 1], [1, 2]),
-			entry('grave-dirt', [1, 1], [1, 1]),
+			entry('grave-dirt', [1, 1], [1, 1], ['ossuary', 'crypt']),
 			entry('garnet', [1, 1], [1, 1])
 		],
 		rarity: [
@@ -559,15 +595,15 @@ export const LOOTABLES: Record<LootableId, LootableDef> = {
 			entry('wood', [1, 3], [5, 4]),
 			entry('nails', [10, 10], [4, 4]),
 			entry('lamp-oil', [1, 1], [2, 3]),
-			entry('rock-salt', [1, 2], [2, 2]),
+			entry('rock-salt', [1, 2], [2, 2], ['quarry', 'ossuary']),
 			entry('twine', [1, 2], [4, 3]),
 			entry('rope-length', [1, 2], [2, 2]),
 			entry('chalk', [1, 2], [2, 2]),
 			entry('battery', [1, 1], [2, 2]),
-			entry('pickaxe', [1, 1], [0, 1]),
+			entry('pickaxe', [1, 1], [0, 1], ['quarry', 'works']),
 			entry('hatchet', [1, 1], [1, 1]),
 			entry('trench-spade', [1, 1], [1, 1]),
-			entry('sledgehammer', [1, 1], [0, 1]),
+			entry('sledgehammer', [1, 1], [0, 1], ['quarry', 'works']),
 			entry('pitons', [1, 3], [2, 2]),
 			entry('lockpicks', [1, 2], [1, 1]),
 			entry('snare', [1, 1], [2, 2]),
@@ -618,7 +654,7 @@ export const LOOTABLES: Record<LootableId, LootableDef> = {
 			entry('bandage', [1, 1], [3, 3]),
 			entry('candle', [1, 2], [2, 2]),
 			entry('coins', [1, 3], [2, 2]),
-			entry('lamp-oil', [1, 1], [2, 2]),
+			entry('lamp-oil', [1, 1], [2, 2], ['works', 'quarry', 'parish']),
 			entry('firecrackers', [1, 2], [2, 2]),
 			entry('tripwire-bell', [1, 1], [1, 1]),
 			entry('whistle', [1, 1], [1, 1]),

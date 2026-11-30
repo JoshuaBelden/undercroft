@@ -450,6 +450,8 @@ Look at him and hold {action:interact} and he shows you his map: everywhere he h
 		category: 'Gear and loot',
 		body: `Crates are not the only things down here worth going through. The dead were buried with what they owned, and the living left things behind.
 
+What you find depends on where you look. The Under-Parish is the same place every time, and each room keeps the kinds of thing that belong there: candles and rosaries where the priests were, tools where the quarrymen worked, whatever the smugglers left in their cellar. Learn which rooms hold what you need.
+
 Look at something and hold {action:interact} to search it. The prompt says how: some open in a moment, a bone pile takes a while to rummage through, a rat nest is a reach into the dark. Some need something in your hand. A crowbar pries a jammed crate, a sealed niche, a stone lid or a smuggler's brick. A blade cuts a cocoon open faster than your fingers can. A locked trunk takes a key, and a key can be anywhere in your pack. When the prompt is red, it says what you need.
 
 What you find depends on where you look. Wall niches and sarcophagi hold what the dead were laid to rest with. Tool chests and lockers hold the things workmen used. The dead explorers carry rounds and supplies. The deeper you go, the better it gets.

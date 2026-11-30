@@ -126,7 +126,11 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'bonePile', position: [-5, 0, -9.51], yaw: -3.1416 },
+			{ type: 'bonePile', position: [-6, 0, 9.51], yaw: 0 },
+			{ type: 'niche', position: [9.775, 0, -6], yaw: 1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -195,7 +199,10 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'bonePile', position: [-9.51, 0, 6], yaw: -1.5708 },
+			{ type: 'niche', position: [-3, 0, -9.775], yaw: -3.1416 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -272,7 +279,11 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'bonePile', position: [-5, 0, -9.51], yaw: -3.1416 },
+			{ type: 'bonePile', position: [5, 0, 9.51], yaw: 0 },
+			{ type: 'offeringBox', position: [3, 0, -9.8], yaw: -3.1416 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -329,7 +340,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [{ type: 'corpse', position: [14.425, 0, -2.5], yaw: 1.5708 }],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -397,7 +408,20 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'niche', position: [-14, 0, -4.775], yaw: -3.1416 },
+			{ type: 'niche', position: [-10, 0, -4.775], yaw: -3.1416 },
+			{ type: 'niche', position: [-6, 0, -4.775], yaw: -3.1416 },
+			{ type: 'niche', position: [-2, 0, -4.775], yaw: -3.1416 },
+			{ type: 'niche', position: [2, 0, -4.775], yaw: -3.1416 },
+			{ type: 'niche', position: [6, 0, -4.775], yaw: -3.1416 },
+			{ type: 'niche', position: [10, 0, -4.775], yaw: -3.1416 },
+			{ type: 'niche', position: [14, 0, -4.775], yaw: -3.1416 },
+			{ type: 'niche', position: [-12, 0, 4.775], yaw: 0 },
+			{ type: 'niche', position: [-6, 0, 4.775], yaw: 0 },
+			{ type: 'niche', position: [0, 0, 4.775], yaw: 0 },
+			{ type: 'niche', position: [6, 0, 4.775], yaw: 0 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -500,7 +524,11 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'bonePile', position: [2, 0, 15.4], yaw: 0 },
+			{ type: 'crate', position: [1.5, 0, -15.55], yaw: -3.1416 },
+			{ type: 'locker', position: [0.3, 0, -8], yaw: -1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -575,7 +603,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'crate', position: [-12.63, 0, -6], yaw: -1.5708 },
+			{ type: 'satchel', position: [-5, -3, 6], yaw: 0 },
+			{ type: 'satchel', position: [4, -3, -3], yaw: 0 },
+			{ type: 'satchel', position: [0, -3, -10], yaw: 0 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -681,7 +714,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'font', position: [13, 0, -4], yaw: 1.5708 },
+			{ type: 'offeringBox', position: [14.8, 0, 5], yaw: 1.5708 },
+			{ type: 'satchel', position: [-6, -1.6, 0], yaw: -1.5708 },
+			{ type: 'satchel', position: [2, -1.6, 4], yaw: -1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -754,7 +792,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'cache', position: [5, 0, -7.775], yaw: -3.1416 },
+			{ type: 'corpse', position: [-4, 0, -7.425], yaw: -3.1416 },
+			{ type: 'corpse', position: [-5, 0, 7.425], yaw: 0 },
+			{ type: 'crate', position: [-8.63, 0, -4], yaw: -1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -811,7 +854,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [{ type: 'cache', position: [1, 0, 2.275], yaw: 0 }],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -843,8 +886,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'family-mausoleum': {
 		name: 'family-mausoleum',
-		url: '/assets/shared/rooms/family-mausoleum.70437125.gltf',
-		bytes: 2357523,
+		url: '/assets/shared/rooms/family-mausoleum.c84433c8.gltf',
+		bytes: 1683327,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -864,7 +907,13 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'offeringBox', position: [4, 0, -8.8], yaw: -3.1416 },
+			{ type: 'sarcophagus', position: [-4, 0.4, 2.25], yaw: 0 },
+			{ type: 'sarcophagus', position: [0, 0.4, 2.25], yaw: 0 },
+			{ type: 'sarcophagus', position: [4, 0.4, 2.25], yaw: 0 },
+			{ type: 'trunk', position: [0, 0, 8.615], yaw: 0 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -881,9 +930,6 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-4, 0.2, 2.25], halfExtents: [1.2, 0.2, 1.75], rotation: [0, 0, 0, 1] },
 			{ center: [0, 0.2, 2.25], halfExtents: [1.2, 0.2, 1.75], rotation: [0, 0, 0, 1] },
 			{ center: [4, 0.2, 2.25], halfExtents: [1.2, 0.2, 1.75], rotation: [0, 0, 0, 1] },
-			{ center: [-4, 0.9, 2.25], halfExtents: [0.9, 0.5, 1.45], rotation: [0, 0, 0, 1] },
-			{ center: [0, 0.9, 2.25], halfExtents: [0.9, 0.5, 1.45], rotation: [0, 0, 0, 1] },
-			{ center: [4, 0.9, 2.25], halfExtents: [0.9, 0.5, 1.45], rotation: [0, 0, 0, 1] },
 			{ center: [5.2, 3.85, 9.75], halfExtents: [1, 1.45, 0.15], rotation: [0, 0, 0, 1] },
 			{ center: [5.2, 2.55, 9.3], halfExtents: [1, 0.15, 0.3], rotation: [0, 0, 0, 1] },
 			{
@@ -891,7 +937,6 @@ export const ROOMS: Record<string, RoomDef> = {
 				halfExtents: [0.8, 1.25, 2.7536],
 				rotation: [0, 0.9674, -0.2534, 0]
 			},
-			{ center: [0, 0.35, 7.6], halfExtents: [0.6, 0.35, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [7.3, 4.55, 3.1], halfExtents: [0.3, 4.85, 5.9], rotation: [0, 0, 0, 1] },
 			{ center: [7.3, -0.15, -4], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [7.3, 6.2, -4], halfExtents: [0.3, 3.2, 1.2], rotation: [0, 0, 0, 1] },
@@ -907,7 +952,7 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-7.3, 4.55, 0], halfExtents: [0.3, 4.85, 9], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 746,
+		triangles: 700,
 		lightmap: null,
 		probes: null,
 		sounds: []
@@ -935,7 +980,10 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'crate', position: [3, 0, 5.63], yaw: 0 },
+			{ type: 'locker', position: [5.7, 0, 3], yaw: 1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1042,7 +1090,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'corpse', position: [17.425, 0, -5], yaw: 1.5708 },
+			{ type: 'niche', position: [8, 0, -10.775], yaw: -3.1416 },
+			{ type: 'niche', position: [8, 0, 10.775], yaw: 0 },
+			{ type: 'offeringBox', position: [-17.8, 0, -5], yaw: -1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1152,7 +1205,17 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'bonePile', position: [17.51, 0, -6], yaw: 1.5708 },
+			{ type: 'bonePile', position: [-17.51, 0, 6], yaw: -1.5708 },
+			{ type: 'niche', position: [-10, 0, -11.775], yaw: -3.1416 },
+			{ type: 'niche', position: [10, 0, -11.775], yaw: -3.1416 },
+			{ type: 'niche', position: [-10, 0, 11.775], yaw: 0 },
+			{ type: 'niche', position: [10, 0, 11.775], yaw: 0 },
+			{ type: 'niche', position: [-15, 0, -11.775], yaw: -3.1416 },
+			{ type: 'niche', position: [15, 0, 11.775], yaw: 0 },
+			{ type: 'offeringBox', position: [5, 0, -11.8], yaw: -3.1416 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1300,7 +1363,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'bonePile', position: [4, 0, -10.51], yaw: -3.1416 },
+			{ type: 'bonePile', position: [10.51, 0, -4], yaw: 1.5708 },
+			{ type: 'bonePile', position: [-10.51, 0, -6], yaw: -1.5708 },
+			{ type: 'corpse', position: [4, 0, 10.425], yaw: 0 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1371,7 +1439,13 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'niche', position: [-7.6, 0.4, -9.4], yaw: -3.1416 },
+			{ type: 'niche', position: [-16.6, 0.4, -9.4], yaw: -3.1416 },
+			{ type: 'niche', position: [-10.6, 0.4, 9.4], yaw: 0 },
+			{ type: 'niche', position: [-19.6, 0.4, 9.4], yaw: 0 },
+			{ type: 'offeringBox', position: [-31, 0.6, -4], yaw: -1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1534,7 +1608,13 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'crate', position: [6, 0, 10.63], yaw: 0 },
+			{ type: 'locker', position: [-9.7, 0, 6], yaw: -1.5708 },
+			{ type: 'locker', position: [-9.7, 0, 8.5], yaw: -1.5708 },
+			{ type: 'satchel', position: [0, -1.2, -6], yaw: 0 },
+			{ type: 'toolChest', position: [9.675, 0, 8], yaw: 1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1597,7 +1677,13 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'corpse', position: [-10, 0, 19.425], yaw: 0 },
+			{ type: 'crate', position: [-21.63, 0, -10], yaw: -1.5708 },
+			{ type: 'crate', position: [21.63, 0, 10], yaw: 1.5708 },
+			{ type: 'locker', position: [-6, 0, -19.7], yaw: -3.1416 },
+			{ type: 'toolChest', position: [6, 0, -19.675], yaw: -3.1416 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1649,8 +1735,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'quarrymens-lodge': {
 		name: 'quarrymens-lodge',
-		url: '/assets/shared/rooms/quarrymens-lodge.ae552a39.gltf',
-		bytes: 2007443,
+		url: '/assets/shared/rooms/quarrymens-lodge.84801ce5.gltf',
+		bytes: 2001687,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1670,7 +1756,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'crate', position: [7.63, 0, 4], yaw: 1.5708 },
+			{ type: 'locker', position: [-7.7, 0, 4], yaw: -1.5708 },
+			{ type: 'toolChest', position: [-5.5, 0, -6.675], yaw: -3.1416 },
+			{ type: 'toolChest', position: [-3.5, 0, -6.675], yaw: -3.1416 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1682,8 +1773,6 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [0, 0.225, 1.5], halfExtents: [4, 0.225, 0.25], rotation: [0, 0, 0, 1] },
 			{ center: [0, 0.225, -1.5], halfExtents: [4, 0.225, 0.25], rotation: [0, 0, 0, 1] },
 			{ center: [0, 4.7, 0], halfExtents: [8, 0.2, 7], rotation: [0, 0, 0, 1] },
-			{ center: [-5.7, 0.4, -5.6], halfExtents: [0.8, 0.4, 0.6], rotation: [0, 0, 0, 1] },
-			{ center: [-3.7, 0.4, -5.6], halfExtents: [0.8, 0.4, 0.6], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 0], halfExtents: [8, 0.15, 7], rotation: [0, 0, 0, 1] },
 			{ center: [6.25, 0.6, -4.75], halfExtents: [0.75, 0.6, 0.75], rotation: [0, 0, 0, 1] },
 			{ center: [0, 0.4, 0], halfExtents: [4, 0.4, 0.7], rotation: [0, 0, 0, 1] },
@@ -1696,12 +1785,12 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-8.3, 2.3, 0], halfExtents: [0.3, 2.6, 7], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 108,
+		triangles: 88,
 		lightmap: {
-			url: '/assets/shared/rooms/quarrymens-lodge.lightmap.51ba135a.webp',
-			bytes: 477310
+			url: '/assets/shared/rooms/quarrymens-lodge.lightmap.2874e07d.webp',
+			bytes: 472210
 		},
-		probes: { url: '/assets/shared/rooms/quarrymens-lodge.probes.9ee53d3f.bin', bytes: 38052 },
+		probes: { url: '/assets/shared/rooms/quarrymens-lodge.probes.5c6b24dc.bin', bytes: 38052 },
 		sounds: []
 	},
 	'rat-warren': {
@@ -1727,7 +1816,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'ratNest', position: [7, 0, -6.55], yaw: -3.1416 },
+			{ type: 'ratNest', position: [-7, 0, 6.55], yaw: 0 },
+			{ type: 'ratNest', position: [9.55, 0, -4], yaw: 1.5708 },
+			{ type: 'ratNest', position: [-9.55, 0, 3], yaw: -1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1762,8 +1856,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'saints-crypt': {
 		name: 'saints-crypt',
-		url: '/assets/shared/rooms/saints-crypt.b5bc7adf.gltf',
-		bytes: 1120889,
+		url: '/assets/shared/rooms/saints-crypt.5baa9733.gltf',
+		bytes: 1120368,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1783,7 +1877,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'alcove', position: [10.75, 1, 0], yaw: 1.5708 },
+			{ type: 'niche', position: [4, 0, -7.775], yaw: -3.1416 },
+			{ type: 'niche', position: [-4, 0, 7.775], yaw: 0 },
+			{ type: 'offeringBox', position: [-10.8, 0, 5], yaw: -1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -1795,7 +1894,6 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [0, 9.2, 0], halfExtents: [11.6, 0.2, 8.6], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 0], halfExtents: [11, 0.15, 8], rotation: [0, 0, 0, 1] },
 			{ center: [9.5, 0.5, 0], halfExtents: [1.5, 0.5, 3], rotation: [0, 0, 0, 1] },
-			{ center: [9.8, 1.4, 0], halfExtents: [0.6, 0.4, 0.6], rotation: [0, 0, 0, 1] },
 			{ center: [-5, 0.45, 4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
 			{ center: [0, 0.45, 4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
 			{ center: [-5, 0.45, -4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
@@ -1812,9 +1910,9 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-11.3, 4.55, -4.6], halfExtents: [0.3, 4.85, 3.4], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 166,
-		lightmap: { url: '/assets/shared/rooms/saints-crypt.lightmap.69d371de.webp', bytes: 450190 },
-		probes: { url: '/assets/shared/rooms/saints-crypt.probes.1c502012.bin', bytes: 106116 },
+		triangles: 154,
+		lightmap: { url: '/assets/shared/rooms/saints-crypt.lightmap.557fb4e5.webp', bytes: 449972 },
+		probes: { url: '/assets/shared/rooms/saints-crypt.probes.a8776bff.bin', bytes: 106116 },
 		sounds: []
 	},
 	sewer: {
@@ -2253,7 +2351,10 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'corpse', position: [-5, 0, 9.425], yaw: 0 },
+			{ type: 'crate', position: [-9.63, 0, -4], yaw: -1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -2309,7 +2410,14 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'crate', position: [4, 0, -13.63], yaw: -3.1416 },
+			{ type: 'crate', position: [5, 0, 13.63], yaw: 0 },
+			{ type: 'stash', position: [-6.8, 0, 1], yaw: -1.5708 },
+			{ type: 'stash', position: [6.8, 0, -1], yaw: 1.5708 },
+			{ type: 'stash', position: [-4, 0, 13.8], yaw: 0 },
+			{ type: 'trunk', position: [-4, 0, -13.615], yaw: -3.1416 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -2380,7 +2488,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'bonePile', position: [8.51, 0, -5], yaw: 1.5708 },
+			{ type: 'bonePile', position: [-8.51, 0, -6], yaw: -1.5708 },
+			{ type: 'ratNest', position: [-2, 0, -8.55], yaw: -3.1416 },
+			{ type: 'ratNest', position: [6, 0, 8.55], yaw: 0 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -2443,7 +2556,7 @@ export const ROOMS: Record<string, RoomDef> = {
 			[1, 0, 1.5],
 			[1, 0, -1.5],
 			[1, 0, 3],
-			[1, 0, -3]
+			[1, 0, 0]
 		],
 		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
 		bounds: [
@@ -2455,7 +2568,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [{ type: 'toolChest', position: [1, 0, -3.675], yaw: -3.1416 }],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -2491,8 +2604,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'sunken-ossuary': {
 		name: 'sunken-ossuary',
-		url: '/assets/shared/rooms/sunken-ossuary.c48f6b84.gltf',
-		bytes: 950998,
+		url: '/assets/shared/rooms/sunken-ossuary.2e10b4d1.gltf',
+		bytes: 948978,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2512,7 +2625,11 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'niche', position: [6.775, 0, -2], yaw: 1.5708 },
+			{ type: 'niche', position: [-6.775, 0, 3], yaw: -1.5708 },
+			{ type: 'sarcophagus', position: [0, 0, -4.5], yaw: -3.1416 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -2530,14 +2647,13 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [4, 5.2, 0], halfExtents: [3, 0.2, 1], rotation: [0, 0, 0, 1] },
 			{ center: [4, 5.2, -4], halfExtents: [3, 0.2, 3], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 0], halfExtents: [7, 0.15, 7], rotation: [0, 0, 0, 1] },
-			{ center: [0, 0.55, -4.5], halfExtents: [1.2, 0.55, 1], rotation: [0, 0, 0, 1] },
 			{ center: [7.3, 2.55, 0], halfExtents: [0.3, 2.85, 7], rotation: [0, 0, 0, 1] },
 			{ center: [0, 2.55, -7.3], halfExtents: [7, 2.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, 2.55, 7.3], halfExtents: [7, 2.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-7.3, 2.55, 0], halfExtents: [0.3, 2.85, 7], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
-		triangles: 284,
+		triangles: 274,
 		lightmap: null,
 		probes: null,
 		sounds: []
@@ -2565,7 +2681,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'cache', position: [-7.775, 0, -2], yaw: -1.5708 },
+			{ type: 'cache', position: [7.775, 0, 1.5], yaw: 1.5708 },
+			{ type: 'crate', position: [5, 0, 8.63], yaw: 0 },
+			{ type: 'locker', position: [4, 0, -8.7], yaw: -3.1416 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -7676,7 +7797,11 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'offeringBox', position: [7.8, 0, 19], yaw: 1.5708 },
+			{ type: 'vestryCabinet', position: [7.7, 0, 6], yaw: 1.5708 },
+			{ type: 'vestryCabinet', position: [7.7, 0, 15], yaw: 1.5708 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],
@@ -7747,7 +7872,12 @@ export const ROOMS: Record<string, RoomDef> = {
 		rites: [],
 		altars: [],
 		crates: [],
-		lootables: [],
+		lootables: [
+			{ type: 'cocoon', position: [-8, 0, -4.65], yaw: -3.1416 },
+			{ type: 'cocoon', position: [6, 0, -4.65], yaw: -3.1416 },
+			{ type: 'cocoon', position: [8, 0, 4.65], yaw: 0 },
+			{ type: 'niche', position: [-10, 0, 4.775], yaw: 0 }
+		],
 		doors: [],
 		gates: [],
 		spots: [],

@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS, rarityOf } from '../../content/items.ts';
 import { LOOSE_LOOT } from '../../content/loot.ts';
-import { LOOTABLES, LOOT_BUDGET, PENDING_ITEMS } from '../../content/lootables.ts';
+import { LOOTABLES, LOOT_BUDGET, PENDING_ITEMS, ROOM_KINDS } from '../../content/lootables.ts';
+import { UNDER_PARISH } from '../../content/map/under-parish.ts';
+import { fixedLayout } from '../map/fixed.ts';
 import { Rng } from '../rng.ts';
 import { maxStack, newStack, type Slots } from './inventory.ts';
-import { liveEntries, rollLoose, rollLootable, treasureValue, trimToBudget } from './loot.ts';
+import {
+	inRoom,
+	liveEntries,
+	rollLoose,
+	rollLootable,
+	treasureValue,
+	trimToBudget
+} from './loot.ts';
 
 const DEPTHS = [0, 0.5, 1];
 const CRATE = LOOTABLES.crate;
@@ -170,5 +179,47 @@ describe('rollLoose', () => {
 			const stack = rollLoose(seed / 300, new Rng(seed));
 			if (stack) expect(LOOSE_LOOT.rarities).toContain(rarityOf(stack.item));
 		}
+	});
+});
+
+describe('room-tagged loot', () => {
+	// The crate's table with its first everyday thing kept for chapels.
+	const common = liveEntries(CRATE.loot).filter((e) => rarityOf(e.item) === 'common' && !e.rooms);
+	const tagged = { ...common[0], rooms: ['chapel' as const] };
+	const table = [tagged, ...common.slice(1)];
+
+	it('keeps an entry tagged for some rooms out of the others', () => {
+		expect(inRoom(table, ['chapel', 'crypt'])).toContain(tagged);
+		expect(inRoom(table, ['quarry'])).not.toContain(tagged);
+		expect(inRoom(table, ['quarry'])).toHaveLength(table.length - 1);
+		// In a passage (no kinds), only what goes anywhere; on a generated map, everything.
+		expect(inRoom(table, [])).not.toContain(tagged);
+		expect(inRoom(table, undefined)).toEqual(table);
+	});
+
+	it('never rolls it in a lootable in another kind of room', () => {
+		const def = { ...CRATE, loot: table };
+		for (let seed = 1; seed <= 200; seed++) {
+			const elsewhere = rollLootable(def, 0, 0.5, new Rng(seed), false, ['quarry']);
+			expect(items(elsewhere).some((s) => s.item === tagged.item)).toBe(false);
+		}
+		const found = Array.from({ length: 200 }, (_, i) =>
+			items(rollLootable(def, 0, 0.5, new Rng(i + 1), false, ['chapel']))
+		).some((stacks) => stacks.some((s) => s.item === tagged.item));
+		expect(found).toBe(true);
+	});
+
+	it('tags only kinds the rooms have, and every room of the map has its kinds', () => {
+		for (const def of Object.values(LOOTABLES)) {
+			for (const entry of def.loot) {
+				for (const kind of entry.rooms ?? []) expect(ROOM_KINDS, entry.item).toContain(kind);
+			}
+		}
+		for (const { room } of UNDER_PARISH.rooms) {
+			if (room.startsWith('tunnel-') || UNDER_PARISH.titles[room]?.minor) continue;
+			expect(UNDER_PARISH.kinds[room]?.length ?? 0, room).toBeGreaterThan(0);
+		}
+		// Every crate of the fixed map knows its room's kinds.
+		expect(fixedLayout(1).crates.every((c) => Array.isArray(c.rooms))).toBe(true);
 	});
 });

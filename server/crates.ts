@@ -1,6 +1,6 @@
 import { ITEMS, rarityOf } from '../src/lib/content/items.ts';
 import { CRATES, DROP_BOXES, TRUNKS } from '../src/lib/content/loot.ts';
-import type { LootableDef } from '../src/lib/content/lootables.ts';
+import type { LootableDef, RoomKind } from '../src/lib/content/lootables.ts';
 import { addToSlots, emptySlots, newStack, type Slots } from '../src/lib/shared/items/inventory.ts';
 import { lootableOf } from '../src/lib/shared/items/lootables.ts';
 import { rollLootable, trimToBudget } from '../src/lib/shared/items/loot.ts';
@@ -61,6 +61,8 @@ export class Crates {
 	private fromStart = new Map<string, number>();
 	/** What each crate always holds (CratePlacement.holds), put back whenever it is filled. */
 	private holds = new Map<string, string>();
+	/** The kinds of room each crate is in (CratePlacement.rooms), for what it can roll. */
+	private rooms = new Map<string, RoomKind[]>();
 	/** Counts fills, so refilling (admin) gives something new. */
 	private fills = 0;
 	/**
@@ -93,7 +95,8 @@ export class Crates {
 		const jams = new Rng(seed ^ 0x7a33ed);
 		// How full each font is: its own stream too.
 		const fillRng = new Rng(seed ^ 0xf0a7);
-		for (const { id, position, kind, tier, holds } of placements) {
+		for (const { id, position, kind, tier, holds, rooms } of placements) {
+			if (rooms) this.rooms.set(id, rooms);
 			const seal = lootableOf({ kind }).sealed;
 			const roll = jams.next();
 			// One that holds something (the Storeroom's key) is never sealed: nothing may stand in
@@ -158,7 +161,8 @@ export class Crates {
 			);
 			const tier = this.tier.get(crate.id) ?? 0;
 			const depth = this.depth.get(crate.id) ?? 0;
-			crate.slots = rollLootable(lootableOf(crate), tier, depth, rng, crate.sealed);
+			const rooms = this.rooms.get(crate.id);
+			crate.slots = rollLootable(lootableOf(crate), tier, depth, rng, crate.sealed, rooms);
 			crate.user = null;
 			crate.opened = false;
 			crate.progress = 0;
