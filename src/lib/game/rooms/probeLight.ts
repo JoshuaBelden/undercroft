@@ -57,12 +57,19 @@ interface Patched {
 	uniform: { value: Float32Array };
 }
 
+/**
+ * What this has done, kept off the objects: three copies userData through JSON when it clones a
+ * material or an object, which would hand a clone a Float32Array turned plain object (#151).
+ */
+const patchedMaterials = new WeakMap<THREE.Material, Patched>();
+const litWith = new WeakMap<THREE.Object3D, THREE.Material>();
+
 /** Teach a material to take the probes' light; its uniform holds where it was last drawn. */
 function patch(material: Lit): Patched {
-	const existing = material.userData.probe as Patched | undefined;
+	const existing = patchedMaterials.get(material);
 	if (existing) return existing;
 	const patched: Patched = { uniform: { value: new Float32Array(PROBE_SIZE) } };
-	material.userData.probe = patched;
+	patchedMaterials.set(material, patched);
 	material.onBeforeCompile = (shader) => {
 		shader.uniforms.probeSH = patched.uniform;
 		shader.fragmentShader = shader.fragmentShader
@@ -110,12 +117,12 @@ export class ProbeLight {
 			if (!(object instanceof THREE.Mesh)) return;
 			const materials = Array.isArray(object.material) ? object.material : [object.material];
 			// Done already, unless its materials have changed since (an explorer dressed again).
-			if (object.userData.probeLit === materials[0]) return;
+			if (litWith.get(object) === materials[0]) return;
 			// The rooms themselves are lit by their lightmaps (a room with none, a tunnel, by the
 			// headlamp alone).
 			if (object.userData.room || !materials.some(isLit)) return;
 			if (materials.some((m) => isLit(m) && m.lightMap)) return;
-			object.userData.probeLit = materials[0];
+			litWith.set(object, materials[0]);
 			const patched = materials.filter(isLit).map(patch);
 			object.onBeforeRender = () => {
 				object.getWorldPosition(this.at);
