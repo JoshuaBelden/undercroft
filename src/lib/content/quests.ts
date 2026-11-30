@@ -36,25 +36,25 @@ const LIST: QuestDef[] = [
 	{
 		id: 'fontaine',
 		npc: 'fontaine',
-		title: 'Fontaine',
+		title: 'Get into the Parish',
 		teaches: 'Basics',
 		offer: say(
 			'fontaine.offer',
 			"You came. Good. I'm Fontaine. I pay for what comes up from under the city, and for what anyone down there can tell me about it.",
-			"Start small. There's a way in through the old sewer under the parish. Go down, find your feet, and come back up in one piece.",
-			'Do that, and I have real work for you.'
+			"Start small. The old sewer under the parish breaks into the church's storeroom, and the storeroom door is locked. Whoever went in before you had the key. Find it, and get through to the lit hall under the church: the Parish Walk.",
+			'Do that, and come back up to tell me, and I have real work for you.'
 		),
 		objectives: [
 			{
-				kind: 'extract',
-				affliction: 'gloaming',
-				text: line('fontaine.obj.1', 'Go down through the sewer and get back out')
+				kind: 'room',
+				room: 'parish-walk',
+				text: line('fontaine.obj.1', 'Find the storeroom key and get into the Parish Walk')
 			}
 		],
 		commit: [],
 		page: say(
 			'fontaine.page',
-			'The old sewer still goes through, and the new hire came back with all their fingers. Worth keeping on.',
+			'The new hire found the storeroom key and got through to the Parish Walk, and came back with all their fingers. Worth keeping on.',
 			"I've given them my father's powder flask. For emergencies, I said. They'll find out what kind."
 		),
 		reward: { coins: 50, items: [{ item: 'powder-flask', count: 1 }] }

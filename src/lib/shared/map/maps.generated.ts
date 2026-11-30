@@ -56,6 +56,7 @@ export const ASSEMBLIES: Record<string, MapRoom[]> = {
 		{ room: 'tunnel-chapel-steps', position: [0, 0, 0], rotation: 0, depth: 3 },
 		{ room: 'tunnel-crack-foot-0', position: [0, 0, 0], rotation: 0, depth: 2 },
 		{ room: 'tunnel-crack-foot-1', position: [0, 0, 0], rotation: 0, depth: 2 },
+		{ room: 'tunnel-crack-foot-2', position: [0, 0, 0], rotation: 0, depth: 2 },
 		{ room: 'tunnel-crack-head', position: [0, 0, 0], rotation: 0, depth: 1 },
 		{ room: 'tunnel-crypt-crack', position: [0, 0, 0], rotation: 0, depth: 1 },
 		{ room: 'tunnel-culvert-cellar', position: [0, 0, 0], rotation: 0, depth: 1 },

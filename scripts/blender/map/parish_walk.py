@@ -30,10 +30,10 @@ NAME = "parish-walk"
 
 common.add_materials(
     {
-        "mat-walk-wall": {"color": (0.78, 0.75, 0.68), "roughness": 0.9},  # whitewashed brick
-        "mat-walk-vault": {"color": (0.72, 0.69, 0.62), "roughness": 0.9},
-        "mat-walk-floor": {"color": (0.36, 0.34, 0.31), "roughness": 0.85},  # stone flags
-        "mat-walk-stair": {"color": (0.44, 0.42, 0.38), "roughness": 0.85},
+        "mat-walk-wall": {"set": "Bricks050", "tile": 1.5},  # whitewashed brick
+        "mat-walk-vault": {"set": "Bricks050", "tile": 1.5},
+        "mat-walk-floor": {"set": "PavingStones127", "tile": 2.0},  # stone flags
+        "mat-walk-stair": {"set": "PavingStones127", "tile": 1.5},
         "mat-walk-end": {"color": (0.01, 0.01, 0.01), "roughness": 1.0},  # on into the dark
         "mat-walk-lamp": {"color": (0.12, 0.11, 0.1), "roughness": 0.6},  # the cages
     }

@@ -140,7 +140,7 @@ describe('committing and reporting', () => {
 	it("won't commit to a quest that isn't open, or report one that isn't ready", () => {
 		expect(commit(emptyRecord(), 'moved-dead', 'rosary', 1).taken).toBe(0);
 		expect(report(emptyRecord(), 'fontaine', 1)).toBeNull();
-		const out = apply(emptyRecord(), { kind: 'extract', affliction: 'gloaming' });
+		const out = apply(emptyRecord(), { kind: 'room', room: 'parish-walk' });
 		expect(report(out, 'fontaine', 1)).not.toBeNull();
 	});
 

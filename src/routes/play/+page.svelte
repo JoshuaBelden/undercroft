@@ -52,7 +52,7 @@
 	import { resolve } from '$app/paths';
 	import { loadAccount, session } from '#lib/account/account.svelte.ts';
 	import { buildCollisionWorld, segmentHit } from '#lib/shared/map/collision.ts';
-	import { MAP_PIECES } from '#lib/shared/map/fixed.ts';
+	import { MAP_PIECES, whereaboutsLookup, type Whereabouts } from '#lib/shared/map/fixed.ts';
 	import { tierLookup } from '#lib/shared/map/doors.ts';
 	import { loadProbes, ProbeLight } from '#lib/game/rooms/probeLight.ts';
 	import { byDepth, roomPoints, testPoints, type TeleportGroup } from '#lib/shared/map/points.ts';
@@ -96,6 +96,7 @@
 	import QuestPanel from '#lib/ui/QuestPanel.svelte';
 	import RitePanel from '#lib/ui/RitePanel.svelte';
 	import RoomBanner from '#lib/ui/RoomBanner.svelte';
+	import Minimap from '#lib/ui/Minimap.svelte';
 	import ExpeditionClock from '#lib/ui/ExpeditionClock.svelte';
 	import ExperienceGain from '#lib/ui/ExperienceGain.svelte';
 	import AttractionBars from '#lib/ui/AttractionBars.svelte';
@@ -223,6 +224,11 @@
 	let spectateNext = (): void => {};
 	let spectateStop = (): void => {};
 	/** Room banner currently showing; `key` restarts the animation for each new room. */
+	/**
+	 * Where you are on a fixed map, for the minimap's caption: the room's name (the last room's
+	 * in a passage) and the depth.
+	 */
+	let here = $state<{ name: string | null; depth: number } | null>(null);
 	let banner = $state<{ title: string; subtitle?: string; level?: string; key: number } | null>(
 		null
 	);
@@ -328,7 +334,7 @@
 
 	/**
 	 * The map key: the in-game menu on its Map tab (docs/dev/map.md), or, on the Map tab already,
-	 * put it away. No notebook, no map: the HUD says so for a moment.
+	 * put it away. No sketchbook, no map: the HUD says so for a moment.
 	 */
 	function toggleMap(): void {
 		if (panel === 'menu' && menuTab === 'Map') {
@@ -345,7 +351,7 @@
 		menuTab = 'Map';
 	}
 
-	/** The Map tab showing: the notebook opens and shuts (its sounds) as it comes and goes. */
+	/** The Map tab showing: the sketchbook opens and shuts (its sounds) as it comes and goes. */
 	const mapShowing = $derived(panel === 'menu' && menuTab === 'Map');
 	let mapWasShowing = false;
 	$effect(() => {
@@ -547,6 +553,8 @@
 		let inRoom: number | null = null;
 		/** Its title, for bug reports. */
 		let roomName: string | null = null;
+		/** On a fixed map: the room or passage a position is in, named, and its depth. */
+		let whereaboutsAt: (position: Vec3) => Whereabouts | null = () => null;
 		let bannerCheck = 0;
 
 		/** The map cell (with its level) a position is in. */
@@ -615,6 +623,8 @@
 			roomCells = {};
 			roomIds = {};
 			tierOf = tierLookup(layout, MAP_PIECES);
+			whereaboutsAt = whereaboutsLookup(layout, MAP_PIECES);
+			here = null;
 			levelsSeen = [0];
 			placements = layout.placements;
 			inRoom = null;
@@ -795,6 +805,28 @@
 				levelsSeen.push(tier);
 				banner = { title: levelName(tier), key: (banner?.key ?? 0) + 1 };
 			}
+			const where = whereaboutsAt(position);
+			// Only what is near is drawn; everything from the map view or the free camera.
+			if (mapView || freecam) map.showAround(null);
+			else if (where) map.showAround(where.index);
+			if (where) {
+				// A fixed map: by the room you are in. Passages and junctions keep the last banner.
+				here = {
+					name: where.passage ? (here?.name ?? null) : (where.title?.title ?? null),
+					depth: where.depth
+				};
+				if (where.passage || where.index === inRoom) return;
+				inRoom = where.index;
+				roomName = where.title?.title ?? null;
+				if (!where.title || where.title.minor) return;
+				banner = {
+					title: where.title.title,
+					subtitle: where.title.line,
+					level: levelName(where.depth - 1),
+					key: (banner?.key ?? 0) + 1
+				};
+				return;
+			}
 			const room = roomIds[key] ?? null;
 			if (room === inRoom) return;
 			inRoom = room;
@@ -810,9 +842,9 @@
 			};
 		}
 
-		/** "Level 2": a level of the map (a tier, 0 first) as players count it. */
+		/** "Depth 2": a depth of the map (a tier, 0 first) as players count it. */
 		function levelName(tier: number): string {
-			return `Level ${tier + 1}`;
+			return `Depth ${tier + 1}`;
 		}
 
 		/** What a bug report says about the expedition (docs/dev/reports.md). */
@@ -1331,6 +1363,17 @@
 	<Hud {...hud} lampKey={promptCode('headlamp')} />
 {/if}
 
+{#if spawned && !mapView && !result && !panel && features?.survey.map && features.survey.place && features.survey.hereDrawn}
+	<Minimap
+		map={features.survey.map}
+		drawn={features.survey.drawn}
+		self={features.survey.place}
+		marks={features.survey.chalk(features.marks.all)}
+		room={here?.name ?? null}
+		depth={here?.depth ?? features.survey.place.depth}
+	/>
+{/if}
+
 {#if wheel && spawned && !mapView && !result}
 	<QuickWheel slots={wheel.slots} pointer={wheel.pointer} chosen={wheel.chosen} />
 {/if}
@@ -1502,12 +1545,12 @@
 			panel = null;
 			send({ type: 'abandon' });
 		}}
-		survey={features.survey.map && gameInput
+		survey={features.survey.map && features.survey.hasNotebook && gameInput
 			? {
 					map: features.survey.map,
 					drawn: features.survey.drawn,
 					self: features.survey.view.self,
-					marks: features.marks.all,
+					marks: features.survey.chalk(features.marks.all),
 					input: gameInput,
 					sketch: features.survey.view.sketch,
 					share: features.survey.view.share,

@@ -384,8 +384,7 @@ export class CreatureDirector {
 	lures: Lure[] = [];
 	/** Censers held (GearSystem): creatures of these kinds won't come within the radius. */
 	repels: Repel[] = [];
-	/** Glow sticks lit (HazardSystem): moths come to them as to a bright lamp. */
-	glows: { id: string; position: Vec3 }[] = [];
+
 	/** Creatures that bled to death since this was last read (`takeBled`), and who opened the wound. */
 	private bled: { id: string; by: string | null; position: Vec3 }[] = [];
 
@@ -1023,31 +1022,9 @@ export class CreatureDirector {
 					if (lamp.dark >= flight.disperse) for (const c of mine) this.flyOff(c);
 				}
 			}
-			// A glow stick lit is a bright lamp lying on the floor.
-			for (const glow of this.glows) {
-				const key = `${def.id}:${glow.id}`;
-				let lamp = this.lamps.get(key);
-				if (!lamp) {
-					lamp = { bright: 0, dark: 0, next: 0 };
-					this.lamps.set(key, lamp);
-				}
-				const mine = this.living().filter(
-					(c) => c.def === def && c.follow === glow.id && c.mode !== 'flee'
-				);
-				lamp.bright += TICK_DT;
-				if (lamp.bright >= flight.after && mine.length < flight.max) {
-					lamp.next -= TICK_DT;
-					if (lamp.next <= 0) {
-						lamp.next = flight.arrive;
-						this.flyTo(def, glow);
-					}
-				}
-			}
 			for (const c of this.living()) {
 				if (c.def !== def || c.mode === 'flee') continue;
-				const known =
-					targets.some((t) => t.id === c.follow) || this.glows.some((g) => g.id === c.follow);
-				if (!known) this.flyOff(c);
+				if (!targets.some((t) => t.id === c.follow)) this.flyOff(c);
 			}
 		}
 	}
@@ -1067,25 +1044,6 @@ export class CreatureDirector {
 				c.mode = 'patrol';
 				return;
 			}
-		}
-	}
-
-	/** One flies in to a glow stick, from somewhere open above it. */
-	private flyTo(def: CreatureDef, glow: { id: string; position: Vec3 }): void {
-		const flight = def.flight;
-		if (!flight) return;
-		const at: Vec3 = [glow.position[0], glow.position[1] + 0.4, glow.position[2]];
-		for (const turn of [0, 1.5, 3, 4.5]) {
-			const from: Vec3 = [
-				at[0] + Math.sin(turn) * flight.from * 0.4,
-				at[1] + 1,
-				at[2] + Math.cos(turn) * flight.from * 0.4
-			];
-			if (segmentBlocked(this.world, at, from)) continue;
-			const c = this.add(def, from, yawTo(from, at));
-			c.follow = glow.id;
-			c.mode = 'patrol';
-			return;
 		}
 	}
 
@@ -1118,17 +1076,9 @@ export class CreatureDirector {
 			goal = c.goal;
 		} else {
 			const owner = targets.find((t) => t.id === c.follow);
-			const glow = this.glows.find((g) => g.id === c.follow);
 			c.phase += TICK_DT * 2.2;
 			const r = flight.radius;
-			if (glow) {
-				// Round a glow stick on the floor.
-				goal = [
-					glow.position[0] + Math.cos(c.phase) * r,
-					glow.position[1] + 0.5 + Math.sin(c.phase * 1.7) * r * 0.6,
-					glow.position[2] + Math.sin(c.phase * 1.3) * r
-				];
-			} else if (!owner) {
+			if (!owner) {
 				this.flyOff(c);
 				return;
 			} else {

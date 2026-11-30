@@ -305,6 +305,8 @@ export interface SpotMarker extends CrateMarker {
 
 export interface MapLayout {
 	seed: number;
+	/** The fixed map it lays out (`MAPS`, by id); none for a generated one. */
+	map?: string;
 	/** The Affliction this map was generated for (its own pieces are in it); null for none. */
 	affliction: string | null;
 	placements: Placement[];

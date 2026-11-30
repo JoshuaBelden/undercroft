@@ -25,6 +25,40 @@ BLEND_DIR = os.path.join(kit.ART, "blender", "rooms")
 EXPORT_DIR = os.path.join(kit.EXPORT, "rooms")
 
 
+# Texture sets by depth (docs/dev/fixed-map.md#materials), by use: what a grey-box room and a passage
+# on that depth are made of, unless the room says otherwise. The Parish is brick; the Ossuary,
+# dressed grey stone over cobbles; the Quarries, raw rock.
+METAL = {"set": "MetalPlates013", "tile": 0.5, "metallic": 0.15}
+DEPTH_SETS = {
+    1: {
+        "wall": {"set": "Bricks073C", "tile": 1.5},
+        "vault": {"set": "Bricks073C", "tile": 1.5},
+        "floor": {"set": "PavingStones127", "tile": 2.0},
+        "wood": {"set": "Planks025A", "tile": 1.0},
+        "metal": METAL,
+        "stone": {"set": "PavingStones127", "tile": 1.5},  # stairs, landings, pillars: cut stone
+    },
+    2: {
+        "wall": {"set": "Road015C", "tile": 2.5},
+        "vault": {"set": "Road015C", "tile": 2.5},
+        "floor": {"set": "Tiles093", "tile": 2.0},
+        "wood": {"set": "Planks025B", "tile": 1.0},
+        "metal": METAL,
+        "stone": {"set": "PavingStones127", "tile": 1.5},  # stairs, landings, pillars: cut stone
+        "marble": {"set": "Marble023", "tile": 1.5},
+    },
+    3: {
+        "wall": {"set": "Rock061", "tile": 3.0},
+        "vault": {"set": "Rock061", "tile": 3.0},
+        "floor": {"set": "Ground051", "tile": 3.0},  # packed earth
+        "wood": {"set": "Planks025B", "tile": 1.0},
+        "metal": METAL,
+        "stone": {"set": "PavingStones127", "tile": 1.5},  # stairs, landings, pillars: cut stone
+        "marble": {"set": "Marble023", "tile": 1.5},
+    },
+}
+
+
 def add_materials(specs):
     """Register a room's materials with the kit's (`kit.get_material` reads them)."""
     kit.MATERIALS.update(specs)

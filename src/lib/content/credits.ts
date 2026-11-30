@@ -42,7 +42,7 @@ export const CREDIT_SECTIONS: CreditSection[] = [
 			{
 				name: 'ambientCG',
 				detail:
-					'Stone, tile, paving, marble, metal, wood and brick textures (Rock061, Tiles093, Tiles133D, PavingStones127, Road015C, Marble023, MetalPlates013, Metal062C, Planks025A, Wood035, PaintedWood007B, Bricks073C)',
+					'Stone, rock, earth, tile, paving, marble, metal, wood, plaster and brick textures (Rock061, Tiles093, Tiles133D, PavingStones127, Road015C, Marble023, MetalPlates013, Metal062C, Planks025A, Planks025B, Wood028, Wood035, PaintedWood007B, PaintedPlaster010, Bricks073C, Bricks050, Tiles139, Rock037, Metal056C, Ground051)',
 				url: 'https://ambientcg.com',
 				license: 'CC0 1.0'
 			},

@@ -68,7 +68,7 @@ Press {action:toggleHelp} at any time, on the surface or underground, to read mo
 - {action:primaryWeapon} {action:secondaryWeapon} take a weapon in hand
 - {action:quickUse} the quick-use wheel
 - {action:inventory} your pack and the rite
-- {action:map} your map, if you carry a notebook
+- {action:map} your map, if you carry a sketchbook
 - {action:toggleRitePanel} hide or show the rite
 - {action:toggleSettings} settings, {action:toggleHelp} help. With your pack or the map open, {action:toggleSettings} puts it away; then move to carry on`
 	},
@@ -88,7 +88,7 @@ In menus, the D-pad or left stick moves between choices and {button:PadA} picks 
 
 In your pack, a crate or the Loadout page, {button:PadA} picks an item up and the slots that would take it light up; {button:PadA} on one puts it down, and {button:PadB} puts it back. {button:PadX} sends an item straight where it belongs, and {button:PadY} opens its menu. In a crate or a corpse, once {button:PadX} has sent an item to your pack you move on to the next one, so you can empty it by pressing {button:PadX} again and again. On the Loadout page {button:PadX} and {button:PadY} act when you let go, so that holding them can do something else (below). Typing, such as a friend's gamer tag, still needs a keyboard.
 
-With a notebook in your pack, your pack has a Map tab: {button:PadLB} and {button:PadRB} go to it. On the map, hold {button:PadX} to sketch and {button:PadY} to show your map to a teammate. The Up and Down buttons at the top change level, {pad:mapZoomIn} and {pad:mapZoomOut} zoom, and the right stick moves the page. {button:PadB} puts it away.
+With a sketchbook in your pack, your pack has a Map tab: {button:PadLB} and {button:PadRB} go to it. On the map, hold {button:PadX} to sketch and {button:PadY} to show your map to a teammate. The Up and Down buttons at the top change depth, {pad:mapZoomIn} and {pad:mapZoomOut} zoom, and the right stick moves the page. {button:PadB} puts it away.
 
 On the dashboard, {button:PadLB} and {button:PadRB} switch tabs, {pad:inventory} goes to your Loadout and {pad:toggleSocial} opens Social; {button:PadB} comes back. Hold {button:PadX} to launch an expedition, then hold it again to confirm your loadout. Hold {button:PadY} to open the store from any page (it is closed once you are ready; while you confirm your loadout, holding it takes the free loadout instead), and in the store to purchase the item you picked. The button fills from left to right as you hold it: let go early and nothing happens. Each shortcut shows its button wherever it works.
 
@@ -164,7 +164,7 @@ Flooded passages dip under the water: the ceiling comes down to meet it, and the
 		id: 'extraction',
 		title: 'Getting out',
 		category: 'Expeditions',
-		body: `The way out is the ladder you came down, up through the manhole into the street. Deeper ways out save you the long walk back with your haul: a few on the first level, one on the second, and none at all at the bottom. Remember where you saw them.
+		body: `The way out is the ladder you came down, up through the manhole into the street. Deeper ways out save you the long walk back with your haul: a few on the first depth, one on the second, and none at all at the bottom. Remember where you saw them.
 
 At a ladder or a rope up, look at it and press {action:interact} to take hold of it, then {action:moveForward} to climb: a few metres up, you are out.
 
@@ -176,19 +176,19 @@ You can also give up from anywhere, as long as you're on your feet: press {actio
 	},
 	{
 		id: 'levels',
-		title: 'Levels and doors',
+		title: 'Depths and doors',
 		category: 'Expeditions',
-		body: `The Under-Parish goes down in three levels: the Parish under the church, the Ossuary under that, and at the bottom the old quarries and the water. It is the same place every time you go down, so learn it: there is more than one way between most places, and some are tighter than others.
+		body: `The Under-Parish goes down in three depths: the Parish under the church, the Ossuary under that, and at the bottom the old quarries and the water. It is the same place every time you go down, so learn it: there is more than one way between most places, and some are tighter than others.
 
-The level you are on is the level of the room or passage you are in, not how high you stand: a stair inside a room keeps you on its level. When you walk into a room with a name, its name comes up, with the level you are on. The first time you reach a new level, its number comes up instead.
+The depth you are on is the depth of the room or passage you are in, not how high you stand: a stair inside a room keeps you on its depth. When you walk into a room, its name comes up, with the depth you are on. The first time you reach a new depth, its number comes up instead.
 
-The ways down are few, and each is a place of its own: the great stair round the Bone Well goes all the way to the bottom, and the rest are ropes, down a chute, a crack, a sinkhole, a shaft and a stair that ends in the air.
+The ways down are few, and each is a place of its own: the great stair round the Bone Well goes all the way to the bottom, and the rest are drops: a chute, a crack, a sinkhole, a shaft and a stair that ends in the air. Nobody has left a rope down them. Bring your own, and pitons to tie it to the edge: what you tie stays there for your next expedition.
 
 Some passages are a squeeze, some low enough to crawl, some flooded to the waist. Some doors are barred: hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
 
-Some rooms are only found on the deeper levels: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on a rope.
+Some rooms are only found on the deeper depths: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on your own rope.
 
-The deeper you go, the better the finds. Most of what lies on the first two levels is everyday, though the dead were buried with fine things wherever they lie; the rarest of all lies on the third, where the rite is done.`
+The deeper you go, the better the finds. Most of what lies on the first two depths is everyday, though the dead were buried with fine things wherever they lie; the rarest of all lies on the third, where the rite is done.`
 	},
 	{
 		id: 'parties',
@@ -240,7 +240,7 @@ Press {action:toggleFullscreen} on any screen, or choose Display under Graphics 
 		category: 'The surface',
 		body: `Fontaine hired you. She is an archaeologist, a historian, and a student of things that should stay buried, and she pays for what comes up from under the city. She never goes down herself. Find her under Contacts on the dashboard.
 
-Her first quest is the first thing to do: go down through the old sewer and get back out. After that she has nine more, one at a time: each comes once you have reported the one before.
+Her first quest is the first thing to do: go down through the old sewer, find the key to the church's storeroom, and get into the Parish Walk. After that she has nine more, one at a time: each comes once you have reported the one before.
 
 - Each quest says what to do below. A search, a kill, something made or a task done counts for everyone down there with you who has that quest, and it counts the moment it happens, even if you die after.
 - Most also ask you to bring something back. Each of you brings your own. On her page under Contacts, drag it from your stash onto the quest, or choose Commit: it is given up for good. What you were lent for a descent can't be.
@@ -442,7 +442,7 @@ Not all of them are what they look like. Now and then one you come upon stands u
 		category: 'Surviving',
 		body: `Somewhere below the first level a surveyor wanders from corner to corner, mapping as he goes. He means you no harm, and nothing you do hurts him. He stops when you come close.
 
-Look at him and hold {action:interact} and he shows you his map: everywhere he has been goes into yours (you need a notebook to read it). He does it once for each of you, so show yours to your party (see The map).`
+Look at him and hold {action:interact} and he shows you his map: everywhere he has been goes into yours (you need a sketchbook to draw it in). He does it once for each of you, so show yours to your party (see The map).`
 	},
 	{
 		id: 'searching',
@@ -562,7 +562,7 @@ A leather jerkin takes more than a padded coat before it gives, but you run a li
 
 Laudanum: for a minute, nothing the dark or the things in it do costs you sanity, but your aim sways and you move a little slower. Grave dirt: whatever is hunting you loses you for a few seconds. A whistle: everyone in your party sees where you are, for a moment, and so does everything nearby that hears it.
 
-Thrown: a glow stick lights where it lands for a few minutes, and moths come to it. Bait draws rats to it, and off you. Set down: take it in your hand, stand still facing the floor where it should go, and hold {action:attack} for a moment; moving or letting go stops it. A snare is set where you face, and holds the first creature that steps in it fast for a few seconds; then it is spent. Blessed salt pours a line 3 m long across the way you face, and nothing hunting you crosses it for half a minute. A tripwire bell strings a line across the way you face: when something crosses it the bell rings, your party is told, and whatever is near hears it. It sets itself again a few times. A snare or a bell still set can be taken up again: look at it and press {action:interact}.
+Thrown: bait draws rats to it, and off you. Set down: take it in your hand, stand still facing the floor where it should go, and hold {action:attack} for a moment; moving or letting go stops it. A snare is set where you face, and holds the first creature that steps in it fast for a few seconds; then it is spent. Blessed salt pours a line 3 m long across the way you face, and nothing hunting you crosses it for half a minute. A tripwire bell strings a line across the way you face: when something crosses it the bell rings, your party is told, and whatever is near hears it. It sets itself again a few times. A snare or a bell still set can be taken up again: look at it and press {action:interact}.
 
 Held: an incense censer keeps moths, rats and spiders away while it smokes, and makes a little noise as it swings. Lockpicks open locks without a sound, but a pick can snap.
 
@@ -658,7 +658,9 @@ You won't find a stash by walking past it. Get close to a wall and look properly
 		id: 'pitons',
 		title: 'Climbing pitons',
 		category: 'Gear and loot',
-		body: `A piton is a rope anchor you carry. Where there is a drop and nothing to tie a rope to, stand at the edge facing over it, take a piton in your hand and hold {action:attack} to hammer it in. It is loud. From then on it is an anchor like any other: anyone can tie a rope there and climb down. If there is no drop in front of you, the piton isn't used.`
+		body: `A piton is a rope anchor you carry. Where there is a drop and nothing to tie a rope to, stand at the edge facing over it, take a piton in your hand and hold {action:attack} to hammer it in. It is loud. From then on it is an anchor like any other: anyone can tie a rope there and climb down. If there is no drop in front of you, the piton isn't used.
+
+Pitons, and the ropes tied to them, stay where you left them. Whenever your party's host goes down again, they are all still there, whoever put them in, until someone unties a rope and takes it.`
 	},
 	{
 		id: 'chalk',
@@ -688,15 +690,19 @@ Some places drop away into the dark, too far to climb down and too far to jump. 
 		id: 'map',
 		title: 'The map',
 		category: 'Gear and loot',
-		body: `Nobody knows the way down here, and nobody gives you a map. You draw your own, in a surveyor's notebook from the store. It goes in your pack like anything else, and it is lost with everything else if you die.
+		body: `Nobody knows the way down here, and nobody gives you a map. You draw your own, in a sketchbook from the store. It goes in your pack like anything else.
 
-With a notebook in your pack, press {action:map} to open your map: it is the Map tab of your pack, beside Pack and Rite, and opens on the level you are on (on a controller, open your pack and go to the Map tab). It starts blank. The catacombs don't wait while you look at it.
+What you draw stays in the sketchbook. Bring it out and it is all still there next time, so you can go on mapping where you left off. Hand it to a friend (drop it and let them pick it up) and they have your map. Lose it, or die with it, and the map is gone with it: you start again in a new one. A sketchbook is of the place you first drew in it, and no other.
 
-To draw, stand still with the map open and hold Sketch ({action:sketchMap}). After a moment what you can see from where you stand goes down on the page, a dozen paces at most. Only what you can see: a corner, a pillar or the far end of a big room stay blank until you go and look. Ways on that you haven't drawn yet trail off at the edge of the page. The pencil can be heard.
+With a sketchbook in your pack, press {action:map} to open your map: it is the Map tab of your pack, beside Pack and Rite, and opens on the depth you are on (on a controller, open your pack and go to the Map tab). The catacombs don't wait while you look at it.
 
-Your map is yours alone: what your friends draw goes in their notebooks, not yours. When you meet up again, stand close and hold Show ({action:showMap}): you each see the other's map and copy it into your own. They need a notebook of their own.
+To draw, stand still with the map open and hold Sketch ({action:sketchMap}). After a moment what you can see from where you stand goes down on the page, a dozen paces at most. Only what you can see: a corner, a pillar or the far end of a big room stay blank until you go and look. The pencil can be heard.
 
-The map shows passages and rooms, the names of the rooms you have drawn, stairs and where they lead, the ways out, water, crawls and squeezes, and the chalk marks in places you have drawn. It shows you as a red arrow. It shows one level at a time: change level with the Up and Down buttons at the top, or {action:mapLevelUp} and {action:mapLevelDown}. Zoom with the mouse wheel or {action:mapZoomIn} and {action:mapZoomOut}, and drag the page to look around. Find me brings it back to where you are.`
+When you meet up with friends, stand close and hold Show ({action:showMap}): you each copy the other's map into your own sketchbook. They need a sketchbook of their own.
+
+The map shows the floor you have drawn and its walls, water, the names of the rooms, the ways out, ropes to the depths above and below, and the chalk marks in places you have drawn. It shows you as a red arrow. It shows one depth at a time: change depth with the Up and Down buttons at the top, or {action:mapLevelUp} and {action:mapLevelDown}. Zoom with the mouse wheel or {action:mapZoomIn} and {action:mapZoomOut}, and drag the page to look around. Find me brings it back to where you are.
+
+Wherever you stand on a part you have drawn, a small map of it shows in the bottom right, with the room you are in and your depth under it. It is only to look at: to draw more, open your map.`
 	},
 	{
 		id: 'captions',

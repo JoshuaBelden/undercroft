@@ -34,6 +34,8 @@ export type Objective =
 	| { kind: 'extract'; affliction: string; text: Line }
 	/** Reach this level (1 is the top) of an expedition into this Affliction. */
 	| { kind: 'reach'; affliction: string; level: number; text: Line }
+	/** Get into this room of the fixed map (its name in ROOMS: `parish-walk`). */
+	| { kind: 'room'; room: string; text: Line }
 	/** Search this many lootables for the first time (in this Affliction, or anywhere). */
 	| { kind: 'loot'; affliction?: string; count: number; text: Line }
 	/** Make this many of a recipe below, with the field kit. */
@@ -123,6 +125,8 @@ export interface QuestRecord {
 export type QuestEvent =
 	| { kind: 'extract'; affliction: string }
 	| { kind: 'reach'; affliction: string; level: number }
+	/** Into a room of the fixed map, for the first time this expedition. */
+	| { kind: 'room'; room: string }
 	| { kind: 'loot'; affliction: string }
 	| { kind: 'craft'; recipe: string }
 	| { kind: 'kill'; creature: string; affliction: string }

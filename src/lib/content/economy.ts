@@ -102,7 +102,6 @@ export const SHOP: ShopEntry[] = [
 	ware('start', 'rope-pack'),
 	ware('start', 'notebook'),
 	ware('start', 'whistle'),
-	ware('start', 'glow-sticks', 3),
 	ware('start', 'bait'),
 	ware('start', 'crafting-kit'),
 	ware('start', 'crowbar'),

@@ -100,7 +100,6 @@ const NAMED = [
 	'salts',
 	'laudanum',
 	'battery',
-	'glow-sticks',
 	'chalk',
 	'rope-pack',
 	'rope-bundle',
@@ -182,7 +181,6 @@ describe('the item list', () => {
 				'rope-pack',
 				'notebook',
 				'whistle',
-				'glow-sticks',
 				'bait',
 				'crafting-kit'
 			].sort()

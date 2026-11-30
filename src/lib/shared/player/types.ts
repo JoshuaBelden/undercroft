@@ -188,6 +188,11 @@ export interface ItemStack {
 	 * reaches the most it takes. See src/lib/shared/items/durability.ts.
 	 */
 	worn?: number;
+	/**
+	 * What is drawn in a sketchbook (docs/dev/map.md#the-sketchbook): the map it is of and its
+	 * drawn blocks, a bit each in base64 (src/lib/shared/map/sketch.ts). Left out of the tick.
+	 */
+	sketch?: { map: string; drawn: string };
 }
 
 /** The gear slot holds three things: one equipment slot each. */

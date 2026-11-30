@@ -10,8 +10,8 @@ export interface FrameStats {
 }
 
 /**
- * Max dynamic lights active at once. Candles, headlamps, torches and glow sticks all count; it
- * went up from 8 to make room for glow sticks (tuned in play).
+ * Max dynamic lights active at once. Candles, headlamps, torches and fires all count (it went up
+ * from 8 for the glow sticks there were once, tuned in play).
  */
 export const LIGHT_BUDGET = 12;
 

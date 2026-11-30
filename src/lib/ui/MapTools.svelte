@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { levelNumber } from './mapSketch.ts';
 	import type { MapView } from './mapView.svelte.ts';
 
 	/**
 	 * The map's own buttons, in the middle of the in-game menu's header while the Map tab shows
-	 * (docs/dev/map.md): the level above and below, which level this is, and Find me.
+	 * (docs/dev/map.md): the depth above and below, which depth this is, and Find me.
 	 */
 	interface Props {
 		view: MapView;
@@ -17,19 +16,19 @@
 	<button
 		type="button"
 		class="pill"
-		aria-label="Level above"
+		aria-label="Depth above"
 		disabled={view.first}
-		onclick={() => view.changeLevel(-1)}
+		onclick={() => view.changeDepth(-1)}
 	>
 		Up
 	</button>
-	<span class="level">Level {levelNumber(view.level)}</span>
+	<span class="level">Depth {view.depth}</span>
 	<button
 		type="button"
 		class="pill"
-		aria-label="Level below"
+		aria-label="Depth below"
 		disabled={view.last}
-		onclick={() => view.changeLevel(1)}
+		onclick={() => view.changeDepth(1)}
 	>
 		Down
 	</button>

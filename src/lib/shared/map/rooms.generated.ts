@@ -4,8 +4,8 @@ import type { RoomDef } from './types.ts';
 export const ROOMS: Record<string, RoomDef> = {
 	'bearers-cross': {
 		name: 'bearers-cross',
-		url: '/assets/shared/rooms/bearers-cross.48ae35a2.gltf',
-		bytes: 9807,
+		url: '/assets/shared/rooms/bearers-cross.7c1e17f0.gltf',
+		bytes: 944957,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -56,8 +56,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'bearers-tee': {
 		name: 'bearers-tee',
-		url: '/assets/shared/rooms/bearers-tee.0c553e3b.gltf',
-		bytes: 9514,
+		url: '/assets/shared/rooms/bearers-tee.b51aa1d2.gltf',
+		bytes: 1104070,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -83,10 +83,10 @@ export const ROOMS: Record<string, RoomDef> = {
 		colliders: [
 			{ center: [0, 5.5, 0], halfExtents: [3.6, 0.2, 3.6], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 0], halfExtents: [3, 0.15, 3], rotation: [0, 0, 0, 1] },
-			{ center: [3.3, 2.7, 1.75], halfExtents: [0.3, 3, 1.25], rotation: [0, 0, 0, 1] },
-			{ center: [3.3, -0.15, 0], halfExtents: [0.3, 0.15, 0.5], rotation: [0, 0, 0, 1] },
-			{ center: [3.3, 3.85, 0], halfExtents: [0.3, 1.85, 0.5], rotation: [0, 0, 0, 1] },
-			{ center: [3.3, 2.7, -1.75], halfExtents: [0.3, 3, 1.25], rotation: [0, 0, 0, 1] },
+			{ center: [3.3, 2.7, 1.8], halfExtents: [0.3, 3, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [3.3, -0.15, 0], halfExtents: [0.3, 0.15, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [3.3, 3.85, 0], halfExtents: [0.3, 1.85, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [3.3, 2.7, -1.8], halfExtents: [0.3, 3, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [-2.1, 2.7, -3.3], halfExtents: [0.9, 3, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, -3.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, 4.35, -3.3], halfExtents: [1.2, 1.35, 0.3], rotation: [0, 0, 0, 1] },
@@ -105,8 +105,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'bone-well-floor': {
 		name: 'bone-well-floor',
-		url: '/assets/shared/rooms/bone-well-floor.41b53385.gltf',
-		bytes: 37171,
+		url: '/assets/shared/rooms/bone-well-floor.8d41ee45.gltf',
+		bytes: 1004541,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -119,7 +119,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
 		bounds: [
 			[-10.6, -0.3259, -10.6],
-			[10.6, 16.4, 10.6]
+			[10.6, 16.0455, 10.6]
 		],
 		creatures: [],
 		extracts: [],
@@ -160,16 +160,16 @@ export const ROOMS: Record<string, RoomDef> = {
 				halfExtents: [1, 0.2, 5.3852],
 				rotation: [0.1891, 0, 0, 0.982]
 			},
-			{ center: [10.3, 8.05, 0], halfExtents: [0.3, 8.35, 10], rotation: [0, 0, 0, 1] },
-			{ center: [0, 8.05, -10.3], halfExtents: [10, 8.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-2.75, 8.05, 10.3], halfExtents: [7.25, 8.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [5, -0.15, 10.3], halfExtents: [0.5, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [5, 9.2, 10.3], halfExtents: [0.5, 7.2, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [7.75, 8.05, 10.3], halfExtents: [2.25, 8.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-10.3, 8.05, 7.6], halfExtents: [0.3, 8.35, 2.4], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 7.85, 0], halfExtents: [0.3, 8.15, 10], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.85, -10.3], halfExtents: [10, 8.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-2.8, 7.85, 10.3], halfExtents: [7.2, 8.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [5, -0.15, 10.3], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [5, 9, 10.3], halfExtents: [0.6, 7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [7.8, 7.85, 10.3], halfExtents: [2.2, 8.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 7.85, 7.6], halfExtents: [0.3, 8.15, 2.4], rotation: [0, 0, 0, 1] },
 			{ center: [-10.3, -0.15, 4], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
-			{ center: [-10.3, 9.7, 4], halfExtents: [0.3, 6.7, 1.2], rotation: [0, 0, 0, 1] },
-			{ center: [-10.3, 8.05, -3.6], halfExtents: [0.3, 8.35, 6.4], rotation: [0, 0, 0, 1] }
+			{ center: [-10.3, 9.5, 4], halfExtents: [0.3, 6.5, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 7.85, -3.6], halfExtents: [0.3, 8.15, 6.4], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
 		triangles: 976,
@@ -179,21 +179,16 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'bone-well-gallery': {
 		name: 'bone-well-gallery',
-		url: '/assets/shared/rooms/bone-well-gallery.3619d962.gltf',
-		bytes: 35750,
+		url: '/assets/shared/rooms/bone-well-gallery.6fe9f7eb.gltf',
+		bytes: 1107057,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
-		spawns: [
-			[-7, 0, -1.5],
-			[-7, 0, 1.5],
-			[-7, 0, -3],
-			[-7, 0, 3]
-		],
-		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		spawns: [],
+		spawnYaws: [],
 		bounds: [
 			[-10.6, -0.4, -10.6],
-			[10.6, 16.4, 10.6]
+			[10.6, 16.0455, 10.6]
 		],
 		creatures: [],
 		extracts: [],
@@ -242,16 +237,16 @@ export const ROOMS: Record<string, RoomDef> = {
 				halfExtents: [1, 0.2, 5.3852],
 				rotation: [0.1891, 0, 0, 0.982]
 			},
-			{ center: [10.3, 8.05, 0], halfExtents: [0.3, 8.35, 10], rotation: [0, 0, 0, 1] },
-			{ center: [-2.6, 8.05, -10.3], halfExtents: [7.4, 8.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 7.85, 0], halfExtents: [0.3, 8.15, 10], rotation: [0, 0, 0, 1] },
+			{ center: [-2.6, 7.85, -10.3], halfExtents: [7.4, 8.15, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [6, -0.15, -10.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [6, 9.7, -10.3], halfExtents: [1.2, 6.7, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [8.6, 8.05, -10.3], halfExtents: [1.4, 8.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [0, 8.05, 10.3], halfExtents: [10, 8.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-10.3, 8.05, 5.6], halfExtents: [0.3, 8.35, 4.4], rotation: [0, 0, 0, 1] },
+			{ center: [6, 9.5, -10.3], halfExtents: [1.2, 6.5, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [8.6, 7.85, -10.3], halfExtents: [1.4, 8.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.85, 10.3], halfExtents: [10, 8.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 7.85, 5.6], halfExtents: [0.3, 8.15, 4.4], rotation: [0, 0, 0, 1] },
 			{ center: [-10.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
-			{ center: [-10.3, 9.7, 0], halfExtents: [0.3, 6.7, 1.2], rotation: [0, 0, 0, 1] },
-			{ center: [-10.3, 8.05, -5.6], halfExtents: [0.3, 8.35, 4.4], rotation: [0, 0, 0, 1] }
+			{ center: [-10.3, 9.5, 0], halfExtents: [0.3, 6.5, 1.2], rotation: [0, 0, 0, 1] },
+			{ center: [-10.3, 7.85, -5.6], halfExtents: [0.3, 8.15, 4.4], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
 		triangles: 1002,
@@ -261,18 +256,13 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'bone-well-rim': {
 		name: 'bone-well-rim',
-		url: '/assets/shared/rooms/bone-well-rim.1bb2880d.gltf',
-		bytes: 557928,
+		url: '/assets/shared/rooms/bone-well-rim.d6db7e85.gltf',
+		bytes: 1134712,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
-		spawns: [
-			[-7, 0, -9.5],
-			[-7, 0, -6.5],
-			[-7, 0, -11],
-			[-7, 0, -5]
-		],
-		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		spawns: [[-7, 0, -8]],
+		spawnYaws: [-1.5708],
 		bounds: [
 			[-10.6, -0.3, -10.6],
 			[10.6, 8.4, 10.6]
@@ -308,7 +298,7 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [0, 4.05, -10.3], halfExtents: [10, 4.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-5.3, 4.05, 10.3], halfExtents: [4.7, 4.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 10.3], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [0, 4.6, 10.3], halfExtents: [0.6, 3.8, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.7, 10.3], halfExtents: [0.6, 3.7, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [5.3, 4.05, 10.3], halfExtents: [4.7, 4.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-10.3, 4.05, 1.6], halfExtents: [0.3, 4.35, 8.4], rotation: [0, 0, 0, 1] },
 			{ center: [-10.3, -0.15, -8], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
@@ -317,24 +307,19 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 152,
-		lightmap: { url: '/assets/shared/rooms/bone-well-rim.lightmap.2fc94695.webp', bytes: 440214 },
-		probes: { url: '/assets/shared/rooms/bone-well-rim.probes.a50d514a.bin', bytes: 103716 },
+		lightmap: { url: '/assets/shared/rooms/bone-well-rim.lightmap.28a50795.webp', bytes: 439662 },
+		probes: { url: '/assets/shared/rooms/bone-well-rim.probes.3d277ea4.bin', bytes: 103716 },
 		sounds: []
 	},
 	'broken-stair': {
 		name: 'broken-stair',
-		url: '/assets/shared/rooms/broken-stair.5eb86194.gltf',
-		bytes: 28210,
+		url: '/assets/shared/rooms/broken-stair.a2d5b9e3.gltf',
+		bytes: 1279261,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
-		spawns: [
-			[-12, 16, -1.5],
-			[-12, 16, 1.5],
-			[-12, 16, -3],
-			[-12, 16, 3]
-		],
-		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		spawns: [],
+		spawnYaws: [],
 		bounds: [
 			[-15.6, -0.3, -4.6],
 			[15.6, 22.4, 4.6]
@@ -349,7 +334,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		gates: [],
 		spots: [],
 		rubble: [],
-		ropes: [{ top: [7.22, 5.92, 0], length: 5.92 }],
+		ropes: [],
 		anchors: [],
 		candles: [],
 		colliders: [
@@ -391,8 +376,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'burial-gallery': {
 		name: 'burial-gallery',
-		url: '/assets/shared/rooms/burial-gallery.fa76442b.gltf',
-		bytes: 704505,
+		url: '/assets/shared/rooms/burial-gallery.a0e3579f.gltf',
+		bytes: 1608495,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -434,19 +419,19 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [16.6, 4.05, 5.3], halfExtents: [1.4, 4.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-18.3, 4.05, 2.8], halfExtents: [0.3, 4.35, 2.2], rotation: [0, 0, 0, 1] },
 			{ center: [-18.3, -0.15, 0], halfExtents: [0.3, 0.15, 0.6], rotation: [0, 0, 0, 1] },
-			{ center: [-18.3, 4.6, 0], halfExtents: [0.3, 3.8, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [-18.3, 4.7, 0], halfExtents: [0.3, 3.7, 0.6], rotation: [0, 0, 0, 1] },
 			{ center: [-18.3, 4.05, -2.8], halfExtents: [0.3, 4.35, 2.2], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
 		triangles: 1076,
-		lightmap: { url: '/assets/shared/rooms/burial-gallery.lightmap.754a56be.webp', bytes: 565434 },
-		probes: { url: '/assets/shared/rooms/burial-gallery.probes.6fc152a9.bin', bytes: 101124 },
+		lightmap: { url: '/assets/shared/rooms/burial-gallery.lightmap.aa179fc5.webp', bytes: 534102 },
+		probes: { url: '/assets/shared/rooms/burial-gallery.probes.4b074b35.bin', bytes: 101124 },
 		sounds: []
 	},
 	'carters-tee': {
 		name: 'carters-tee',
-		url: '/assets/shared/rooms/carters-tee.f131d33a.gltf',
-		bytes: 9518,
+		url: '/assets/shared/rooms/carters-tee.e9eebe33.gltf',
+		bytes: 843212,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -494,8 +479,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'charnel-house': {
 		name: 'charnel-house',
-		url: '/assets/shared/rooms/charnel-house.8c5bbbeb.gltf',
-		bytes: 1036660,
+		url: '/assets/shared/rooms/charnel-house.fada7d15.gltf',
+		bytes: 3757489,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -520,7 +505,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		gates: [],
 		spots: [],
 		rubble: [],
-		ropes: [{ top: [4.6, 0, 10], length: 11 }],
+		ropes: [],
 		anchors: [],
 		candles: [],
 		colliders: [
@@ -568,24 +553,19 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 752,
-		lightmap: { url: '/assets/shared/rooms/charnel-house.lightmap.7ea115c6.webp', bytes: 625554 },
-		probes: { url: '/assets/shared/rooms/charnel-house.probes.96e08659.bin', bytes: 372132 },
+		lightmap: { url: '/assets/shared/rooms/charnel-house.lightmap.9735899b.webp', bytes: 744886 },
+		probes: { url: '/assets/shared/rooms/charnel-house.probes.1c9dc740.bin', bytes: 372132 },
 		sounds: []
 	},
 	cistern: {
 		name: 'cistern',
-		url: '/assets/shared/rooms/cistern.01e60dff.gltf',
-		bytes: 11276,
+		url: '/assets/shared/rooms/cistern.55a93d95.gltf',
+		bytes: 1296179,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
-		spawns: [
-			[13, 0, -12],
-			[10, 0, -12],
-			[14.5, 0, -12],
-			[8.5, 0, -12]
-		],
-		spawnYaws: [-3.1416, -3.1416, -3.1416, -3.1416],
+		spawns: [[11.5, 0, -12]],
+		spawnYaws: [-3.1416],
 		bounds: [
 			[-13.6, -3.3, -15.6],
 			[13.6, 12.4, 15.6]
@@ -617,7 +597,9 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-13.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [-13.3, 7.7, 0], halfExtents: [0.3, 4.7, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [-13.3, 6.05, -8.1], halfExtents: [0.3, 6.35, 6.9], rotation: [0, 0, 0, 1] },
-			{ center: [0, -3.15, 0], halfExtents: [10, 0.15, 15], rotation: [0, 0, 0, 1] }
+			{ center: [0, -3.15, 0], halfExtents: [10, 0.15, 15], rotation: [0, 0, 0, 1] },
+			{ center: [10.15, -1.5, 0], halfExtents: [0.15, 1.5, 15], rotation: [0, 0, 0, 1] },
+			{ center: [-10.15, -1.5, 0], halfExtents: [0.15, 1.5, 15], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [
 			{ kind: 'water', center: [0, -1.7, 0], halfExtents: [10, 1.3, 15], rotation: [0, 0, 0, 1] }
@@ -629,8 +611,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'culvert-tee': {
 		name: 'culvert-tee',
-		url: '/assets/shared/rooms/culvert-tee.9a6f8de2.gltf',
-		bytes: 9567,
+		url: '/assets/shared/rooms/culvert-tee.c944175f.gltf',
+		bytes: 1104066,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -678,8 +660,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'drowned-chapel': {
 		name: 'drowned-chapel',
-		url: '/assets/shared/rooms/drowned-chapel.f768860a.gltf',
-		bytes: 21191,
+		url: '/assets/shared/rooms/drowned-chapel.ad921524.gltf',
+		bytes: 2069350,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -713,6 +695,7 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [13, -0.15, 0], halfExtents: [2, 0.15, 8], rotation: [0, 0, 0, 1] },
 			{ center: [-11, -0.9, 4], halfExtents: [0.5, 0.7, 0.5], rotation: [0, 0, 0, 1] },
 			{ center: [-2, -1.75, 0], halfExtents: [13, 0.15, 8], rotation: [0, 0, 0, 1] },
+			{ center: [11.15, -0.8, 0], halfExtents: [0.15, 0.8, 8], rotation: [0, 0, 0, 1] },
 			{ center: [-9.7, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
 			{ center: [-9.7, -1.175, 4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
 			{ center: [-7.2, -1.175, -4], halfExtents: [0.3, 0.425, 2.5], rotation: [0, 0, 0, 1] },
@@ -750,8 +733,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'explorers-camp': {
 		name: 'explorers-camp',
-		url: '/assets/shared/rooms/explorers-camp.6a971fa0.gltf',
-		bytes: 659527,
+		url: '/assets/shared/rooms/explorers-camp.4ec3f089.gltf',
+		bytes: 1757490,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -795,10 +778,10 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [9.3, 4.7, 0], halfExtents: [0.3, 1.7, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [9.3, 3.05, -4.6], halfExtents: [0.3, 3.35, 3.4], rotation: [0, 0, 0, 1] },
 			{ center: [0, 3.05, -8.3], halfExtents: [9, 3.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-2.75, 3.05, 8.3], halfExtents: [6.25, 3.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [4, -0.15, 8.3], halfExtents: [0.5, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [4, 4.2, 8.3], halfExtents: [0.5, 2.2, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [6.75, 3.05, 8.3], halfExtents: [2.25, 3.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-2.8, 3.05, 8.3], halfExtents: [6.2, 3.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4, -0.15, 8.3], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4, 4.2, 8.3], halfExtents: [0.6, 2.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [6.8, 3.05, 8.3], halfExtents: [2.2, 3.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-9.3, 3.05, 4.6], halfExtents: [0.3, 3.35, 3.4], rotation: [0, 0, 0, 1] },
 			{ center: [-9.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [-9.3, 4.7, 0], halfExtents: [0.3, 1.7, 1.2], rotation: [0, 0, 0, 1] },
@@ -806,24 +789,19 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 184,
-		lightmap: { url: '/assets/shared/rooms/explorers-camp.lightmap.d2e40fad.webp', bytes: 579676 },
-		probes: { url: '/assets/shared/rooms/explorers-camp.probes.22c555f8.bin', bytes: 61188 },
+		lightmap: { url: '/assets/shared/rooms/explorers-camp.lightmap.cbad9ba3.webp', bytes: 501726 },
+		probes: { url: '/assets/shared/rooms/explorers-camp.probes.a0bb2e3a.bin', bytes: 61188 },
 		sounds: []
 	},
 	'explorers-crack': {
 		name: 'explorers-crack',
-		url: '/assets/shared/rooms/explorers-crack.53355779.gltf',
-		bytes: 9482,
+		url: '/assets/shared/rooms/explorers-crack.cc581c86.gltf',
+		bytes: 1259995,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
-		spawns: [
-			[0.5, 0, 0],
-			[0.5, 0, 3],
-			[0.5, 0, -1.5],
-			[0.5, 0, 4.5]
-		],
-		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		spawns: [[0.5, 0, 1.5]],
+		spawnYaws: [-1.5708],
 		bounds: [
 			[-3.1, -0.3, -3.1],
 			[3.1, 19.4, 3.1]
@@ -838,24 +816,24 @@ export const ROOMS: Record<string, RoomDef> = {
 		gates: [],
 		spots: [],
 		rubble: [],
-		ropes: [{ top: [0, 16, -0.2], length: 16 }],
+		ropes: [],
 		anchors: [],
 		candles: [],
 		colliders: [
 			{ center: [0, 19.2, 0], halfExtents: [2.5, 0.2, 2.5], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 0], halfExtents: [2.5, 0.15, 2.5], rotation: [0, 0, 0, 1] },
 			{ center: [0, 8, -1.5], halfExtents: [2.5, 8, 1], rotation: [0, 0, 0, 1] },
-			{ center: [0, 15.85, -2.8], halfExtents: [0.5, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 15.85, -2.8], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [2.8, 9.55, 0], halfExtents: [0.3, 9.85, 2.5], rotation: [0, 0, 0, 1] },
-			{ center: [-1.5, 9.55, -2.8], halfExtents: [1, 9.85, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [0, 7.85, -2.8], halfExtents: [0.5, 8.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [0, 18.7, -2.8], halfExtents: [0.5, 0.7, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [1.5, 9.55, -2.8], halfExtents: [1, 9.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-1.55, 9.55, -2.8], halfExtents: [0.95, 9.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 7.85, -2.8], halfExtents: [0.6, 8.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 18.7, -2.8], halfExtents: [0.6, 0.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [1.55, 9.55, -2.8], halfExtents: [0.95, 9.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, 9.55, 2.8], halfExtents: [2.5, 9.85, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-2.8, 9.55, 2.25], halfExtents: [0.3, 9.85, 0.25], rotation: [0, 0, 0, 1] },
-			{ center: [-2.8, -0.15, 1.5], halfExtents: [0.3, 0.15, 0.5], rotation: [0, 0, 0, 1] },
-			{ center: [-2.8, 10.7, 1.5], halfExtents: [0.3, 8.7, 0.5], rotation: [0, 0, 0, 1] },
-			{ center: [-2.8, 9.55, -0.75], halfExtents: [0.3, 9.85, 1.75], rotation: [0, 0, 0, 1] }
+			{ center: [-2.8, 9.55, 2.3], halfExtents: [0.3, 9.85, 0.2], rotation: [0, 0, 0, 1] },
+			{ center: [-2.8, -0.15, 1.5], halfExtents: [0.3, 0.15, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [-2.8, 10.7, 1.5], halfExtents: [0.3, 8.7, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [-2.8, 9.55, -0.8], halfExtents: [0.3, 9.85, 1.7], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
 		triangles: 48,
@@ -865,8 +843,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'family-mausoleum': {
 		name: 'family-mausoleum',
-		url: '/assets/shared/rooms/family-mausoleum.18d499a2.gltf',
-		bytes: 35638,
+		url: '/assets/shared/rooms/family-mausoleum.70437125.gltf',
+		bytes: 2357523,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -936,8 +914,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'hoist-shaft': {
 		name: 'hoist-shaft',
-		url: '/assets/shared/rooms/hoist-shaft.46e2a852.gltf',
-		bytes: 717052,
+		url: '/assets/shared/rooms/hoist-shaft.08d4a275.gltf',
+		bytes: 1868336,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -985,14 +963,14 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 110,
-		lightmap: { url: '/assets/shared/rooms/hoist-shaft.lightmap.95c3d174.webp', bytes: 641716 },
-		probes: { url: '/assets/shared/rooms/hoist-shaft.probes.4164c12c.bin', bytes: 62436 },
+		lightmap: { url: '/assets/shared/rooms/hoist-shaft.lightmap.911d06ef.webp', bytes: 593098 },
+		probes: { url: '/assets/shared/rooms/hoist-shaft.probes.c61663b4.bin', bytes: 62436 },
 		sounds: []
 	},
 	'lamplighters-cross': {
 		name: 'lamplighters-cross',
-		url: '/assets/shared/rooms/lamplighters-cross.1d1f451a.gltf',
-		bytes: 9889,
+		url: '/assets/shared/rooms/lamplighters-cross.e4d4eab4.gltf',
+		bytes: 1104378,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1043,8 +1021,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'lower-chapel': {
 		name: 'lower-chapel',
-		url: '/assets/shared/rooms/lower-chapel.8b068709.gltf',
-		bytes: 16390,
+		url: '/assets/shared/rooms/lower-chapel.253e3c85.gltf',
+		bytes: 1268804,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1104,8 +1082,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'mourners-tee': {
 		name: 'mourners-tee',
-		url: '/assets/shared/rooms/mourners-tee.38744d25.gltf',
-		bytes: 9570,
+		url: '/assets/shared/rooms/mourners-tee.4bc9725c.gltf',
+		bytes: 944641,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1153,8 +1131,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'ossuary-hall': {
 		name: 'ossuary-hall',
-		url: '/assets/shared/rooms/ossuary-hall.1d0c126a.gltf',
-		bytes: 873066,
+		url: '/assets/shared/rooms/ossuary-hall.b8e6b01c.gltf',
+		bytes: 1841034,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1216,14 +1194,14 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 268,
-		lightmap: { url: '/assets/shared/rooms/ossuary-hall.lightmap.bae463f8.webp', bytes: 541278 },
-		probes: { url: '/assets/shared/rooms/ossuary-hall.probes.a61de587.bin', bytes: 314532 },
+		lightmap: { url: '/assets/shared/rooms/ossuary-hall.lightmap.1ca02907.webp', bytes: 574138 },
+		probes: { url: '/assets/shared/rooms/ossuary-hall.probes.0317aa0d.bin', bytes: 314532 },
 		sounds: []
 	},
 	'parish-walk': {
 		name: 'parish-walk',
-		url: '/assets/shared/rooms/parish-walk.534bb6d4.gltf',
-		bytes: 1462999,
+		url: '/assets/shared/rooms/parish-walk.5bae4935.gltf',
+		bytes: 2588070,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1295,14 +1273,14 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 488,
-		lightmap: { url: '/assets/shared/rooms/parish-walk.lightmap.8c7e65f4.webp', bytes: 763736 },
-		probes: { url: '/assets/shared/rooms/parish-walk.probes.88171b9f.bin', bytes: 676836 },
+		lightmap: { url: '/assets/shared/rooms/parish-walk.lightmap.cad5eb13.webp', bytes: 720782 },
+		probes: { url: '/assets/shared/rooms/parish-walk.probes.de71b7e6.bin', bytes: 676836 },
 		sounds: []
 	},
 	'plague-pit': {
 		name: 'plague-pit',
-		url: '/assets/shared/rooms/plague-pit.b4e2b581.gltf',
-		bytes: 704861,
+		url: '/assets/shared/rooms/plague-pit.09209b25.gltf',
+		bytes: 1552699,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1341,6 +1319,10 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [8, -0.15, 0], halfExtents: [3, 0.15, 5], rotation: [0, 0, 0, 1] },
 			{ center: [8, -0.15, -8], halfExtents: [3, 0.15, 3], rotation: [0, 0, 0, 1] },
 			{ center: [0, -2.65, 0], halfExtents: [5, 0.15, 5], rotation: [0, 0, 0, 1] },
+			{ center: [5.15, -1.25, 0], halfExtents: [0.15, 1.25, 5], rotation: [0, 0, 0, 1] },
+			{ center: [0, -1.25, -5.15], halfExtents: [5.3, 1.25, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [0, -1.25, 5.15], halfExtents: [5.3, 1.25, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-5.15, -1.25, 0], halfExtents: [0.15, 1.25, 5], rotation: [0, 0, 0, 1] },
 			{
 				center: [-3.5, -2.2969, -3.3691],
 				halfExtents: [1, 1.25, 2.5652],
@@ -1362,14 +1344,14 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 264,
-		lightmap: { url: '/assets/shared/rooms/plague-pit.lightmap.01bf2252.webp', bytes: 507312 },
-		probes: { url: '/assets/shared/rooms/plague-pit.probes.2845655d.bin', bytes: 180372 },
+		lightmap: { url: '/assets/shared/rooms/plague-pit.lightmap.402c97d7.webp', bytes: 548778 },
+		probes: { url: '/assets/shared/rooms/plague-pit.probes.cf4eab06.bin', bytes: 180372 },
 		sounds: []
 	},
 	'priests-crypt': {
 		name: 'priests-crypt',
-		url: '/assets/shared/rooms/priests-crypt.f3691666.gltf',
-		bytes: 778496,
+		url: '/assets/shared/rooms/priests-crypt.83ea6e5c.gltf',
+		bytes: 2400923,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1381,7 +1363,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
 		bounds: [
-			[-32.6, -1.1, -10.4],
+			[-32.6, -0.8, -10.4],
 			[0.6, 10.4, 10.4]
 		],
 		creatures: [],
@@ -1414,15 +1396,17 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-18.1, 1.75, -9.4], halfExtents: [0.4, 1.35, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-21.1, 1.75, -9.4], halfExtents: [0.4, 1.35, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-27.85, 1.75, -9.4], halfExtents: [4.15, 1.35, 0.4], rotation: [0, 0, 0, 1] },
-			{ center: [-30.25, 1.25, 9.4], halfExtents: [1.75, 0.15, 0.4], rotation: [0, 0, 0, 1] },
-			{ center: [-15.25, 1.25, 9.4], halfExtents: [12.25, 0.15, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-30.3, 1.25, 9.4], halfExtents: [1.7, 0.15, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-15.2, 1.25, 9.4], halfExtents: [12.2, 0.15, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-0.3, 1.25, 9.4], halfExtents: [0.3, 0.15, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-17.5, 2.25, 9.4], halfExtents: [14.5, 0.15, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-0.3, 2.25, 9.4], halfExtents: [0.3, 0.15, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-16, 6.75, 9.4], halfExtents: [16, 3.65, 0.4], rotation: [0, 0, 0, 1] },
-			{ center: [-30.25, 0.05, 9.4], halfExtents: [1.75, 0.35, 0.4], rotation: [0, 0, 0, 1] },
-			{ center: [-15.25, 0.05, 9.4], halfExtents: [12.25, 0.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-30.3, 0.05, 9.4], halfExtents: [1.7, 0.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-15.2, 0.05, 9.4], halfExtents: [12.2, 0.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-28, -0.15, 9.4], halfExtents: [0.6, 0.15, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-0.3, 0.05, 9.4], halfExtents: [0.3, 0.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-1.8, -0.15, 9.4], halfExtents: [1.2, 0.15, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-3.25, 1.75, 9.4], halfExtents: [0.25, 1.35, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-0.3, 1.75, 9.4], halfExtents: [0.3, 1.35, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-1.8, 3.05, 9.4], halfExtents: [1.2, 0.05, 0.4], rotation: [0, 0, 0, 1] },
@@ -1432,17 +1416,17 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-15.1, 1.75, 9.4], halfExtents: [0.4, 1.35, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-18.1, 1.75, 9.4], halfExtents: [0.4, 1.35, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-21.1, 1.75, 9.4], halfExtents: [0.4, 1.35, 0.4], rotation: [0, 0, 0, 1] },
-			{ center: [-30.25, 1.75, 9.4], halfExtents: [1.75, 1.35, 0.4], rotation: [0, 0, 0, 1] },
-			{ center: [-25.6, 1.75, 9.4], halfExtents: [1.9, 1.35, 0.4], rotation: [0, 0, 0, 1] },
-			{ center: [-28, 2.55, 9.4], halfExtents: [0.5, 0.55, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-30.3, 1.75, 9.4], halfExtents: [1.7, 1.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-25.55, 1.75, 9.4], halfExtents: [1.85, 1.35, 0.4], rotation: [0, 0, 0, 1] },
+			{ center: [-28, 2.55, 9.4], halfExtents: [0.6, 0.55, 0.4], rotation: [0, 0, 0, 1] },
 			{ center: [-12.5, -0.15, 0], halfExtents: [12.5, 0.15, 9], rotation: [0, 0, 0, 1] },
 			{ center: [-28.5, -0.15, -8], halfExtents: [3.5, 0.15, 1], rotation: [0, 0, 0, 1] },
 			{ center: [-28.5, -0.15, 8], halfExtents: [3.5, 0.15, 1], rotation: [0, 0, 0, 1] },
-			{ center: [-25.35, -0.1, 0], halfExtents: [0.15, 0.7, 1], rotation: [0, 0, 0, 1] },
-			{ center: [-26.3, -0.95, 0], halfExtents: [0.8, 0.15, 1], rotation: [0, 0, 0, 1] },
-			{ center: [-26.3, -0.1, -1.15], halfExtents: [0.8, 0.7, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-26.3, -0.1, 1.15], halfExtents: [0.8, 0.7, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-27.25, -0.1, 0], halfExtents: [0.15, 0.7, 1], rotation: [0, 0, 0, 1] },
+			{ center: [-25.35, 0.05, 0], halfExtents: [0.15, 0.55, 1], rotation: [0, 0, 0, 1] },
+			{ center: [-26.3, -0.65, 0], halfExtents: [0.8, 0.15, 1], rotation: [0, 0, 0, 1] },
+			{ center: [-26.3, 0.05, -1.15], halfExtents: [0.8, 0.55, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-26.3, 0.05, 1.15], halfExtents: [0.8, 0.55, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-27.25, 0.05, 0], halfExtents: [0.15, 0.55, 1], rotation: [0, 0, 0, 1] },
 			{ center: [-5, 4.7972, 4.5], halfExtents: [0.5, 4.7972, 0.5], rotation: [0, 0, 0, 1] },
 			{ center: [-5, 4.7972, -4.5], halfExtents: [0.5, 4.7972, 0.5], rotation: [0, 0, 0, 1] },
 			{ center: [-10, 4.7972, 4.5], halfExtents: [0.5, 4.7972, 0.5], rotation: [0, 0, 0, 1] },
@@ -1460,23 +1444,25 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [0.3, 5.05, -5.4], halfExtents: [0.3, 5.35, 4.2], rotation: [0, 0, 0, 1] },
 			{ center: [0.3, 6.7, 0], halfExtents: [0.3, 3.7, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [-16, 5.05, -10.1], halfExtents: [16, 5.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-30.25, 5.05, 10.1], halfExtents: [1.75, 5.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-15.25, 5.05, 10.1], halfExtents: [12.25, 5.35, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-28, 6.2, 10.1], halfExtents: [0.5, 4.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-30.3, 5.05, 10.1], halfExtents: [1.7, 5.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-15.2, 5.05, 10.1], halfExtents: [12.2, 5.35, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-28, 6.2, 10.1], halfExtents: [0.6, 4.2, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-28, -0.15, 10.1], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-0.3, 5.05, 10.1], halfExtents: [0.3, 5.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-1.8, 6.7, 10.1], halfExtents: [1.2, 3.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-1.8, -0.15, 10.1], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-32.3, 5.05, 0], halfExtents: [0.3, 5.35, 9.6], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
 		triangles: 896,
-		lightmap: { url: '/assets/shared/rooms/priests-crypt.lightmap.ebf876ae.webp', bytes: 537692 },
-		probes: { url: '/assets/shared/rooms/priests-crypt.probes.824634fb.bin', bytes: 198756 },
+		lightmap: { url: '/assets/shared/rooms/priests-crypt.lightmap.0f15d27c.webp', bytes: 350262 },
+		probes: { url: '/assets/shared/rooms/priests-crypt.probes.6caf33af.bin', bytes: 198756 },
 		sounds: []
 	},
 	'pump-lane-cross': {
 		name: 'pump-lane-cross',
-		url: '/assets/shared/rooms/pump-lane-cross.173a481f.gltf',
-		bytes: 9868,
+		url: '/assets/shared/rooms/pump-lane-cross.e2e95be9.gltf',
+		bytes: 1104360,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1527,8 +1513,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'pump-room': {
 		name: 'pump-room',
-		url: '/assets/shared/rooms/pump-room.118cddd7.gltf',
-		bytes: 641557,
+		url: '/assets/shared/rooms/pump-room.7649f023.gltf',
+		bytes: 2130487,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1559,6 +1545,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		colliders: [
 			{ center: [0, 8.2, 0], halfExtents: [10, 0.2, 11], rotation: [0, 0, 0, 1] },
 			{ center: [0, -1.35, -5.5], halfExtents: [10, 0.15, 5.5], rotation: [0, 0, 0, 1] },
+			{ center: [0, -0.6, 0.15], halfExtents: [10.3, 0.6, 0.15], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 5.5], halfExtents: [10, 0.15, 5.5], rotation: [0, 0, 0, 1] },
 			{ center: [-5, 2, 5], halfExtents: [1.3, 2, 1.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, 2, 5], halfExtents: [1.3, 2, 1.3], rotation: [0, 0, 0, 1] },
@@ -1583,14 +1570,14 @@ export const ROOMS: Record<string, RoomDef> = {
 			}
 		],
 		triangles: 126,
-		lightmap: { url: '/assets/shared/rooms/pump-room.lightmap.f7ec0fc8.webp', bytes: 491574 },
-		probes: { url: '/assets/shared/rooms/pump-room.probes.ed20a8e0.bin', bytes: 134676 },
+		lightmap: { url: '/assets/shared/rooms/pump-room.lightmap.da169d3a.webp', bytes: 519730 },
+		probes: { url: '/assets/shared/rooms/pump-room.probes.dfc3ea5c.bin', bytes: 134676 },
 		sounds: []
 	},
 	'quarry-gallery': {
 		name: 'quarry-gallery',
-		url: '/assets/shared/rooms/quarry-gallery.10f59a6c.gltf',
-		bytes: 13725,
+		url: '/assets/shared/rooms/quarry-gallery.9b540136.gltf',
+		bytes: 1146643,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1662,8 +1649,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'quarrymens-lodge': {
 		name: 'quarrymens-lodge',
-		url: '/assets/shared/rooms/quarrymens-lodge.5c7908d4.gltf',
-		bytes: 541837,
+		url: '/assets/shared/rooms/quarrymens-lodge.ae552a39.gltf',
+		bytes: 2007443,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1711,16 +1698,16 @@ export const ROOMS: Record<string, RoomDef> = {
 		volumes: [],
 		triangles: 108,
 		lightmap: {
-			url: '/assets/shared/rooms/quarrymens-lodge.lightmap.b5eefdd9.webp',
-			bytes: 489042
+			url: '/assets/shared/rooms/quarrymens-lodge.lightmap.51ba135a.webp',
+			bytes: 477310
 		},
-		probes: { url: '/assets/shared/rooms/quarrymens-lodge.probes.1f7c1af4.bin', bytes: 38052 },
+		probes: { url: '/assets/shared/rooms/quarrymens-lodge.probes.9ee53d3f.bin', bytes: 38052 },
 		sounds: []
 	},
 	'rat-warren': {
 		name: 'rat-warren',
-		url: '/assets/shared/rooms/rat-warren.67d6188c.gltf',
-		bytes: 11061,
+		url: '/assets/shared/rooms/rat-warren.6846013e.gltf',
+		bytes: 844798,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1755,15 +1742,15 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [0, 1.95, 0], halfExtents: [6, 1.05, 7], rotation: [0, 0, 0, 1] },
 			{ center: [10.3, 1.55, 3.8], halfExtents: [0.3, 1.85, 3.2], rotation: [0, 0, 0, 1] },
 			{ center: [10.3, -0.15, 0], halfExtents: [0.3, 0.15, 0.6], rotation: [0, 0, 0, 1] },
-			{ center: [10.3, 2.1, 0], halfExtents: [0.3, 1.3, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [10.3, 2.2, 0], halfExtents: [0.3, 1.2, 0.6], rotation: [0, 0, 0, 1] },
 			{ center: [10.3, 1.55, -3.8], halfExtents: [0.3, 1.85, 3.2], rotation: [0, 0, 0, 1] },
 			{ center: [-5.3, 1.55, -7.3], halfExtents: [4.7, 1.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, -7.3], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [0, 2.1, -7.3], halfExtents: [0.6, 1.3, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 2.2, -7.3], halfExtents: [0.6, 1.2, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [5.3, 1.55, -7.3], halfExtents: [4.7, 1.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-3.3, 1.55, 7.3], halfExtents: [6.7, 1.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [4, -0.15, 7.3], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [4, 2.1, 7.3], halfExtents: [0.6, 1.3, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [4, 2.2, 7.3], halfExtents: [0.6, 1.2, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [7.3, 1.55, 7.3], halfExtents: [2.7, 1.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-10.3, 1.55, 0], halfExtents: [0.3, 1.85, 7], rotation: [0, 0, 0, 1] }
 		],
@@ -1775,8 +1762,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'saints-crypt': {
 		name: 'saints-crypt',
-		url: '/assets/shared/rooms/saints-crypt.399db713.gltf',
-		bytes: 781247,
+		url: '/assets/shared/rooms/saints-crypt.b5bc7adf.gltf',
+		bytes: 1120889,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -1814,10 +1801,10 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [-5, 0.45, -4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
 			{ center: [0, 0.45, -4.5], halfExtents: [1, 0.45, 1.8], rotation: [0, 0, 0, 1] },
 			{ center: [11.3, 4.55, 0], halfExtents: [0.3, 4.85, 8], rotation: [0, 0, 0, 1] },
-			{ center: [-8.75, 4.55, -8.3], halfExtents: [2.25, 4.85, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-6, -0.15, -8.3], halfExtents: [0.5, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-6, 5.7, -8.3], halfExtents: [0.5, 3.7, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [2.75, 4.55, -8.3], halfExtents: [8.25, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-8.8, 4.55, -8.3], halfExtents: [2.2, 4.85, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-6, -0.15, -8.3], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-6, 5.7, -8.3], halfExtents: [0.6, 3.7, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [2.8, 4.55, -8.3], halfExtents: [8.2, 4.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, 4.55, 8.3], halfExtents: [11, 4.85, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-11.3, 4.55, 4.6], halfExtents: [0.3, 4.85, 3.4], rotation: [0, 0, 0, 1] },
 			{ center: [-11.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
@@ -1826,8 +1813,8 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 166,
-		lightmap: { url: '/assets/shared/rooms/saints-crypt.lightmap.a853d949.webp', bytes: 660606 },
-		probes: { url: '/assets/shared/rooms/saints-crypt.probes.0e7a7fce.bin', bytes: 106116 },
+		lightmap: { url: '/assets/shared/rooms/saints-crypt.lightmap.69d371de.webp', bytes: 450190 },
+		probes: { url: '/assets/shared/rooms/saints-crypt.probes.1c502012.bin', bytes: 106116 },
 		sounds: []
 	},
 	sewer: {
@@ -2250,18 +2237,13 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	sinkhole: {
 		name: 'sinkhole',
-		url: '/assets/shared/rooms/sinkhole.ae71375e.gltf',
-		bytes: 10192,
+		url: '/assets/shared/rooms/sinkhole.606ec16b.gltf',
+		bytes: 1262505,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
-		spawns: [
-			[7, 16, 1.5],
-			[7, 16, -1.5],
-			[7, 16, 3],
-			[7, 16, -3]
-		],
-		spawnYaws: [1.5708, 1.5708, 1.5708, 1.5708],
+		spawns: [],
+		spawnYaws: [],
 		bounds: [
 			[-10.6, -0.3, -10.6],
 			[10.6, 22.4, 10.6]
@@ -2276,7 +2258,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		gates: [],
 		spots: [],
 		rubble: [],
-		ropes: [{ top: [4.7, 16, 0], length: 16 }],
+		ropes: [],
 		anchors: [],
 		candles: [],
 		colliders: [
@@ -2306,8 +2288,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'smugglers-cellar': {
 		name: 'smugglers-cellar',
-		url: '/assets/shared/rooms/smugglers-cellar.0301feb3.gltf',
-		bytes: 543815,
+		url: '/assets/shared/rooms/smugglers-cellar.a30c9712.gltf',
+		bytes: 1971024,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2348,8 +2330,8 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [6.6, 1.1, -11.5], halfExtents: [0.4, 1.1, 1], rotation: [0, 0, 0, 1] },
 			{ center: [-6.6, 1.1, 9.75], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
 			{ center: [-6.6, 1.1, 3.75], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
-			{ center: [-6.6, 1.1, -4.3], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
-			{ center: [-6.6, 1.1, -10.275], halfExtents: [0.4, 1.1, 2.225], rotation: [0, 0, 0, 1] },
+			{ center: [-6.6, 1.1, -4.4], halfExtents: [0.4, 1.1, 2.25], rotation: [0, 0, 0, 1] },
+			{ center: [-6.6, 1.1, -10.325], halfExtents: [0.4, 1.1, 2.175], rotation: [0, 0, 0, 1] },
 			{ center: [7.75, 1.35, -9], halfExtents: [0.15, 1.65, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [7.3, 3.55, 10.6], halfExtents: [0.3, 3.85, 3.4], rotation: [0, 0, 0, 1] },
 			{ center: [7.3, -0.15, 6], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
@@ -2366,34 +2348,29 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [3, -0.15, 14.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [3, 5.2, 14.3], halfExtents: [1.2, 2.2, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [5.6, 3.55, 14.3], halfExtents: [1.4, 3.85, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-7.3, 3.55, 6.625], halfExtents: [0.3, 3.85, 7.375], rotation: [0, 0, 0, 1] },
-			{ center: [-7.3, -0.15, -1.25], halfExtents: [0.3, 0.15, 0.5], rotation: [0, 0, 0, 1] },
-			{ center: [-7.3, 4.7, -1.25], halfExtents: [0.3, 2.7, 0.5], rotation: [0, 0, 0, 1] },
-			{ center: [-7.3, 3.55, -7.875], halfExtents: [0.3, 3.85, 6.125], rotation: [0, 0, 0, 1] }
+			{ center: [-7.3, 3.55, 6.675], halfExtents: [0.3, 3.85, 7.325], rotation: [0, 0, 0, 1] },
+			{ center: [-7.3, -0.15, -1.25], halfExtents: [0.3, 0.15, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [-7.3, 4.7, -1.25], halfExtents: [0.3, 2.7, 0.6], rotation: [0, 0, 0, 1] },
+			{ center: [-7.3, 3.55, -7.925], halfExtents: [0.3, 3.85, 6.075], rotation: [0, 0, 0, 1] }
 		],
 		volumes: [],
 		triangles: 350,
 		lightmap: {
-			url: '/assets/shared/rooms/smugglers-cellar.lightmap.87f33988.webp',
-			bytes: 425562
+			url: '/assets/shared/rooms/smugglers-cellar.lightmap.9f0ce1fc.webp',
+			bytes: 415934
 		},
-		probes: { url: '/assets/shared/rooms/smugglers-cellar.probes.ad7b2c20.bin', bytes: 96804 },
+		probes: { url: '/assets/shared/rooms/smugglers-cellar.probes.199a553e.bin', bytes: 96804 },
 		sounds: []
 	},
 	'sorting-vault': {
 		name: 'sorting-vault',
-		url: '/assets/shared/rooms/sorting-vault.f154002b.gltf',
-		bytes: 13316,
+		url: '/assets/shared/rooms/sorting-vault.bdd0b61d.gltf',
+		bytes: 948546,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
-		spawns: [
-			[-6, 0, -1.5],
-			[-6, 0, 1.5],
-			[-6, 0, -3],
-			[-6, 0, 3]
-		],
-		spawnYaws: [-1.5708, -1.5708, -1.5708, -1.5708],
+		spawns: [[-6, 0, 0]],
+		spawnYaws: [-1.5708],
 		bounds: [
 			[-9.6, -4, -9.6],
 			[9.6, 7.4, 9.6]
@@ -2408,7 +2385,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		gates: [],
 		spots: [],
 		rubble: [],
-		ropes: [{ top: [4, 0, 4], length: 9 }],
+		ropes: [],
 		anchors: [],
 		candles: [],
 		colliders: [
@@ -2457,8 +2434,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'stone-shaft': {
 		name: 'stone-shaft',
-		url: '/assets/shared/rooms/stone-shaft.0157f445.gltf',
-		bytes: 12584,
+		url: '/assets/shared/rooms/stone-shaft.6027ec4c.gltf',
+		bytes: 1607773,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2483,7 +2460,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		gates: [],
 		spots: [],
 		rubble: [],
-		ropes: [{ top: [-0.8, 16, 0], length: 16 }],
+		ropes: [],
 		anchors: [],
 		candles: [],
 		colliders: [
@@ -2514,8 +2491,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'sunken-ossuary': {
 		name: 'sunken-ossuary',
-		url: '/assets/shared/rooms/sunken-ossuary.3f5d8580.gltf',
-		bytes: 15880,
+		url: '/assets/shared/rooms/sunken-ossuary.c48f6b84.gltf',
+		bytes: 950998,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2567,8 +2544,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'survey-station': {
 		name: 'survey-station',
-		url: '/assets/shared/rooms/survey-station.00db0076.gltf',
-		bytes: 560691,
+		url: '/assets/shared/rooms/survey-station.faa48b62.gltf',
+		bytes: 2255021,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2613,10 +2590,10 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [8.3, -0.15, 4], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [8.3, 3.95, 4], halfExtents: [0.3, 0.95, 1.2], rotation: [0, 0, 0, 1] },
 			{ center: [8.3, 2.3, -3.1], halfExtents: [0.3, 2.6, 5.9], rotation: [0, 0, 0, 1] },
-			{ center: [-5.25, 2.3, -9.3], halfExtents: [2.75, 2.6, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-2, -0.15, -9.3], halfExtents: [0.5, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [-2, 3.45, -9.3], halfExtents: [0.5, 1.45, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [3.25, 2.3, -9.3], halfExtents: [4.75, 2.6, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-5.3, 2.3, -9.3], halfExtents: [2.7, 2.6, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-2, -0.15, -9.3], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [-2, 3.45, -9.3], halfExtents: [0.6, 1.45, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [3.3, 2.3, -9.3], halfExtents: [4.7, 2.6, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-4.6, 2.3, 9.3], halfExtents: [3.4, 2.6, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 9.3], halfExtents: [1.2, 0.15, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, 3.95, 9.3], halfExtents: [1.2, 0.95, 0.3], rotation: [0, 0, 0, 1] },
@@ -2625,14 +2602,14 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 256,
-		lightmap: { url: '/assets/shared/rooms/survey-station.lightmap.505dfbb9.webp', bytes: 487852 },
-		probes: { url: '/assets/shared/rooms/survey-station.probes.883971a5.bin', bytes: 52452 },
+		lightmap: { url: '/assets/shared/rooms/survey-station.lightmap.e4f33adb.webp', bytes: 504624 },
+		probes: { url: '/assets/shared/rooms/survey-station.probes.400c287f.bin', bytes: 52452 },
 		sounds: []
 	},
 	'tunnel-0': {
 		name: 'tunnel-0',
-		url: '/assets/shared/rooms/tunnel-0.2d4a355f.gltf',
-		bytes: 1560610,
+		url: '/assets/shared/rooms/tunnel-0.d01ab62e.gltf',
+		bytes: 1116073,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2759,8 +2736,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-1': {
 		name: 'tunnel-1',
-		url: '/assets/shared/rooms/tunnel-1.a60301ff.gltf',
-		bytes: 1548009,
+		url: '/assets/shared/rooms/tunnel-1.54993f0b.gltf',
+		bytes: 1103472,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2833,8 +2810,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-2': {
 		name: 'tunnel-2',
-		url: '/assets/shared/rooms/tunnel-2.872e9fd5.gltf',
-		bytes: 1547951,
+		url: '/assets/shared/rooms/tunnel-2.3b55f293.gltf',
+		bytes: 1103414,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2907,8 +2884,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-3': {
 		name: 'tunnel-3',
-		url: '/assets/shared/rooms/tunnel-3.4d82dcf5.gltf',
-		bytes: 1548175,
+		url: '/assets/shared/rooms/tunnel-3.4ed6974b.gltf',
+		bytes: 1103638,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -2973,8 +2950,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-aqueduct': {
 		name: 'tunnel-aqueduct',
-		url: '/assets/shared/rooms/tunnel-aqueduct.cece0bd1.gltf',
-		bytes: 1549267,
+		url: '/assets/shared/rooms/tunnel-aqueduct.fd7264a2.gltf',
+		bytes: 843941,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3039,8 +3016,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-bearers-passage-west': {
 		name: 'tunnel-bearers-passage-west',
-		url: '/assets/shared/rooms/tunnel-bearers-passage-west.a44a8540.gltf',
-		bytes: 1558995,
+		url: '/assets/shared/rooms/tunnel-bearers-passage-west.549cfb8e.gltf',
+		bytes: 1114458,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3195,8 +3172,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-bearers-passage': {
 		name: 'tunnel-bearers-passage',
-		url: '/assets/shared/rooms/tunnel-bearers-passage.a16fe137.gltf',
-		bytes: 1549871,
+		url: '/assets/shared/rooms/tunnel-bearers-passage.511e75b3.gltf',
+		bytes: 1105334,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3265,8 +3242,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-bearers-way-east': {
 		name: 'tunnel-bearers-way-east',
-		url: '/assets/shared/rooms/tunnel-bearers-way-east.829aeb15.gltf',
-		bytes: 1554673,
+		url: '/assets/shared/rooms/tunnel-bearers-way-east.0f651741.gltf',
+		bytes: 950633,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3339,8 +3316,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-bearers-way-north': {
 		name: 'tunnel-bearers-way-north',
-		url: '/assets/shared/rooms/tunnel-bearers-way-north.21943d95.gltf',
-		bytes: 1563361,
+		url: '/assets/shared/rooms/tunnel-bearers-way-north.734a273f.gltf',
+		bytes: 959633,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3444,8 +3421,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-bearers-way-west': {
 		name: 'tunnel-bearers-way-west',
-		url: '/assets/shared/rooms/tunnel-bearers-way-west.ba178e8c.gltf',
-		bytes: 1561633,
+		url: '/assets/shared/rooms/tunnel-bearers-way-west.9e14f473.gltf',
+		bytes: 957870,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3518,8 +3495,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-bearers-way': {
 		name: 'tunnel-bearers-way',
-		url: '/assets/shared/rooms/tunnel-bearers-way.48075fdb.gltf',
-		bytes: 1551070,
+		url: '/assets/shared/rooms/tunnel-bearers-way.cf69fbed.gltf',
+		bytes: 946990,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3588,8 +3565,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-cart-way': {
 		name: 'tunnel-cart-way',
-		url: '/assets/shared/rooms/tunnel-cart-way.90955864.gltf',
-		bytes: 1549222,
+		url: '/assets/shared/rooms/tunnel-cart-way.f1c392a6.gltf',
+		bytes: 945234,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3658,8 +3635,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-carters-road-east': {
 		name: 'tunnel-carters-road-east',
-		url: '/assets/shared/rooms/tunnel-carters-road-east.277e58fc.gltf',
-		bytes: 1552135,
+		url: '/assets/shared/rooms/tunnel-carters-road-east.282f17ce.gltf',
+		bytes: 846757,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3732,8 +3709,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-carters-road': {
 		name: 'tunnel-carters-road',
-		url: '/assets/shared/rooms/tunnel-carters-road.f79d7814.gltf',
-		bytes: 1562193,
+		url: '/assets/shared/rooms/tunnel-carters-road.a7a22079.gltf',
+		bytes: 856907,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3821,8 +3798,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-chapel-steps': {
 		name: 'tunnel-chapel-steps',
-		url: '/assets/shared/rooms/tunnel-chapel-steps.68ff9c7b.gltf',
-		bytes: 1548563,
+		url: '/assets/shared/rooms/tunnel-chapel-steps.5e86beee.gltf',
+		bytes: 843189,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -3902,16 +3879,16 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-crack-foot-0': {
 		name: 'tunnel-crack-foot-0',
-		url: '/assets/shared/rooms/tunnel-crack-foot-0.a8cebd6d.gltf',
-		bytes: 1567515,
+		url: '/assets/shared/rooms/tunnel-crack-foot-0.e3e15d50.gltf',
+		bytes: 944134,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
 		spawns: [],
 		spawnYaws: [],
 		bounds: [
-			[-72.2, -25.8, 198.65],
-			[-13.75, -22.45, 231.7]
+			[-22.35, -25.8, 229.3],
+			[-13.75, -22.6, 231.7]
 		],
 		creatures: [],
 		extracts: [],
@@ -3927,80 +3904,298 @@ export const ROOMS: Record<string, RoomDef> = {
 		anchors: [],
 		candles: [],
 		colliders: [
-			{ center: [-71.85, -24.2, 198.85], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-70.15, -24.2, 198.85], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-71, -23.65, 198.85], halfExtents: [0.5, 1.05, 0.15], rotation: [0, 0, 0, 1] },
 			{
-				center: [-42.55, -25.65, 230.5],
-				halfExtents: [1.2, 0.15, 28.8],
+				center: [-22.15, -24.2, 231.4],
+				halfExtents: [0.3, 1.6, 0.15],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
-			{ center: [-71, -25.65, 214.75], halfExtents: [1.2, 0.15, 16.1], rotation: [0, 0, 0, 1] },
-			{ center: [-70.05, -24.05, 229.55], halfExtents: [0.25, 1.6, 0.25], rotation: [0, 0, 0, 1] },
 			{
-				center: [-13.95, -24.2, 229.65],
-				halfExtents: [0.35, 1.6, 0.15],
+				center: [-22.15, -24.2, 229.6],
+				halfExtents: [0.3, 1.6, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-22.15, -23.05, 230.5],
+				halfExtents: [0.6, 0.45, 0.15],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-18.05, -25.65, 230.5],
+				halfExtents: [1.2, 0.15, 4.3],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-13.95, -24.2, 229.6],
+				halfExtents: [0.3, 1.6, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
-				center: [-13.95, -24.2, 231.35],
-				halfExtents: [0.35, 1.6, 0.15],
+				center: [-13.95, -24.2, 231.4],
+				halfExtents: [0.3, 1.6, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
 				center: [-13.95, -23.05, 230.5],
-				halfExtents: [0.5, 0.45, 0.15],
+				halfExtents: [0.6, 0.45, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
-			{ center: [-42.55, -22.8, 230.5], halfExtents: [28.55, 0.2, 0.7], rotation: [0, 1, 0, 0] },
-			{
-				center: [-71, -22.8, 214.75],
-				halfExtents: [15.85, 0.2, 0.7],
-				rotation: [0, 0.7071, 0, 0.7071]
-			},
-			{
-				center: [-42.55, -22.83, 229.94],
-				halfExtents: [28.55, 0.23, 0.14],
-				rotation: [0, 1, 0, 0]
-			},
-			{
-				center: [-70.44, -22.83, 214.75],
-				halfExtents: [15.85, 0.23, 0.14],
-				rotation: [0, 0.7071, 0, 0.7071]
-			},
-			{
-				center: [-42.55, -22.83, 231.06],
-				halfExtents: [28.55, 0.23, 0.14],
-				rotation: [0, 1, 0, 0]
-			},
-			{
-				center: [-71.56, -22.83, 214.75],
-				halfExtents: [15.85, 0.23, 0.14],
-				rotation: [0, 0.7071, 0, 0.7071]
-			},
-			{ center: [-42.9, -24.2, 231.45], halfExtents: [28.8, 1.6, 0.25], rotation: [0, 1, 0, 0] },
-			{
-				center: [-71.95, -24.2, 215.1],
-				halfExtents: [16.1, 1.6, 0.25],
-				rotation: [0, 0.7071, 0, 0.7071]
-			},
-			{ center: [-42.2, -24.2, 229.55], halfExtents: [28.1, 1.6, 0.25], rotation: [0, 1, 0, 0] },
-			{
-				center: [-70.05, -24.2, 214.4],
-				halfExtents: [15.4, 1.6, 0.25],
-				rotation: [0, 0.7071, 0, 0.7071]
-			}
+			{ center: [-18.05, -22.8, 230.5], halfExtents: [4.05, 0.2, 0.7], rotation: [0, 1, 0, 0] },
+			{ center: [-18.05, -22.83, 229.94], halfExtents: [4.05, 0.23, 0.14], rotation: [0, 1, 0, 0] },
+			{ center: [-18.05, -22.83, 231.06], halfExtents: [4.05, 0.23, 0.14], rotation: [0, 1, 0, 0] },
+			{ center: [-18.05, -24.2, 231.45], halfExtents: [3.95, 1.6, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [-18.05, -24.2, 229.55], halfExtents: [3.95, 1.6, 0.25], rotation: [0, 1, 0, 0] }
 		],
 		volumes: [],
-		triangles: 1804,
+		triangles: 214,
 		lightmap: null,
 		probes: null,
 		sounds: []
 	},
 	'tunnel-crack-foot-1': {
 		name: 'tunnel-crack-foot-1',
-		url: '/assets/shared/rooms/tunnel-crack-foot-1.e38402cb.gltf',
-		bytes: 1547266,
+		url: '/assets/shared/rooms/tunnel-crack-foot-1.3c56c98d.gltf',
+		bytes: 962905,
+		footprint: [0, 0],
+		levels: 1,
+		sockets: [],
+		spawns: [],
+		spawnYaws: [],
+		bounds: [
+			[-73.1, -25.8, 197.2],
+			[-20.7146, -20.95, 232.7313]
+		],
+		creatures: [],
+		extracts: [],
+		rites: [],
+		altars: [],
+		crates: [],
+		lootables: [],
+		doors: [],
+		gates: [],
+		spots: [],
+		rubble: [],
+		ropes: [],
+		anchors: [],
+		candles: [],
+		colliders: [
+			{ center: [-72.35, -23.45, 197.85], halfExtents: [0.75, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-69.65, -23.45, 197.85], halfExtents: [0.75, 2.35, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-71, -22.8, 197.85], halfExtents: [0.6, 1.7, 0.15], rotation: [0, 0, 0, 1] },
+			{
+				center: [-29, -25.65, 228.75],
+				halfExtents: [2.1, 0.15, 8.0154],
+				rotation: [0, 0.6154, 0, 0.7882]
+			},
+			{
+				center: [-41, -25.65, 224],
+				halfExtents: [2.1, 0.15, 6.631],
+				rotation: [0, 0.4927, 0, 0.8702]
+			},
+			{
+				center: [-51, -25.65, 218],
+				halfExtents: [2.1, 0.15, 6.631],
+				rotation: [0, 0.4927, 0, 0.8702]
+			},
+			{
+				center: [-60, -25.65, 212],
+				halfExtents: [2.1, 0.15, 5.8],
+				rotation: [0, 0.4472, 0, 0.8944]
+			},
+			{
+				center: [-67.5, -25.65, 206.5],
+				halfExtents: [2.1, 0.15, 5.1012],
+				rotation: [0, 0.4576, 0, 0.8892]
+			},
+			{ center: [-71, -25.65, 201], halfExtents: [2.1, 0.15, 3.8], rotation: [0, 0, 0, 1] },
+			{
+				center: [-35.2842, -23.3, 225.272],
+				halfExtents: [0.25, 2.35, 0.25],
+				rotation: [0, 0, 0, 1]
+			},
+			{
+				center: [-45.0482, -23.3, 219.4136],
+				halfExtents: [0.25, 2.35, 0.25],
+				rotation: [0, 0, 0, 1]
+			},
+			{
+				center: [-54.9663, -23.3, 213.4627],
+				halfExtents: [0.25, 2.35, 0.25],
+				rotation: [0, 0, 0, 1]
+			},
+			{
+				center: [-65.0928, -23.3, 210.4929],
+				halfExtents: [0.25, 2.35, 0.25],
+				rotation: [0, 0, 0, 1]
+			},
+			{ center: [-69.15, -23.3, 203.048], halfExtents: [0.25, 2.35, 0.25], rotation: [0, 0, 0, 1] },
+			{
+				center: [-21.5271, -23.45, 229.2267],
+				halfExtents: [0.75, 2.35, 0.15],
+				rotation: [0, -0.7882, 0, 0.6154]
+			},
+			{
+				center: [-22.1819, -23.45, 231.8461],
+				halfExtents: [0.75, 2.35, 0.15],
+				rotation: [0, -0.7882, 0, 0.6154]
+			},
+			{
+				center: [-21.8545, -22.3, 230.5364],
+				halfExtents: [0.6, 1.2, 0.15],
+				rotation: [0, -0.7882, 0, 0.6154]
+			},
+			{
+				center: [-29, -21.3, 228.75],
+				halfExtents: [7.3154, 0.2, 1.6],
+				rotation: [0, 0.9925, 0, 0.1222]
+			},
+			{
+				center: [-41, -21.3, 224],
+				halfExtents: [5.931, 0.2, 1.6],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-51, -21.3, 218],
+				halfExtents: [5.931, 0.2, 1.6],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{ center: [-60, -21.3, 212], halfExtents: [5.1, 0.2, 1.6], rotation: [0, 0.9487, 0, 0.3162] },
+			{
+				center: [-67.5, -21.3, 206.5],
+				halfExtents: [4.4012, 0.2, 1.6],
+				rotation: [0, 0.9523, 0, 0.3052]
+			},
+			{ center: [-71, -21.3, 201], halfExtents: [3.1, 0.2, 1.6], rotation: [0, 0.7071, 0, 0.7071] },
+			{
+				center: [-28.6896, -21.4, 227.5082],
+				halfExtents: [7.3154, 0.3, 0.32],
+				rotation: [0, 0.9925, 0, 0.1222]
+			},
+			{
+				center: [-40.3414, -21.4, 222.9024],
+				halfExtents: [5.931, 0.3, 0.32],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-50.3414, -21.4, 216.9024],
+				halfExtents: [5.931, 0.3, 0.32],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-59.232, -21.4, 210.976],
+				halfExtents: [5.1, 0.3, 0.32],
+				rotation: [0, 0.9487, 0, 0.3162]
+			},
+			{
+				center: [-66.756, -21.4, 205.4584],
+				halfExtents: [4.4012, 0.3, 0.32],
+				rotation: [0, 0.9523, 0, 0.3052]
+			},
+			{
+				center: [-69.72, -21.4, 201],
+				halfExtents: [3.1, 0.3, 0.32],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-29.3104, -21.4, 229.9918],
+				halfExtents: [7.3154, 0.3, 0.32],
+				rotation: [0, 0.9925, 0, 0.1222]
+			},
+			{
+				center: [-41.6586, -21.4, 225.0976],
+				halfExtents: [5.931, 0.3, 0.32],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-51.6586, -21.4, 219.0976],
+				halfExtents: [5.931, 0.3, 0.32],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-60.768, -21.4, 213.024],
+				halfExtents: [5.1, 0.3, 0.32],
+				rotation: [0, 0.9487, 0, 0.3162]
+			},
+			{
+				center: [-68.244, -21.4, 207.5416],
+				halfExtents: [4.4012, 0.3, 0.32],
+				rotation: [0, 0.9523, 0, 0.3052]
+			},
+			{
+				center: [-72.28, -21.4, 201],
+				halfExtents: [3.1, 0.3, 0.32],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-29.5642, -23.45, 230.5159],
+				halfExtents: [7.3345, 2.35, 0.25],
+				rotation: [0, 0.9925, 0, 0.1222]
+			},
+			{
+				center: [-41.8497, -23.45, 225.6476],
+				halfExtents: [5.95, 2.35, 0.25],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-51.9872, -23.45, 219.5651],
+				halfExtents: [5.8722, 2.35, 0.25],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-61.0695, -23.45, 213.5103],
+				halfExtents: [5.032, 2.35, 0.25],
+				rotation: [0, 0.9487, 0, 0.3162]
+			},
+			{
+				center: [-68.9179, -23.45, 207.7607],
+				halfExtents: [4.7036, 2.35, 0.25],
+				rotation: [0, 0.9523, 0, 0.3052]
+			},
+			{
+				center: [-72.85, -23.45, 201.4117],
+				halfExtents: [3.4117, 2.35, 0.25],
+				rotation: [0, 0.7071, 0, 0.7071]
+			},
+			{
+				center: [-28.4358, -23.45, 226.9841],
+				halfExtents: [7.0964, 2.35, 0.25],
+				rotation: [0, 0.9925, 0, 0.1222]
+			},
+			{
+				center: [-40.1503, -23.45, 222.3524],
+				halfExtents: [5.7119, 2.35, 0.25],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-50.0128, -23.45, 216.4349],
+				halfExtents: [5.7897, 2.35, 0.25],
+				rotation: [0, 0.9637, 0, 0.2669]
+			},
+			{
+				center: [-58.9305, -23.45, 210.4897],
+				halfExtents: [4.968, 2.35, 0.25],
+				rotation: [0, 0.9487, 0, 0.3162]
+			},
+			{
+				center: [-66.0821, -23.45, 205.2393],
+				halfExtents: [3.8988, 2.35, 0.25],
+				rotation: [0, 0.9523, 0, 0.3052]
+			},
+			{
+				center: [-69.15, -23.45, 200.5883],
+				halfExtents: [2.5883, 2.35, 0.25],
+				rotation: [0, 0.7071, 0, 0.7071]
+			}
+		],
+		volumes: [],
+		triangles: 1324,
+		lightmap: null,
+		probes: null,
+		sounds: []
+	},
+	'tunnel-crack-foot-2': {
+		name: 'tunnel-crack-foot-2',
+		url: '/assets/shared/rooms/tunnel-crack-foot-2.742cc1d0.gltf',
+		bytes: 942983,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4008,7 +4203,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		spawnYaws: [],
 		bounds: [
 			[-72.3, -25.8, 192.2],
-			[-69.7, -24.05, 199.4]
+			[-69.7, -23.95, 198.4]
 		],
 		creatures: [],
 		extracts: [],
@@ -4025,56 +4220,64 @@ export const ROOMS: Record<string, RoomDef> = {
 		candles: [],
 		colliders: [
 			{
-				center: [-71.95, -24.925, 192.45],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-71.95, -24.875, 192.45],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, 0, 0, 1]
 			},
 			{
-				center: [-70.05, -24.925, 192.45],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-70.05, -24.875, 192.45],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, 0, 0, 1]
 			},
-			{ center: [-71, -24.375, 192.45], halfExtents: [0.6, 0.325, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-71, -25.65, 195.8], halfExtents: [1.3, 0.15, 3.6], rotation: [0, 0, 0, 1] },
-			{ center: [-70.1, -24.925, 199.15], halfExtents: [0.4, 0.875, 0.15], rotation: [0, 1, 0, 0] },
-			{ center: [-71.9, -24.925, 199.15], halfExtents: [0.4, 0.875, 0.15], rotation: [0, 1, 0, 0] },
-			{ center: [-71, -24.375, 199.15], halfExtents: [0.5, 0.325, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-71, -24.225, 192.45], halfExtents: [0.6, 0.275, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-71, -25.65, 195.3], halfExtents: [1.3, 0.15, 3.1], rotation: [0, 0, 0, 1] },
 			{
-				center: [-71, -24.25, 195.8],
-				halfExtents: [3.3, 0.2, 0.8],
+				center: [-70.05, -24.875, 198.15],
+				halfExtents: [0.35, 0.925, 0.15],
+				rotation: [0, 1, 0, 0]
+			},
+			{
+				center: [-71.95, -24.875, 198.15],
+				halfExtents: [0.35, 0.925, 0.15],
+				rotation: [0, 1, 0, 0]
+			},
+			{ center: [-71, -24.225, 198.15], halfExtents: [0.6, 0.275, 0.15], rotation: [0, 1, 0, 0] },
+			{
+				center: [-71, -24.15, 195.3],
+				halfExtents: [2.8, 0.2, 0.8],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-70.36, -24.275, 195.8],
-				halfExtents: [3.3, 0.225, 0.16],
+				center: [-70.36, -24.165, 195.3],
+				halfExtents: [2.8, 0.215, 0.16],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-71.64, -24.275, 195.8],
-				halfExtents: [3.3, 0.225, 0.16],
+				center: [-71.64, -24.165, 195.3],
+				halfExtents: [2.8, 0.215, 0.16],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-72.05, -24.925, 195.8],
-				halfExtents: [3.2, 0.875, 0.25],
+				center: [-72.05, -24.875, 195.3],
+				halfExtents: [2.7, 0.925, 0.25],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-69.95, -24.925, 195.8],
-				halfExtents: [3.2, 0.875, 0.25],
+				center: [-69.95, -24.875, 195.3],
+				halfExtents: [2.7, 0.925, 0.25],
 				rotation: [0, 0.7071, 0, 0.7071]
 			}
 		],
 		volumes: [],
-		triangles: 180,
+		triangles: 150,
 		lightmap: null,
 		probes: null,
 		sounds: []
 	},
 	'tunnel-crack-head': {
 		name: 'tunnel-crack-head',
-		url: '/assets/shared/rooms/tunnel-crack-head.0821823d.gltf',
-		bytes: 1547028,
+		url: '/assets/shared/rooms/tunnel-crack-head.a78e020d.gltf',
+		bytes: 1102487,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4098,13 +4301,13 @@ export const ROOMS: Record<string, RoomDef> = {
 		anchors: [],
 		candles: [],
 		colliders: [
-			{ center: [-10.15, -8.2, 226.05], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 1, 0, 0] },
-			{ center: [-11.85, -8.2, 226.05], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 1, 0, 0] },
-			{ center: [-11, -7.05, 226.05], halfExtents: [0.5, 0.45, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-10.1, -8.2, 226.05], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-11.9, -8.2, 226.05], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-11, -7.05, 226.05], halfExtents: [0.6, 0.45, 0.15], rotation: [0, 1, 0, 0] },
 			{ center: [-11, -9.65, 223.25], halfExtents: [1.2, 0.15, 3], rotation: [0, 1, 0, 0] },
-			{ center: [-11.85, -8.2, 220.45], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-10.15, -8.2, 220.45], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-11, -7.05, 220.45], halfExtents: [0.5, 0.45, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-11.9, -8.2, 220.45], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-10.1, -8.2, 220.45], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-11, -7.05, 220.45], halfExtents: [0.6, 0.45, 0.15], rotation: [0, 0, 0, 1] },
 			{
 				center: [-11, -6.8, 223.25],
 				halfExtents: [2.75, 0.2, 0.7],
@@ -4139,8 +4342,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-crypt-crack': {
 		name: 'tunnel-crypt-crack',
-		url: '/assets/shared/rooms/tunnel-crypt-crack.7ed91c92.gltf',
-		bytes: 1557735,
+		url: '/assets/shared/rooms/tunnel-crypt-crack.c8131293.gltf',
+		bytes: 1113190,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4164,9 +4367,9 @@ export const ROOMS: Record<string, RoomDef> = {
 		anchors: [],
 		candles: [],
 		colliders: [
-			{ center: [-41.15, -6.7, 150.55], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 1, 0, 0] },
-			{ center: [-42.85, -6.7, 150.55], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 1, 0, 0] },
-			{ center: [-42, -5.55, 150.55], halfExtents: [0.5, 0.45, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-41.1, -6.7, 150.55], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-42.9, -6.7, 150.55], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-42, -5.55, 150.55], halfExtents: [0.6, 0.45, 0.15], rotation: [0, 1, 0, 0] },
 			{
 				center: [-33.7, -6.9837, 126.68],
 				halfExtents: [1.2, 0.15, 5.6735],
@@ -4184,9 +4387,9 @@ export const ROOMS: Record<string, RoomDef> = {
 			},
 			{ center: [-34.65, -5.5775, 131.05], halfExtents: [0.25, 1.6, 0.25], rotation: [0, 0, 0, 1] },
 			{ center: [-41.05, -5.8798, 132.95], halfExtents: [0.25, 1.6, 0.25], rotation: [0, 0, 0, 1] },
-			{ center: [-34.55, -5.34, 121.21], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-32.85, -5.34, 121.21], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [-33.7, -4.19, 121.21], halfExtents: [0.5, 0.45, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-34.6, -5.34, 121.21], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-32.8, -5.34, 121.21], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-33.7, -4.19, 121.21], halfExtents: [0.6, 0.45, 0.15], rotation: [0, 0, 0, 1] },
 			{
 				center: [-33.7, -4.1338, 126.68],
 				halfExtents: [5.4235, 0.3938, 0.7],
@@ -4271,8 +4474,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-culvert-cellar': {
 		name: 'tunnel-culvert-cellar',
-		url: '/assets/shared/rooms/tunnel-culvert-cellar.63a08515.gltf',
-		bytes: 1547031,
+		url: '/assets/shared/rooms/tunnel-culvert-cellar.f6b3d40e.gltf',
+		bytes: 1102494,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4345,8 +4548,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-gallery-door': {
 		name: 'tunnel-gallery-door',
-		url: '/assets/shared/rooms/tunnel-gallery-door.51f25734.gltf',
-		bytes: 1546844,
+		url: '/assets/shared/rooms/tunnel-gallery-door.411298c8.gltf',
+		bytes: 942796,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4419,8 +4622,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-haul-road': {
 		name: 'tunnel-haul-road',
-		url: '/assets/shared/rooms/tunnel-haul-road.eb85c08a.gltf',
-		bytes: 1570507,
+		url: '/assets/shared/rooms/tunnel-haul-road.ec5bf142.gltf',
+		bytes: 865201,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4551,8 +4754,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-hoist-door': {
 		name: 'tunnel-hoist-door',
-		url: '/assets/shared/rooms/tunnel-hoist-door.e344d78b.gltf',
-		bytes: 1546578,
+		url: '/assets/shared/rooms/tunnel-hoist-door.b6ebb3a4.gltf',
+		bytes: 841200,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4625,8 +4828,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-inspectors': {
 		name: 'tunnel-inspectors',
-		url: '/assets/shared/rooms/tunnel-inspectors.2052e7a8.gltf',
-		bytes: 1560299,
+		url: '/assets/shared/rooms/tunnel-inspectors.dfa77c2c.gltf',
+		bytes: 1115762,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4734,8 +4937,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-lamplighters-east': {
 		name: 'tunnel-lamplighters-east',
-		url: '/assets/shared/rooms/tunnel-lamplighters-east.7c4de612.gltf',
-		bytes: 1549943,
+		url: '/assets/shared/rooms/tunnel-lamplighters-east.85b5e0a9.gltf',
+		bytes: 1105406,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4808,8 +5011,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-lamplighters-north': {
 		name: 'tunnel-lamplighters-north',
-		url: '/assets/shared/rooms/tunnel-lamplighters-north.c05ab299.gltf',
-		bytes: 1547969,
+		url: '/assets/shared/rooms/tunnel-lamplighters-north.44c067b2.gltf',
+		bytes: 1103432,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4878,8 +5081,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-lamplighters-south': {
 		name: 'tunnel-lamplighters-south',
-		url: '/assets/shared/rooms/tunnel-lamplighters-south.f4242e89.gltf',
-		bytes: 1555827,
+		url: '/assets/shared/rooms/tunnel-lamplighters-south.253dce8c.gltf',
+		bytes: 1111290,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -4983,8 +5186,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-lamplighters-west': {
 		name: 'tunnel-lamplighters-west',
-		url: '/assets/shared/rooms/tunnel-lamplighters-west.b1240adf.gltf',
-		bytes: 1564530,
+		url: '/assets/shared/rooms/tunnel-lamplighters-west.0acac6f1.gltf',
+		bytes: 1119993,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5139,8 +5342,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-lodge-door': {
 		name: 'tunnel-lodge-door',
-		url: '/assets/shared/rooms/tunnel-lodge-door.731cc4e1.gltf',
-		bytes: 1546884,
+		url: '/assets/shared/rooms/tunnel-lodge-door.413abbf1.gltf',
+		bytes: 841526,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5201,8 +5404,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-mourners-south': {
 		name: 'tunnel-mourners-south',
-		url: '/assets/shared/rooms/tunnel-mourners-south.f6362bf9.gltf',
-		bytes: 1547219,
+		url: '/assets/shared/rooms/tunnel-mourners-south.14051f3a.gltf',
+		bytes: 943215,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5271,8 +5474,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-mourners-west': {
 		name: 'tunnel-mourners-west',
-		url: '/assets/shared/rooms/tunnel-mourners-west.4ab979fd.gltf',
-		bytes: 1555969,
+		url: '/assets/shared/rooms/tunnel-mourners-west.6557fc7b.gltf',
+		bytes: 952125,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5360,8 +5563,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-mourners': {
 		name: 'tunnel-mourners',
-		url: '/assets/shared/rooms/tunnel-mourners.269e97e7.gltf',
-		bytes: 1547074,
+		url: '/assets/shared/rooms/tunnel-mourners.bc13481d.gltf',
+		bytes: 943046,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5422,8 +5625,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-old-drain-0': {
 		name: 'tunnel-old-drain-0',
-		url: '/assets/shared/rooms/tunnel-old-drain-0.3006cc8f.gltf',
-		bytes: 1568355,
+		url: '/assets/shared/rooms/tunnel-old-drain-0.e34ad1d1.gltf',
+		bytes: 1123818,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5458,8 +5661,8 @@ export const ROOMS: Record<string, RoomDef> = {
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [59.85, -6.3647, 218],
-				halfExtents: [0.6, 1.8, 0.15],
+				center: [59.85, -6.2647, 218],
+				halfExtents: [0.6, 1.7, 0.15],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{ center: [106, -8.9961, 188.8], halfExtents: [2.1, 0.15, 30], rotation: [0, 1, 0.0008, 0] },
@@ -5519,8 +5722,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-old-drain-1': {
 		name: 'tunnel-old-drain-1',
-		url: '/assets/shared/rooms/tunnel-old-drain-1.4d2ea50f.gltf',
-		bytes: 1552857,
+		url: '/assets/shared/rooms/tunnel-old-drain-1.2ecd0ebc.gltf',
+		bytes: 1108353,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5528,7 +5731,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		spawnYaws: [],
 		bounds: [
 			[43.7, -9.3006, 210.1998],
-			[60.4002, -7.3883, 219.3]
+			[60.4002, -7.2883, 219.3]
 		],
 		creatures: [],
 		extracts: [],
@@ -5544,9 +5747,9 @@ export const ROOMS: Record<string, RoomDef> = {
 		anchors: [],
 		candles: [],
 		colliders: [
-			{ center: [44.05, -8.425, 210.45], halfExtents: [0.35, 0.875, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [45.95, -8.425, 210.45], halfExtents: [0.35, 0.875, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [45, -7.875, 210.45], halfExtents: [0.6, 0.325, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [44.05, -8.375, 210.45], halfExtents: [0.35, 0.925, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [45.95, -8.375, 210.45], halfExtents: [0.35, 0.925, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [45, -7.725, 210.45], halfExtents: [0.6, 0.275, 0.15], rotation: [0, 0, 0, 1] },
 			{
 				center: [52.5, -9.1265, 218],
 				halfExtents: [1.3, 0.15, 7.9],
@@ -5554,53 +5757,53 @@ export const ROOMS: Record<string, RoomDef> = {
 			},
 			{ center: [45, -9.1442, 214.3], halfExtents: [1.3, 0.15, 4.1], rotation: [-0.0008, 0, 0, 1] },
 			{
-				center: [46.05, -8.2633, 216.95],
-				halfExtents: [0.25, 0.875, 0.25],
+				center: [46.05, -8.2133, 216.95],
+				halfExtents: [0.25, 0.925, 0.25],
 				rotation: [0, 0, 0, 1]
 			},
 			{
-				center: [60.15, -8.3897, 217.05],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [60.15, -8.3397, 217.05],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
-				center: [60.15, -8.3897, 218.95],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [60.15, -8.3397, 218.95],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
-				center: [60.15, -7.8397, 218],
-				halfExtents: [0.6, 0.325, 0.15],
+				center: [60.15, -7.6897, 218],
+				halfExtents: [0.6, 0.275, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
-			{ center: [52.5, -7.7265, 218], halfExtents: [7.6, 0.2118, 0.8], rotation: [0, 1, 0, 0] },
+			{ center: [52.5, -7.6265, 218], halfExtents: [7.6, 0.2118, 0.8], rotation: [0, 1, 0, 0] },
 			{
-				center: [45, -7.7442, 214.3],
+				center: [45, -7.6442, 214.3],
 				halfExtents: [3.8, 0.2058, 0.8],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
-			{ center: [52.5, -7.7515, 217.36], halfExtents: [7.6, 0.2368, 0.16], rotation: [0, 1, 0, 0] },
+			{ center: [52.5, -7.6415, 217.36], halfExtents: [7.6, 0.2268, 0.16], rotation: [0, 1, 0, 0] },
 			{
-				center: [45.64, -7.7692, 214.3],
-				halfExtents: [3.8, 0.2308, 0.16],
+				center: [45.64, -7.6592, 214.3],
+				halfExtents: [3.8, 0.2208, 0.16],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
-			{ center: [52.5, -7.7515, 218.64], halfExtents: [7.6, 0.2368, 0.16], rotation: [0, 1, 0, 0] },
+			{ center: [52.5, -7.6415, 218.64], halfExtents: [7.6, 0.2268, 0.16], rotation: [0, 1, 0, 0] },
 			{
-				center: [44.36, -7.7692, 214.3],
-				halfExtents: [3.8, 0.2308, 0.16],
+				center: [44.36, -7.6592, 214.3],
+				halfExtents: [3.8, 0.2208, 0.16],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
-			{ center: [52.1, -8.4015, 219.05], halfExtents: [7.9, 0.8868, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [52.1, -8.3515, 219.05], halfExtents: [7.9, 0.9368, 0.25], rotation: [0, 1, 0, 0] },
 			{
-				center: [43.95, -8.4192, 214.7],
-				halfExtents: [4.1, 0.8808, 0.25],
+				center: [43.95, -8.3692, 214.7],
+				halfExtents: [4.1, 0.9308, 0.25],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
-			{ center: [52.9, -8.4015, 216.95], halfExtents: [7.1, 0.8868, 0.25], rotation: [0, 1, 0, 0] },
+			{ center: [52.9, -8.3515, 216.95], halfExtents: [7.1, 0.9368, 0.25], rotation: [0, 1, 0, 0] },
 			{
-				center: [46.05, -8.4192, 213.9],
-				halfExtents: [3.3, 0.8808, 0.25],
+				center: [46.05, -8.3692, 213.9],
+				halfExtents: [3.3, 0.9308, 0.25],
 				rotation: [0, 0.7071, 0, 0.7071]
 			}
 		],
@@ -5612,8 +5815,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-outfall': {
 		name: 'tunnel-outfall',
-		url: '/assets/shared/rooms/tunnel-outfall.d04a2b80.gltf',
-		bytes: 1547253,
+		url: '/assets/shared/rooms/tunnel-outfall.f4b68080.gltf',
+		bytes: 1102716,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5676,8 +5879,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-overlook': {
 		name: 'tunnel-overlook',
-		url: '/assets/shared/rooms/tunnel-overlook.1df2b7c3.gltf',
-		bytes: 1548211,
+		url: '/assets/shared/rooms/tunnel-overlook.095accce.gltf',
+		bytes: 944207,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5750,8 +5953,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-processional': {
 		name: 'tunnel-processional',
-		url: '/assets/shared/rooms/tunnel-processional.4957102d.gltf',
-		bytes: 1562110,
+		url: '/assets/shared/rooms/tunnel-processional.f7f5a2e7.gltf',
+		bytes: 1117573,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -5851,8 +6054,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-pump-culvert': {
 		name: 'tunnel-pump-culvert',
-		url: '/assets/shared/rooms/tunnel-pump-culvert.a571feb6.gltf',
-		bytes: 1576404,
+		url: '/assets/shared/rooms/tunnel-pump-culvert.41561f6c.gltf',
+		bytes: 1131867,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6095,8 +6298,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-pump-lane-north': {
 		name: 'tunnel-pump-lane-north',
-		url: '/assets/shared/rooms/tunnel-pump-lane-north.dbabe1ed.gltf',
-		bytes: 1546977,
+		url: '/assets/shared/rooms/tunnel-pump-lane-north.5a15d829.gltf',
+		bytes: 1102440,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6157,8 +6360,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-pump-lane-south': {
 		name: 'tunnel-pump-lane-south',
-		url: '/assets/shared/rooms/tunnel-pump-lane-south.8b657552.gltf',
-		bytes: 1561887,
+		url: '/assets/shared/rooms/tunnel-pump-lane-south.14c27d92.gltf',
+		bytes: 1117350,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6277,8 +6480,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-pump-lane': {
 		name: 'tunnel-pump-lane',
-		url: '/assets/shared/rooms/tunnel-pump-lane.a92ad175.gltf',
-		bytes: 1553124,
+		url: '/assets/shared/rooms/tunnel-pump-lane.3242efaa.gltf',
+		bytes: 1108587,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6366,8 +6569,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-rat-runs-west': {
 		name: 'tunnel-rat-runs-west',
-		url: '/assets/shared/rooms/tunnel-rat-runs-west.c0e2c9b1.gltf',
-		bytes: 1548714,
+		url: '/assets/shared/rooms/tunnel-rat-runs-west.ae27189b.gltf',
+		bytes: 944360,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6375,7 +6578,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		spawnYaws: [],
 		bounds: [
 			[-76.3, -25.8167, 165.194],
-			[-73.7, -23.55, 177.806]
+			[-73.7, -23.45, 177.806]
 		],
 		creatures: [],
 		extracts: [],
@@ -6392,55 +6595,55 @@ export const ROOMS: Record<string, RoomDef> = {
 		candles: [],
 		colliders: [
 			{
-				center: [-75.95, -24.425, 165.45],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-75.95, -24.375, 165.45],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, 0, 0, 1]
 			},
 			{
-				center: [-74.05, -24.425, 165.45],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-74.05, -24.375, 165.45],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, 0, 0, 1]
 			},
-			{ center: [-75, -23.875, 165.45], halfExtents: [0.6, 0.325, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [-75, -23.725, 165.45], halfExtents: [0.6, 0.275, 0.15], rotation: [0, 0, 0, 1] },
 			{
 				center: [-75, -25.3999, 171.5],
 				halfExtents: [1.3, 0.15, 6.3053],
 				rotation: [0.0212, 0, 0, 0.9998]
 			},
 			{
-				center: [-74.05, -24.925, 177.55],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-74.05, -24.875, 177.55],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-75.95, -24.925, 177.55],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-75.95, -24.875, 177.55],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, 1, 0, 0]
 			},
-			{ center: [-75, -24.375, 177.55], halfExtents: [0.6, 0.325, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [-75, -24.225, 177.55], halfExtents: [0.6, 0.275, 0.15], rotation: [0, 1, 0, 0] },
 			{
-				center: [-75, -24, 171.5],
+				center: [-75, -23.9, 171.5],
 				halfExtents: [6.0053, 0.45, 0.8],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-74.36, -24.025, 171.5],
-				halfExtents: [6.0053, 0.475, 0.16],
+				center: [-74.36, -23.915, 171.5],
+				halfExtents: [6.0053, 0.465, 0.16],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-75.64, -24.025, 171.5],
-				halfExtents: [6.0053, 0.475, 0.16],
+				center: [-75.64, -23.915, 171.5],
+				halfExtents: [6.0053, 0.465, 0.16],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-76.05, -24.675, 171.5],
-				halfExtents: [5.9, 1.125, 0.25],
+				center: [-76.05, -24.625, 171.5],
+				halfExtents: [5.9, 1.175, 0.25],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-73.95, -24.675, 171.5],
-				halfExtents: [5.9, 1.125, 0.25],
+				center: [-73.95, -24.625, 171.5],
+				halfExtents: [5.9, 1.175, 0.25],
 				rotation: [0, 0.7071, 0, 0.7071]
 			}
 		],
@@ -6452,8 +6655,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-rat-runs': {
 		name: 'tunnel-rat-runs',
-		url: '/assets/shared/rooms/tunnel-rat-runs.a182dacd.gltf',
-		bytes: 1554152,
+		url: '/assets/shared/rooms/tunnel-rat-runs.1a67b8ce.gltf',
+		bytes: 950258,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6461,7 +6664,7 @@ export const ROOMS: Record<string, RoomDef> = {
 		spawnYaws: [],
 		bounds: [
 			[-64.8031, -25.8083, 183.7],
-			[-55.1969, -23.4924, 201.3]
+			[-55.1969, -23.3924, 201.3]
 		],
 		creatures: [],
 		extracts: [],
@@ -6478,18 +6681,18 @@ export const ROOMS: Record<string, RoomDef> = {
 		candles: [],
 		colliders: [
 			{
-				center: [-64.55, -24.925, 185.95],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-64.55, -24.875, 185.95],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-64.55, -24.925, 184.05],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-64.55, -24.875, 184.05],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-64.55, -24.375, 185],
-				halfExtents: [0.6, 0.325, 0.15],
+				center: [-64.55, -24.225, 185],
+				halfExtents: [0.6, 0.275, 0.15],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
@@ -6508,103 +6711,103 @@ export const ROOMS: Record<string, RoomDef> = {
 				rotation: [-0.0074, 0.7071, 0.0074, 0.7071]
 			},
 			{
-				center: [-58.95, -24.3674, 198.95],
-				halfExtents: [0.25, 0.875, 0.25],
+				center: [-58.95, -24.3174, 198.95],
+				halfExtents: [0.25, 0.925, 0.25],
 				rotation: [0, 0, 0, 1]
 			},
 			{
-				center: [-61.05, -24.6826, 186.05],
-				halfExtents: [0.25, 0.875, 0.25],
+				center: [-61.05, -24.6326, 186.05],
+				halfExtents: [0.25, 0.925, 0.25],
 				rotation: [0, 0, 0, 1]
 			},
 			{
-				center: [-55.45, -24.425, 199.05],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-55.45, -24.375, 199.05],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
-				center: [-55.45, -24.425, 200.95],
-				halfExtents: [0.35, 0.875, 0.15],
+				center: [-55.45, -24.375, 200.95],
+				halfExtents: [0.35, 0.925, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
-				center: [-55.45, -23.875, 200],
-				halfExtents: [0.6, 0.325, 0.15],
+				center: [-55.45, -23.725, 200],
+				halfExtents: [0.6, 0.275, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
-				center: [-57.8, -23.7962, 200],
+				center: [-57.8, -23.6962, 200],
 				halfExtents: [2.3005, 0.2462, 0.8],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-60, -24, 192.5],
+				center: [-60, -23.9, 192.5],
 				halfExtents: [7.6017, 0.3576, 0.8],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-62.2, -24.2038, 185],
+				center: [-62.2, -24.1038, 185],
 				halfExtents: [2.3005, 0.2462, 0.8],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-57.8, -23.8212, 199.36],
-				halfExtents: [2.3005, 0.2712, 0.16],
+				center: [-57.8, -23.7112, 199.36],
+				halfExtents: [2.3005, 0.2612, 0.16],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-59.36, -24.025, 192.5],
-				halfExtents: [7.6017, 0.3826, 0.16],
+				center: [-59.36, -23.915, 192.5],
+				halfExtents: [7.6017, 0.3726, 0.16],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-62.2, -24.2288, 184.36],
-				halfExtents: [2.3005, 0.2712, 0.16],
+				center: [-62.2, -24.1188, 184.36],
+				halfExtents: [2.3005, 0.2612, 0.16],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-57.8, -23.8212, 200.64],
-				halfExtents: [2.3005, 0.2712, 0.16],
+				center: [-57.8, -23.7112, 200.64],
+				halfExtents: [2.3005, 0.2612, 0.16],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-60.64, -24.025, 192.5],
-				halfExtents: [7.6017, 0.3826, 0.16],
+				center: [-60.64, -23.915, 192.5],
+				halfExtents: [7.6017, 0.3726, 0.16],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-62.2, -24.2288, 185.64],
-				halfExtents: [2.3005, 0.2712, 0.16],
+				center: [-62.2, -24.1188, 185.64],
+				halfExtents: [2.3005, 0.2612, 0.16],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-58.2, -24.4712, 201.05],
-				halfExtents: [2.6, 0.9212, 0.25],
+				center: [-58.2, -24.4212, 201.05],
+				halfExtents: [2.6, 0.9712, 0.25],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-61.05, -24.675, 193.3],
-				halfExtents: [7.5, 1.0326, 0.25],
+				center: [-61.05, -24.625, 193.3],
+				halfExtents: [7.5, 1.0826, 0.25],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-62.6, -24.8788, 186.05],
-				halfExtents: [1.8, 0.9212, 0.25],
+				center: [-62.6, -24.8288, 186.05],
+				halfExtents: [1.8, 0.9712, 0.25],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-57.4, -24.4712, 198.95],
-				halfExtents: [1.8, 0.9212, 0.25],
+				center: [-57.4, -24.4212, 198.95],
+				halfExtents: [1.8, 0.9712, 0.25],
 				rotation: [0, 1, 0, 0]
 			},
 			{
-				center: [-58.95, -24.675, 191.7],
-				halfExtents: [7.5, 1.0326, 0.25],
+				center: [-58.95, -24.625, 191.7],
+				halfExtents: [7.5, 1.0826, 0.25],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [-61.8, -24.8788, 183.95],
-				halfExtents: [2.6, 0.9212, 0.25],
+				center: [-61.8, -24.8288, 183.95],
+				halfExtents: [2.6, 0.9712, 0.25],
 				rotation: [0, 1, 0, 0]
 			}
 		],
@@ -6616,8 +6819,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-reliquary-crack': {
 		name: 'tunnel-reliquary-crack',
-		url: '/assets/shared/rooms/tunnel-reliquary-crack.4dfc4123.gltf',
-		bytes: 1554565,
+		url: '/assets/shared/rooms/tunnel-reliquary-crack.a0d17eaf.gltf',
+		bytes: 849263,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6641,9 +6844,9 @@ export const ROOMS: Record<string, RoomDef> = {
 		anchors: [],
 		candles: [],
 		colliders: [
-			{ center: [49.15, -39.7, 210.45], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [50.85, -39.7, 210.45], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 0, 0, 1] },
-			{ center: [50, -38.55, 210.45], halfExtents: [0.5, 0.45, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [49.1, -39.7, 210.45], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [50.9, -39.7, 210.45], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 0, 0, 1] },
+			{ center: [50, -38.55, 210.45], halfExtents: [0.6, 0.45, 0.15], rotation: [0, 0, 0, 1] },
 			{
 				center: [56, -41.525, 221.7],
 				halfExtents: [1.2, 0.15, 6.0514],
@@ -6661,9 +6864,9 @@ export const ROOMS: Record<string, RoomDef> = {
 			},
 			{ center: [55.05, -39.8, 216.95], halfExtents: [0.25, 1.6, 0.25], rotation: [0, 0, 0, 1] },
 			{ center: [50.95, -39.6684, 215.05], halfExtents: [0.25, 1.6, 0.25], rotation: [0, 0, 0, 1] },
-			{ center: [56.85, -40.2, 227.55], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 1, 0, 0] },
-			{ center: [55.15, -40.2, 227.55], halfExtents: [0.35, 1.6, 0.15], rotation: [0, 1, 0, 0] },
-			{ center: [56, -39.05, 227.55], halfExtents: [0.5, 0.45, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [56.9, -40.2, 227.55], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [55.1, -40.2, 227.55], halfExtents: [0.3, 1.6, 0.15], rotation: [0, 1, 0, 0] },
+			{ center: [56, -39.05, 227.55], halfExtents: [0.6, 0.45, 0.15], rotation: [0, 1, 0, 0] },
 			{
 				center: [56, -38.675, 221.7],
 				halfExtents: [5.8014, 0.325, 0.7],
@@ -6736,8 +6939,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-shaft-foot': {
 		name: 'tunnel-shaft-foot',
-		url: '/assets/shared/rooms/tunnel-shaft-foot.62c3b192.gltf',
-		bytes: 1546767,
+		url: '/assets/shared/rooms/tunnel-shaft-foot.4ba82b06.gltf',
+		bytes: 841397,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6810,8 +7013,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-sinkhole-lip': {
 		name: 'tunnel-sinkhole-lip',
-		url: '/assets/shared/rooms/tunnel-sinkhole-lip.28d9efc7.gltf',
-		bytes: 1546176,
+		url: '/assets/shared/rooms/tunnel-sinkhole-lip.f99960b3.gltf',
+		bytes: 942124,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6884,8 +7087,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-smugglers-run': {
 		name: 'tunnel-smugglers-run',
-		url: '/assets/shared/rooms/tunnel-smugglers-run.175b978c.gltf',
-		bytes: 1563603,
+		url: '/assets/shared/rooms/tunnel-smugglers-run.043ba6af.gltf',
+		bytes: 1119066,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -6989,8 +7192,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-stair-foot': {
 		name: 'tunnel-stair-foot',
-		url: '/assets/shared/rooms/tunnel-stair-foot.7cada73c.gltf',
-		bytes: 1546589,
+		url: '/assets/shared/rooms/tunnel-stair-foot.59bc1d7d.gltf',
+		bytes: 841211,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -7063,8 +7266,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-stair-head': {
 		name: 'tunnel-stair-head',
-		url: '/assets/shared/rooms/tunnel-stair-head.7187741a.gltf',
-		bytes: 1545930,
+		url: '/assets/shared/rooms/tunnel-stair-head.a1e6fcf8.gltf',
+		bytes: 941995,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -7137,8 +7340,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-well-foot': {
 		name: 'tunnel-well-foot',
-		url: '/assets/shared/rooms/tunnel-well-foot.5bde7fc7.gltf',
-		bytes: 1552426,
+		url: '/assets/shared/rooms/tunnel-well-foot.f0832e8b.gltf',
+		bytes: 847128,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -7226,8 +7429,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-well-gallery-passage': {
 		name: 'tunnel-well-gallery-passage',
-		url: '/assets/shared/rooms/tunnel-well-gallery-passage.39624ddb.gltf',
-		bytes: 1549778,
+		url: '/assets/shared/rooms/tunnel-well-gallery-passage.4d3c19bc.gltf',
+		bytes: 945818,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -7296,8 +7499,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-winch-door': {
 		name: 'tunnel-winch-door',
-		url: '/assets/shared/rooms/tunnel-winch-door.324b222a.gltf',
-		bytes: 1546590,
+		url: '/assets/shared/rooms/tunnel-winch-door.36b0a43b.gltf',
+		bytes: 942582,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -7370,8 +7573,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	'tunnel-wine-passage': {
 		name: 'tunnel-wine-passage',
-		url: '/assets/shared/rooms/tunnel-wine-passage.ecb40962.gltf',
-		bytes: 1552479,
+		url: '/assets/shared/rooms/tunnel-wine-passage.bce6321b.gltf',
+		bytes: 1107934,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -7396,18 +7599,18 @@ export const ROOMS: Record<string, RoomDef> = {
 		candles: [],
 		colliders: [
 			{
-				center: [82.55, -7.5, 147.9],
-				halfExtents: [0.35, 1.6, 0.15],
+				center: [82.55, -7.5, 147.85],
+				halfExtents: [0.3, 1.6, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
-				center: [82.55, -7.5, 149.6],
-				halfExtents: [0.35, 1.6, 0.15],
+				center: [82.55, -7.5, 149.65],
+				halfExtents: [0.3, 1.6, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
 				center: [82.55, -6.35, 148.75],
-				halfExtents: [0.5, 0.45, 0.15],
+				halfExtents: [0.6, 0.45, 0.15],
 				rotation: [0, -0.7071, 0, 0.7071]
 			},
 			{
@@ -7416,18 +7619,18 @@ export const ROOMS: Record<string, RoomDef> = {
 				rotation: [-0.0169, -0.7069, -0.0169, 0.7069]
 			},
 			{
-				center: [57.15, -6.3, 149.6],
-				halfExtents: [0.35, 1.6, 0.15],
+				center: [57.15, -6.3, 149.65],
+				halfExtents: [0.3, 1.6, 0.15],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
-				center: [57.15, -6.3, 147.9],
-				halfExtents: [0.35, 1.6, 0.15],
+				center: [57.15, -6.3, 147.85],
+				halfExtents: [0.3, 1.6, 0.15],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{
 				center: [57.15, -5.15, 148.75],
-				halfExtents: [0.5, 0.45, 0.15],
+				halfExtents: [0.6, 0.45, 0.15],
 				rotation: [0, 0.7071, 0, 0.7071]
 			},
 			{ center: [69.85, -5.5, 148.75], halfExtents: [12.6643, 0.8, 0.7], rotation: [0, 0, 0, 1] },
@@ -7452,8 +7655,8 @@ export const ROOMS: Record<string, RoomDef> = {
 	},
 	vestry: {
 		name: 'vestry',
-		url: '/assets/shared/rooms/vestry.c4a2fac8.gltf',
-		bytes: 1302299,
+		url: '/assets/shared/rooms/vestry.892a04f1.gltf',
+		bytes: 2891827,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -7517,14 +7720,14 @@ export const ROOMS: Record<string, RoomDef> = {
 		],
 		volumes: [],
 		triangles: 950,
-		lightmap: { url: '/assets/shared/rooms/vestry.lightmap.9e6e5c2a.webp', bytes: 1154400 },
-		probes: { url: '/assets/shared/rooms/vestry.probes.1e6c18e4.bin', bytes: 101124 },
+		lightmap: { url: '/assets/shared/rooms/vestry.lightmap.3719e676.webp', bytes: 962376 },
+		probes: { url: '/assets/shared/rooms/vestry.probes.90d393bc.bin', bytes: 101124 },
 		sounds: []
 	},
 	'webbed-gallery': {
 		name: 'webbed-gallery',
-		url: '/assets/shared/rooms/webbed-gallery.b48c814d.gltf',
-		bytes: 31512,
+		url: '/assets/shared/rooms/webbed-gallery.b5d722d8.gltf',
+		bytes: 966754,
 		footprint: [0, 0],
 		levels: 1,
 		sockets: [],
@@ -7562,7 +7765,7 @@ export const ROOMS: Record<string, RoomDef> = {
 			{ center: [0, 4.05, -5.3], halfExtents: [15, 4.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-7.8, 4.05, 5.3], halfExtents: [7.2, 4.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [0, -0.15, 5.3], halfExtents: [0.6, 0.15, 0.3], rotation: [0, 0, 0, 1] },
-			{ center: [0, 4.6, 5.3], halfExtents: [0.6, 3.8, 0.3], rotation: [0, 0, 0, 1] },
+			{ center: [0, 4.7, 5.3], halfExtents: [0.6, 3.7, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [7.8, 4.05, 5.3], halfExtents: [7.2, 4.35, 0.3], rotation: [0, 0, 0, 1] },
 			{ center: [-15.3, 4.05, 3.1], halfExtents: [0.3, 4.35, 1.9], rotation: [0, 0, 0, 1] },
 			{ center: [-15.3, -0.15, 0], halfExtents: [0.3, 0.15, 1.2], rotation: [0, 0, 0, 1] },

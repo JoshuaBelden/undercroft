@@ -148,37 +148,56 @@ export function tierAt(cells: Map<string, number>, position: Vec3): number | nul
 	return cells.get(cellKey(x, z, floorOf(position[1]))) ?? null;
 }
 
+/** A fixed map's passages are its tunnel pieces; the rest are rooms (and junctions). */
+export function isPassage(piece: string): boolean {
+	return piece.startsWith('tunnel-');
+}
+
 /**
- * The level of the map (tier) a world position is on, or null outside it. On a fixed map, the
- * depth of the room it is in (by the room's bounds; a room before a passage; where two meet, the
- * one whose floor is higher, as a room stacked on another is, then the smaller): whatever its
- * height, so a stair or a slope in a room keeps to the room's depth
- * (docs/dev/fixed-map.md#depths). On a generated map, its grid cell's (`tierCells`).
+ * Which of a fixed map's placements (its index in `layout.placements`) a world position is in, or
+ * null outside them all: by the placements' bounds, a room before a passage; where two meet, the
+ * one whose floor is higher (as a room stacked on another is), then the smaller. A generated
+ * map's pieces have no bounds: always null.
  */
-export function tierLookup(
+export function placementLookup(
 	layout: MapLayout,
 	pieces: Record<string, PieceDef>
 ): (position: Vec3) => number | null {
 	const boxes = layout.placements
-		.flatMap((placement) => {
+		.flatMap((placement, index) => {
 			const bounds = pieces[placement.piece]?.bounds;
 			if (!bounds) return [];
 			const [a, b] = bounds.map((corner) => toWorld(placement, corner));
 			const lo = a.map((v, i) => Math.min(v, b[i])) as Vec3;
 			const hi = a.map((v, i) => Math.max(v, b[i])) as Vec3;
 			const volume = (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2]);
-			return [
-				{ lo, hi, volume, tier: placement.tier, passage: placement.piece.startsWith('tunnel-') }
-			];
+			return [{ lo, hi, volume, index, passage: isPassage(placement.piece) }];
 		})
 		.sort(
 			(x, y) => Number(x.passage) - Number(y.passage) || y.lo[1] - x.lo[1] || x.volume - y.volume
 		);
+	return (position) => {
+		for (const { lo, hi, index } of boxes) {
+			if (position.every((v, i) => v >= lo[i] && v <= hi[i])) return index;
+		}
+		return null;
+	};
+}
+
+/**
+ * The level of the map (tier) a world position is on, or null outside it. On a fixed map, the
+ * depth of the room it is in (`placementLookup`): whatever its height, so a stair or a slope in a
+ * room keeps to the room's depth (docs/dev/fixed-map.md#depths). On a generated map, its grid
+ * cell's (`tierCells`).
+ */
+export function tierLookup(
+	layout: MapLayout,
+	pieces: Record<string, PieceDef>
+): (position: Vec3) => number | null {
+	const placementAt = placementLookup(layout, pieces);
 	const cells = tierCells(layout, pieces);
 	return (position) => {
-		for (const { lo, hi, tier } of boxes) {
-			if (position.every((v, i) => v >= lo[i] && v <= hi[i])) return tier;
-		}
-		return tierAt(cells, position);
+		const index = placementAt(position);
+		return index !== null ? layout.placements[index].tier : tierAt(cells, position);
 	};
 }

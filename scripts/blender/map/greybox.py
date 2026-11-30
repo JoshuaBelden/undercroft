@@ -20,8 +20,8 @@ WALL_T = 0.6
 # Doorways by the passage that joins them (layout.py's PASSAGES): width, height.
 DOOR = (2.4, 3.0)  # a hall: 3.2 m wide, 3 m to its springing
 ROAD = (4.0, 4.0)  # a quarry road or processional way, 5 m wide
-SQUEEZE = (1.0, 2.0)  # a crack, 1.4 m wide
-CRAWL = (1.2, 0.8)  # a low culvert or burrow, 1.6 m wide, 1 m high
+SQUEEZE = (1.2, 2.0)  # a crack, 1.4 m wide (1.2: a creature fits the nav lattice through it)
+CRAWL = (1.2, 1.0)  # a low culvert or burrow, 1.6 m wide, 1.15 m high: crawled, not crouched
 OUT = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
 
 
@@ -41,8 +41,11 @@ class Room:
     above's, and no shaft up through the rock round a ceiling hole (`ceiling_shaft`)."""
 
     def __init__(self, name, w, d, h, rise=0.0, axis="y", colours=None, doors=(), parts=(), lit=False,
-                 extract=None, spawns=True, ceiling_solid=True, ceiling_shaft=0.6):
+                 extract=None, spawns=True, ceiling_solid=True, ceiling_shaft=0.6, sets=None):
         self.name = name
+        # Texture sets by use over its depth's (common.DEPTH_SETS); None keeps that use's colour.
+        self.sets = sets or {}
+        self.depth = None  # set from the layout before a build
         self.w, self.d, self.h, self.rise, self.axis = w, d, h, rise, axis
         self.colours = colours or {}
         self.doors = list(doors)
@@ -95,6 +98,7 @@ class Builder:
             "vault": (0.55, 0.53, 0.5),
             "floor": (0.42, 0.4, 0.37),
             "accent": (0.5, 0.47, 0.42),
+            "stone": (0.5, 0.48, 0.44),  # stairs, landings, ledges, pillars: cut stone
             "dark": (0.01, 0.01, 0.01),
             "metal": (0.14, 0.12, 0.1),
             "wood": (0.3, 0.2, 0.12),
@@ -103,9 +107,18 @@ class Builder:
             "lamp": (0.12, 0.11, 0.1),
         }
         palette.update(room.colours)
-        common.add_materials({f"{self.prefix}-{k}": {"color": c, "roughness": 0.08 if k == "water" else 0.85} for k, c in palette.items()})
+        # Textured where its depth (or the room) has a set for that use; a flat colour otherwise.
+        sets = {**common.DEPTH_SETS.get(room.depth, {}), **room.sets}
+        common.add_materials(
+            {
+                f"{self.prefix}-{k}": dict(sets[k]) if sets.get(k) else {"color": c, "roughness": 0.08 if k == "water" else 0.85}
+                for k, c in palette.items()
+            }
+        )
         self.lamps = 0
         self.markers = 0
+        # Solid things standing on the floor (lo, hi): nobody is spawned inside one.
+        self.solids = []
 
     def m(self, use):
         return f"{self.prefix}-{use}"
@@ -123,6 +136,7 @@ class Builder:
         self.mb.box(lo, hi, self.m(use), skip=set(skip) | ({"-z"} if lo[2] <= 1e-6 else set()))
         if solid:
             self.col(name, lo, hi)
+            self.solids.append((lo, hi))
 
     def lamp(self, x, y, z, watts=120.0, colour=(1.0, 0.86, 0.62), size=0.3, cage=True):
         """A bake lamp (never exported: the game's light is the lightmap), in a little dark cage."""
@@ -143,7 +157,7 @@ class Builder:
         self.coll.objects.link(obj)
         obj.parent = self.root
 
-    def stair(self, name, x0, y0, along, width, risers, rise=0.18, tread=0.32, z0=0.0, solid=True, use="accent"):
+    def stair(self, name, x0, y0, along, width, risers, rise=0.18, tread=0.32, z0=0.0, solid=True, use="stone"):
         """A straight flight: its foot's near corner-middle at (x0, y0) on z0, rising `along` (one of
         OUT's ways), `width` across. Solid beneath (`solid`), or a hanging flight 0.4 m thick."""
         ax, ay = OUT[along]
@@ -175,7 +189,7 @@ class Builder:
         obj.rotation_euler = (pitch, 0, math.atan2(ay, ax) - math.pi / 2)
         return at(run, 0.0, z0 + drop)
 
-    def platform(self, name, lo, hi, use="accent"):
+    def platform(self, name, lo, hi, use="stone"):
         """A raised floor, solid to the room's floor (a dais, a landing, a ledge)."""
         self.block(name, lo, hi, use)
 
@@ -205,10 +219,27 @@ class Builder:
         self.common.inward_box(self.mb, (x0, y0, -depth), (x1, y1, 0.0), self.m("wall"), skip={"+z", "-z"})
         self.mb.face([(x0, y0, -depth), (x1, y0, -depth), (x1, y1, -depth), (x0, y1, -depth)], self.m("floor"), facing=(0, 0, 1))
         self.col(f"{name}-floor", (x0, y0, -depth - 0.3), (x1, y1, -depth))
+        self.sides(name, x0, y0, x1, y1, -depth)
         if surface is not None:
             self.water(name, x0, y0, x1, y1, -depth, surface)
 
-    def pillars(self, name, xs, ys, size=1.0, use="accent"):
+    def sides(self, name, x0, y0, x1, y1, bottom):
+        """Solid sides round a hole in the floor, down to `bottom`: what a swimmer, or someone at
+        the foot of a pit, mantles out against (the floor round it is only a thin slab)."""
+        t = 0.3
+        hw, hd = self.room.w / 2, self.room.d / 2
+        for side, lo, hi in (
+            ("w", (x0 - t, y0, bottom), (x0, y1, 0.0)),
+            ("e", (x1, y0, bottom), (x1 + t, y1, 0.0)),
+            ("s", (x0 - t, y0 - t, bottom), (x1 + t, y0, 0.0)),
+            ("n", (x0 - t, y1, bottom), (x1 + t, y1 + t, 0.0)),
+        ):
+            # A side on the room's wall is the wall already.
+            if lo[0] >= hw - 1e-6 or hi[0] <= -hw + 1e-6 or lo[1] >= hd - 1e-6 or hi[1] <= -hd + 1e-6:
+                continue
+            self.col(f"{name}-side-{side}", lo, hi)
+
+    def pillars(self, name, xs, ys, size=1.0, use="stone"):
         h = size / 2
         k = 0
         for x in xs:
@@ -254,8 +285,21 @@ def build(room, common, kit):
         inside = 3.0 + WALL_T
         sx, sy = fx - ox * inside, fy - oy * inside
         lx, ly = -oy, ox
-        for k, t in enumerate((-1.5, 1.5, -3.0, 3.0)):
-            b.marker(f"spawn-{k}", (sx + lx * t, sy + ly * t, fz), toward=(-ox, -oy))
+        # Four along the wall either side of the doorway's line, each well inside the walls and
+        # clear of the holes in the floor (a well, a chute, a basin): the first places that are.
+        k = 0
+        for t in (-1.5, 1.5, -3.0, 3.0, 0.0, -4.5, 4.5, -6.0, 6.0):
+            x, y = sx + lx * t, sy + ly * t
+            if abs(x) > room.w / 2 - 0.8 or abs(y) > room.d / 2 - 0.8:
+                continue
+            if any(h[0] - 0.8 < x < h[2] + 0.8 and h[1] - 0.8 < y < h[3] + 0.8 for h in room.holes):
+                continue
+            if any(lo[0] - 0.6 < x < hi[0] + 0.6 and lo[1] - 0.6 < y < hi[1] + 0.6 and lo[2] < fz + 1.8 for lo, hi in b.solids):
+                continue
+            b.marker(f"spawn-{k}", (x, y, fz), toward=(-ox, -oy))
+            k += 1
+            if k == 4:
+                break
     if room.extract:
         b.marker("extract-0", room.extract)
     for d in room.doors:
@@ -305,7 +349,9 @@ def shell(b, niches):
         "w": ((-hw, -hd), (-hw, hd), (1, 0, 0)),
         "e": ((hw, -hd), (hw, hd), (-1, 0, 0)),
     }
-    top = room.top + 0.4
+    # The walls' colliders reach over the ceiling's, unless it is the floor of the room above (open,
+    # a shaft room's): there they stop at its floor, or they stand up through it as a lip.
+    top = room.top + (0.4 if room.ceiling_solid else 0.0)
     for wall, (a, bb, inside) in walls.items():
         span = room.w if wall in "ns" else room.d
         doors = [d for d in room.doors if d.wall == wall]

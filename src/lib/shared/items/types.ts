@@ -1,4 +1,5 @@
 import type { Vec3 } from '../map/types.ts';
+import type { Anchor } from '../map/collision.ts';
 import type { EquipmentSlot, ItemStack } from '../player/types.ts';
 
 /** An item lying in the map, as broadcast in each tick. See docs/dev/items.md. */
@@ -40,6 +41,15 @@ export interface TiedRopeSnapshot {
 	name: string;
 	/** The rope item tied there: untying it gives that back. */
 	item: string;
+}
+
+/**
+ * The pitons hammered in and the ropes tied to them, as a host's catacombs keep them from one
+ * expedition to the next (server/catacombs.ts, docs/dev/persistence.md).
+ */
+export interface KeptRopes {
+	pitons: Anchor[];
+	tied: TiedRopeSnapshot[];
 }
 
 /**
@@ -97,8 +107,6 @@ export interface HazardsSnapshot {
 	fires: { id: string; position: Vec3; radius: number }[];
 	snares: { id: string; item: string; position: Vec3; yaw: number }[];
 	wards: { id: string; item: string; a: Vec3; b: Vec3 }[];
-	/** Glow sticks lying lit: `left` of `seconds` (they fade at the end). */
-	glows: { id: string; item: string; position: Vec3; left: number; seconds: number }[];
 	/** Bait lying where it landed. */
 	baits: { id: string; item: string; position: Vec3 }[];
 	/** Tripwire bells set across the way. */
@@ -276,7 +284,7 @@ export type GameEvent =
 	 * The surveyor (`creature`) shared his map with a player: `cells` new ones drawn into theirs
 	 * (none if they'd already seen everywhere he has).
 	 */
-	| { kind: 'surveyorMap'; player: string; creature: string; cells: number; position: Vec3 }
+	| { kind: 'surveyorMap'; player: string; creature: string; blocks: number; position: Vec3 }
 	/** A player used what was in their hand on a teammate (`patient`): a bandage, a battery. */
 	| { kind: 'tend'; player: string; patient: string; item: string; position: Vec3 }
 	/** The Affliction reached a new omen stage. */

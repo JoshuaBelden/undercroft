@@ -20,14 +20,18 @@ from mathutils import Vector
 import common
 from common import kit
 
+# A passage is made of what its depth is (common.DEPTH_SETS): mat-tunnel-<depth>-<use>.
 common.add_materials(
     {
-        "mat-tunnel-wall": {"set": "PavingStones127", "tile": 1.5},  # dressed stone, as the First Stair's
-        "mat-tunnel-vault": {"set": "Bricks073C", "tile": 1.5},
-        "mat-tunnel-floor": {"set": "Rock061", "tile": 2.0},  # worn rough
+        **{f"mat-tunnel-{d}-{use}": dict(sets[use]) for d, sets in common.DEPTH_SETS.items() for use in ("wall", "vault", "floor")},
         "mat-tunnel-water": {"color": (0.035, 0.045, 0.05), "roughness": 0.08},
     }
 )
+
+
+def mat(spec, use):
+    """The material of a passage's `use` (wall, vault, floor) on its depth."""
+    return f"mat-tunnel-{spec.depth}-{use}"
 
 WALL_T = 0.5  # m of rock behind each collider face
 ARC_POINTS = 12  # points across the vault
@@ -65,11 +69,11 @@ def profile(spec):
     """The cross-section, (lateral, z, material) round from the right foot: the right wall, the
     vault over to the left, the left wall, the floor."""
     hw = spec.half
-    pts = [(hw, 0.0, "mat-tunnel-wall")]
+    pts = [(hw, 0.0, mat(spec, "wall"))]
     for k in range(ARC_POINTS + 1):
         lat = hw * math.cos(math.pi * k / ARC_POINTS)
-        pts.append((lat, spec.vault_z(lat), "mat-tunnel-vault" if k < ARC_POINTS else "mat-tunnel-wall"))
-    pts.append((-hw, 0.0, "mat-tunnel-floor"))
+        pts.append((lat, spec.vault_z(lat), mat(spec, "vault") if k < ARC_POINTS else mat(spec, "wall")))
+    pts.append((-hw, 0.0, mat(spec, "floor")))
     return pts
 
 
@@ -95,7 +99,7 @@ def end_wall(mb, spec, origin, lateral, facing, doorway):
     up = Vector((0, 0, 1))
     hw = spec.half
     at = lambda lat, z: origin + lateral * lat + up * z  # noqa: E731
-    W = "mat-tunnel-wall"
+    W = mat(spec, "wall")
     if doorway is None:
         ring = [at(x, z) for x, z, _ in profile(spec)]
         mb.face(ring, W, facing=facing)
@@ -110,7 +114,7 @@ def end_wall(mb, spec, origin, lateral, facing, doorway):
         mb.face([at(-dw, dh), at(dw, dh), at(dw, spec.spring), at(-dw, spec.spring)], W, facing=facing)
     # Under the vault.
     arc = [at(hw * math.cos(math.pi * k / ARC_POINTS), spec.vault_z(hw * math.cos(math.pi * k / ARC_POINTS))) for k in range(ARC_POINTS + 1)]
-    mb.face(arc, "mat-tunnel-vault", facing=facing)
+    mb.face(arc, mat(spec, "vault"), facing=facing)
 
 
 def colliders(coll, root, spec, laterals):

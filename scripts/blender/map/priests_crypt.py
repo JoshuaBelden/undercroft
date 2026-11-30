@@ -35,14 +35,14 @@ NAME = "priests-crypt"
 
 common.add_materials(
     {
-        "mat-crypt-wall": {"color": (0.7, 0.67, 0.6), "roughness": 0.9},  # carved limestone
-        "mat-crypt-vault": {"color": (0.64, 0.61, 0.55), "roughness": 0.9},
-        "mat-crypt-floor": {"color": (0.5, 0.48, 0.44), "roughness": 0.8},
-        "mat-crypt-pillar": {"color": (0.66, 0.63, 0.57), "roughness": 0.85},
+        "mat-crypt-wall": {"set": "Tiles139", "tile": 2.0},  # carved limestone
+        "mat-crypt-vault": {"set": "Road015C", "tile": 2.5},
+        "mat-crypt-floor": {"set": "Tiles093", "tile": 2.0},
+        "mat-crypt-pillar": {"set": "Tiles139", "tile": 1.5},
         "mat-crypt-niche": {"color": (0.3, 0.28, 0.25), "roughness": 0.95},  # the dark inside a niche
-        "mat-crypt-dais": {"color": (0.56, 0.54, 0.5), "roughness": 0.8},
-        "mat-crypt-marble": {"color": (0.85, 0.84, 0.82), "roughness": 0.3},  # the altar tomb
-        "mat-crypt-grave": {"color": (0.18, 0.15, 0.12), "roughness": 1.0},  # dug earth
+        "mat-crypt-dais": {"set": "Tiles139", "tile": 1.5},
+        "mat-crypt-marble": {"set": "Marble023", "tile": 1.5},  # the altar tomb
+        "mat-crypt-grave": {"set": "Ground051", "tile": 2.0},  # dug earth
         "mat-crypt-candle": {"color": (0.9, 0.85, 0.7), "roughness": 0.6},
     }
 )
@@ -58,7 +58,7 @@ ARC = 18
 ENTRANCE = (2.4, 3.0)
 # The doorways through the south wall (behind its niches: NICHE's depth and the wall), clear of the
 # niches: x, width, height. door-1, the processional way; door-2, the crack (a squeeze).
-SOUTH_DOORS = {"door-1": (-1.8, 2.4, 3.0), "door-2": (-28.0, 1.0, 2.0)}
+SOUTH_DOORS = {"door-1": (-1.8, 2.4, 3.0), "door-2": (-28.0, 1.2, 2.0)}
 
 # Two rows of square pillars down the crypt, splitting the nave from the aisles.
 PILLAR = 1.0
@@ -76,7 +76,8 @@ DAIS_Y = 7.0  # half its width
 STEP_H, STEP_D, STEPS = 0.2, 0.45, 3
 DAIS_Z = STEP_H * STEPS
 TOMB = ((X0 + 2.5, X0 + 4.5), (-1.4, 1.4), 1.2)  # x, y, height
-GRAVE = ((X0 + 4.9, X0 + 6.5), (-1.0, 1.0), 1.4)  # in front of it, dug out: x, y, depth
+# In front of it, dug out: x, y, depth (shallow enough to mantle out of: MOVEMENT.mantle.maxHeight).
+GRAVE = ((X0 + 4.9, X0 + 6.5), (-1.0, 1.0), 1.1)
 
 # At the altar, on the dais; and two left in niches (on a niche's floor, inside it).
 CANDLES = [(X0 + 4.7, -1.8), (X0 + 4.7, 1.8), (X0 + 2.0, -2.0), (X0 + 2.0, 2.0), (-13.6, HALF + 0.4), (-19.6, -HALF - 0.4)]
@@ -206,6 +207,9 @@ def colliders(coll, root):
                         cut.append(((x1, a[1], a[2]), b))
                     if b[2] > h:
                         cut.append(((max(a[0], x0), a[1], h), (min(b[0], x1), b[1], b[2])))
+                    # Under the doorway's floor the wall stays: the floor through the doorway.
+                    if a[2] < 0.0:
+                        cut.append(((max(a[0], x0), a[1], a[2]), (min(b[0], x1), b[1], min(b[2], 0.0))))
                 pieces = cut
         for k, (a, b) in enumerate(pieces):
             common.col_span(coll, root, name if len(pieces) == 1 else f"{name}-{k}", a, b)

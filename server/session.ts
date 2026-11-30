@@ -23,7 +23,7 @@ import { DEFAULT_HEADLAMP } from '../src/lib/content/items/headlamps.ts';
 import { ITEMS } from '../src/lib/content/items.ts';
 import { discoverable, recipesUsing } from '../src/lib/shared/items/crafting.ts';
 import { allStacks, removeItem } from '../src/lib/shared/items/inventory.ts';
-import type { GameEvent } from '../src/lib/shared/items/types.ts';
+import type { GameEvent, KeptRopes } from '../src/lib/shared/items/types.ts';
 import { placeCrates } from '../src/lib/shared/map/crates.ts';
 import {
 	creatureSpawns,
@@ -33,6 +33,7 @@ import {
 } from '../src/lib/shared/map/points.ts';
 import type { MapLayout, PieceDef, Vec3 } from '../src/lib/shared/map/types.ts';
 import { fixedLayout, MAP_PIECES, sealedDoors } from '../src/lib/shared/map/fixed.ts';
+import { withoutSketches } from '../src/lib/shared/map/sketch.ts';
 import { UNDER_PARISH } from '../src/lib/content/map/under-parish.ts';
 import { headlampOutput } from '../src/lib/shared/player/headlamp.ts';
 import { createPlayerState, sanitizeFrame, stepPlayer } from '../src/lib/shared/player/simulate.ts';
@@ -111,6 +112,11 @@ export interface SessionHooks {
 	onExperience?: (owner: string, earned: number, firsts: string[]) => void;
 	/** A player's quests moved on (docs/dev/quests.md): kept at once, the whole record. */
 	onQuests?: (owner: string, record: QuestRecord) => void;
+	/**
+	 * A piton went in, or a rope was tied or untied, on a fixed map: what is there now, for the
+	 * host's catacombs to keep (docs/dev/persistence.md).
+	 */
+	onRopes?: (ropes: KeptRopes) => void;
 }
 
 /**
@@ -321,6 +327,23 @@ export class Session implements SessionContext {
 			this.crates.removeItem(item);
 			this.items.removeAll(item);
 		}
+	}
+
+	/**
+	 * Before anyone comes down (after `questTasks`, which builds the map again): the pitons and
+	 * tied ropes the host's earlier expeditions left in this map (docs/dev/persistence.md).
+	 */
+	rememberRopes(kept: KeptRopes): void {
+		if (this.players.size > 0) return;
+		this.systems.ropes.remember(kept);
+	}
+
+	/** The host's explorer: whose catacombs this expedition's pitons and ropes are kept in. */
+	host: string | null = null;
+
+	/** The fixed map this expedition is in (`MapLayout.map`); null on a generated one. */
+	get mapId(): string | null {
+		return this.layout.map ?? null;
 	}
 
 	/** Which Affliction this expedition is against (key into AFFLICTIONS). */
@@ -765,13 +788,17 @@ export class Session implements SessionContext {
 	}
 
 	private broadcastTick(): void {
-		const players = [...this.players.values()].map((p) => ({
-			id: p.id,
-			name: p.name,
-			look: p.look,
-			state: p.state,
-			ack: p.ack
-		}));
+		const players = [...this.players.values()].map((p) => {
+			// What is drawn in a sketchbook isn't sent with the tick: each player has their own (survey).
+			const inventory = withoutSketches(p.state.inventory);
+			return {
+				id: p.id,
+				name: p.name,
+				look: p.look,
+				state: inventory === p.state.inventory ? p.state : { ...p.state, inventory },
+				ack: p.ack
+			};
+		});
 		const items = this.items.snapshots();
 		const itemsKey = JSON.stringify(items);
 		const itemsChanged = itemsKey !== this.itemsSent;

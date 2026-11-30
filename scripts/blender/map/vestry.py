@@ -37,15 +37,15 @@ NAME = "vestry"
 
 common.add_materials(
     {
-        "mat-vestry-panel": {"color": (0.22, 0.14, 0.09), "roughness": 0.6},  # dark wood panelling
-        "mat-vestry-stone": {"color": (0.6, 0.57, 0.52), "roughness": 0.9},
-        "mat-vestry-floor": {"color": (0.42, 0.4, 0.36), "roughness": 0.8},  # stone flags
-        "mat-vestry-ceiling": {"color": (0.28, 0.2, 0.13), "roughness": 0.8},  # boards
-        "mat-vestry-beam": {"color": (0.2, 0.13, 0.08), "roughness": 0.8},
-        "mat-vestry-wood": {"color": (0.3, 0.2, 0.12), "roughness": 0.7},  # the gallery, its stair
-        "mat-vestry-cabinet": {"color": (0.25, 0.16, 0.1), "roughness": 0.6},
+        "mat-vestry-panel": {"set": "Wood028", "tile": 1.0},  # dark wood panelling
+        "mat-vestry-stone": {"set": "Tiles139", "tile": 2.0},
+        "mat-vestry-floor": {"set": "PavingStones127", "tile": 2.0},  # stone flags
+        "mat-vestry-ceiling": {"set": "Planks025B", "tile": 1.0},  # boards
+        "mat-vestry-beam": {"set": "Wood028", "tile": 1.0},
+        "mat-vestry-wood": {"set": "Planks025A", "tile": 1.0},  # the gallery, its stair
+        "mat-vestry-cabinet": {"set": "Wood028", "tile": 1.0},
         "mat-vestry-robe": {"color": (0.12, 0.1, 0.12), "roughness": 1.0},  # black vestments
-        "mat-vestry-font": {"color": (0.75, 0.73, 0.7), "roughness": 0.5},  # stone
+        "mat-vestry-font": {"set": "Marble023", "tile": 1.0},  # stone
         "mat-vestry-water": {"color": (0.05, 0.06, 0.07), "roughness": 0.05},
         "mat-vestry-candle": {"color": (0.9, 0.85, 0.7), "roughness": 0.6},
     }

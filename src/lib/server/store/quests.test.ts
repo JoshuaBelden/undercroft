@@ -44,9 +44,9 @@ async function stash(...stacks: ReturnType<typeof newStack>[]): Promise<void> {
 const STASH = (index: number) => ({ area: 'stash' as const, index });
 
 describe('quests on the surface', () => {
-	it('the first is reported for its flask and coin once they have got out', async () => {
+	it('the first is reported for its flask and coin once they have got into the Parish', async () => {
 		expect(await reportQuest(db, explorer._id, 'fontaine')).toEqual({ error: 'notReady' });
-		await advanceQuests(db, explorer._id, [{ kind: 'extract', affliction: 'gloaming' }]);
+		await advanceQuests(db, explorer._id, [{ kind: 'room', room: 'parish-walk' }]);
 		const before = (await doc()).money;
 		const result = await reportQuest(db, explorer._id, 'fontaine');
 		expect('explorer' in result).toBe(true);

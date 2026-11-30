@@ -131,14 +131,14 @@ Small changes hit harder on a map you know. Each run rolls:
 - **Where loot, creatures and lairs are.**
 - **Uncharted pockets:** a few small maze-like sections that aren't on the published map, different each run.
 
-### The map as an item
+### The map as an item (Decided)
 
-- **The published map** is an item: cheap (about 25 coin), one backpack slot, and lost on a failed extraction like anything else.
-- **With it:** the overall map and where you are. **Without it:** your senses, landmarks and memory.
-- **It's about 80% right:** a passage drawn that's now collapsed, a chamber that isn't on it at all. It comes from the Survey Station's old inspectors.
-- **Sketching** happens only in the uncharted pockets.
-- **Proposed:** contacts sell annotated maps with more marked.
-- **The map screen** shows the name without "the": **Under-Parish**.
+- **The sketchbook is the map.** Players draw it themselves, as before, but the sketchbook keeps what is drawn in it: across expeditions, for as long as it exists. A returning player carries on mapping where they left off.
+- **It goes where the sketchbook goes:** shown to a teammate (both copy each other's), or handed over by dropping it. Lost with it on death or a failed extraction, and the area has to be mapped again.
+- **One map per sketchbook:** once a sketch is started in it, it is of that map and no other.
+- **The minimap:** wherever you stand on a part you have drawn, a small map shows in the bottom right, with the room's name and the depth under it. Drawing more needs the map open.
+- **The map screen** shows a depth at a time ("Depth 2").
+- **Superseded:** the published map (80% right, from the Survey Station) and sketching only in uncharted pockets. Uncharted pockets may still come, as places no one's sketch has yet.
 
 ### No tutorial (Decided)
 
@@ -500,7 +500,7 @@ Map work first, as asked. Each phase leaves the game playable.
 - **Ways between depths:** the Bone Well's broken stair, the Bone Chute, the Sinkhole, the Broken Stair, the Stone Shaft.
 - **Extraction points** with their reasons for closing, some on the map and some found.
 - **Variance:** which extraction points are open, doors and rockfalls, loot and creature placement, uncharted pockets.
-- **The map item** and the published map (80% right); sketching only in pockets. The map screen shows **Under-Parish**.
+- **The map item:** the sketchbook keeps its map across expeditions; the minimap; room banners by the room you are in (see The map as an item).
 - **Room banners** keep showing the level (now the depth).
 - **Remove** candle placement and glow sticks as markers.
 - **Fontaine's first quest** becomes "Get into the Parish".

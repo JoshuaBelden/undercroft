@@ -88,7 +88,7 @@ export function thrownFlight(item: string): Flight {
 		damage: spec?.damage ?? 0,
 		landNoise: spec?.landNoise ?? 0,
 		breakChance: 0,
-		usedUp: !!spec?.fuse || !!spec?.fire || !!spec?.glow || !!spec?.lure
+		usedUp: !!spec?.fuse || !!spec?.fire || !!spec?.lure
 	};
 }
 
