@@ -101,6 +101,22 @@ blender -b --factory-startup -P scripts/blender/map/catalogue.py -- build <room|
 
 The Bone Well is three rooms stacked over one shaft, a room a depth: the rim (`bone-well-rim`, depth 1), a floor round the top of the shaft; the gallery (`bone-well-gallery`, depth 2) and the floor (`bone-well-floor`, depth 3), each 16 m tall, its ceiling the floor of the room above (`ceiling_solid=False`). A lap of the stair down each of the two lower rooms: four hanging flights round the inside of the shaft, a landing at each corner. The Explorers' crack (`explorers-crack`, depth 2) is a 5 m shaft from the camp's floor down to a squeeze at its foot, a rope down it. The Sunken Ossuary has no doorway: it is under a hole in the Sorting Vault's floor, a rope down a 4 m shaft into it.
 
+### Materials
+
+Rooms and passages are textured by depth, so the map reads by depth at a glance: `common.DEPTH_SETS` (`scripts/blender/map/common.py`) gives each depth a texture set (from `art/textures/`, see [asset-pipeline.md](asset-pipeline.md#raw-art)) for each use (`wall`, `vault`, `floor`, `wood`, `metal`, `marble`):
+
+| Depth           | Walls and vault                | Floor                          |                                   |
+| --------------- | ------------------------------ | ------------------------------ | --------------------------------- |
+| 1, the Parish   | `Bricks073C`, brick            | `PavingStones127`, stone flags | the newest part, brick and mortar |
+| 2, the Ossuary  | `Road015C`, dark dressed stone | `Tiles093`, cobbles            |                                   |
+| 3, the Quarries | `Rock061`, raw rock            | `Ground051`, packed earth      | cut, not built                    |
+
+- **A grey-box room** takes its depth's sets (`catalogue.py` builds each with its depth from `layout.DEPTHS`). A room overrides a use with `Room(sets=...)`: `RAW_ROCK` (rock over packed earth) for the Explorers' Camp, its crack and the Rat Warren; `PLASTER` for the Survey Station; `LIMESTONE` (`Tiles139`) for the Bone Well and the Saints' Crypt; `WET_ROCK` (`Rock037`, mossy) for the Cistern and the Drowned Chapel; `CORRODED` (`Metal056C`) for the Pump Room's and the Hoist Shaft's iron; `None` keeps a use's flat colour (the Plague Pit's lime-wash, over earth). Any use with no set (`accent`, `bone`, `water`...) stays the room's flat colour.
+- **A passage** is made of its depth's walls, vault and floor (`mat-tunnel-<depth>-<use>`, `tunnels.py`).
+- **The hand-built rooms** (`parish_walk.py`, `priests_crypt.py`, `vestry.py`, `charnel_house.py`, `sewer.py`) name their own sets: the Walk's whitewashed brick (`Bricks050`), the Priests' Crypt's limestone (`Tiles139`) and dug grave (`Ground051`), the Charnel House's broken white tiles (`Tiles133D`), the Vestry's panelling (`Wood028`).
+
+UVs are projected in world space, one repeat per `tile` metres, so a set's scale is the same on every face. A change of material is a rebuild of the room (`--force`) and a new bake: `kit.get_material` keeps a material already in a .blend.
+
 ## The layout
 
 `scripts/blender/map/layout.py` lays the whole map out: where each of the catalogue's rooms stands (`PLACES`: its floor's middle, and its depth) and every passage between them (`PASSAGES`), from the layout sketch the map was approved from. Three zones on depth 1, each pair joined twice (a major way and a minor), with T junctions and crossings; three more linear zones on depth 2; no zones on depth 3, one or two ways into each room.

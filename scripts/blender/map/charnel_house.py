@@ -36,15 +36,15 @@ NAME = "charnel-house"
 
 common.add_materials(
     {
-        "mat-charnel-wall": {"color": (0.6, 0.58, 0.54), "roughness": 0.9},  # stone
-        "mat-charnel-vault": {"color": (0.55, 0.53, 0.5), "roughness": 0.9},
-        "mat-charnel-floor": {"color": (0.62, 0.62, 0.6), "roughness": 0.5},  # tiled, to be washed down
-        "mat-charnel-slab": {"color": (0.5, 0.5, 0.48), "roughness": 0.7},  # the tables
-        "mat-charnel-stair": {"color": (0.45, 0.43, 0.4), "roughness": 0.85},
+        "mat-charnel-wall": {"set": "Road015C", "tile": 2.5},  # stone
+        "mat-charnel-vault": {"set": "Road015C", "tile": 2.5},
+        "mat-charnel-floor": {"set": "Tiles133D", "tile": 1.5},  # tiled, to be washed down
+        "mat-charnel-slab": {"set": "Road015C", "tile": 1.0},  # the tables
+        "mat-charnel-stair": {"set": "PavingStones127", "tile": 1.5},
         "mat-charnel-drain": {"color": (0.05, 0.05, 0.05), "roughness": 0.6},
-        "mat-charnel-grate": {"color": (0.12, 0.1, 0.09), "roughness": 0.6},  # iron
-        "mat-charnel-shaft": {"color": (0.3, 0.29, 0.27), "roughness": 0.95},
-        "mat-charnel-bricked": {"color": (0.55, 0.3, 0.22), "roughness": 0.9},  # newer brick: noticed
+        "mat-charnel-grate": {"set": "MetalPlates013", "tile": 0.5, "metallic": 0.15},  # iron
+        "mat-charnel-shaft": {"set": "Rock061", "tile": 2.5},
+        "mat-charnel-bricked": {"set": "Bricks073C", "tile": 1.5},  # newer brick: noticed
         "mat-charnel-end": {"color": (0.01, 0.01, 0.01), "roughness": 1.0},  # on into the dark
         "mat-charnel-lamp": {"color": (0.12, 0.11, 0.1), "roughness": 0.6},
     }

@@ -41,8 +41,11 @@ class Room:
     above's, and no shaft up through the rock round a ceiling hole (`ceiling_shaft`)."""
 
     def __init__(self, name, w, d, h, rise=0.0, axis="y", colours=None, doors=(), parts=(), lit=False,
-                 extract=None, spawns=True, ceiling_solid=True, ceiling_shaft=0.6):
+                 extract=None, spawns=True, ceiling_solid=True, ceiling_shaft=0.6, sets=None):
         self.name = name
+        # Texture sets by use over its depth's (common.DEPTH_SETS); None keeps that use's colour.
+        self.sets = sets or {}
+        self.depth = None  # set from the layout before a build
         self.w, self.d, self.h, self.rise, self.axis = w, d, h, rise, axis
         self.colours = colours or {}
         self.doors = list(doors)
@@ -103,7 +106,14 @@ class Builder:
             "lamp": (0.12, 0.11, 0.1),
         }
         palette.update(room.colours)
-        common.add_materials({f"{self.prefix}-{k}": {"color": c, "roughness": 0.08 if k == "water" else 0.85} for k, c in palette.items()})
+        # Textured where its depth (or the room) has a set for that use; a flat colour otherwise.
+        sets = {**common.DEPTH_SETS.get(room.depth, {}), **room.sets}
+        common.add_materials(
+            {
+                f"{self.prefix}-{k}": dict(sets[k]) if sets.get(k) else {"color": c, "roughness": 0.08 if k == "water" else 0.85}
+                for k, c in palette.items()
+            }
+        )
         self.lamps = 0
         self.markers = 0
 

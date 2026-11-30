@@ -24,6 +24,17 @@ PARISH = {"wall": (0.62, 0.55, 0.48), "vault": (0.58, 0.52, 0.46), "floor": (0.4
 OSSUARY = {"wall": (0.66, 0.62, 0.52), "vault": (0.6, 0.56, 0.47), "floor": (0.4, 0.37, 0.32)}
 QUARRY = {"wall": (0.7, 0.66, 0.58), "vault": (0.66, 0.62, 0.54), "floor": (0.46, 0.43, 0.38)}
 
+# Texture sets a room takes over its depth's (common.DEPTH_SETS: brick, grey stone, raw rock).
+_ROCK = {"set": "Rock061", "tile": 3.0}
+DIRT = {"set": "Ground051", "tile": 3.0}  # packed earth
+RAW_ROCK = {"wall": _ROCK, "vault": _ROCK, "floor": DIRT}  # cut through, not built
+PLASTER = {"wall": {"set": "PaintedPlaster010", "tile": 2.0}, "vault": {"set": "PaintedPlaster010", "tile": 2.0}}
+_LIMESTONE = {"set": "Tiles139", "tile": 2.0}
+LIMESTONE = {"wall": _LIMESTONE, "vault": _LIMESTONE}  # carved limestone blocks
+_WET = {"set": "Rock037", "tile": 3.0}
+WET_ROCK = {"wall": _WET, "vault": _WET}  # dark, wet, mossy: where the water came in
+CORRODED = {"metal": {"set": "Metal056C", "tile": 1.0}}  # rusted iron machinery
+
 
 def with_(base, **more):
     out = dict(base)
@@ -98,7 +109,7 @@ def explorers_camp(b):
 
 
 EXPLORERS_CAMP = Room(
-    "explorers-camp", 18, 16, 6.0, colours={"wall": (0.5, 0.47, 0.42), "vault": (0.46, 0.43, 0.39), "floor": (0.38, 0.35, 0.31), "accent": (0.3, 0.4, 0.3)},
+    "explorers-camp", 18, 16, 6.0, colours={"wall": (0.5, 0.47, 0.42), "vault": (0.46, 0.43, 0.39), "floor": (0.38, 0.35, 0.31), "accent": (0.3, 0.4, 0.3)}, sets=RAW_ROCK,
     # door-2: the Explorers' crack, down to the Rat Warren.
     doors=[Door("door-0", "e"), Door("door-1", "w"), Door("door-2", "s", 4.0, size=SQUEEZE)],
     parts=[explorers_camp],
@@ -148,7 +159,7 @@ def bone_well_floor(b):
 
 
 BONE_WELL_RIM = Room(
-    "bone-well-rim", 20, 20, 6.0, rise=2.0, colours=WELL,
+    "bone-well-rim", 20, 20, 6.0, rise=2.0, colours=WELL, sets=LIMESTONE,
     doors=[Door("door-0", "w", 8.0), Door("door-1", "e"), Door("door-2", "s", size=CRAWL)],  # door-2: the old drain, a crawl at its end
     parts=[bone_well_rim],
 )
@@ -156,13 +167,13 @@ BONE_WELL_RIM = Room(
 # The two under it are as tall as a depth, so each one's ceiling is the floor of the one above
 # (whose collider it is: none here): the rim over the gallery over the floor.
 BONE_WELL_GALLERY = Room(
-    "bone-well-gallery", 20, 20, DEPTH, colours=WELL,
+    "bone-well-gallery", 20, 20, DEPTH, colours=WELL, sets=LIMESTONE,
     doors=[Door("door-0", "w"), Door("door-1", "n", 6.0)],
     parts=[bone_well_gallery], ceiling_solid=False, ceiling_shaft=0.0,
 )
 
 BONE_WELL_FLOOR = Room(
-    "bone-well-floor", 20, 20, DEPTH, colours=WELL,
+    "bone-well-floor", 20, 20, DEPTH, colours=WELL, sets=LIMESTONE,
     doors=[Door("door-0", "w", -4.0), Door("door-1", "s", 5.0, size=SQUEEZE)],  # door-1: the reliquary crack
     parts=[bone_well_floor], ceiling_solid=False, ceiling_shaft=0.0,
 )
@@ -175,7 +186,7 @@ def explorers_crack(b):
 
 
 EXPLORERS_CRACK = Room(
-    "explorers-crack", 5, 5, DEPTH + 3.0, colours={"wall": (0.45, 0.42, 0.37), "vault": (0.4, 0.37, 0.33), "floor": (0.36, 0.33, 0.29), "accent": (0.42, 0.39, 0.34)},
+    "explorers-crack", 5, 5, DEPTH + 3.0, colours={"wall": (0.45, 0.42, 0.37), "vault": (0.4, 0.37, 0.33), "floor": (0.36, 0.33, 0.29), "accent": (0.42, 0.39, 0.34)}, sets=RAW_ROCK,
     # The foot first: its spawns go there, not over the drop.
     doors=[Door("door-1", "w", -1.5, size=SQUEEZE), Door("door-0", "n", 0.0, z=DEPTH, size=SQUEEZE)],
     parts=[explorers_crack],
@@ -195,7 +206,7 @@ def pump_room(b):
 
 
 PUMP_ROOM = Room(
-    "pump-room", 20, 22, 8.0, colours=with_(PARISH, wall=(0.48, 0.34, 0.28), metal=(0.32, 0.18, 0.1)),
+    "pump-room", 20, 22, 8.0, colours=with_(PARISH, wall=(0.48, 0.34, 0.28), metal=(0.32, 0.18, 0.1)), sets=CORRODED,
     doors=[Door("door-0", "s"), Door("door-1", "e", -3.0)],  # door-1: the culvert, flooded
     parts=[pump_room],
 )
@@ -217,7 +228,7 @@ def survey_station(b):
 
 
 SURVEY_STATION = Room(
-    "survey-station", 16, 18, 4.5, colours={"wall": (0.82, 0.8, 0.74), "vault": (0.8, 0.78, 0.72), "floor": (0.4, 0.36, 0.3), "accent": (0.85, 0.82, 0.68)},
+    "survey-station", 16, 18, 4.5, colours={"wall": (0.82, 0.8, 0.74), "vault": (0.8, 0.78, 0.72), "floor": (0.4, 0.36, 0.3), "accent": (0.85, 0.82, 0.68)}, sets=PLASTER,
     # door-0: the crack behind the Priests' Crypt (a squeeze).
     doors=[Door("door-0", "n", -2.0, size=SQUEEZE), Door("door-1", "e", -4.0), Door("door-2", "s")],
     parts=[survey_station],
@@ -270,7 +281,7 @@ def rat_warren(b):
 
 
 RAT_WARREN = Room(
-    "rat-warren", 20, 14, 3.0, colours={"wall": (0.45, 0.4, 0.33), "vault": (0.42, 0.38, 0.31), "floor": (0.34, 0.3, 0.25), "accent": (0.3, 0.24, 0.18)},
+    "rat-warren", 20, 14, 3.0, colours={"wall": (0.45, 0.4, 0.33), "vault": (0.42, 0.38, 0.31), "floor": (0.34, 0.3, 0.25), "accent": (0.3, 0.24, 0.18)}, sets=RAW_ROCK,
     # Every way in a crawl: the rat runs from the Burial Gallery (east) and to the Webbed Gallery
     # (north, under the roof), and the foot of the Explorers' crack (south, under the roof).
     doors=[Door("door-0", "e", size=CRAWL), Door("door-1", "n", size=CRAWL), Door("door-2", "s", 4.0, size=CRAWL)],
@@ -345,7 +356,7 @@ def plague_pit(b):
 
 
 PLAGUE_PIT = Room(
-    "plague-pit", 22, 22, 7.0, rise=2.0, colours={"wall": (0.86, 0.85, 0.8), "vault": (0.82, 0.81, 0.76), "floor": (0.55, 0.53, 0.48)},
+    "plague-pit", 22, 22, 7.0, rise=2.0, colours={"wall": (0.86, 0.85, 0.8), "vault": (0.82, 0.81, 0.76), "floor": (0.55, 0.53, 0.48)}, sets={"wall": None, "vault": None, "floor": DIRT},  # lime-washed over the dead
     # door-0: the Bearers' way (a road); door-1: the cart way; door-2: the well gallery's passage.
     doors=[Door("door-0", "w", size=ROAD), Door("door-1", "n", -9.3), Door("door-2", "s", -9.0)],
     parts=[plague_pit],
@@ -490,7 +501,7 @@ def cistern(b):
 
 
 CISTERN = Room(
-    "cistern", 26, 30, 8.0, rise=4.0, axis="x", colours=with_(QUARRY, wall=(0.52, 0.5, 0.46)),
+    "cistern", 26, 30, 8.0, rise=4.0, axis="x", colours=with_(QUARRY, wall=(0.52, 0.5, 0.46)), sets=WET_ROCK,
     # door-0: on to the walkway along its east end; door-1: the chapel steps, flooded.
     doors=[Door("door-0", "n", 11.5), Door("door-1", "w")],
     parts=[cistern],
@@ -509,7 +520,7 @@ def drowned_chapel(b):
 
 
 DROWNED_CHAPEL = Room(
-    "drowned-chapel", 30, 16, 9.0, rise=4.0, axis="x", colours=QUARRY,
+    "drowned-chapel", 30, 16, 9.0, rise=4.0, axis="x", colours=QUARRY, sets=WET_ROCK,
     doors=[Door("door-0", "e")],
     parts=[drowned_chapel],
 )
@@ -527,7 +538,7 @@ def hoist_shaft(b):
 
 
 HOIST_SHAFT = Room(
-    "hoist-shaft", 12, 12, 12.0, colours=QUARRY,
+    "hoist-shaft", 12, 12, 12.0, colours=QUARRY, sets=CORRODED,
     # door-1: the old haul road (a road).
     doors=[Door("door-0", "w"), Door("door-1", "n", size=ROAD)],
     parts=[hoist_shaft],
@@ -545,7 +556,7 @@ def saints_crypt(b):
 
 
 SAINTS_CRYPT = Room(
-    "saints-crypt", 22, 16, 6.0, rise=3.0, axis="x", colours=with_(QUARRY, silver=(0.8, 0.8, 0.82)),
+    "saints-crypt", 22, 16, 6.0, rise=3.0, axis="x", colours=with_(QUARRY, silver=(0.8, 0.8, 0.82)), sets=LIMESTONE,
     # door-1: the reliquary crack, to the Bone Well's floor (a squeeze).
     doors=[Door("door-0", "w"), Door("door-1", "n", -6.0, size=SQUEEZE)],
     parts=[saints_crypt],
@@ -620,10 +631,13 @@ def main():
     import probes
     from common import kit
 
+    from layout import DEPTHS  # each room's depth, for its materials (imported late: it imports this)
+
     names = list(ROOMS) if args[1] == "all" else [args[1]]
     for name in names:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         print(name)
+        ROOMS[name].depth = DEPTHS[name]
         greybox.build_room(ROOMS[name], common, kit, probes, force="--force" in args)
 
 

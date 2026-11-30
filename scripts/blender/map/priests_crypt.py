@@ -35,14 +35,14 @@ NAME = "priests-crypt"
 
 common.add_materials(
     {
-        "mat-crypt-wall": {"color": (0.7, 0.67, 0.6), "roughness": 0.9},  # carved limestone
-        "mat-crypt-vault": {"color": (0.64, 0.61, 0.55), "roughness": 0.9},
-        "mat-crypt-floor": {"color": (0.5, 0.48, 0.44), "roughness": 0.8},
-        "mat-crypt-pillar": {"color": (0.66, 0.63, 0.57), "roughness": 0.85},
+        "mat-crypt-wall": {"set": "Tiles139", "tile": 2.0},  # carved limestone
+        "mat-crypt-vault": {"set": "Road015C", "tile": 2.5},
+        "mat-crypt-floor": {"set": "Tiles093", "tile": 2.0},
+        "mat-crypt-pillar": {"set": "Tiles139", "tile": 1.5},
         "mat-crypt-niche": {"color": (0.3, 0.28, 0.25), "roughness": 0.95},  # the dark inside a niche
-        "mat-crypt-dais": {"color": (0.56, 0.54, 0.5), "roughness": 0.8},
-        "mat-crypt-marble": {"color": (0.85, 0.84, 0.82), "roughness": 0.3},  # the altar tomb
-        "mat-crypt-grave": {"color": (0.18, 0.15, 0.12), "roughness": 1.0},  # dug earth
+        "mat-crypt-dais": {"set": "Tiles139", "tile": 1.5},
+        "mat-crypt-marble": {"set": "Marble023", "tile": 1.5},  # the altar tomb
+        "mat-crypt-grave": {"set": "Ground051", "tile": 2.0},  # dug earth
         "mat-crypt-candle": {"color": (0.9, 0.85, 0.7), "roughness": 0.6},
     }
 )
