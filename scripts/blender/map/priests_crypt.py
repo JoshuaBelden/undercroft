@@ -14,6 +14,8 @@ entrance, on the inside face of the east wall (the Parish Walk is east); the cry
 from it, 18 m wide, under a vault running east-west:
 
     east wall: the entrance
+    south wall: two doorways through it, by the entrance the processional way south to the Vestry
+                (layout.py), at the west end the crack behind the crypt to the Survey Station
     a nave between two rows of pillars, aisles either side; burial niches in rows down both walls
     the west end: a raised dais up three steps, and on it the marble altar tomb, Father Lenoir's,
                   broken open and robbed: its lid shoved aside, the grave under it dug out
@@ -54,6 +56,9 @@ WALL_T = 0.6
 ARC = 18
 
 ENTRANCE = (2.4, 3.0)
+# The doorways through the south wall (behind its niches: NICHE's depth and the wall), clear of the
+# niches: x, width, height. door-1, the processional way; door-2, the crack (a squeeze).
+SOUTH_DOORS = {"door-1": (-1.8, 2.4, 3.0), "door-2": (-28.0, 1.0, 2.0)}
 
 # Two rows of square pillars down the crypt, splitting the nave from the aisles.
 PILLAR = 1.0
@@ -102,10 +107,11 @@ def shell(mb):
     mb.face([(X0, -HALF, 0), (X0, HALF, 0), (X0, HALF, SPRING), (X0, -HALF, SPRING)], Wm, facing=(1, 0, 0))
     for x, inside in ((0.0, (-1, 0, 0)), (X0, (1, 0, 0))):
         mb.face([(x, y, z) for y, z in arc()], V, facing=inside)
-    # Side walls, with the niches let into them.
+    # Side walls, with the niches let into them (and the south wall's doorways, measured west).
     holes = niche_holes()
+    doors = [(-x - w / 2, -x + w / 2, 0.0, h) for x, w, h in SOUTH_DOORS.values()]
     for y, inside, out in ((HALF, (0, -1, 0), 1), (-HALF, (0, 1, 0), -1)):
-        common.wall_with_hole(mb, (0, y), (X0, y), 0.0, SPRING, Wm, inside, holes)
+        common.wall_with_hole(mb, (0, y), (X0, y), 0.0, SPRING, Wm, inside, holes + (doors if out < 0 else []))
         for x in NICHE_X:
             for z in NICHE_Z:
                 lo = (x - NICHE[0], min(y, y + out * NICHE[2]), z)
@@ -114,8 +120,11 @@ def shell(mb):
     pts = arc()
     for (y0, z0), (y1, z1) in zip(pts, pts[1:]):
         mb.face([(0, y0, z0), (0, y1, z1), (X0, y1, z1), (X0, y0, z0)], V, facing=(0, -(y0 + y1) / 2, SPRING - (z0 + z1) / 2 - 1))
-    # The entrance's reveal, through the east wall, open at its far side where the hall joins.
+    # The entrance's reveal, through the east wall, open at its far side where the hall joins; and
+    # the south doorways', through the wall behind the niches.
     common.inward_box(mb, (0.0, -dw, 0.0), (WALL_T, dw, dh), Wm, skip={"-x", "+x"})
+    for x, w, h in SOUTH_DOORS.values():
+        common.inward_box(mb, (x - w / 2, SOUTH_FAR, 0.0), (x + w / 2, -HALF, h), Wm, skip={"-y", "+y"})
 
 
 def pillars(mb, coll, root):
@@ -175,9 +184,32 @@ def dais(mb, coll, root):
     common.col_span(coll, root, "col-tomb-lid", (lx, ly, z + th - 0.15), (lx + (tx1 - tx0), ly + (ty1 - ty0), z + th))
 
 
+SOUTH_FAR = -HALF - NICHE[2] - WALL_T  # the far side of the south wall, where its doorways come out
+
+
 def colliders(coll, root):
     top = APEX = SPRING + RISE + 0.4
-    span = common.col_span
+
+    def span(coll, root, name, lo, hi):
+        """A collider; along the south wall, cut round its doorways."""
+        pieces = [(lo, hi)]
+        if name.startswith(("col-wall-s", "col-face-s")):
+            for x, w, h in SOUTH_DOORS.values():
+                x0, x1, cut = x - w / 2, x + w / 2, []
+                for a, b in pieces:
+                    if b[0] <= x0 or a[0] >= x1 or a[2] >= h:
+                        cut.append((a, b))
+                        continue
+                    if a[0] < x0:
+                        cut.append((a, (x0, b[1], b[2])))
+                    if b[0] > x1:
+                        cut.append(((x1, a[1], a[2]), b))
+                    if b[2] > h:
+                        cut.append(((max(a[0], x0), a[1], h), (min(b[0], x1), b[1], b[2])))
+                pieces = cut
+        for k, (a, b) in enumerate(pieces):
+            common.col_span(coll, root, name if len(pieces) == 1 else f"{name}-{k}", a, b)
+
     span(coll, root, "col-floor", (DAIS_X, -HALF, -0.3), (0.0, HALF, 0.0))
     span(coll, root, "col-floor-s", (X0, -HALF, -0.3), (DAIS_X, -DAIS_Y, 0.0))
     span(coll, root, "col-floor-n", (X0, DAIS_Y, -0.3), (DAIS_X, HALF, 0.0))
@@ -225,13 +257,13 @@ def markers(coll, root):
     def m(name, loc, toward=None, **props):
         return common.marker(coll, root, name, loc, toward, **props)
 
-    # While the map is being built: somewhere to start (the map's start, under-parish.ts) and a
-    # way out (stand by it and hold interact), so the room is checked without the walk here.
+    # Somewhere to start (the admin teleport).
     for k, y in enumerate((-1.5, 1.5, -3.0, 3.0)):
         m(f"spawn-{k}", (-2.5, y, 0.0), toward=(-1, 0))
-    m("extract-0", (-1.5, 0.0, 0.0))
-    # Where the hall from the Parish Walk joins: the entrance's far side.
+    # Where the hall from the Parish Walk joins: the entrance's far side; and the south doorways'.
     m("socket-door-0", (WALL_T + 0.05, 0.0, 0.0))
+    for name, (x, _, _) in SOUTH_DOORS.items():
+        m(f"socket-{name}", (x, SOUTH_FAR - 0.05, 0.0))
 
 
 def build():

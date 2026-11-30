@@ -121,7 +121,10 @@ function floorOf(y: number): number {
 	return Math.floor((y + 0.5) / LEVEL_HEIGHT);
 }
 
-/** Which level of the map (tier) each occupied cell is on: "x,z,floor" -> tier. */
+/**
+ * Which level of the map (tier) each occupied cell of a generated map is on: "x,z,floor" -> tier.
+ * A fixed map's rooms (those with bounds) aren't on the grid: see `tierLookup`.
+ */
 export function tierCells(
 	layout: MapLayout,
 	pieces: Record<string, PieceDef>
@@ -129,7 +132,7 @@ export function tierCells(
 	const cells = new Map<string, number>();
 	for (const placement of layout.placements) {
 		const piece = pieces[placement.piece];
-		if (!piece) continue;
+		if (!piece || piece.bounds) continue;
 		for (const [x, z, level] of occupiedCells(piece, placement)) {
 			const key = cellKey(x, z, level);
 			// A cell two pieces claim (never, but a cap at its edge has none) keeps the first.
@@ -143,4 +146,39 @@ export function tierCells(
 export function tierAt(cells: Map<string, number>, position: Vec3): number | null {
 	const [x, z] = worldCell(position[0], position[2]);
 	return cells.get(cellKey(x, z, floorOf(position[1]))) ?? null;
+}
+
+/**
+ * The level of the map (tier) a world position is on, or null outside it. On a fixed map, the
+ * depth of the room it is in (by the room's bounds; a room before a passage; where two meet, the
+ * one whose floor is higher, as a room stacked on another is, then the smaller): whatever its
+ * height, so a stair or a slope in a room keeps to the room's depth
+ * (docs/dev/fixed-map.md#depths). On a generated map, its grid cell's (`tierCells`).
+ */
+export function tierLookup(
+	layout: MapLayout,
+	pieces: Record<string, PieceDef>
+): (position: Vec3) => number | null {
+	const boxes = layout.placements
+		.flatMap((placement) => {
+			const bounds = pieces[placement.piece]?.bounds;
+			if (!bounds) return [];
+			const [a, b] = bounds.map((corner) => toWorld(placement, corner));
+			const lo = a.map((v, i) => Math.min(v, b[i])) as Vec3;
+			const hi = a.map((v, i) => Math.max(v, b[i])) as Vec3;
+			const volume = (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2]);
+			return [
+				{ lo, hi, volume, tier: placement.tier, passage: placement.piece.startsWith('tunnel-') }
+			];
+		})
+		.sort(
+			(x, y) => Number(x.passage) - Number(y.passage) || y.lo[1] - x.lo[1] || x.volume - y.volume
+		);
+	const cells = tierCells(layout, pieces);
+	return (position) => {
+		for (const { lo, hi, tier } of boxes) {
+			if (position.every((v, i) => v >= lo[i] && v <= hi[i])) return tier;
+		}
+		return tierAt(cells, position);
+	};
 }

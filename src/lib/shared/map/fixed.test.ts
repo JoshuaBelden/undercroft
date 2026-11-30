@@ -7,29 +7,59 @@ import { doorSeconds } from '../items/lootables.ts';
 import { buildCollisionWorld } from './collision.ts';
 import { doorSize } from './doors.ts';
 import { fixedLayout, MAP_PIECES, sealedDoors } from './fixed.ts';
+import { tierLookup } from './doors.ts';
 import { buildNav } from './nav.ts';
-import { roomPoints, spawnPoint } from './points.ts';
+import { byDepth, roomPoints, spawnPoint } from './points.ts';
 import { MAP_KIT } from '../../content/map/kit.ts';
 
 /** The way in (#150), as built from art/export/rooms into rooms.generated.ts. */
 describe('the fixed map', () => {
-	// From the way in, the Sewer (the map starts in the room being built while it is built).
-	const layout = fixedLayout(1, { ...UNDER_PARISH, start: 'sewer' });
+	const layout = fixedLayout(1);
 
 	it('lays out every room the map names, one placement each, its start first', () => {
 		expect(layout.placements.map((p) => p.piece).sort()).toEqual(
 			UNDER_PARISH.rooms.map((r) => r.room).sort()
 		);
 		expect(layout.placements[0].piece).toBe('sewer');
-		expect(fixedLayout(1).placements[0].piece).toBe(UNDER_PARISH.start);
+		expect(UNDER_PARISH.start).toBe('sewer');
 	});
 
-	it('gives every room built since the way in somewhere to start and a way out (for building)', () => {
-		for (const { room } of UNDER_PARISH.rooms) {
-			if (room === 'sewer' || room.startsWith('tunnel-')) continue;
-			expect(MAP_PIECES[room].spawns.length, room).toBeGreaterThan(0);
-			expect(MAP_PIECES[room].extracts.length, room).toBeGreaterThan(0);
-		}
+	it('has its ways out where the map keeps them: on depth 1 and 2, none on depth 3', () => {
+		const out = UNDER_PARISH.rooms.filter(({ room }) => MAP_PIECES[room].extracts.length);
+		// With the Sewer's ladder (a rope with a way out at its top), three on depth 1.
+		expect(out.map(({ room, depth }) => `${depth} ${room}`).sort()).toEqual([
+			'1 charnel-house',
+			'1 smugglers-cellar',
+			'2 family-mausoleum'
+		]);
+		for (const { room } of out) expect(MAP_PIECES[room].extracts, room).toHaveLength(1);
+	});
+
+	it('puts every room and passage on one of three depths, the start on the first', () => {
+		expect(new Set(UNDER_PARISH.rooms.map((r) => r.depth))).toEqual(new Set([1, 2, 3]));
+		expect(layout.placements[0].tier).toBe(0);
+		expect(Math.max(...layout.placements.map((p) => p.tier))).toBe(2);
+	});
+
+	it('takes the depth a place is on from the room it is in, not its height', () => {
+		const tierOf = tierLookup(layout, MAP_PIECES);
+		const at = (room: string, [x, y, z]: [number, number, number]) => {
+			const p = UNDER_PARISH.rooms.find((r) => r.room === room)!.position;
+			return tierOf([p[0] + x, p[1] + y, p[2] + z]);
+		};
+		// The Bone Well's three rooms, stacked: on the rim, partway down the stair under it (still
+		// over the gallery's floor), on the gallery, on down the stair, at the foot.
+		expect(at('bone-well-rim', [8.5, 0.05, 0])).toBe(0);
+		expect(at('bone-well-gallery', [-6, 13, 6])).toBe(1);
+		expect(at('bone-well-gallery', [8.5, 0.05, 0])).toBe(1);
+		expect(at('bone-well-floor', [-6, 13, 6])).toBe(2);
+		expect(at('bone-well-floor', [8.5, 0.05, 0])).toBe(2);
+		// The Parish Walk's lower hall, 3.6 m under its entrance, is the Walk's: depth 1. So is the
+		// Sorting Vault's (depth 2) floor, though it is 7 m over the Ossuary Hall's.
+		expect(at('parish-walk', [0, -3.5, 50])).toBe(0);
+		expect(at('sorting-vault', [0, 0.05, 0])).toBe(1);
+		// Out of the map: none.
+		expect(tierOf([9999, 0, 9999])).toBeNull();
 	});
 
 	it('puts a lootable at every marker, and the key in the crate that holds it', () => {
@@ -140,46 +170,39 @@ function pointsIn(nav: ReturnType<typeof buildNav>, room: string): number {
 	).length;
 }
 
-/** The catalogue's grey boxes (scripts/blender/map/catalogue.py), joined by stand-in halls. */
-describe('the catalogue of rooms, walked', () => {
-	const layout = fixedLayout(1, { ...UNDER_PARISH, start: 'sewer' });
+/** The whole map (scripts/blender/map/layout.py): its rooms, the junctions, the passages. */
+describe('the Under-Parish, walked', () => {
+	const layout = fixedLayout(1);
 	const world = buildCollisionWorld(layout, MAP_PIECES);
+	const nav = buildNav(world, layout, MAP_PIECES, spawnPoint(layout, MAP_PIECES).position);
 
-	it('walks from the Sewer to every room of depths 1 and 2, down the Bone Well', () => {
-		const nav = buildNav(world, layout, MAP_PIECES, spawnPoint(layout, MAP_PIECES).position);
-		for (const room of [
-			'smugglers-cellar',
-			'explorers-camp',
-			'bone-well',
-			'pump-room',
-			'survey-station',
-			'ossuary-hall',
-			'burial-gallery',
-			'rat-warren',
-			'webbed-gallery',
-			'sorting-vault',
-			'plague-pit',
-			'family-mausoleum',
-			// The tops of the ways down to depth 3 (each a rope from there).
-			'sinkhole',
-			'broken-stair',
-			'stone-shaft'
-		]) {
+	it('walks from the Sewer to every room on all three depths, down the Bone Well', () => {
+		// Every way down but the Bone Well's stair is a rope. The Sunken Ossuary is only reached on a
+		// rope, the Drowned Chapel only by swimming the Cistern (the grid walks the floor).
+		const apart = ['sunken-ossuary', 'drowned-chapel'];
+		for (const { room } of UNDER_PARISH.rooms) {
+			if (room.startsWith('tunnel-') || apart.includes(room)) continue;
 			expect(pointsIn(nav, room), room).toBeGreaterThan(0);
 		}
 	});
 
-	it('walks depth 3 from the foot of the Sinkhole: the gallery and every room off it', () => {
-		const start = spawnPoint(
-			fixedLayout(1, { ...UNDER_PARISH, start: 'quarry-gallery' }),
-			MAP_PIECES
-		).position;
-		const nav = buildNav(world, layout, MAP_PIECES, start);
-		for (const room of ['quarry-gallery', 'quarrymens-lodge', 'cistern', 'hoist-shaft']) {
-			expect(pointsIn(nav, room), room).toBeGreaterThan(0);
-		}
-		// And the Sinkhole's floor, under its rope.
-		expect(pointsIn(nav, 'sinkhole')).toBeGreaterThan(0);
+	it('wades the flooded culvert and the chapel steps', () => {
+		const wet = nav.points.filter((p) => p.water);
+		expect(wet.length).toBeGreaterThan(0);
+	});
+
+	it('crawls the rat runs and squeezes the cracks', () => {
+		const low = new Set(nav.points.map((p) => p.clearance));
+		expect(low).toContain('crawl');
+	});
+
+	it('hangs a rope down the Bone Chute into the Sorting Vault', () => {
+		const vault = UNDER_PARISH.rooms.find((r) => r.room === 'sorting-vault')!.position;
+		const charnel = UNDER_PARISH.rooms.find((r) => r.room === 'charnel-house')!.position;
+		const chute = world.ropes.find(
+			(r) => Math.abs(r.top[1] - charnel[1]) < 0.1 && r.bottom < vault[1] + 3
+		);
+		expect(chute).toBeDefined();
 	});
 });
 
@@ -192,5 +215,15 @@ describe('admin teleports on the fixed map', () => {
 		}
 		// The Sewer's two doors, each by its marker.
 		expect(names).toEqual(expect.arrayContaining(['sewer-door-0', 'sewer-door-1']));
+	});
+
+	it('list each room under the depth the map gives it', () => {
+		const layout = fixedLayout(1);
+		const groups = byDepth(roomPoints(layout, MAP_PIECES, MAP_KIT), tierLookup(layout, MAP_PIECES));
+		expect(groups.map((g) => g.heading)).toEqual(['Depth 1', 'Depth 2', 'Depth 3']);
+		for (const { room, depth } of UNDER_PARISH.rooms) {
+			if (!MAP_PIECES[room].spawns.length) continue;
+			expect(groups.find((g) => g.names.includes(room))?.heading, room).toBe(`Depth ${depth}`);
+		}
 	});
 });

@@ -2,9 +2,9 @@
 
 Every expedition goes into one hand-built map, the Under-Parish, instead of a generated one ([#142](https://github.com/JoshuaBelden/undercroft/issues/142), part of the pivot: [handoff-pivot.md](../handoff-pivot.md#maps-a-place-not-a-maze-decided)). Players learn it run by run. Its rooms are built one at a time in Blender ([room-viewer.md](room-viewer.md#building-a-room)), shipped through the asset build, and laid out from data. The procedural generator is retired; it survives only for the tests that need content no room has yet (see [Tests](#tests)).
 
-For now the map is the way in (#150: the Sewer, the crack, the Storeroom and the First Stair, one room) the first tunnel on from the door at the foot of the stair, at its end the Parish Walk, off the Walk's east side the Charnel House and off its west the Priests' Crypt, and past its far doorway the Vestry (grey boxes: [The rooms](#the-rooms)), laid out in the map's assembly file ([The assembly](#the-assembly)).
+The map is the way in (#150: the Sewer, the crack, the Storeroom and the First Stair, one room), the first tunnel on from the door at the foot of the stair to the Parish Walk, the four rooms round the Walk, and the rest of the handoff's room catalogue (grey boxes: [The rooms](#the-rooms), [The catalogue](#the-catalogue)), joined by real passages on three depths ([The layout](#the-layout)), all in the map's assembly file ([The assembly](#the-assembly)). Expeditions start in the Sewer (`UNDER_PARISH.start`).
 
-The map is built room by room, each joined to the rest by a plain hall for now, to walk and check it. While it is, expeditions start in the room being worked on (`UNDER_PARISH.start`, the newest), and every room since the way in has spawn markers and a way out (`extract-0`: stand by it and hold interact), so a room is checked without walking the whole map to it. Set `start` back to `'sewer'` when the map is done; tests already start there (`SessionOptions.start`, `server/testing/harness.ts`). Which ways are blocked, which shortcuts open and what is wired to what comes after, once the whole static map is approved.
+The static map comes first: nothing blocks a way yet (no rubble, no locked doors but the Storeroom's), so its flow can be walked and checked. Which ways are blocked, which shortcuts open and what is wired to what comes after, once the whole static map is approved.
 
 ## Files
 
@@ -13,11 +13,14 @@ The map is built room by room, each joined to the rest by a plain hall for now, 
 | `src/lib/content/map/under-parish.ts`   | `UNDER_PARISH` (`MapDef`): its name, its rooms (from its assembly), the doors that stay shut           |
 | `scripts/blender/map/first_step.py`     | The assembly, `art/blender/maps/first_step.blend`: rooms linked in, tunnels drawn; writes the manifest |
 | `scripts/blender/map/tunnels.py`        | A tunnel, swept along its curve, built as a room of its own                                            |
+| `scripts/blender/map/layout.py`         | The layout: where every room stands, its depth, every passage (drawn and built as tunnels)             |
+| `scripts/blender/map/catalogue.py`      | The catalogue's rooms and the junctions, as grey boxes (`greybox.py`)                                  |
 | `src/lib/shared/map/maps.generated.ts`  | `ASSEMBLIES`: each assembly's rooms, where each stands and its depth (from `art/export/maps/*.json`)   |
 | `scripts/build-rooms.ts`                | `pnpm asset:rooms` (and `asset:build`): `art/export/rooms` -> `static/assets/shared/rooms` + `ROOMS`   |
 | `src/lib/shared/map/rooms.generated.ts` | `ROOMS`: each room's markers, colliders, volumes, sounds, model and lightmap URLs. The server reads it |
 | `src/lib/shared/map/room.ts`            | `readRoom` / `roomPiece`: a room's nodes into markers and a `PieceDef` (shared with the room viewer)   |
 | `src/lib/shared/map/fixed.ts`           | `MAP_PIECES`, `fixedLayout` (the map laid out), `sealedDoors`                                          |
+| `src/lib/shared/map/doors.ts`           | `tierLookup`: the depth a place is on, the room's it is in                                             |
 | `src/lib/shared/map/crates.ts`          | `roomCrates`: a lootable at every marker                                                               |
 | `src/lib/shared/map/nav.ts`             | The nav grid: over a room's bounds (`sampleBounds`)                                                    |
 | `server/session.ts`                     | Lays the map out and fills it (`populateFixed`)                                                        |
@@ -36,15 +39,15 @@ The output is cleared first and the names are content-hashed, so an unchanged ro
 
 ## The map as data
 
-`UNDER_PARISH` takes its rooms from its assembly (`ASSEMBLIES.first_step`): each room by name (a key of `ROOMS`), its `position`, its quarter-turn `rotation` and its `depth` (0 above, the Sewer; then the Parish, the Ossuary, the Quarries). `sealed` lists doors that stay shut, as `<room>/<door marker>`: seams to rooms not built yet. None, now the stair's door opens on the first tunnel.
+`UNDER_PARISH` takes its rooms from its assembly (`ASSEMBLIES.first_step`): each room by name (a key of `ROOMS`), its `position`, its quarter-turn `rotation` and its `depth` (1, 2 or 3: [Depths](#depths)). `sealed` lists doors that stay shut, as `<room>/<door marker>`: seams to rooms not built yet. None.
 
 ## The assembly
 
 The whole map is laid out in one Blender file, `art/blender/maps/first_step.blend` (the handoff's [Blender](../handoff-pivot.md#blender)). It is never exported; what the game reads is its manifest.
 
 - **Rooms** are linked in from their own `.blend` (File > Link, collection `<room>`), each as an instance named `room-<room>`. Move it, and turn it in quarter turns about Z, to where it stands; its custom property `depth` is its depth. Edit a room in its own file, never here: the link shows the change when the assembly is opened again.
-- **Tunnels** are drawn here, as poly curves in the `tunnels` collection, `tunnel-<n>`, each point the middle of its floor ([Tunnels](#tunnels)).
-- **The manifest**, `art/export/maps/first_step.json`: each room instance's place, in game axes (Blender's x, z, -y; a turn about Z is the same turn about +Y). `pnpm asset:rooms` turns it into `ASSEMBLIES` (`maps.generated.ts`), and fails if it names a room that isn't built.
+- **Tunnels** are drawn here, as poly curves in the `tunnels` collection, `tunnel-<name>`, each point the middle of its floor ([Tunnels](#tunnels)). `layout.py` draws them from its passages.
+- **The manifest**, `art/export/maps/first_step.json`: each room instance's place, in game axes (Blender's x, z, -y; a turn about Z is the same turn about +Y), and its depth. `pnpm asset:rooms` turns it into `ASSEMBLIES` (`maps.generated.ts`), and fails if it names a room that isn't built, or one on no depth (1 to 3).
 
 ```
 blender -b --factory-startup -P scripts/blender/map/first_step.py   # make the assembly (once): the Sewer, tunnel-0
@@ -60,11 +63,12 @@ The manifest lists rooms by name; `fixedLayout` puts the map's start room (`MapD
 
 ## Tunnels
 
-A tunnel is built from its curve as a room of its own (`tunnels.py`), in the map's place (its origin is the map's, so it stands at 0, 0, 0): `art/blender/rooms/tunnel-<n>.blend`, rebuilt every time (the curve is its source; don't edit the `.blend`), and `art/export/rooms/tunnel-<n>.glb`, linked back into the assembly. It ships like any room.
+A tunnel is built from its curve as a room of its own (`tunnels.py`), in the map's place (its origin is the map's, so it stands at 0, 0, 0): `art/blender/rooms/tunnel-<name>.blend`, rebuilt every time (the curve is its source; don't edit the `.blend`), and `art/export/rooms/tunnel-<name>.glb`, linked back into the assembly. It ships like any room. Its curve's `depth` is its depth.
 
 - **Its cross-section**: dressed stone walls (`mat-tunnel-wall`) to the springing line, a shallow brick barrel vault (`mat-tunnel-vault`), a rough rock floor (`mat-tunnel-floor`). The curve's custom properties set its `width` (2.6 m), `spring` (the walls, 2.6 m) and `rise` (the vault over them, 0.9 m). The floor follows the curve's height, so a tunnel can slope.
 - **Its ends**: a wall with a doorway, `start_door_width` / `start_door_height` (or `end_...`): the size of the doorway of the room it joins, so the two line up; with none, a dead end. Start a tunnel on the far side of a room's doorway (its door marker's position, back through the wall's depth).
 - **Its collision**: a floor slab per stretch along its slope, each wall from mitre to mitre (a wall run on past a bend would stick out across the passage), a post on the outside of each bend, the vault, and the wall round each doorway, only as deep as the room's own doorway behind it.
+- **Water**: with `water` (a height, map space), water stands in it wherever its floor dips under that: a dark sheet over each stretch, and a `vol-water-<n>` volume under it, waded or swum as any water.
 - **No light**: a tunnel has no lamps, so nothing is baked (no lightmap, no probes): the headlamp lights it. Room meshes are marked (`userData.room`, `MapRenderer`), so `ProbeLight` never takes one for something that moves.
 
 The first, `tunnel-0`, runs 52 m from the double door at the foot of the First Stair: south, a bend, and down 1.2 m to a dead end, where the Parish will join.
@@ -79,37 +83,62 @@ The first, `tunnel-0`, runs 52 m from the double door at the foot of the First S
 | `tunnel-0`      | the assembly (`tunnels.py`)            | 52 m from the First Stair's door to the Parish Walk                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `parish-walk`   | `scripts/blender/map/parish_walk.py`   | Grey box. A grand lit hall, 10 m wide and 10 m to the vault's crown, its ceiling level while the floor steps down: a 22 m upper hall, wall-to-wall stairs (1.4 m) to a 14 m landing with a hall off each side (`socket-side-0`, `-1`), stairs again (2.2 m), a 22 m lower hall to a doorway on (`socket-door-1`), to the Vestry. Cage lamps down both walls, baked. Each side hall ends in a 2.4 × 3 m doorway (`SIDE_DOOR`): the east one opens on the hall to the Charnel House, the west on the Priests' Crypt's |
 | `tunnel-1`      | the assembly (`tunnels.py`)            | 10 m from the Walk's east side hall to the Charnel House                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `charnel-house` | `scripts/blender/map/charnel_house.py` | Grey box. 22 × 32 m under an 11.5 m vault. Twelve slab tables in rows, floor drains between; the Bone Chute (a grate over a 6 m shaft, solid for now); the church stair up the east wall to a landing 5 m up and the bricked-up arch it once went on through (a discovered extraction, later). Partly lit: cage lamps hang over the tables                                                                                                                                                                          |
+| `charnel-house` | `scripts/blender/map/charnel_house.py` | Grey box. 22 × 32 m under an 11.5 m vault. Twelve slab tables in rows, floor drains between; the Bone Chute, an open 6 m shaft into the Sorting Vault's ceiling, a rope down it to the bone heap (depth 1 to 2); the church stair up the east wall to a landing 5 m up and the bricked-up arch it once went on through, depth 1's way out (`extract-0`). Doorways north (Pump Lane) and south (the Bearers' passage). Partly lit: cage lamps hang over the tables                                                   |
 | `tunnel-2`      | the assembly (`tunnels.py`)            | 10 m from the Walk's west side hall to the Priests' Crypt                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `priests-crypt` | `scripts/blender/map/priests_crypt.py` | Grey box. 18 × 32 m under a 10 m vault: a nave between two rows of pillars, three rows of burial niches down both walls, and at the west end a dais up three steps with Father Lenoir's marble altar tomb, its lid shoved aside, and the robbed grave dug out in front of it (1.4 m deep). Dim: votive candles at the altar and in two niches                                                                                                                                                                       |
+| `priests-crypt` | `scripts/blender/map/priests_crypt.py` | Grey box. 18 × 32 m under a 10 m vault: a nave between two rows of pillars, three rows of burial niches down both walls, and at the west end a dais up three steps with Father Lenoir's marble altar tomb, its lid shoved aside, and the robbed grave dug out in front of it (1.4 m deep). Two doorways through the south wall, clear of the niches (`SOUTH_DOORS`): the processional way and the crack behind the crypt. Dim: votive candles at the altar and in two niches                                        |
 | `tunnel-3`      | the assembly (`tunnels.py`)            | 10 m from the Walk's far doorway (3 × 4 m) to the Vestry                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `vestry`        | `scripts/blender/map/vestry.py`        | Grey box. 16 × 24 m under a beamed timber ceiling 7.5 m up, dark panelling to 2.6 m and stone above. A wooden gallery 3.6 m up along the east wall (robes on hooks under it), its stair up the south wall; a run of tall vestry cabinets down the west wall; the font of holy water; the long vesting table. Lit by candles: sconces, a rack by the font, a candelabrum                                                                                                                                             |
+| `vestry`        | `scripts/blender/map/vestry.py`        | Grey box. 16 × 24 m under a beamed timber ceiling 7.5 m up, dark panelling to 2.6 m and stone above. A wooden gallery 3.6 m up along the east wall (robes on hooks under it), its stair up the south wall; a run of tall vestry cabinets down the west wall; the font of holy water; the long vesting table. Doorways west (the processional way), east (the Bearers' passage) and south (Lamplighters' Cross). Lit by candles: sconces, a rack by the font, a candelabrum                                          |
 
-### The catalogue's rooms
+### The catalogue
 
-The rest of the handoff's room catalogue (23 rooms) is built from short descriptions in `scripts/blender/map/catalogue.py`, by the grey-box builder `scripts/blender/map/greybox.py`: a `Room` is its size (`w` across x, `d` along y, the walls' height `h`), a barrel vault (`rise`, along `axis`) or a flat ceiling, its `Door`s (a wall, where along it, the floor height of the doorway, joined by a hall or dark past it), and parts: blocks (furniture, machinery, sarcophagi; solid or not), pillars, platforms (rims, ledges, landings, daises), stairs (solid, or hanging), pits and basins (with water), niches, ropes and lamps. A room with lamps is baked; a dark one isn't (the headlamp lights it). Every one gets spawns and `extract-0` by its first doorway.
+The rest of the handoff's room catalogue is built from short descriptions in `scripts/blender/map/catalogue.py`, by the grey-box builder `scripts/blender/map/greybox.py`: a `Room` is its size (`w` across x, `d` along y, the walls' height `h`), a barrel vault (`rise`, along `axis`) or a flat ceiling, its `Door`s (a wall, where along it, the floor height of the doorway, its size, joined by a passage or dark past it), and parts: blocks (furniture, machinery, sarcophagi; solid or not), pillars, platforms (rims, ledges, landings, daises), stairs (solid, or hanging), pits and basins (with water), niches, ropes and lamps. A room with lamps is baked; a dark one isn't (the headlamp lights it). Each gets spawns by its first doorway (for the admin teleport; a way down lists its foot's doorway first, so they aren't over the drop), and a way out (`extract-0`) only where the map has one (`Room.extract`). Each doorway is the size of the passage that joins it: `DOOR` (a hall, 2.4 × 3 m), `ROAD` (4 × 4 m), `SQUEEZE` (1 × 2 m), `CRAWL` (1.2 × 0.8 m).
+
+The catalogue also holds the **junctions**: small dark rooms (6 m square, no spawns) where passages meet, a T or a crossing, a doorway in the middle of each wall that has one (`door-0` north, `door-1` east, `door-2` south, `door-3` west).
 
 ```
 blender -b --factory-startup -P scripts/blender/map/catalogue.py -- build <room|all> [--force]
-blender -b art/blender/maps/first_step.blend -P scripts/blender/map/catalogue.py -- plan     # where each goes, nothing written
-blender -b art/blender/maps/first_step.blend -P scripts/blender/map/catalogue.py -- layout   # into the assembly, halls and all
+```
+
+The Bone Well is three rooms stacked over one shaft, a room a depth: the rim (`bone-well-rim`, depth 1), a floor round the top of the shaft; the gallery (`bone-well-gallery`, depth 2) and the floor (`bone-well-floor`, depth 3), each 16 m tall, its ceiling the floor of the room above (`ceiling_solid=False`). A lap of the stair down each of the two lower rooms: four hanging flights round the inside of the shaft, a landing at each corner. The Explorers' crack (`explorers-crack`, depth 2) is a 5 m shaft from the camp's floor down to a squeeze at its foot, a rope down it. The Sunken Ossuary has no doorway: it is under a hole in the Sorting Vault's floor, a rope down a 4 m shaft into it.
+
+## The layout
+
+`scripts/blender/map/layout.py` lays the whole map out: where each of the catalogue's rooms stands (`PLACES`: its floor's middle, and its depth) and every passage between them (`PASSAGES`), from the layout sketch the map was approved from. Three zones on depth 1, each pair joined twice (a major way and a minor), with T junctions and crossings; three more linear zones on depth 2; no zones on depth 3, one or two ways into each room.
+
+```
+blender -b --factory-startup -P scripts/blender/map/layout.py -- plan                     # check it, nothing written
+blender -b art/blender/maps/first_step.blend -P scripts/blender/map/layout.py -- layout   # into the assembly, built
 pnpm asset:rooms
 ```
 
-**The layout** (`CONNECTIONS`): each line joins a doorway already placed (one of the first five rooms' `ANCHORS`, or a room an earlier line placed) to a new room's, across a straight hall 8 m long, or longer in 4 m steps until neither the hall nor the room overlaps anything (`TAKEN`: the first five rooms, roughly). Rooms aren't turned, so a doorway faces the one it joins. These halls (`tunnel-4` on) are stand-ins to walk and review every room; the real passages, which ways are blocked and the shortcuts come once the map is approved.
+A **passage** runs from a doorway (`<room>/<door>`: a catalogue room's, or one of the first five rooms' `ANCHORS`) to a doorway, or to a dead end, by its corners. It leaves each doorway square, and its floor slopes evenly from one doorway's height to the other's (a corner with a third value dips that far under it). Its kind (`KINDS`) is its cross-section and the doorway that fits it:
 
-**Depth** comes from the rooms built to go down, 16 m each (`DEPTH`): the Bone Well's rim is on depth 1 and its floor on depth 2, its stair down the walls; the Sinkhole, the Broken Stair and the Stone Shaft each go from a doorway on depth 2 to one on depth 3, down a rope (the stair breaks off 6 m over its landing). The Sunken Ossuary has no doorway: it is under a hole in the Sorting Vault's floor, a rope down a 3 m shaft into it.
+| Kind      | What                                                              |
+| --------- | ----------------------------------------------------------------- |
+| `hall`    | A plain passage, 3.2 m wide, 3 m to the vault's springing         |
+| `road`    | A quarry road or processional way, 5 m wide, 4 m to the springing |
+| `squeeze` | A crack, 1.4 m wide                                               |
+| `crawl`   | A low culvert or burrow, 1.6 m wide and 1 m high: crawled         |
+| `flooded` | A hall with water standing in it, `flood` m over its lowest floor |
+| `ledge`   | A gallery or rock shelf (a hall, for now)                         |
 
-| Depth  | Rooms (from what)                                                                                                                                                                                                                  |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1      | Smugglers' Cellar (the Vestry's south doorway), Explorers' Camp, the Bone Well's rim; the Pump Room (the Charnel House's north doorway), the Survey Station (its south)                                                            |
-| 2      | Ossuary Hall (the Bone Well's floor), Burial Gallery, Rat Warren (a crawl round a solid core), Webbed Gallery; Sorting Vault, Sunken Ossuary (rope); Plague Pit, Family Mausoleum                                                  |
-| 2 to 3 | The Sinkhole (the Webbed Gallery), the Broken Stair (the Family Mausoleum), the Stone Shaft (the Sorting Vault)                                                                                                                    |
-| 3      | Quarry Gallery (the Sinkhole), Quarrymen's Lodge, the Cistern (swum), the Drowned Chapel; the Hoist Shaft (the deep extraction: `extract-1` in its cage); the Saints' Crypt (the Broken Stair); the Lower Chapel (the Stone Shaft) |
+A passage can change kind at a corner (a kind's name among its corners): it is built as two tunnels, `tunnel-<name>-0` and `-1`, the doorway between them the smaller kind's. `plan` checks every passage meets its doorways square, keeps to one depth (or comes from the depth above to the top of a way down), slopes no steeper than 1 in 4, and that nothing overlaps anything (rooms, each tunnel's stretches, the first five rooms' `TAKEN`).
 
-Doorways no hall joins yet are dark past them: the Smugglers' Cellar's tunnel to the street and the Pump Room's storm drain (extractions, later).
+### Depths
 
-**Reviewing**: the admin screen's teleports (F10, Player) list every room of the fixed map (`roomPoints`: each one's first spawn), and the map starts in one of them (`UNDER_PARISH.start`).
+The map has exactly three depths, and every room and passage is on one (its `depth` in the assembly): the Parish (1, the way in too), the Ossuary (2), the Quarries and the water (3). The depth a player is on is the room's they are in, never their height: a stair or a slope in a room stays on its depth, and rooms of one depth stand higher or lower than each other. A placement's `tier` is its depth less one. `tierLookup` (`src/lib/shared/map/doors.ts`) finds it by the rooms' bounds (a room before a passage; where two meet, the one whose floor is higher, as a room stacked on another is, then the smaller); the server's deepest level reached and the client's level banners read it.
+
+Depths change only in the rooms built to go down, each on the depth at its foot: the Bone Well's stair (1 to 2 to 3), the Bone Chute and the Explorers' crack (1 to 2, ropes), the Sinkhole, the Broken Stair and the Stone Shaft (2 to 3, ropes; the stair breaks off 6 m over its landing).
+
+| Depth | Zones and rooms                                                                                                                                                                                                                                                           |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | The Parish proper (the way in, the Walk, the Charnel House, the Priests' Crypt, the Vestry); the Works (the Pump Room, the Smugglers' Cellar, off Pump Lane's crossing); the Edge (the Survey Station, the Explorers' Camp, the Bone Well's rim, off Lamplighters' Cross) |
+| 2     | The Arranged Dead (the Bone Well's gallery, Ossuary Hall, the Burial Gallery, the Family Mausoleum); the Tipped Dead (the Sorting Vault, the Plague Pit, the Sunken Ossuary); the Abandoned (the Rat Warren, the Webbed Gallery, the Explorers' crack)                    |
+| 3     | The Quarry Gallery, the Quarrymen's Lodge, the Hoist Shaft, the Lower Chapel, the Stone Shaft; the Cistern and the Drowned Chapel; the Saints' Crypt, the Broken Stair, the Sinkhole; the Bone Well's floor                                                               |
+
+**Ways out**: the Sewer's ladder, the Charnel House's church stair and the Smugglers' Cellar's tunnel to the street on depth 1; the Family Mausoleum's stair up into the churchyard on depth 2; none on depth 3 (resolving the Affliction may open one there for the run, later). Doorways no passage joins are dark past them: the smugglers' tunnel and the mausoleum's stair.
+
+**Reviewing**: the admin screen's teleports (F10, Player) list every room of the fixed map with spawns (`roomPoints`: each one's first spawn), grouped under the depth each stands on (`byDepth`, by `tierLookup`: Depth 1, 2, 3, then the server-only ones under Other), by name within a depth.
 
 A room's flat floors run a little way over the head of a flight of stairs below them (0.35 m), so no gap opens between the floor and the flight's ramp: a nav column falling in one cuts the grid across the whole width.
 
@@ -172,4 +201,4 @@ Tests of what no room has yet (creatures, the Gloaming and his rite, kinds of lo
 
 1. Build it ([room-viewer.md](room-viewer.md#building-a-room)) and export it to `art/export/rooms/<room>.glb`, with its lightmap.
 2. `pnpm asset:rooms`.
-3. Link it into the assembly where it stands ([The assembly](#the-assembly)), join it to the rest with a tunnel if it needs one, write the manifest (`-- --tunnels` or `-- --manifest`) and `pnpm asset:rooms` again. Unseal the door it joins, if one is in `sealed`.
+3. Give it a place and its depth in `layout.py`'s `PLACES`, and passages to it in `PASSAGES`; `-- layout` ([The layout](#the-layout)) and `pnpm asset:rooms` again. Unseal the door it joins, if one is in `sealed`.

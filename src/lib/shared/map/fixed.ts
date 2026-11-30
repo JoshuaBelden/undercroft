@@ -26,11 +26,12 @@ export function fixedLayout(
 		seed,
 		affliction: null,
 		// The room players start in first: a layout's first placement is its start (spawnPoint).
+		// Each room's level of the map (its tier, 0 first) is its depth's (1-3).
 		placements: startFirst(map, pieces).map(({ room, position, rotation, depth }) => ({
 			piece: room,
 			position,
 			rotation,
-			tier: depth
+			tier: depth - 1
 		})),
 		crates: [],
 		doors: []

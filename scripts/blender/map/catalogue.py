@@ -1,19 +1,13 @@
-"""The Under-Parish's rooms past the first five, as grey boxes, and how they join (docs/dev/fixed-map.md).
+"""The Under-Parish's rooms past the first five, as grey boxes (docs/dev/fixed-map.md#the-catalogue).
 
 Each room of the handoff's catalogue (docs/handoff-pivot.md#the-under-parish-room-catalogue-decided)
-is a `greybox.Room` here: its size, doorways and the parts in it. `CONNECTIONS` says which doorway
-joins which, across a short straight hall; the layout places each room so its doorway faces its
-parent's, a hall's length apart (longer if a shorter one would overlap something), and the depths
-come from the rooms built to go down: the Bone Well (1 to 2), the Sinkhole, the Broken Stair and
-the Stone Shaft (2 to 3), each 16 m. These halls are stand-ins, to walk and review every room;
-the real passages come once the map is approved.
+is a `greybox.Room` here: its size, doorways and the parts in it; and the junctions passages meet
+at (T junctions and crossings: small dark rooms). Where they stand and how they join is layout.py's.
+Each doorway is the size of the passage that joins it (greybox's DOOR, ROAD, SQUEEZE, CRAWL).
 
     blender -b --factory-startup -P scripts/blender/map/catalogue.py -- build <room|all> [--force]
-    blender -b art/blender/maps/first_step.blend -P scripts/blender/map/catalogue.py -- layout
 
-`build` builds rooms (each its own .blend and export, as any room). `layout` places them in the
-assembly, draws their halls and rebuilds the halls (first_step.py --tunnels), writing the manifest.
-Then `pnpm asset:rooms`.
+builds rooms (each its own .blend and export, as any room). Then layout.py, and `pnpm asset:rooms`.
 """
 
 import math
@@ -21,10 +15,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from greybox import WALL_T, Door, Room, niche_holes  # noqa: E402
+from greybox import CRAWL, DOOR, ROAD, SQUEEZE, Door, Room, niche_holes  # noqa: E402
 
 DEPTH = 16.0  # m between depths: what the Bone Well, the Sinkhole, the Stair and the Shaft go down
-HALL = 8.0  # a hall's length, at the least
 
 # Palettes by depth: the Parish's brick and plaster, the Ossuary's bone, the Quarries' raw stone.
 PARISH = {"wall": (0.62, 0.55, 0.48), "vault": (0.58, 0.52, 0.46), "floor": (0.42, 0.39, 0.35)}
@@ -38,29 +31,56 @@ def with_(base, **more):
     return out
 
 
+def runs(lo, hi, doors, most=4.5, gap=1.5):
+    """Lengths of something along a wall from `lo` to `hi` (racks), `most` long at a time with
+    `gap` between, kept 0.3 m clear of `doors` (each (at, width))."""
+    free, at = [], lo
+    for c, w in sorted(doors):
+        if c - w / 2 - 0.3 > at:
+            free.append((at, c - w / 2 - 0.3))
+        at = max(at, c + w / 2 + 0.3)
+    if hi > at:
+        free.append((at, hi))
+    out = []
+    for a, b in free:
+        while b - a > 0.8:
+            out.append((a, min(b, a + most)))
+            a += most + gap
+    return out
+
+
+def clear_of(xs, doors, long):
+    """Niche positions (each `long` on from x) that miss `doors` (each (at, width))."""
+    return [x for x in xs if all(x + long < c - w / 2 - 0.2 or x > c + w / 2 + 0.2 for c, w in doors)]
+
+
 # --------------------------------------------------------------------------------------------
 # Depth 1: the Parish
 
 
 def smugglers_cellar(b):
     hw, hd = b.room.w / 2, b.room.d / 2
-    # Wine racks down both long walls, in runs with gaps; barrels at the far end.
-    for k, y in enumerate((-10.0, -4.0, 2.0, 8.0)):
-        b.block(f"rack-w-{k}", (-hw, y, 0.0), (-hw + 0.8, y + 4.5, 2.2), "wood")
-        b.block(f"rack-e-{k}", (hw - 0.8, y, 0.0), (hw, y + 4.5, 2.2), "wood")
+    # Wine racks down both long walls, in runs with gaps clear of the doorways; barrels at the far end.
+    for wall, x0, x1 in (("w", -hw, -hw + 0.8), ("e", hw - 0.8, hw)):
+        doors = [(d.at, d.size[0]) for d in b.room.doors if d.wall == wall]
+        for k, (y0, y1) in enumerate(runs(-12.0, 12.5, doors)):
+            b.block(f"rack-{wall}-{k}", (x0, y0, 0.0), (x1, y1, 2.2), "wood")
     for k, (x, y) in enumerate(((-3.0, -12.0), (-1.6, -12.0), (-2.3, -10.8), (-4.4, -12.6))):  # clear of the doorway
         b.block(f"barrel-{k}", (x - 0.5, y - 0.5, 0.0), (x + 0.5, y + 0.5, 1.1), "wood")
     # Loose bricks marked in chalk: stashes let into the walls between the racks.
-    b.niches["w"] += niche_holes(b.room, "w", (-5.2, 0.8, 6.8), (1.0,), (0.6, 0.5))
-    b.niches["e"] += niche_holes(b.room, "e", (-5.2, 0.8), (1.0,), (0.6, 0.5))
+    b.niches["w"] += niche_holes(b.room, "w", (-5.2, 6.8), (1.0,), (0.6, 0.5))
+    b.niches["e"] += niche_holes(b.room, "e", (0.8, 4.0), (1.0,), (0.6, 0.5))
     b.lamp(0.0, -6.0, 5.0, 45.0)
     b.lamp(0.0, 6.0, 5.0, 45.0)
 
 
 SMUGGLERS_CELLAR = Room(
     "smugglers-cellar", 14, 28, 4.5, rise=2.5, colours=with_(PARISH, wall=(0.55, 0.38, 0.3)),
-    doors=[Door("door-0", "n"), Door("door-1", "s", 3.0), Door("door-2", "e", 11.0, joined=False)],  # door-2: the smugglers' tunnel to the street
+    # door-2: the smugglers' tunnel up to the street, the way out; door-3: the culvert; door-4: the
+    # wine passage (a squeeze).
+    doors=[Door("door-0", "n"), Door("door-1", "s", 3.0), Door("door-2", "e", 9.0, joined=False), Door("door-3", "e", -6.0), Door("door-4", "w", 1.25, size=SQUEEZE)],
     parts=[smugglers_cellar],
+    extract=(5.5, 9.0, 0.0),
 )
 
 
@@ -79,41 +99,86 @@ def explorers_camp(b):
 
 EXPLORERS_CAMP = Room(
     "explorers-camp", 18, 16, 6.0, colours={"wall": (0.5, 0.47, 0.42), "vault": (0.46, 0.43, 0.39), "floor": (0.38, 0.35, 0.31), "accent": (0.3, 0.4, 0.3)},
-    doors=[Door("door-0", "n", -3.0), Door("door-1", "s", 4.0)],
+    # door-2: the Explorers' crack, down to the Rat Warren.
+    doors=[Door("door-0", "e"), Door("door-1", "w"), Door("door-2", "s", 4.0, size=SQUEEZE)],
     parts=[explorers_camp],
 )
 
 
-def bone_well(b):
-    """The rim (depth 1) along the north wall, 16 m over the well's floor (depth 2); a stair down
-    the east wall to a corner landing, and on along the south wall to the floor. (Its gaps, made
-    accessible with a ladder or a rope, come later.)"""
-    hw, hd = b.room.w / 2, b.room.d / 2
-    rim = hd - 4.0
-    b.platform("rim", (-hw, rim, 0.0), (hw, hd, DEPTH))
-    b.block("angel", (-0.6, hd - 2.6, DEPTH), (0.6, hd - 1.4, DEPTH + 3.2), "accent")
-    w = 2.5
-    # Down the east wall, south from the rim: 40 steps to the corner landing.
-    flight_a = 40
-    drop_a = flight_a * 0.18
-    run_a = flight_a * 0.32
-    land_z = DEPTH - drop_a
-    b.stair("east", hw - w / 2, rim - run_a, "n", w, flight_a, z0=land_z)
-    land_y = rim - run_a
-    b.platform("landing", (hw - w, -hd, 0.0), (hw, land_y, land_z))
-    # And on along the south wall, west, down to the floor.
-    flight_b = round(land_z / 0.18)
-    rise_b = land_z / flight_b
-    run_b = flight_b * 0.32
-    b.stair("south", hw - w - run_b, -hd + w / 2, "e", w, flight_b, rise=rise_b)
-    b.block("bones", (-4.0, -3.0, 0.0), (3.0, 3.0, 1.2), "bone")
-    b.lamp(0.0, hd - 1.0, DEPTH + 4.5, 160.0)  # lit from the Parish side, over the rim
+WELL_HOLE = (-7.0, -7.0, 7.0, 7.0)  # the shaft down the middle of all three (room space)
+WELL = {"wall": (0.68, 0.64, 0.56), "vault": (0.62, 0.58, 0.5), "floor": (0.45, 0.42, 0.37)}
 
 
-BONE_WELL = Room(
-    "bone-well", 20, 20, 22.0, colours={"wall": (0.68, 0.64, 0.56), "vault": (0.62, 0.58, 0.5), "floor": (0.45, 0.42, 0.37)},
-    doors=[Door("door-0", "n", 0.0, z=DEPTH), Door("door-1", "w", 2.0)],
-    parts=[bone_well],
+def well_lap(b, top=True, bottom=True):
+    """One lap of the Bone Well's stair, DEPTH down round the inside of the shaft: four hanging
+    flights, a landing at each corner. From the north-east corner at the top (level with the floor
+    round the shaft above; a landing there when `top`), west, south, east and north again to the
+    north-east corner at the bottom (a landing over the shaft below when `bottom`)."""
+    n, rise, tread = 22, DEPTH / 4 / 22, 10.0 / 22
+    for name, x, y, along, z in (("n", -5.0, 6.0, "e", 12.0), ("w", -6.0, -5.0, "n", 8.0), ("s", 5.0, -6.0, "w", 4.0), ("e", 6.0, 5.0, "s", 0.0)):
+        b.stair(f"lap-{name}", x, y, along, 2.0, n, rise=rise, tread=tread, z0=z, solid=False)
+    corners = [("nw", (-7.0, 5.0), 12.0), ("sw", (-7.0, -7.0), 8.0), ("se", (5.0, -7.0), 4.0)]
+    if top:
+        corners.append(("ne-top", (5.0, 5.0), DEPTH))
+    if bottom:
+        corners.append(("ne", (5.0, 5.0), 0.0))
+    for name, (x, y), z in corners:
+        b.block(f"landing-{name}", (x, y, z - 0.4), (x + 2.0, y + 2.0, z), "accent")
+
+
+def bone_well_rim(b):
+    """Depth 1: a floor round the top of the shaft; the stair goes down from its north-east corner."""
+    b.room.holes.append(WELL_HOLE)
+    b.block("angel", (-0.6, 8.4, 0.0), (0.6, 9.6, 3.2), "accent")
+    b.lamp(0.0, 0.0, 7.0, 160.0)  # over the shaft
+
+
+def bone_well_gallery(b):
+    """Depth 2: the floor round the shaft a depth down, under the rim; the stair's first lap."""
+    b.room.holes.append(WELL_HOLE)
+    b.room.ceiling_holes.append(WELL_HOLE)
+    well_lap(b)
+
+
+def bone_well_floor(b):
+    """Depth 3: the shaft's foot, its bones, and the stair's second lap."""
+    b.room.ceiling_holes.append(WELL_HOLE)
+    well_lap(b, top=False, bottom=False)
+    b.block("bones", (-3.0, -3.0, 0.0), (3.0, 3.0, 1.2), "bone")
+
+
+BONE_WELL_RIM = Room(
+    "bone-well-rim", 20, 20, 6.0, rise=2.0, colours=WELL,
+    doors=[Door("door-0", "w", 8.0), Door("door-1", "e"), Door("door-2", "s", size=CRAWL)],  # door-2: the old drain, a crawl at its end
+    parts=[bone_well_rim],
+)
+
+# The two under it are as tall as a depth, so each one's ceiling is the floor of the one above
+# (whose collider it is: none here): the rim over the gallery over the floor.
+BONE_WELL_GALLERY = Room(
+    "bone-well-gallery", 20, 20, DEPTH, colours=WELL,
+    doors=[Door("door-0", "w"), Door("door-1", "n", 6.0)],
+    parts=[bone_well_gallery], ceiling_solid=False, ceiling_shaft=0.0,
+)
+
+BONE_WELL_FLOOR = Room(
+    "bone-well-floor", 20, 20, DEPTH, colours=WELL,
+    doors=[Door("door-0", "w", -4.0), Door("door-1", "s", 5.0, size=SQUEEZE)],  # door-1: the reliquary crack
+    parts=[bone_well_floor], ceiling_solid=False, ceiling_shaft=0.0,
+)
+
+
+def explorers_crack(b):
+    """A crack down from the Explorers' Camp: a ledge at the top, a rope down to a squeeze at its foot."""
+    b.platform("ledge", (-2.5, 0.5, 0.0), (2.5, 2.5, DEPTH))
+    b.rope(0.0, 0.2, DEPTH, DEPTH)
+
+
+EXPLORERS_CRACK = Room(
+    "explorers-crack", 5, 5, DEPTH + 3.0, colours={"wall": (0.45, 0.42, 0.37), "vault": (0.4, 0.37, 0.33), "floor": (0.36, 0.33, 0.29), "accent": (0.42, 0.39, 0.34)},
+    # The foot first: its spawns go there, not over the drop.
+    doors=[Door("door-1", "w", -1.5, size=SQUEEZE), Door("door-0", "n", 0.0, z=DEPTH, size=SQUEEZE)],
+    parts=[explorers_crack],
 )
 
 
@@ -131,7 +196,7 @@ def pump_room(b):
 
 PUMP_ROOM = Room(
     "pump-room", 20, 22, 8.0, colours=with_(PARISH, wall=(0.48, 0.34, 0.28), metal=(0.32, 0.18, 0.1)),
-    doors=[Door("door-0", "s"), Door("door-1", "n", 6.0, joined=False)],  # door-1: the storm drain
+    doors=[Door("door-0", "s"), Door("door-1", "e", -3.0)],  # door-1: the culvert, flooded
     parts=[pump_room],
 )
 
@@ -140,10 +205,10 @@ def survey_station(b):
     hw, hd = b.room.w / 2, b.room.d / 2
     for k, (x, y) in enumerate(((-4.0, 2.0), (0.0, 2.0), (4.0, 2.0), (-4.0, -3.0), (0.0, -3.0), (4.0, -3.0))):
         b.block(f"desk-{k}", (x - 1.0, y - 0.5, 0.0), (x + 1.0, y + 0.5, 0.8), "wood")
-    for k, y in enumerate((-6.0, -3.5, -1.0, 1.5)):
+    for k, y in enumerate((-1.0, 1.5, 4.0, 6.5)):  # clear of the east doorway
         b.block(f"cabinet-{k}", (hw - 0.6, y, 0.0), (hw, y + 2.2, 1.6), "metal")
-    # Maps pinned on every wall.
-    for k, x in enumerate((-5.0, -1.0, 3.0)):
+    # Maps pinned on every wall, clear of the doorways.
+    for k, x in enumerate((-6.5, 2.5)):
         b.block(f"map-s-{k}", (x, -hd, 1.2), (x + 2.5, -hd + 0.05, 2.8), "accent", solid=False)
     for k, y in enumerate((-5.0, 0.0, 5.0)):
         b.block(f"map-w-{k}", (-hw, y, 1.2), (-hw + 0.05, y + 3.0, 2.8), "accent", solid=False)
@@ -153,7 +218,8 @@ def survey_station(b):
 
 SURVEY_STATION = Room(
     "survey-station", 16, 18, 4.5, colours={"wall": (0.82, 0.8, 0.74), "vault": (0.8, 0.78, 0.72), "floor": (0.4, 0.36, 0.3), "accent": (0.85, 0.82, 0.68)},
-    doors=[Door("door-0", "n")],
+    # door-0: the crack behind the Priests' Crypt (a squeeze).
+    doors=[Door("door-0", "n", -2.0, size=SQUEEZE), Door("door-1", "e", -4.0), Door("door-2", "s")],
     parts=[survey_station],
 )
 
@@ -164,7 +230,7 @@ SURVEY_STATION = Room(
 
 def ossuary_hall(b):
     b.pillars("pillar", (-12.0, -6.0, 6.0, 12.0), (-6.0, 6.0), size=1.4, use="bone")
-    for k, (x, y) in enumerate(((-9.0, -9.5), (9.0, 9.5), (-3.0, 9.5), (3.0, -9.5))):
+    for k, (x, y) in enumerate(((-9.0, -9.5), (9.0, 9.5), (-6.5, 9.5), (3.0, -9.5))):
         b.block(f"bones-{k}", (x - 1.5, y - 1.0, 0.0), (x + 1.5, y + 1.0, 1.0), "bone")
     for x in (-12.0, 0.0, 12.0):
         b.lamp(x, 0.0, 8.5, 70.0)  # a lamp line through it
@@ -172,7 +238,8 @@ def ossuary_hall(b):
 
 OSSUARY_HALL = Room(
     "ossuary-hall", 36, 24, 9.0, rise=3.0, axis="x", colours=with_(OSSUARY, wall=(0.74, 0.7, 0.58)),
-    doors=[Door("door-0", "e"), Door("door-1", "w"), Door("door-2", "n", 8.0), Door("door-3", "s", -8.0)],
+    # door-2: the Bearers' way (a road).
+    doors=[Door("door-0", "e"), Door("door-1", "w"), Door("door-2", "n", size=ROAD), Door("door-3", "s")],
     parts=[ossuary_hall],
 )
 
@@ -180,14 +247,16 @@ OSSUARY_HALL = Room(
 def burial_gallery(b):
     xs = [-16.5 + 3.0 * k for k in range(11) if abs(-16.5 + 3.0 * k + 1.1) > 2.5]
     for wall in ("n", "s"):
-        b.niches[wall] += niche_holes(b.room, wall, xs, (0.4, 1.3, 2.2, 3.1), (2.2, 0.7))
+        doors = [(d.at, d.size[0]) for d in b.room.doors if d.wall == wall]
+        b.niches[wall] += niche_holes(b.room, wall, clear_of(xs, doors, 2.2), (0.4, 1.3, 2.2, 3.1), (2.2, 0.7))
     b.lamp(-8.0, 0.0, 6.5, 35.0)
     b.lamp(8.0, 0.0, 6.5, 35.0)
 
 
 BURIAL_GALLERY = Room(
     "burial-gallery", 36, 10, 6.0, rise=2.0, axis="x", colours=OSSUARY,
-    doors=[Door("door-0", "e"), Door("door-1", "w")],
+    # door-1: the rat runs (a crawl); door-2: the Mourners' passage.
+    doors=[Door("door-0", "e"), Door("door-1", "w", size=CRAWL), Door("door-2", "s", 14.0)],
     parts=[burial_gallery],
 )
 
@@ -202,7 +271,9 @@ def rat_warren(b):
 
 RAT_WARREN = Room(
     "rat-warren", 20, 14, 3.0, colours={"wall": (0.45, 0.4, 0.33), "vault": (0.42, 0.38, 0.31), "floor": (0.34, 0.3, 0.25), "accent": (0.3, 0.24, 0.18)},
-    doors=[Door("door-0", "e"), Door("door-1", "w", 2.0)],
+    # Every way in a crawl: the rat runs from the Burial Gallery (east) and to the Webbed Gallery
+    # (north, under the roof), and the foot of the Explorers' crack (south, under the roof).
+    doors=[Door("door-0", "e", size=CRAWL), Door("door-1", "n", size=CRAWL), Door("door-2", "s", 4.0, size=CRAWL)],
     parts=[rat_warren],
 )
 
@@ -219,21 +290,24 @@ def webbed_gallery(b):
 
 WEBBED_GALLERY = Room(
     "webbed-gallery", 30, 10, 6.0, rise=2.0, axis="x", colours=with_(OSSUARY, bone=(0.85, 0.85, 0.82)),
-    doors=[Door("door-0", "e", -2.0), Door("door-1", "w")],
+    # door-1: the rat runs (a crawl); door-2: the Sinkhole's lip.
+    doors=[Door("door-0", "e"), Door("door-1", "s", size=CRAWL), Door("door-2", "w")],
     parts=[webbed_gallery],
 )
 
 
 SUNKEN_HOLE = (-1.0, -1.0, 1.0, 1.0)  # in the Sunken Ossuary's ceiling (room space)
+CHUTE_HOLE = (-6.0, 2.0, -2.0, 6.0)  # in the Sorting Vault's ceiling: the Charnel House's chute (charnel_house.py's CHUTE)
 SORTING_HOLE = (3.0, -5.0, 5.0, -3.0)  # in the Sorting Vault's floor, over it
-SHAFT = 3.0  # m of rock between them
+SHAFT = 4.0  # m of rock between them
 
 
 def sorting_vault(b):
     for k, (x, y, h) in enumerate(((-4.0, 4.0, 2.5), (-6.0, -4.0, 1.4), (5.0, 5.0, 1.2))):
         b.block(f"heap-{k}", (x - 2.0, y - 2.0, 0.0), (x + 2.0, y + 2.0, h), "bone")
-    # Where the Bone Chute comes down (over the tallest heap): dark, up into the rock.
-    b.room.ceiling_holes.append((-5.0, 3.0, -3.0, 5.0))
+    # Where the Bone Chute comes down from the Charnel House, over the tallest heap: its rope
+    # hangs from up there (charnel_house.py).
+    b.room.ceiling_holes.append(CHUTE_HOLE)
     # A hole in the floor down a shaft to the Sunken Ossuary: a rope down it, to its floor.
     x0, y0, x1, y1 = SORTING_HOLE
     b.pit("sunken", x0, y0, x1, y1, SHAFT, bottom=False)
@@ -257,7 +331,8 @@ SUNKEN_OSSUARY = Room(
 
 SORTING_VAULT = Room(
     "sorting-vault", 18, 18, 7.0, colours=with_(OSSUARY, wall=(0.5, 0.46, 0.4)),
-    doors=[Door("door-0", "s"), Door("door-1", "e")],
+    # door-0: the Bearers' way (a road); door-1: the cart way; door-2: on to the Stone Shaft.
+    doors=[Door("door-0", "w", size=ROAD), Door("door-1", "s", -2.0), Door("door-2", "e")],
     parts=[sorting_vault],
 )
 
@@ -271,7 +346,8 @@ def plague_pit(b):
 
 PLAGUE_PIT = Room(
     "plague-pit", 22, 22, 7.0, rise=2.0, colours={"wall": (0.86, 0.85, 0.8), "vault": (0.82, 0.81, 0.76), "floor": (0.55, 0.53, 0.48)},
-    doors=[Door("door-0", "n"), Door("door-1", "s", 6.0)],
+    # door-0: the Bearers' way (a road); door-1: the cart way; door-2: the well gallery's passage.
+    doors=[Door("door-0", "w", size=ROAD), Door("door-1", "n", -9.3), Door("door-2", "s", -9.0)],
     parts=[plague_pit],
 )
 
@@ -287,12 +363,19 @@ def family_mausoleum(b):
         b.block(f"bar-{x:.2f}", (x - 0.02, hd - 2.5, 0.0), (x + 0.02, hd - 2.46, 3.5), "metal", solid=False)
     b.col("gate-w", (-hw, hd - 2.55, 0.0), (-1.5, hd - 2.4, 3.5))
     b.col("gate-e", (1.5, hd - 2.55, 0.0), (hw, hd - 2.4, 3.5))
+    # The Mourners' stair: up the east wall to a landing in the south-east corner, and the family's
+    # own way up into the churchyard there (door-2): depth 2's way out.
+    b.stair("mourners", 6.2, -1.0, "s", 1.6, 15)
+    b.platform("landing", (3.6, -hd, 0.0), (hw, -5.8, MOURNERS_Z))
 
+
+MOURNERS_Z = 15 * 0.18  # the Mourners' stair's landing
 
 FAMILY_MAUSOLEUM = Room(
     "family-mausoleum", 14, 18, 6.0, rise=3.0, colours={"wall": (0.8, 0.79, 0.76), "vault": (0.76, 0.75, 0.72), "floor": (0.5, 0.48, 0.45), "marble": (0.9, 0.9, 0.88)},
-    doors=[Door("door-0", "n"), Door("door-1", "e", -4.0)],
+    doors=[Door("door-0", "n"), Door("door-1", "e", 4.0), Door("door-2", "s", 5.2, z=MOURNERS_Z, size=(2.0, 2.6), joined=False)],
     parts=[family_mausoleum],
+    extract=(5.3, -8.0, MOURNERS_Z),
 )
 
 
@@ -310,7 +393,8 @@ def sinkhole(b):
 
 SINKHOLE = Room(
     "sinkhole", 20, 20, 22.0, colours={"wall": (0.48, 0.44, 0.38), "vault": (0.44, 0.4, 0.35), "floor": (0.4, 0.36, 0.3), "accent": (0.45, 0.41, 0.35)},
-    doors=[Door("door-0", "e", 0.0, z=DEPTH), Door("door-1", "w")],
+    # door-1: the Carters' road (a road), at its foot.
+    doors=[Door("door-0", "e", 0.0, z=DEPTH), Door("door-1", "s", size=ROAD)],
     parts=[sinkhole],
 )
 
@@ -358,7 +442,8 @@ def stone_shaft(b):
 
 STONE_SHAFT = Room(
     "stone-shaft", 8, 8, 22.0, colours=QUARRY,
-    doors=[Door("door-0", "w", 0.0, z=DEPTH), Door("door-1", "e")],
+    # The foot first: its spawns go there, not off the landing over the drop.
+    doors=[Door("door-1", "e"), Door("door-0", "w", 0.0, z=DEPTH)],
     parts=[stone_shaft],
 )
 
@@ -375,7 +460,8 @@ def quarry_gallery(b):
 
 QUARRY_GALLERY = Room(
     "quarry-gallery", 44, 40, 9.0, colours=QUARRY,
-    doors=[Door("door-0", "e"), Door("door-1", "n", -10.0), Door("door-2", "w"), Door("door-3", "s", 10.0)],
+    # door-2: the Carters' road (a road).
+    doors=[Door("door-0", "e", 5.0), Door("door-1", "n", -10.0), Door("door-2", "w", -5.0, size=ROAD), Door("door-3", "s", 15.0)],
     parts=[quarry_gallery],
 )
 
@@ -405,7 +491,8 @@ def cistern(b):
 
 CISTERN = Room(
     "cistern", 26, 30, 8.0, rise=4.0, axis="x", colours=with_(QUARRY, wall=(0.52, 0.5, 0.46)),
-    doors=[Door("door-0", "e"), Door("door-1", "w")],
+    # door-0: on to the walkway along its east end; door-1: the chapel steps, flooded.
+    doors=[Door("door-0", "n", 11.5), Door("door-1", "w")],
     parts=[cistern],
 )
 
@@ -435,13 +522,14 @@ def hoist_shaft(b):
     b.block("cage-roof", (-1.6, -4.6, 3.0), (1.6, -1.4, 3.15), "metal")
     for x in (-1.75, 1.75):
         b.block(f"rail-{x:.0f}", (x - 0.1, -3.1, 0.0), (x + 0.1, -2.9, b.room.h), "metal", solid=False)
-    b.marker("extract-1", (0.0, -3.0, 0.0))  # the deep extraction: in the cage
+
     b.lamp(4.5, 4.5, 3.5, 70.0)  # a work lamp
 
 
 HOIST_SHAFT = Room(
-    "hoist-shaft", 12, 12, 26.0, colours=QUARRY,
-    doors=[Door("door-0", "n")],
+    "hoist-shaft", 12, 12, 12.0, colours=QUARRY,
+    # door-1: the old haul road (a road).
+    doors=[Door("door-0", "w"), Door("door-1", "n", size=ROAD)],
     parts=[hoist_shaft],
 )
 
@@ -458,7 +546,8 @@ def saints_crypt(b):
 
 SAINTS_CRYPT = Room(
     "saints-crypt", 22, 16, 6.0, rise=3.0, axis="x", colours=with_(QUARRY, silver=(0.8, 0.8, 0.82)),
-    doors=[Door("door-0", "w")],
+    # door-1: the reliquary crack, to the Bone Well's floor (a squeeze).
+    doors=[Door("door-0", "w"), Door("door-1", "n", -6.0, size=SQUEEZE)],
     parts=[saints_crypt],
 )
 
@@ -478,179 +567,52 @@ def lower_chapel(b):
 
 LOWER_CHAPEL = Room(
     "lower-chapel", 36, 22, 10.0, rise=4.0, axis="x", colours={"wall": (0.36, 0.34, 0.31), "vault": (0.33, 0.31, 0.28), "floor": (0.3, 0.28, 0.25), "accent": (0.42, 0.38, 0.32)},
-    doors=[Door("door-0", "w")],
+    # door-1: the old haul road (a road).
+    doors=[Door("door-0", "w"), Door("door-1", "s", -12.0, size=ROAD)],
     parts=[lower_chapel],
 )
 
 
+# --------------------------------------------------------------------------------------------
+# Junctions: where passages meet, a T or a crossing. Dark, and nobody starts in one. Their
+# doorways by wall: door-0 north, door-1 east, door-2 south, door-3 west.
+
+JUNCTION = {"n": "door-0", "e": "door-1", "s": "door-2", "w": "door-3"}
+
+
+def junction(name, colours, **walls):
+    """A 6 m square room, a doorway in the middle of each wall given (wall=size)."""
+    return Room(name, 6, 6, 4.5, rise=0.8, colours=colours, doors=[Door(JUNCTION[w], w, size=size) for w, size in walls.items()], spawns=False)
+
+
+JUNCTIONS = [
+    junction("pump-lane-cross", PARISH, n=DOOR, e=DOOR, s=DOOR, w=DOOR),
+    junction("bearers-tee", PARISH, n=DOOR, e=SQUEEZE, w=DOOR),
+    junction("culvert-tee", with_(PARISH, wall=(0.48, 0.34, 0.28)), n=DOOR, s=DOOR, w=DOOR),
+    junction("lamplighters-cross", PARISH, n=DOOR, e=DOOR, s=DOOR, w=DOOR),
+    junction("mourners-tee", OSSUARY, n=DOOR, s=DOOR, w=DOOR),
+    junction("bearers-cross", OSSUARY, n=ROAD, e=ROAD, s=ROAD, w=DOOR),
+    junction("carters-tee", QUARRY, e=ROAD, s=DOOR, w=ROAD),
+]
+
 ROOMS = {
     r.name: r
     for r in (
-        SMUGGLERS_CELLAR, EXPLORERS_CAMP, BONE_WELL, PUMP_ROOM, SURVEY_STATION,
+        SMUGGLERS_CELLAR, EXPLORERS_CAMP, BONE_WELL_RIM, PUMP_ROOM, SURVEY_STATION,
+        BONE_WELL_GALLERY, EXPLORERS_CRACK,
         OSSUARY_HALL, BURIAL_GALLERY, RAT_WARREN, WEBBED_GALLERY, SORTING_VAULT, SUNKEN_OSSUARY,
         PLAGUE_PIT, FAMILY_MAUSOLEUM,
-        SINKHOLE, BROKEN_STAIR, STONE_SHAFT,
+        SINKHOLE, BROKEN_STAIR, STONE_SHAFT, BONE_WELL_FLOOR,
         QUARRY_GALLERY, QUARRYMENS_LODGE, CISTERN, DROWNED_CHAPEL, HOIST_SHAFT, SAINTS_CRYPT, LOWER_CHAPEL,
+        *JUNCTIONS,
     )
 }
-
-# --------------------------------------------------------------------------------------------
-# The layout
-
-# The doorways the catalogue's rooms join on the first five rooms: each's far side in the map
-# (Blender axes), and the way out of its room. (Their scripts make the doorways: vestry.py's
-# SOUTH_DOOR, charnel_house.py's NORTH_DOOR and SOUTH_DOOR.)
-ANCHORS = {
-    "vestry/door-2": ((13.5, -180.8, -8.8), (0, -1)),
-    "charnel-house/door-2": ((53.7, -94.36, -6.64), (0, 1)),
-    "charnel-house/door-3": ((53.7, -127.56, -6.64), (0, -1)),
-}
-
-# What the first five rooms (and their halls) take up, roughly: (lo, hi), Blender axes.
-TAKEN = [
-    ((-29.0, -26.5, -4.5), (29.0, 4.5, 8.5)),  # the Sewer
-    ((13.0, -79.0, -5.6), (20.5, -25.5, 0.1)),  # tunnel-0
-    ((4.9, -146.0, -9.2), (32.1, -78.0, 5.2)),  # the Parish Walk
-    ((32.0, -112.6, -6.7), (42.2, -109.3, -2.6)),  # tunnel-1
-    ((42.1, -127.6, -12.7), (65.3, -94.3, 5.3)),  # the Charnel House
-    ((-5.2, -112.6, -6.7), (4.9, -109.3, -2.6)),  # tunnel-2
-    ((-38.3, -120.6, -8.1), (-5.1, -101.3, 3.9)),  # the Priests' Crypt
-    ((16.6, -156.2, -8.9), (20.4, -145.6, -3.5)),  # tunnel-3
-    ((9.9, -180.8, -9.1), (27.1, -155.6, -0.9)),  # the Vestry
-]
-
-# Which doorway joins which: (from, to), each `<room>/<door>`; `from` placed already (an anchor
-# or a room placed by an earlier line).
-CONNECTIONS = [
-    ("vestry/door-2", "smugglers-cellar/door-0"),
-    ("smugglers-cellar/door-1", "explorers-camp/door-0"),
-    ("explorers-camp/door-1", "bone-well/door-0"),
-    ("charnel-house/door-2", "pump-room/door-0"),
-    ("charnel-house/door-3", "survey-station/door-0"),
-    ("bone-well/door-1", "ossuary-hall/door-0"),
-    ("ossuary-hall/door-1", "burial-gallery/door-0"),
-    ("burial-gallery/door-1", "rat-warren/door-0"),
-    ("rat-warren/door-1", "webbed-gallery/door-0"),
-    ("ossuary-hall/door-2", "sorting-vault/door-0"),
-    ("ossuary-hall/door-3", "plague-pit/door-0"),
-    ("plague-pit/door-1", "family-mausoleum/door-0"),
-    ("webbed-gallery/door-1", "sinkhole/door-0"),
-    ("family-mausoleum/door-1", "broken-stair/door-0"),
-    ("sorting-vault/door-1", "stone-shaft/door-0"),
-    ("sinkhole/door-1", "quarry-gallery/door-0"),
-    ("quarry-gallery/door-1", "quarrymens-lodge/door-0"),
-    ("quarry-gallery/door-2", "cistern/door-0"),
-    ("cistern/door-1", "drowned-chapel/door-0"),
-    ("quarry-gallery/door-3", "hoist-shaft/door-0"),
-    ("broken-stair/door-1", "saints-crypt/door-0"),
-    ("stone-shaft/door-1", "lower-chapel/door-0"),
-]
-
-DEPTHS = {
-    **{n: 1 for n in ("smugglers-cellar", "explorers-camp", "bone-well", "pump-room", "survey-station")},
-    **{n: 2 for n in ("ossuary-hall", "burial-gallery", "rat-warren", "webbed-gallery", "sorting-vault", "sunken-ossuary", "plague-pit", "family-mausoleum", "sinkhole", "broken-stair", "stone-shaft")},
-    **{n: 3 for n in ("quarry-gallery", "quarrymens-lodge", "cistern", "drowned-chapel", "hoist-shaft", "saints-crypt", "lower-chapel")},
-}
-
-
-def _overlap(a, b):
-    return all(a[0][i] < b[1][i] - 1e-6 and b[0][i] < a[1][i] - 1e-6 for i in range(3))
-
-
-def _moved(box, at):
-    (lo, hi) = box
-    return (tuple(lo[i] + at[i] for i in range(3)), tuple(hi[i] + at[i] for i in range(3)))
-
-
-def plan():
-    """Where each room stands (its origin, map space) and each hall (name, start, end): every
-    connection's hall `HALL` long, or longer in 4 m steps until neither it nor the room it places
-    overlaps anything placed before."""
-    placed = {}
-    taken = list(TAKEN)
-    halls = []
-    for k, (src, dst) in enumerate(CONNECTIONS):
-        if src in ANCHORS:
-            start, out = ANCHORS[src]
-        else:
-            room, door = src.split("/")
-            local, out = ROOMS[room].far(door)
-            start = tuple(placed[room][i] + local[i] for i in range(3))
-        room, door = dst.split("/")
-        local, back = ROOMS[room].far(door)
-        if (back[0] + out[0], back[1] + out[1]) != (0, 0):
-            raise SystemExit(f"{dst} doesn't face {src}")
-        if room in placed:
-            raise SystemExit(f"{room} is placed twice (a loop: join it with a real passage later)")
-        for length in [HALL + 4.0 * n for n in range(20)]:
-            end = (start[0] + out[0] * length, start[1] + out[1] * length, start[2])
-            at = tuple(end[i] - local[i] for i in range(3))
-            box = _moved(ROOMS[room].bounds(), at)
-            half = 1.6 + WALL_T
-            # Its footprint, off the walls it runs between at each end.
-            trim = 0.4
-            hall = (
-                (min(start[0], end[0]) - (half if out[0] == 0 else -trim), min(start[1], end[1]) - (half if out[1] == 0 else -trim), start[2] - 0.5),
-                (max(start[0], end[0]) + (half if out[0] == 0 else -trim), max(start[1], end[1]) + (half if out[1] == 0 else -trim), start[2] + 4.5),
-            )
-            if not any(_overlap(box, t) or _overlap(hall, t) for t in taken):
-                break
-        else:
-            raise SystemExit(f"No room for {room} off {src}")
-        placed[room] = at
-        taken += [box, hall]
-        halls.append((f"tunnel-{4 + k}", start, end))
-    # The Sunken Ossuary: under the Sorting Vault's floor hole, a shaft of rock between.
-    sv = placed["sorting-vault"]
-    sx, sy = (SORTING_HOLE[0] + SORTING_HOLE[2]) / 2, (SORTING_HOLE[1] + SORTING_HOLE[3]) / 2
-    hx, hy = (SUNKEN_HOLE[0] + SUNKEN_HOLE[2]) / 2, (SUNKEN_HOLE[1] + SUNKEN_HOLE[3]) / 2
-    at = (sv[0] + sx - hx, sv[1] + sy - hy, sv[2] - SHAFT - SUNKEN_OSSUARY.h)
-    box = _moved(SUNKEN_OSSUARY.bounds(), at)
-    clash = [t for t in taken if _overlap(box, t)]
-    if clash:
-        raise SystemExit(f"The Sunken Ossuary under the Sorting Vault overlaps {clash}")
-    placed["sunken-ossuary"] = at
-    return placed, halls
-
-
-def layout():
-    import bpy
-
-    import first_step
-
-    placed, halls = plan()
-    for name, at in placed.items():
-        obj = bpy.data.objects.get("room-" + name)
-        if obj:
-            obj.location = at
-        else:
-            first_step.link_room(name, at, 0, DEPTHS[name])
-        print(f"  {name}: ({at[0]:.2f}, {at[1]:.2f}, {at[2]:.2f})")
-    props = {"width": 3.2, "spring": 3.0, "rise": 1.0, "start_door_width": 2.4, "start_door_height": 3.0, "end_door_width": 2.4, "end_door_height": 3.0}
-    for name, start, end in halls:
-        old = bpy.data.objects.get(name)
-        if old:
-            bpy.data.objects.remove(old, do_unlink=True)
-        first_step.draw_tunnel(name, [start, end], props)
-    first_step.save()
-    first_step.build_tunnels()
-    first_step.write_manifest()
 
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    if args and args[0] == "layout":
-        layout()
-        return
-    if args and args[0] == "plan":
-        placed, halls = plan()
-        for name, at in placed.items():
-            print(f"  {name}: {at}")
-        for name, start, end in halls:
-            print(f"  {name}: {start} -> {end} ({math.dist(start, end):.0f} m)")
-        return
-    if not args or args[0] != "build":
-        raise SystemExit("catalogue.py -- build <room|all> [--force] | layout | plan")
+    if len(args) < 2 or args[0] != "build":
+        raise SystemExit("catalogue.py -- build <room|all> [--force]")
     import bpy
 
     import common

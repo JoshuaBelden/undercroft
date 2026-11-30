@@ -53,8 +53,9 @@
 	import { loadAccount, session } from '#lib/account/account.svelte.ts';
 	import { buildCollisionWorld, segmentHit } from '#lib/shared/map/collision.ts';
 	import { MAP_PIECES } from '#lib/shared/map/fixed.ts';
+	import { tierLookup } from '#lib/shared/map/doors.ts';
 	import { loadProbes, ProbeLight } from '#lib/game/rooms/probeLight.ts';
-	import { roomPoints, testPoints } from '#lib/shared/map/points.ts';
+	import { byDepth, roomPoints, testPoints, type TeleportGroup } from '#lib/shared/map/points.ts';
 	import { LEVEL_HEIGHT, cellKey, occupiedCells, worldCell } from '#lib/shared/map/grid.ts';
 	import { nearExtract } from '#lib/shared/player/simulate.ts';
 	import { CONDITIONS, isConditionId } from '#lib/content/player/conditions.ts';
@@ -128,7 +129,7 @@
 	/** This player's gamer tag as the server knows it (from tick snapshots), for the party HUD. */
 	let selfName = '';
 	let seed = $state<number | null>(null);
-	let rooms = $state<string[]>([]);
+	let rooms = $state<TeleportGroup[]>([]);
 	let flags = $state<PlayerFlags | null>(null);
 	let stats = $state<FrameStats>({ fps: 0, frameMs: 0, drawCalls: 0, triangles: 0, lights: 0 });
 	let rtt = $state(0);
@@ -536,8 +537,8 @@
 		let roomCells: Record<string, string> = {};
 		/** World cell + level -> which titled room (its placement index), so two alike are told apart. */
 		let roomIds: Record<string, number> = {};
-		/** The level of the map (a tier, 0 first) each occupied cell is on: every piece, not only rooms. */
-		let cellTiers: Record<string, number> = {};
+		/** The level of the map (a tier, 0 first) a place is on: the depth of the room it is in. */
+		let tierOf: (position: Vec3) => number | null = () => null;
 		/** The levels the player has reached this expedition: reaching a new one shows its banner. */
 		let levelsSeen: number[] = [];
 		/** The pieces of the map that is loaded, for the room banners. */
@@ -613,32 +614,30 @@
 			seed = layout.seed;
 			roomCells = {};
 			roomIds = {};
-			cellTiers = {};
+			tierOf = tierLookup(layout, MAP_PIECES);
 			levelsSeen = [0];
 			placements = layout.placements;
 			inRoom = null;
 			layout.placements.forEach((placement, index) => {
 				const title = MAP_KIT[placement.piece]?.title;
 				const piece = MAP_PIECES[placement.piece];
-				if (piece) {
-					for (const [x, z, level] of occupiedCells(piece, placement)) {
-						cellTiers[cellKey(x, z, level)] = placement.tier;
-					}
-				}
 				if (!title || !piece) return;
 				for (const [x, z, level] of occupiedCells(piece, placement)) {
 					roomCells[cellKey(x, z, level)] = title;
 					roomIds[cellKey(x, z, level)] = index;
 				}
 			});
-			rooms = [
-				...roomPoints(layout, MAP_PIECES, MAP_KIT),
-				...testPoints(layout, MAP_PIECES),
-				// Only the server knows these (server/systems/cheats.ts).
-				{ name: 'stuck-crate' },
-				{ name: 'tomb' },
-				{ name: 'lantern' }
-			].map((room) => room.name);
+			rooms = byDepth(
+				[
+					...roomPoints(layout, MAP_PIECES, MAP_KIT),
+					...testPoints(layout, MAP_PIECES),
+					// Only the server knows these (server/systems/cheats.ts).
+					{ name: 'stuck-crate' },
+					{ name: 'tomb' },
+					{ name: 'lantern' }
+				],
+				tierOf
+			);
 			const id = ++loadId;
 			loading = { loaded: 0, total: 0 };
 			if (arrived) holdDark();
@@ -791,8 +790,8 @@
 		 */
 		function checkRoom(position: Vec3): void {
 			const key = cellOf(position);
-			const tier = cellTiers[key];
-			if (tier !== undefined && !levelsSeen.includes(tier)) {
+			const tier = tierOf(position);
+			if (tier !== null && !levelsSeen.includes(tier)) {
 				levelsSeen.push(tier);
 				banner = { title: levelName(tier), key: (banner?.key ?? 0) + 1 };
 			}

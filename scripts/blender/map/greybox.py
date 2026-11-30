@@ -7,8 +7,8 @@ props). Building one makes the room's collection, mesh, colliders and markers in
 art/export/rooms/<room>.glb, as each hand-written room script does.
 
 Room space (Blender axes, metres): the origin is the middle of the floor, x across (`w`), y along
-(`d`), the floor at z = 0. Every room gets spawn markers and a way out (`extract-0`) by its first
-doorway, for building the map: the map starts in any room, and the admin teleport goes to each.
+(`d`), the floor at z = 0. Every room gets spawn markers by its first doorway (the admin teleport
+goes to each; a junction has none), and a way out (`extract-0`) only where the map has one.
 
 The spec half (Room, Door, the door's far side) uses no Blender, so the layout (catalogue.py) can
 place rooms from it without building them.
@@ -17,7 +17,11 @@ place rooms from it without building them.
 import math
 
 WALL_T = 0.6
-DOOR = (2.4, 3.0)  # every doorway a hall joins: the halls are 3.2 m wide, 3 m to their springing
+# Doorways by the passage that joins them (layout.py's PASSAGES): width, height.
+DOOR = (2.4, 3.0)  # a hall: 3.2 m wide, 3 m to its springing
+ROAD = (4.0, 4.0)  # a quarry road or processional way, 5 m wide
+SQUEEZE = (1.0, 2.0)  # a crack, 1.4 m wide
+CRAWL = (1.2, 0.8)  # a low culvert or burrow, 1.6 m wide, 1 m high
 OUT = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
 
 
@@ -31,7 +35,13 @@ class Door:
 
 
 class Room:
-    def __init__(self, name, w, d, h, rise=0.0, axis="y", colours=None, doors=(), parts=(), lit=False):
+    """`extract`: where its way out is (room space), if it has one. `spawns`: somewhere to start, by
+    its first doorway (not in a junction). A room stacked on another (the Bone Well's) has its
+    ceiling's faces but no collider there (`ceiling_solid`), the floor above being the room
+    above's, and no shaft up through the rock round a ceiling hole (`ceiling_shaft`)."""
+
+    def __init__(self, name, w, d, h, rise=0.0, axis="y", colours=None, doors=(), parts=(), lit=False,
+                 extract=None, spawns=True, ceiling_solid=True, ceiling_shaft=0.6):
         self.name = name
         self.w, self.d, self.h, self.rise, self.axis = w, d, h, rise, axis
         self.colours = colours or {}
@@ -42,6 +52,10 @@ class Room:
         # Ceiling holes (a shaft down from the room above): (x0, y0, x1, y1).
         self.ceiling_holes = []
         self.lit = lit
+        self.extract = extract
+        self.spawns = spawns
+        self.ceiling_solid = ceiling_solid
+        self.ceiling_shaft = ceiling_shaft
 
     def door(self, name):
         return next(d for d in self.doors if d.name == name)
@@ -230,18 +244,20 @@ def build(room, common, kit):
     shell(b, niches)
     lightmap = b.mb.finish(b.coll, b.root)
     common.lightmap_uv(lightmap)
-    # Somewhere to start, and a way out, by the first doorway (for building the map); in a room
-    # with no doorway (reached by rope), in its middle.
+    # Somewhere to start (the admin teleport), by the first doorway; in a room with no doorway
+    # (reached by rope), in its middle. A way out only where the map has one.
     if room.doors:
         (fx, fy, fz), (ox, oy) = room.far(room.doors[0].name)
     else:
         (fx, fy, fz), (ox, oy) = (0.0, room.d / 2 + WALL_T - 3.5, 0.0), (0, 1)
-    inside = 3.0 + WALL_T
-    sx, sy = fx - ox * inside, fy - oy * inside
-    lx, ly = -oy, ox
-    for k, t in enumerate((-1.5, 1.5, -3.0, 3.0)):
-        b.marker(f"spawn-{k}", (sx + lx * t, sy + ly * t, fz), toward=(-ox, -oy))
-    b.marker("extract-0", (fx - ox * (WALL_T + 1.5), fy - oy * (WALL_T + 1.5), fz))
+    if room.spawns:
+        inside = 3.0 + WALL_T
+        sx, sy = fx - ox * inside, fy - oy * inside
+        lx, ly = -oy, ox
+        for k, t in enumerate((-1.5, 1.5, -3.0, 3.0)):
+            b.marker(f"spawn-{k}", (sx + lx * t, sy + ly * t, fz), toward=(-ox, -oy))
+    if room.extract:
+        b.marker("extract-0", room.extract)
     for d in room.doors:
         (dx, dy, dz), (ox, oy) = room.far(d.name)
         b.marker(f"socket-{d.name}", (dx + ox * 0.05, dy + oy * 0.05, dz))
@@ -354,10 +370,11 @@ def shell(b, niches):
     else:
         for k, (x0, y0, x1, y1) in enumerate(ceiling_cells(room)):
             mb.face([(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], V, facing=(0, 0, -1))
-            b.col(f"ceiling-{k}", (x0, y0, h), (x1, y1, h + 0.4))
-        for x0, y0, x1, y1 in room.ceiling_holes:
-            # The shaft up through the rock (a ShaftPart in the room above comes down to it).
-            common.inward_box(mb, (x0, y0, h), (x1, y1, h + 0.6), W, skip={"-z", "+z"})
+            if room.ceiling_solid:
+                b.col(f"ceiling-{k}", (x0, y0, h), (x1, y1, h + 0.4))
+        for x0, y0, x1, y1 in room.ceiling_holes if room.ceiling_shaft else ():
+            # The shaft up through the rock to the room above.
+            common.inward_box(mb, (x0, y0, h), (x1, y1, h + room.ceiling_shaft), W, skip={"-z", "+z"})
 
 
 def _along(a, b, s):

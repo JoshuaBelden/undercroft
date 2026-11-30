@@ -4,8 +4,10 @@ The one file the whole map is laid out in. Each room is linked in from its own .
 (art/blender/rooms/<room>.blend, File > Link: edit the room there, not here) as an instance,
 `room-<room>`, moved and turned (in quarter turns about Z) to where it stands; its custom
 property `depth` is the map's depth it is on (0, the Sewer). Tunnels are drawn here, in the
-`tunnels` collection: each a poly curve, `tunnel-<n>`, its points the middle of its floor. This
-script builds each into a room of its own (tunnels.py) and links that back in.
+`tunnels` collection: each a poly curve, `tunnel-<name>`, its points the middle of its floor. This
+script builds each into a room of its own (tunnels.py) and links that back in. Every room and
+every tunnel is on one of the map's three depths (1, 2 or 3): what the game takes for the depth a
+player is on, never their height. layout.py places the whole map.
 
 What the game reads is the manifest, art/export/maps/first_step.json: each room, where it stands
 and how it is turned (game axes), for `pnpm asset:rooms`. The assembly itself is never exported.
@@ -24,7 +26,7 @@ room or drawing a tunnel, then `pnpm asset:rooms`.
 A tunnel's custom properties: `width` (wall to wall), `spring` (the walls' height), `rise` (the
 vault over them), and for a doorway at its start or end (to the room it joins)
 `start_door_width` / `start_door_height`, `end_door_width` / `end_door_height`. With none, that
-end is a dead end.
+end is a dead end. `water`: the height water stands to in it, if it is flooded. `depth`: its depth.
 """
 
 import json
@@ -51,7 +53,7 @@ ROOMS = [("sewer", (0.0, 0.0, 0.0), 0)]
 FIRST_TUNNEL = {
     "name": "tunnel-0",
     "points": [(15.0, -26.3, -4.0), (15.0, -46.0, -4.0), (18.5, -60.0, -4.6), (18.5, -78.0, -5.2)],
-    "props": {"width": 2.6, "spring": 2.6, "rise": 0.9, "start_door_width": 2.0, "start_door_height": 2.6, "end_door_width": 2.0, "end_door_height": 2.6},
+    "props": {"width": 2.6, "spring": 2.6, "rise": 0.9, "start_door_width": 2.0, "start_door_height": 2.6, "end_door_width": 2.0, "end_door_height": 2.6, "depth": 1},
 }
 
 
@@ -67,11 +69,13 @@ def room_blend(room):
     return os.path.join(common.BLEND_DIR, room + ".blend")
 
 
-def link_room(room, location=(0.0, 0.0, 0.0), quarter_turns=0, depth=0):
-    """An instance of a room's collection, linked from its .blend; the existing one if there is."""
+def link_room(room, location=(0.0, 0.0, 0.0), quarter_turns=0, depth=1):
+    """An instance of a room's collection, linked from its .blend; the existing one if there is
+    (its depth set to `depth`)."""
     name = "room-" + room
     inst = bpy.data.objects.get(name)
     if inst:
+        inst["depth"] = depth
         return inst
     path = room_blend(room)
     if not os.path.exists(path):
@@ -141,6 +145,8 @@ def tunnel_specs():
                 spring=float(obj.get("spring", 2.6)),
                 rise=float(obj.get("rise", 0.9)),
                 ends=(door("start"), door("end")),
+                water=float(obj["water"]) if "water" in obj else None,
+                depth=int(obj.get("depth", 1)),
             )
         )
     return specs
@@ -165,7 +171,7 @@ def build_tunnels():
         lib.reload()
     for spec in specs:
         # Built where it stands: its instance stays at the origin.
-        link_room(spec.name)
+        link_room(spec.name, depth=spec.depth)
     # A tunnel whose curve is gone: its instance goes too (its files stay; delete them by hand).
     drawn = {spec.name for spec in specs}
     for obj in list(collection("rooms").objects):
@@ -186,12 +192,15 @@ def write_manifest():
         if abs(rx) > 1e-4 or abs(ry) > 1e-4 or abs(turns - round(turns)) > 1e-3:
             raise SystemExit(f"{obj.name}: rooms turn only in quarter turns about Z")
         x, y, z = obj.location
+        depth = int(obj.get("depth", 0))
+        if depth not in (1, 2, 3):
+            raise SystemExit(f"{obj.name}: depth {depth}; the map has three, 1 to 3")
         rooms.append(
             {
                 "room": obj.name.removeprefix("room-"),
                 "position": [round(x, 4), round(z, 4), round(-y, 4) + 0.0],
                 "rotation": round(turns) % 4,
-                "depth": int(obj.get("depth", 0)),
+                "depth": depth,
             }
         )
     os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
@@ -209,7 +218,7 @@ def add_room(args):
         raise SystemExit("--add <room> <x> <y> <z> [quarter turns] [depth]")
     room, x, y, z = rest[0], *map(float, rest[1:4])
     turns = int(rest[4]) if len(rest) > 4 else 0
-    depth = int(rest[5]) if len(rest) > 5 else 0
+    depth = int(rest[5]) if len(rest) > 5 else 1
     if bpy.data.objects.get("room-" + room):
         raise SystemExit(f"room-{room} is in the assembly already: move it there")
     link_room(room, (x, y, z), turns, depth)

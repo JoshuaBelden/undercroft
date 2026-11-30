@@ -18,7 +18,7 @@ import { PIECES } from '../src/lib/shared/map/pieces.generated.ts';
 import { occupiedCells } from '../src/lib/shared/map/grid.ts';
 import { DEFAULT_MARK_WHEEL } from '../src/lib/content/marks.ts';
 import { cleanLook, DEFAULT_LOOK, type Look } from '../src/lib/shared/player/look.ts';
-import { tierAt, tierCells } from '../src/lib/shared/map/doors.ts';
+import { tierLookup } from '../src/lib/shared/map/doors.ts';
 import { DEFAULT_HEADLAMP } from '../src/lib/content/items/headlamps.ts';
 import { ITEMS } from '../src/lib/content/items.ts';
 import { discoverable, recipesUsing } from '../src/lib/shared/items/crafting.ts';
@@ -146,8 +146,8 @@ export class Session implements SessionContext {
 	affliction!: AfflictionDirector;
 	rite!: RiteDirector;
 	readonly experience: Experience = new Experience(this);
-	/** Which level of the map each occupied cell is on (deepest level reached). */
-	private tiers = new Map<string, number>();
+	/** Which level of the map a place is on (deepest level reached): its room's depth. */
+	private tierOf: (position: Vec3) => number | null = () => null;
 	/** Items not put in this map: quest items someone in the party already owns. */
 	private withheld = new Set<string>();
 	/** Events this tick, broadcast with it. */
@@ -203,7 +203,7 @@ export class Session implements SessionContext {
 		this.world = buildCollisionWorld(this.layout, this.pieces);
 		this.nav = this.buildNav();
 		this.doors = new Doors(this.world, this.nav, this.layout.doors);
-		this.tiers = tierCells(this.layout, this.pieces);
+		this.tierOf = tierLookup(this.layout, this.pieces);
 		this.creatures = new CreatureDirector(
 			this.world,
 			this.nav,
@@ -235,7 +235,7 @@ export class Session implements SessionContext {
 			this.populateFixed(start);
 			return;
 		}
-		this.creatures.populate(start, (p) => tierAt(this.tiers, p));
+		this.creatures.populate(start, this.tierOf);
 		const cells = new Set<string>();
 		for (const placement of this.layout.placements) {
 			const piece = this.pieces[placement.piece];
@@ -638,7 +638,7 @@ export class Session implements SessionContext {
 			while (player.processed < due && player.queue.length > 0 && !player.state.extracted) {
 				this.simulate(player, player.queue.shift() as InputFrame);
 			}
-			const level = tierAt(this.tiers, player.state.position);
+			const level = this.tierOf(player.state.position);
 			if (level !== null) player.deepestLevel = Math.max(player.deepestLevel, level);
 		}
 		for (const system of this.ordered) system.step?.();

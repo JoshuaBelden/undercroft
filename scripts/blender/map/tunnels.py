@@ -8,7 +8,9 @@ the map's), so it is laid out at 0, 0, 0 and shipped like any room: art/blender/
 
 The cross-section is an old stone passage: straight walls to the springing line, then a shallow
 barrel vault. Each end is a wall with a doorway through it (to the room it joins, the doorway the
-size of that room's door) or, with no doorway, a dead end.
+size of that room's door) or, with no doorway, a dead end. A flooded passage has water standing
+in it to `water` (a height, map space) wherever its floor dips under that: a dark sheet on top, a
+volume under it to wade or swim (docs/dev/player.md).
 """
 
 import math
@@ -23,6 +25,7 @@ common.add_materials(
         "mat-tunnel-wall": {"set": "PavingStones127", "tile": 1.5},  # dressed stone, as the First Stair's
         "mat-tunnel-vault": {"set": "Bricks073C", "tile": 1.5},
         "mat-tunnel-floor": {"set": "Rock061", "tile": 2.0},  # worn rough
+        "mat-tunnel-water": {"color": (0.035, 0.045, 0.05), "roughness": 0.08},
     }
 )
 
@@ -33,15 +36,18 @@ ARC_POINTS = 12  # points across the vault
 class Spec:
     """A tunnel: `points`, its floor's middle (Blender axes, map space); `width` wall to wall; the
     walls' height (`spring`) and the vault's `rise` over them; at each end (`ends`, start then
-    finish) a doorway (width, height) to the room it joins, or None for a dead end."""
+    finish) a doorway (width, height) to the room it joins, or None for a dead end; `water`, the
+    height water stands to in it (or None); `depth`, the map's depth it is on."""
 
-    def __init__(self, name, points, width=2.6, spring=2.6, rise=0.9, ends=((2.0, 2.6), None)):
+    def __init__(self, name, points, width=2.6, spring=2.6, rise=0.9, ends=((2.0, 2.6), None), water=None, depth=1):
         self.name = name
         self.points = [Vector(p) for p in points]
         self.width = width
         self.spring = spring
         self.rise = rise
         self.ends = ends
+        self.water = water
+        self.depth = depth
 
     @property
     def half(self):
@@ -166,6 +172,34 @@ def colliders(coll, root, spec, laterals):
             slab(f"col-{which}-2", -dw, dw, dh, top)
 
 
+def water(mb, coll, root, spec):
+    """Where the floor dips under `spec.water`: a sheet of water over each stretch, and a volume under
+    it. Each stretch's run past a bend by half the width, so the sheets meet."""
+    up = Vector((0, 0, 1))
+    pts, hw, w = spec.points, spec.half, spec.water
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        if a.z >= w and b.z >= w:
+            continue
+        t0, t1 = 0.0, 1.0
+        if a.z >= w:
+            t0 = (w - a.z) / (b.z - a.z)
+        elif b.z >= w:
+            t1 = (w - a.z) / (b.z - a.z)
+        d = b - a
+        along = Vector((d.x, d.y, 0)).normalized()
+        lat = along.cross(up)
+        p0, p1 = a + d * t0, b - d * (1 - t1)
+        if t0 == 0.0 and i > 0:
+            p0 = p0 - along * hw
+        if t1 == 1.0 and i + 2 < len(pts):
+            p1 = p1 + along * hw
+        corners = [p0 - lat * hw, p1 - lat * hw, p1 + lat * hw, p0 + lat * hw]
+        mb.face([(c.x, c.y, w) for c in corners], "mat-tunnel-water", facing=(0, 0, 1))
+        lo = (min(c.x for c in corners), min(c.y for c in corners), min(p0.z, p1.z) - 0.1)
+        hi = (max(c.x for c in corners), max(c.y for c in corners), w)
+        kit.vol_box(coll, root, f"vol-water-{i}", lo, hi)
+
+
 def build(spec):
     """Build the tunnel into the (empty) scene: its collection, mesh and colliders."""
     common.empty_scene()
@@ -178,6 +212,8 @@ def build(spec):
     q0, q1 = spec.points[-1], spec.points[-2]
     end_wall(mb, spec, p0, laterals[0], (p1 - p0).normalized(), spec.ends[0])
     end_wall(mb, spec, q0, -laterals[-1], (q1 - q0).normalized(), spec.ends[1])
+    if spec.water is not None:
+        water(mb, coll, root, spec)
     mb.finish(coll, root)
     colliders(coll, root, spec, laterals)
     return coll

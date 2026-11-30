@@ -14,21 +14,21 @@ export interface MapDef {
 	/** As players see it, without "the" (the map screen's Under-Parish). */
 	name: string;
 	rooms: MapRoom[];
-	/**
-	 * The room expeditions start in (its spawn markers). The Sewer, the one way in; while the map is
-	 * being built, the room being worked on, so it is checked without walking the whole map there.
-	 */
+	/** The room expeditions start in (its spawn markers): the Sewer, the one way in. */
 	start: string;
 	/** Doors that stay shut, `<room>/<door marker>`: seams to rooms not built yet. */
 	sealed: string[];
 }
 
-/** The Under-Parish: for now the way in (#150) and the first tunnel on from its last door. */
+/**
+ * The Under-Parish: every room of its three depths, joined (scripts/blender/map/layout.py). Its ways
+ * out: the Sewer's ladder, the Charnel House's church stair and the Smugglers' Cellar's tunnel on
+ * depth 1, the Family Mausoleum's stair on depth 2; none on depth 3.
+ */
 export const UNDER_PARISH: MapDef = {
 	id: 'under-parish',
 	name: 'Under-Parish',
 	rooms: ASSEMBLIES.first_step,
-	// Building the map: start in the newest room (each has spawns and a way out). 'sewer' once it is done.
-	start: 'ossuary-hall',
+	start: 'sewer',
 	sealed: []
 };

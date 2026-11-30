@@ -348,6 +348,10 @@ export interface MapRoom {
 	position: Vec3;
 	/** Quarter turns about +Y (counter-clockwise seen from above), 0-3. */
 	rotation: number;
-	/** Its depth: 0 above (the Sewer), then the Parish (1), the Ossuary (2), the Quarries (3). */
+	/**
+	 * Its depth, one of the map's three: the Parish (1, the Sewer's too), the Ossuary (2), the
+	 * Quarries and the water (3). The depth a player is on is the room's they are in, never their
+	 * height (`tierLookup`); a placement's tier is its depth less one.
+	 */
 	depth: number;
 }

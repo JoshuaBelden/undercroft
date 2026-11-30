@@ -14,8 +14,11 @@ entrance, on the inside face of the north wall (the Parish Walk is north); the r
 to west and runs 24 m south, under a beamed timber ceiling:
 
     north wall: the entrance
-    west wall: a run of tall vestry cabinets
-    east wall: a wooden gallery overhead, robes on hooks under it; its stair up the south wall
+    west wall: a run of tall vestry cabinets, a doorway through them (the processional way, from
+               the Priests' Crypt)
+    east wall: a wooden gallery overhead, robes on hooks under it; its stair up the south wall; a
+               doorway under it (the Bearers' passage, from the Charnel House)
+    south wall: a doorway on to Lamplighters' Cross
     the middle: the font of holy water; further south, the long vesting table
 
 Dark wood panelling to head height, stone above. Lit by candles: sconces, a rack by the font, a
@@ -55,8 +58,11 @@ PANEL = 2.6  # the panelling's height
 WALL_T = 0.6
 
 ENTRANCE = (3.0, 4.0)  # the Parish Walk's far doorway, through the hall
-# A doorway in the south wall, on to the Smugglers' Cellar (catalogue.py: its x, width, height).
+# A doorway in the south wall, on to Lamplighters' Cross (layout.py: its x, width, height); and in
+# the west and east walls (their y), the processional way's and the Bearers' passage's.
 SOUTH_DOOR = (-5.0, 2.4, 3.0)
+WEST_DOOR = (-12.0, 2.4, 3.0)
+EAST_DOOR = (-10.9, 2.4, 3.0)
 
 # The gallery along the east wall, and its stair up the south wall to its south end.
 GALLERY_X = (HALF - 3.0, HALF)
@@ -79,7 +85,7 @@ TABLE = ((-2.5, 2.5), (-17.6, -16.4), 0.9)  # x, y, height
 
 # Candles: sconces on the walls (x, y, z), the rack by the font, the candelabrum on the table.
 CANDLES = [
-    (-HALF + 0.25, -2.0, 3.0), (-HALF + 0.25, -12.0, 3.0), (-HALF + 0.25, -22.0, 3.0),
+    (-HALF + 0.25, -2.0, 3.0), (-HALF + 0.25, -16.0, 3.0), (-HALF + 0.25, -22.0, 3.0),
     (HALF - 0.25, -6.0, 2.4), (HALF - 0.25, -15.0, 2.4),
     (-5.0, -0.25, 3.0), (5.0, -0.25, 3.0),
     (1.3, -9.0, 1.2),  # the rack by the font
@@ -96,13 +102,22 @@ def walls(mb):
     common.wall_with_hole(mb, (-HALF, 0.0), (HALF, 0.0), 0.0, PANEL, P, (0, -1, 0), hole_low)
     common.wall_with_hole(mb, (-HALF, 0.0), (HALF, 0.0), PANEL, CEILING, S, (0, -1, 0), hole_high)
     sx, sw, sh = SOUTH_DOOR
-    south = (sx - sw / 2 + HALF, sx + sw / 2 + HALF)
-    holes = {Y1: ([(*south, 0.0, PANEL)], [(*south, 0.0, sh - PANEL)])}
-    for a, b, inside in (((-HALF, Y1), (HALF, Y1), (0, 1, 0)), ((-HALF, 0.0), (-HALF, Y1), (1, 0, 0)), ((HALF, 0.0), (HALF, Y1), (-1, 0, 0))):
-        low, high = holes.get(a[1] if a[1] == b[1] else None, ([], []))
+
+    def hole(s0, s1, h):
+        return [(s0, s1, 0.0, PANEL)], [(s0, s1, 0.0, h - PANEL)]
+
+    # Each wall from its first end: the south from the west, the sides from the north (s = -y).
+    walls_ = [
+        ((-HALF, Y1), (HALF, Y1), (0, 1, 0), hole(sx - sw / 2 + HALF, sx + sw / 2 + HALF, sh)),
+        ((-HALF, 0.0), (-HALF, Y1), (1, 0, 0), hole(-WEST_DOOR[0] - WEST_DOOR[1] / 2, -WEST_DOOR[0] + WEST_DOOR[1] / 2, WEST_DOOR[2])),
+        ((HALF, 0.0), (HALF, Y1), (-1, 0, 0), hole(-EAST_DOOR[0] - EAST_DOOR[1] / 2, -EAST_DOOR[0] + EAST_DOOR[1] / 2, EAST_DOOR[2])),
+    ]
+    for a, b, inside, (low, high) in walls_:
         common.wall_with_hole(mb, a, b, 0.0, PANEL, P, inside, low)
         common.wall_with_hole(mb, a, b, PANEL, CEILING, S, inside, high)
     common.inward_box(mb, (sx - sw / 2, Y1 - WALL_T, 0.0), (sx + sw / 2, Y1, sh), P, skip={"-y", "+y"})
+    for x0, x1, (y, w, h) in ((-HALF - WALL_T, -HALF, WEST_DOOR), (HALF, HALF + WALL_T, EAST_DOOR)):
+        common.inward_box(mb, (x0, y - w / 2, 0.0), (x1, y + w / 2, h), P, skip={"-x", "+x"})
     mb.face([(-HALF, Y1, 0), (HALF, Y1, 0), (HALF, 0, 0), (-HALF, 0, 0)], "mat-vestry-floor", facing=(0, 0, 1))
     mb.face([(-HALF, Y1, CEILING), (HALF, Y1, CEILING), (HALF, 0, CEILING), (-HALF, 0, CEILING)], "mat-vestry-ceiling", facing=(0, 0, -1))
     # The beams across, every 3 m.
@@ -155,18 +170,23 @@ def gallery(mb, coll, root):
 
 def furniture(mb, coll, root):
     deep, wide, tall = CABINET
-    y0, y1 = CABINETS_Y
     x0 = -HALF
-    y = y0
-    while y - wide >= y1 - 1e-6:
-        mb.box((x0, y - wide + 0.02, 0.0), (x0 + deep, y - 0.02, tall), "mat-vestry-cabinet", skip={"-x", "-z"})
-        y -= wide
-    common.col_span(coll, root, "col-cabinets", (x0, y, 0.0), (x0 + deep, y0, tall))
-    # Robes on hooks under the gallery: hanging cloth, no collision.
+    # Two runs, either side of the west doorway.
+    wy, ww, _ = WEST_DOOR
+    for k, (y0, y1) in enumerate(((CABINETS_Y[0], wy + ww / 2 + 0.4), (wy - ww / 2 - 0.4, CABINETS_Y[1]))):
+        y = y0
+        while y - wide >= y1 - 1e-6:
+            mb.box((x0, y - wide + 0.02, 0.0), (x0 + deep, y - 0.02, tall), "mat-vestry-cabinet", skip={"-x", "-z"})
+            y -= wide
+        common.col_span(coll, root, f"col-cabinets-{k}", (x0, y, 0.0), (x0 + deep, y0, tall))
+    # Robes on hooks under the gallery (clear of the east doorway): hanging cloth, no collision.
+    ey, ew, _ = EAST_DOOR
     for k in range(14):
         ry = GALLERY_Y[0] - 1.0 - k * 1.2
         if ry < STAIR_Y[1] + 0.5:
             break
+        if abs(ry - ey) < ew / 2 + 0.4:
+            continue
         mb.box((HALF - 0.35, ry - 0.3, 0.5), (HALF - 0.15, ry + 0.3, 2.1), "mat-vestry-robe")
     # The font: a basin on a pedestal, its water dark.
     fx, fy = FONT
@@ -199,8 +219,10 @@ def colliders(coll, root):
     span(coll, root, "col-wall-s-0", (-HALF - WALL_T, Y1 - WALL_T, -0.3), (sx - sw / 2, Y1, top))
     span(coll, root, "col-wall-s-1", (sx + sw / 2, Y1 - WALL_T, -0.3), (HALF + WALL_T, Y1, top))
     span(coll, root, "col-wall-s-2", (sx - sw / 2, Y1 - WALL_T, sh), (sx + sw / 2, Y1, top))
-    span(coll, root, "col-wall-w", (-HALF - WALL_T, Y1, -0.3), (-HALF, 0.0, top))
-    span(coll, root, "col-wall-e", (HALF, Y1, -0.3), (HALF + WALL_T, 0.0, top))
+    for name, x0, x1, (y, w, h) in (("w", -HALF - WALL_T, -HALF, WEST_DOOR), ("e", HALF, HALF + WALL_T, EAST_DOOR)):
+        span(coll, root, f"col-wall-{name}-0", (x0, Y1, -0.3), (x1, y - w / 2, top))
+        span(coll, root, f"col-wall-{name}-1", (x0, y + w / 2, -0.3), (x1, 0.0, top))
+        span(coll, root, f"col-wall-{name}-2", (x0, y - w / 2, h), (x1, y + w / 2, top))
 
 
 def candles(mb, coll, root):
@@ -226,14 +248,14 @@ def markers(coll, root):
     def m(name, loc, toward=None, **props):
         return common.marker(coll, root, name, loc, toward, **props)
 
-    # While the map is being built: somewhere to start (the map's start, under-parish.ts) and a
-    # way out (stand by it and hold interact), so the room is checked without the walk here.
+    # Somewhere to start (the admin teleport).
     for k, x in enumerate((-1.5, 1.5, -3.0, 3.0)):
         m(f"spawn-{k}", (x, -2.5, 0.0), toward=(0, -1))
-    m("extract-0", (0.0, -1.5, 0.0))
-    # Where the hall from the Parish Walk joins: the entrance's far side.
+    # Where the hall from the Parish Walk joins: the entrance's far side; and the other doorways'.
     m("socket-door-0", (0.0, WALL_T + 0.05, 0.0))
     m("socket-door-2", (SOUTH_DOOR[0], Y1 - WALL_T - 0.05, 0.0))
+    m("socket-door-3", (HALF + WALL_T + 0.05, EAST_DOOR[0], 0.0))
+    m("socket-door-4", (-HALF - WALL_T - 0.05, WEST_DOOR[0], 0.0))
 
 
 def build():

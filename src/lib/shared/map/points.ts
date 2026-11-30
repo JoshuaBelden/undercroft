@@ -213,3 +213,31 @@ export function dropSpot(
 
 /** How far below the camera a floor is looked for (m): deeper than any map. */
 const DROP_DEPTH = 64;
+
+/** Admin teleports under a heading each: the depth they are on, then the rest. */
+export interface TeleportGroup {
+	heading: string;
+	names: string[];
+}
+
+/**
+ * Teleports grouped by the depth each stands on (`tierOf`, the room or passage there: depth is
+ * tier + 1), shallowest first and by name within a depth; anything with no place or no depth
+ * last, under `Other`, in the order given.
+ */
+export function byDepth(
+	points: { name: string; position?: Vec3 }[],
+	tierOf: (position: Vec3) => number | null
+): TeleportGroup[] {
+	const depths = new Map<number, string[]>();
+	const other: string[] = [];
+	for (const { name, position } of points) {
+		const tier = position ? tierOf(position) : null;
+		if (tier === null) other.push(name);
+		else depths.set(tier, [...(depths.get(tier) ?? []), name]);
+	}
+	const groups = [...depths.entries()]
+		.sort(([a], [b]) => a - b)
+		.map(([tier, names]) => ({ heading: `Depth ${tier + 1}`, names: names.sort() }));
+	return other.length > 0 ? [...groups, { heading: 'Other', names: other }] : groups;
+}

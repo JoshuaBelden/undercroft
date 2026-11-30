@@ -164,7 +164,7 @@ Flooded passages dip under the water: the ceiling comes down to meet it, and the
 		id: 'extraction',
 		title: 'Getting out',
 		category: 'Expeditions',
-		body: `The way out is the ladder you came down, up through the manhole into the street. Deeper ways out save you the long walk back with your haul. Remember where you saw them.
+		body: `The way out is the ladder you came down, up through the manhole into the street. Deeper ways out save you the long walk back with your haul: a few on the first level, one on the second, and none at all at the bottom. Remember where you saw them.
 
 At a ladder or a rope up, look at it and press {action:interact} to take hold of it, then {action:moveForward} to climb: a few metres up, you are out.
 
@@ -178,15 +178,15 @@ You can also give up from anywhere, as long as you're on your feet: press {actio
 		id: 'levels',
 		title: 'Levels and doors',
 		category: 'Expeditions',
-		body: `The catacombs go down in three levels, one under the other. Each is a maze of its own: passages, junctions, burial rooms and dead ends.
+		body: `The Under-Parish goes down in three levels: the Parish under the church, the Ossuary under that, and at the bottom the old quarries and the water. It is the same place every time you go down, so learn it: there is more than one way between most places, and some are tighter than others.
 
-When you walk into a room with a name, its name comes up, with the level you are on. The first time you reach a new level, its number comes up instead.
+The level you are on is the level of the room or passage you are in, not how high you stand: a stair inside a room keeps you on its level. When you walk into a room with a name, its name comes up, with the level you are on. The first time you reach a new level, its number comes up instead.
 
-At the far end of the first and second levels is a room with a shaft up to the surface, and a great double door. Behind the door a long stair leads down to the next level. It is the only way down.
+The ways down are few, and each is a place of its own: the great stair round the Bone Well goes all the way to the bottom, and the rest are ropes, down a chute, a crack, a sinkhole, a shaft and a stair that ends in the air.
 
-The doors are barred. Hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
+Some passages are a squeeze, some low enough to crawl, some flooded to the waist. Some doors are barred: hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
 
-Some rooms are only found on the deeper levels: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on a rope: a sinkhole, a stair that ends in the air, a chamber under a grate.
+Some rooms are only found on the deeper levels: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on a rope.
 
 The deeper you go, the better the finds. Most of what lies on the first two levels is everyday, though the dead were buried with fine things wherever they lie; the rarest of all lies on the third, where the rite is done.`
 	},

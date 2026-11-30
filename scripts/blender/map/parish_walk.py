@@ -259,11 +259,9 @@ def build():
     # The far doorway opens on the hall to the Vestry (the assembly's tunnel-3).
     side_halls(mb, coll, root)
     lamps(mb, coll, root)
-    # While the map is being built: somewhere to start (the map's start, under-parish.ts) and a
-    # way out (stand by it and hold interact), so the room is checked without the walk here.
+    # Somewhere to start (the admin teleport).
     for k, x in enumerate((-1.5, 1.5, -3.0, 3.0)):
         common.marker(coll, root, f"spawn-{k}", (x, -3.0, 0.0), toward=(0, -1))
-    common.marker(coll, root, "extract-0", (0.0, -1.5, 0.0))
     common.lightmap_uv(mb.finish(coll, root))
     colliders(coll, root)
     return coll

@@ -15,9 +15,11 @@ south, under a vault running north-south:
 
     west wall: the entrance (from the Parish Walk)
     the middle: stone slab tables in rows, floor drains between
-    the south-west: the Bone Chute, a grate over a shaft
+    the south-west: the Bone Chute, a shaft (its grate long gone) down to the Sorting Vault on
+                    depth 2, a rope down it
     the east wall: the church stair, rising south to a landing 5 m up and the bricked-up arch
-                   where it once went on up into the church (a discovered extraction, later)
+                   where it once went on up into the church: depth 1's way out there
+    the north and south walls: doorways on to Pump Lane and the Bearers' passage (layout.py)
 
 Partly lit: cage lamps hang over the tables; the chute, the stair and the corners are dark.
 """
@@ -56,8 +58,8 @@ WALL_T = 0.6
 ARC = 20
 
 ENTRANCE = (2.4, 3.0)  # from the Parish Walk's hall
-# Doorways in the north and south walls, on to the Pump Room and the Survey Station
-# (catalogue.py): their x along the wall, width and height.
+# Doorways in the north and south walls, on to Pump Lane and the Bearers' passage (layout.py):
+# their x along the wall, width and height.
 END_DOORS = (11.0, 2.4, 3.0)
 
 # The church stair, up the east wall to a landing in the south-east corner.
@@ -75,9 +77,12 @@ TABLE = (1.1, 2.4, 0.9)
 TABLE_X = (6.0, 10.0, 14.0)
 TABLE_Y = (11.0, 6.5, 2.0, -2.5)
 
-# The Bone Chute: a square grate in the floor over a shaft.
+# The Bone Chute: a square shaft down through the floor, on into the Sorting Vault's ceiling
+# (catalogue.py's CHUTE_HOLE, layout.py puts the vault under it). A rope hangs down it from the
+# floor's edge to the top of the bone heap under it, CHUTE_ROPE down.
 CHUTE = ((4.0, 8.0), (-12.0, -8.0))
 CHUTE_DEPTH = 6.0
+CHUTE_ROPE = 11.0
 
 LAMPS = [(8.0, 9.0), (12.0, 9.0), (8.0, 0.0), (12.0, 0.0)]  # over the tables
 LAMP_Z = 6.0
@@ -147,18 +152,21 @@ def tables(mb, coll, root):
 
 
 def chute(mb, coll, root):
-    """The Bone Chute: a shaft under a grate, its bottom dark. The grate holds (for now: it is
-    unlocked later, a drop into the Sorting Vault)."""
+    """The Bone Chute: an open shaft down to the Sorting Vault (its grate's frame left round the
+    hole), its walls solid, for the rope down it (markers)."""
     (x0, x1), (y0, y1) = CHUTE
-    common.inward_box(mb, (x0, y0, -CHUTE_DEPTH), (x1, y1, 0.0), "mat-charnel-shaft", skip={"+z"})
-    mb.face([(x0, y0, -CHUTE_DEPTH + 0.01), (x1, y0, -CHUTE_DEPTH + 0.01), (x1, y1, -CHUTE_DEPTH + 0.01), (x0, y1, -CHUTE_DEPTH + 0.01)], "mat-charnel-end", facing=(0, 0, 1))
-    x = x0 + 0.1
-    while x < x1:
-        mb.box((x - 0.03, y0, -0.12), (x + 0.03, y1, 0.0), "mat-charnel-grate")
-        x += 0.25
-    for y in (y0 + 1.0, (y0 + y1) / 2, y1 - 1.0):
-        mb.box((x0, y - 0.03, -0.12), (x1, y + 0.03, -0.02), "mat-charnel-grate")
-    common.col_span(coll, root, "col-chute-grate", (x0, y0, -0.3), (x1, y1, 0.0))
+    common.inward_box(mb, (x0, y0, -CHUTE_DEPTH), (x1, y1, 0.0), "mat-charnel-shaft", skip={"+z", "-z"})
+    t = 0.12
+    for lo, hi in (((x0, y0, -0.12), (x0 + t, y1, 0.0)), ((x1 - t, y0, -0.12), (x1, y1, 0.0)), ((x0, y0, -0.12), (x1, y0 + t, 0.0)), ((x0, y1 - t, -0.12), (x1, y1, 0.0))):
+        mb.box(lo, hi, "mat-charnel-grate")
+    d = 0.3
+    for name, lo, hi in (
+        ("w", (x0 - d, y0 - d, -CHUTE_DEPTH - 0.6), (x0, y1 + d, -0.3)),
+        ("e", (x1, y0 - d, -CHUTE_DEPTH - 0.6), (x1 + d, y1 + d, -0.3)),
+        ("s", (x0, y0 - d, -CHUTE_DEPTH - 0.6), (x1, y0, -0.3)),
+        ("n", (x0, y1, -CHUTE_DEPTH - 0.6), (x1, y1 + d, -0.3)),
+    ):
+        common.col_span(coll, root, f"col-chute-{name}", lo, hi)
 
 
 def church_stair(mb, coll, root):
@@ -240,11 +248,13 @@ def markers(coll, root):
     def m(name, loc, toward=None, **props):
         return common.marker(coll, root, name, loc, toward, **props)
 
-    # While the map is being built: somewhere to start (the map's start, under-parish.ts) and a
-    # way out (stand by it and hold interact), so the room is checked without the walk here.
+    # Somewhere to start (the admin teleport); the way out on the church stair's landing, at the
+    # bricked-up arch; the rope down the Bone Chute.
     for k, y in enumerate((-1.5, 1.5, -3.0, 3.0)):
         m(f"spawn-{k}", (2.5, y, 0.0), toward=(1, 0))
-    m("extract-0", (1.5, 0.0, 0.0))
+    m("extract-0", (W - 2.0, sum(BRICKED[0]) / 2, LANDING_Z))
+    (cx0, cx1), (cy0, cy1) = CHUTE
+    m("rope-0", (cx0 + 0.6, (cy0 + cy1) / 2, 0.0), length=CHUTE_ROPE)  # by the edge, in reach
     # Where the hall from the Parish Walk joins: the entrance's far side.
     m("socket-door-0", (-WALL_T - 0.05, 0.0, 0.0))
     m("socket-door-2", (END_DOORS[0], Y1 + WALL_T + 0.05, 0.0))
