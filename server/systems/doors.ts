@@ -90,6 +90,7 @@ export class DoorSystem implements SessionSystem {
 				player: player.id,
 				position: doorBox(door).center
 			});
+			if (locked(door)) this.keep();
 			// Heard a long way down the stair and back through the level: creatures come to look.
 			ctx.creatures.hear(door.position, door.kind === 'gate' ? GATES.noise : DOORS.noise, null);
 			log.info(`${player.name} opened door ${door.id} in ${ctx.id.slice(0, 8)}`);
@@ -131,7 +132,44 @@ export class DoorSystem implements SessionSystem {
 		if (picks && Math.random() < GATES.snap) removeItem(inv, picks.item, 1);
 	}
 
+	/**
+	 * Before anyone comes down: the locked doors and gates the host's earlier expeditions opened
+	 * (by `doorKey`), open again: unlocked for good (docs/dev/persistence.md).
+	 */
+	remember(keys: string[]): void {
+		const kept = new Set(keys);
+		for (const door of this.ctx.layout.doors) {
+			if (locked(door) && kept.has(doorKey(door))) this.ctx.doors.open(door.id);
+		}
+	}
+
+	/** The locked doors open now, for the host's catacombs to keep (on a fixed map). */
+	private keep(): void {
+		if (!this.ctx.layout.map) return;
+		const doors = this.ctx.layout.doors
+			.filter((door) => locked(door) && this.ctx.doors.isOpen(door.id))
+			.map(doorKey);
+		this.ctx.hooks.onKeep?.({ doors });
+	}
+
 	admin = {
-		openDoors: () => this.ctx.doors.openAll()
+		openDoors: () => this.ctx.doors.openAll(),
+		// The host's catacombs forget the locked doors opened: locked again from the next expedition.
+		forgetDoors: () => {
+			if (this.ctx.layout.map) this.ctx.hooks.onKeep?.({ doors: [] });
+		}
 	} satisfies SessionSystem['admin'];
+}
+
+/** A door that takes something to open: a key (a locked door) or a key or picks (a gate). */
+function locked(door: DoorPlacement): boolean {
+	return !!door.key || door.kind === 'gate';
+}
+
+/**
+ * How the catacombs name a door from one expedition to the next: its room and its marker there,
+ * which stay put however the map's doors are numbered.
+ */
+export function doorKey(door: DoorPlacement): string {
+	return `${door.piece}:${door.marker ?? door.id}`;
 }

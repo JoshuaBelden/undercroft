@@ -396,6 +396,11 @@
 				'Every door between levels and every locked gate, for everyone, as if held open.'
 			)}
 			{@render action(
+				'Forget unlocked doors',
+				() => onadmin({ kind: 'forgetDoors' }),
+				'The host\x27s catacombs forget the locked doors and gates opened: locked again from the next expedition.'
+			)}
+			{@render action(
 				'Bring down false walls',
 				() => onadmin({ kind: 'openWalls' }),
 				'Every false wall, rubble wall and web in the map comes down, as if pried, broken or cut.'
@@ -452,7 +457,11 @@
 				() => onadmin({ kind: 'unlockCrates' }),
 				"Unjams and unlocks every lootable, finds every smuggler's stash and fills every font."
 			)}
-			{@render action('Clear chalk marks', () => onadmin({ kind: 'clearMarks' }))}
+			{@render action(
+				'Clear chalk marks',
+				() => onadmin({ kind: 'clearMarks' }),
+				'Every mark rubbed out, and gone from the host\x27s catacombs too.'
+			)}
 			{@render action(
 				'Random look',
 				() => onadmin({ kind: 'look', look: randomLook(Math.random) }),

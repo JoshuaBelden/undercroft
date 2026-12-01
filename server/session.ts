@@ -24,7 +24,7 @@ import { DEFAULT_HEADLAMP } from '../src/lib/content/items/headlamps.ts';
 import { ITEMS } from '../src/lib/content/items.ts';
 import { discoverable, recipesUsing } from '../src/lib/shared/items/crafting.ts';
 import { allStacks, removeItem } from '../src/lib/shared/items/inventory.ts';
-import type { GameEvent, KeptRopes } from '../src/lib/shared/items/types.ts';
+import type { GameEvent, Kept } from '../src/lib/shared/items/types.ts';
 import { placeCrates } from '../src/lib/shared/map/crates.ts';
 import {
 	creatureSpawns,
@@ -32,7 +32,7 @@ import {
 	rubbleSites,
 	spawnPoint
 } from '../src/lib/shared/map/points.ts';
-import type { MapLayout, PieceDef, Vec3 } from '../src/lib/shared/map/types.ts';
+import type { CratePlacement, MapLayout, PieceDef, Vec3 } from '../src/lib/shared/map/types.ts';
 import { fixedLayout, MAP_PIECES, sealedDoors } from '../src/lib/shared/map/fixed.ts';
 import { withoutSketches } from '../src/lib/shared/map/sketch.ts';
 import { MAPS, UNDER_PARISH, type Lair } from '../src/lib/content/map/under-parish.ts';
@@ -62,6 +62,7 @@ import { Crates } from './crates.ts';
 import { Doors } from './doors.ts';
 import { CreatureDirector, yawTo } from './creatures.ts';
 import { WorldItems } from './items.ts';
+import { doorKey } from './systems/doors.ts';
 import { createSystems } from './systems/index.ts';
 import type { PlayerQuests } from './systems/quests.ts';
 import type { QuestRecord } from '../src/lib/shared/quests/types.ts';
@@ -116,10 +117,11 @@ export interface SessionHooks {
 	/** A player's quests moved on (docs/dev/quests.md): kept at once, the whole record. */
 	onQuests?: (owner: string, record: QuestRecord) => void;
 	/**
-	 * A piton went in, or a rope was tied or untied, on a fixed map: what is there now, for the
-	 * host's catacombs to keep (docs/dev/persistence.md).
+	 * Something the catacombs keep changed on a fixed map (a piton went in, a rope was tied or
+	 * untied, a locked door opened, a chalk mark drawn or rubbed out): that part as it is now, for
+	 * the host's catacombs to keep (docs/dev/persistence.md).
 	 */
-	onRopes?: (ropes: KeptRopes) => void;
+	onKeep?: (part: Partial<Kept>) => void;
 }
 
 /**
@@ -209,6 +211,9 @@ export class Session implements SessionContext {
 					seed,
 					this.startRoom ? { ...UNDER_PARISH, start: this.startRoom } : UNDER_PARISH
 				);
+		// The key to a door the host's catacombs keep unlocked isn't needed: what holds it (the
+		// Storeroom's body) isn't there at all.
+		this.layout.crates = this.layout.crates.filter((crate) => !this.keyNotNeeded(crate));
 		this.world = buildCollisionWorld(this.layout, this.pieces);
 		this.nav = this.buildNav();
 		this.doors = new Doors(this.world, this.nav, this.layout.doors);
@@ -228,8 +233,8 @@ export class Session implements SessionContext {
 			this.seed,
 			this.chosen
 		);
-		// The fixed map has no creatures yet (Phase 4), nor Afflictions laid on it (Phase 7): nothing
-		// for one to summon or set loose.
+		// The fixed map has no Afflictions laid on it yet (Phase 7): nothing for one to summon or set
+		// loose.
 		if (!this.generated) this.affliction.calmed = true;
 		this.rite = new RiteDirector(this.affliction.def.rite, this.layout, this.pieces);
 		this.populate();
@@ -381,15 +386,38 @@ export class Session implements SessionContext {
 	}
 
 	/**
-	 * Before anyone comes down (after `questTasks`, which builds the map again): the pitons and
-	 * tied ropes the host's earlier expeditions left in this map (docs/dev/persistence.md).
+	 * Before anyone comes down (after `questTasks`, which builds the map again): what the host's
+	 * earlier expeditions left in this map (docs/dev/persistence.md): pitons and tied ropes, the
+	 * locked doors they opened, their chalk marks.
 	 */
-	rememberRopes(kept: KeptRopes): void {
-		if (this.players.size > 0) return;
-		this.systems.ropes.remember(kept);
+	remember(kept: Kept): void {
+		if (this.players.size > 0 || !this.layout.map) return;
+		// A door kept unlocked: the map is made again without what holds its key.
+		this.unlocked = new Set(kept.doors);
+		if (this.layout.crates.some((crate) => this.keyNotNeeded(crate))) this.build(this.seed);
+		this.systems.ropes.remember(kept.ropes);
+		this.systems.doors.remember(kept.doors);
+		this.systems.marks.remember(kept.marks);
 	}
 
-	/** The host's explorer: whose catacombs this expedition's pitons and ropes are kept in. */
+	/** The locked doors the host's catacombs keep unlocked (`doorKey`), from `remember`. */
+	private unlocked = new Set<string>();
+
+	/**
+	 * A lootable that always holds the key to a locked door in its room (`CratePlacement.holds`,
+	 * the Storeroom's body), when that door is kept unlocked: it is left out of the map.
+	 */
+	private keyNotNeeded(crate: CratePlacement): boolean {
+		return (
+			!!crate.holds &&
+			this.layout.doors.some(
+				(door) =>
+					door.piece === crate.piece && door.key === crate.holds && this.unlocked.has(doorKey(door))
+			)
+		);
+	}
+
+	/** The host's explorer: whose catacombs what this expedition leaves is kept in. */
 	host: string | null = null;
 
 	/** The fixed map this expedition is in (`MapLayout.map`); null on a generated one. */
