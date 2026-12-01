@@ -540,6 +540,11 @@
 				'Becomes a witch when you see it.'
 			)}
 			{@render action('Kill all', () => onadmin({ kind: 'killCreatures' }))}
+			{@render action(
+				'Stir critters',
+				() => onadmin({ kind: 'stirCritters' }),
+				'Every rat nest and every spider on a ceiling within 30 m comes for you.'
+			)}
 			{@render action('Remove all', () => onadmin({ kind: 'clearCreatures' }))}
 			<StepperField
 				label="Show creatures"

@@ -416,9 +416,9 @@ Once one has you, it comes slowly, then all at once. Put your lamp out and get o
 		id: 'vermin',
 		title: 'Rats and spiders',
 		category: 'Surviving',
-		body: `Rats nest all through the catacombs, a few together. They come for noise and light, and bite whoever they find. In the dark they only notice you right beside them. One bite is nothing much; a few add up. One stab finishes one.
+		body: `Rats keep to their nests, huddled together, and sit there until something disturbs them: a noise close by, a lid opened, a shot, or you walking right up. Then the whole nest boils out and bites whoever it finds. They won't follow you far from home, and they hate light: turn your lamp on them and they scatter back to the nest. One bite is nothing much; a few add up. One stab finishes one.
 
-Spiders sit in clusters all over the catacombs and leave you alone unless you hit one, or come right up to one, and then they bite. Every bite poisons you: for a full minute you can go no faster than a crouch, and you can't run. Nothing cures it yet.
+Spiders wait on the ceiling, often over a doorway, and drop on whoever walks underneath. Look up before you go through. A spider on the floor leaves you alone unless you hit it or come right up to it, and then it bites. Every bite poisons you: for a full minute you can go no faster than a crouch, and you can't run. Nothing cures it yet.
 
 Sometimes there is a much bigger spider. It hunts like the things in the dark do, its bite poisons, and it takes a lot more killing.`
 	},

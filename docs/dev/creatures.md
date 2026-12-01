@@ -218,6 +218,15 @@ Behaviour beyond the shared states is keyed by def fields, never by kind name.
 
 Small (`small(speed, sprint)` movement: as quick through a crawl as in the open, a 0.2 m body) and go anywhere. The **rat** perceives like a witch at short range: a lamp in sight within 6 m, or anyone within 1.5 m in the dark, and noise alerts it. Its bite is 6. The **spider** is `passive`: noise and light don't reach it, and only a hit, or someone right by it (`perception.near`, 1 m, inside the rat's 1.5 m in the dark), sets it (and only it) on them. The **giant spider** hunts with full perception. Every spider bite carries `condition: { id: 'poisoned' }` (no faster than a crouch, no sprinting, 60 s), which `CreatureSystem` applies to whoever it lands on after the coat takes its share.
 
+### Critters
+
+Rats and spiders are hazards, not fodder (docs/handoff-pivot.md). Both behaviours come from the def (`nest`, `hang`) and start with `spawnLairs`, so they belong to the fixed map's lairs; scattered ones (a generated map) hunt as before.
+
+- **Nest** (rats, `CreatureDef.nest`): the lair's rats begin as a huddle (`Session.lairSpots`: each within half of `disturb` of the first, `NEST_SPREAD` apart), each sitting at its spot (`Creature.nest`, mode `idle`, its `anchor` the nest). It stirs at a noise within `disturb` (6 m) of its nest (`hear`: a lid opened, a shot, a door) or someone within `near` (2.5 m) of it (`nestWatch`). Stirred by someone, the whole huddle comes out after them (`stir`: every sitting one within `disturb` of one that came, so it spreads through the nest); a noise nobody made only sends it to look. Out, it hunts as anything does, but past `leash` (10 m) from the nest it turns back, and a lamp on it (lit, within `lightRange` 5 m, it in the beam: `LAMP_BEAM`, in plain sight) sends it home running, deaf to everything for `scatter` (4) s (`goHome`, `Creature.calm`). Home again (`patrol` is going home, for a nester), it settles.
+- **Hang** (spiders, `CreatureDef.hang`): a lair's spiders begin at the room's mouths, where it meets a passage (nav points with a neighbour in another placement), and go up to the ceiling over the spot if it is within `height` (4 m) (`hangUp`: a ray straight up). Hanging (`Creature.hanging`, the snapshot's `hanging`), it doesn't move or perceive; someone passing under it, within `drop` (0.9 m) across and below, or a hit, and it lets go (`drop`): it falls with the player physics and goes for them. Its `anchor` is where it let go; it chases no further than `leash` (6 m) from it. Its hit body hangs down from the ceiling. The client turns it upside down while it hangs and plays its `drop` sound (`spider.drop`) as it lets go.
+
+**Admin:** **Stir critters** (Creatures) brings out every nest and drops every hanging spider within 30 m of you.
+
 ### Dwellers (`shy`)
 
 A shy creature sits where it is (`patrol` mode, never walking) in its `crouch` slot. Each tick, `seenBy` checks every explorer: someone right on top of it, within `seenRange` (2.5 m) and in its line of sight, whatever the light and whichever way they face. Looked at from further off, lit or not, it stays crouched. Come upon:

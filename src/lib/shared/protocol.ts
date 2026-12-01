@@ -109,6 +109,8 @@ export type AdminCommand =
 	/** Everything you carry as good as new. */
 	| { kind: 'repairAll' }
 	| { kind: 'killCreatures' }
+	/** Every rat nest and ceiling spider within 30 m comes for you (docs/dev/creatures.md#critters). */
+	| { kind: 'stirCritters' }
 	/** Set the Affliction meter (0..1). */
 	| { kind: 'setMeter'; value: number }
 	/** Summon the manifestation, in the rite's room (as the rite does). */

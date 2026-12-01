@@ -1,5 +1,6 @@
 import { EVADE } from '../src/lib/content/player/evade.ts';
 import { stepLoudness } from '../src/lib/shared/items/gear.ts';
+import { aimRay } from '../src/lib/shared/items/weapons.ts';
 import { unseen } from '../src/lib/shared/player/conditions.ts';
 import {
 	CREATURES,
@@ -13,7 +14,11 @@ import { MOVEMENT } from '../src/lib/content/player/movement.ts';
 import { SIM_RATE, TICK_RATE } from '../src/lib/shared/constants.ts';
 import type { CreatureSnapshot, CreatureState } from '../src/lib/shared/creature/types.ts';
 import { bodySamples, lampIllumination } from '../src/lib/shared/creature/visibility.ts';
-import { segmentBlocked, type CollisionWorld } from '../src/lib/shared/map/collision.ts';
+import {
+	segmentBlocked,
+	segmentHit,
+	type CollisionWorld
+} from '../src/lib/shared/map/collision.ts';
 import {
 	findPath,
 	gridDistances,
@@ -51,7 +56,7 @@ import {
  * See docs/dev/creatures.md.
  */
 
-interface Creature {
+export interface Creature {
 	id: string;
 	def: CreatureDef;
 	/** The nav points it may use (its def's reach); undefined for anywhere. */
@@ -121,6 +126,12 @@ interface Creature {
 	modeLeft: number;
 	/** Shoved: where it is pushed back to, while it reels. */
 	knock: Vec3 | null;
+	/** Vermin at its nest (`def.nest`, its `anchor`): sitting there until it is disturbed. */
+	nest: boolean;
+	/** Scattered by a lamp (a nester): seconds left it heeds nothing, running home. */
+	calm: number;
+	/** On the ceiling (`def.hang`), waiting for someone to pass under. */
+	hanging: boolean;
 	/** Its health and blows, times these: by the depth it lives on (`DEPTH_STRENGTH`). */
 	strength: { health: number; damage: number };
 	/** A flier (`def.flight`): the player whose lamp it's at, and where it is in its flutter. */
@@ -182,6 +193,8 @@ const STILL_TIME = 0.6;
 const SWIM_AIM = 0.2;
 /** Noises are heard this far up or down (gunfire carries to the floor above and below). */
 const HEAR_HEIGHT = 5;
+/** How directly a lamp must point at something to be on it: the cosine of the beam's half-angle. */
+const LAMP_BEAM = Math.cos(0.45);
 /** Its own players' movement is heard this far up or down. */
 const STEP_HEIGHT = 3;
 /** How fast (rad/s) it turns to face something while standing still. */
@@ -311,7 +324,10 @@ export class CreatureDirector {
 			.filter((c) => !c.def.invulnerable)
 			.map((c) => ({
 				id: c.id,
-				position: c.body.position,
+				// One on the ceiling hangs down from it.
+				position: c.hanging
+					? ([c.body.position[0], c.body.position[1] - c.def.height, c.body.position[2]] as Vec3)
+					: c.body.position,
 				height: c.def.height,
 				radius: c.def.hitRadius,
 				yaw: c.body.yaw
@@ -449,6 +465,9 @@ export class CreatureDirector {
 				c.mode = 'idle';
 				c.modeLeft = def.modes.idle;
 			}
+			// Vermin sit at their nest; a spider goes up on the ceiling over its spot, if there is one.
+			if (def.nest) this.settle(c);
+			if (def.hang) this.hangUp(c, def.hang.height);
 			ids.push(c.id);
 		}
 		return ids;
@@ -733,6 +752,17 @@ export class CreatureDirector {
 		for (const c of this.living()) {
 			const b = c.body.position;
 			if (Math.abs(position[1] - b[1]) > HEAR_HEIGHT) continue;
+			// Vermin at their nest stir only at a noise close to it (and not while scattered).
+			const nest = c.nest ? c.def.nest : undefined;
+			if (nest) {
+				if (c.calm > 0) continue;
+				if (c.mode === 'idle') {
+					if (distance3(position, c.anchor) > nest.disturb) continue;
+					if (source) this.stir(c, source);
+					else this.alertTo(c, position);
+					continue;
+				}
+			}
 			// One at its post hears any noise the world makes (a lootable searched, a shot, a bell)
 			// as loud: from `notice.loud`, however far it carries for the rest. It comes to look.
 			const modes = c.post ? c.def.modes : undefined;
@@ -812,6 +842,15 @@ export class CreatureDirector {
 					continue;
 				}
 			}
+			if (c.hanging) {
+				// On the ceiling: it waits there, until someone passes under it or it is hurt.
+				const under = c.mode === 'idle' ? this.under(c, targets) : null;
+				if (c.mode === 'idle' && !under) {
+					this.animate(c, false);
+					continue;
+				}
+				this.drop(c, under);
+			}
 			if (c.held > 0) {
 				// Held fast: it struggles where it is.
 				c.held -= TICK_DT;
@@ -829,6 +868,8 @@ export class CreatureDirector {
 			const lure = this.lureFor(c);
 			if (lure) {
 				this.goTo(c, lure.position);
+			} else if (c.nest) {
+				this.nestWatch(c, targets);
 			} else {
 				this.perceive(c, targets);
 			}
@@ -862,6 +903,19 @@ export class CreatureDirector {
 					if (c.modeLeft <= 0) this.startPatrol(c, c.post ? [...c.post.position] : c.anchor);
 					break;
 				case 'patrol':
+					// Vermin away from their nest go home (running, scattered) and settle there.
+					if (c.nest) {
+						move = this.steer(c, c.anchor, null);
+						sprint = c.calm > 0;
+						if (
+							!move ||
+							Math.hypot(c.anchor[0] - c.body.position[0], c.anchor[2] - c.body.position[2]) < 0.6
+						) {
+							this.settle(c);
+							move = null;
+						}
+						break;
+					}
 					// One at a post: its patrol done, it walks back to its post and idles there.
 					if (c.post && c.def.modes) {
 						c.modeLeft -= TICK_DT;
@@ -979,8 +1033,144 @@ export class CreatureDirector {
 			position: [round(c.body.position[0]), round(c.body.position[1]), round(c.body.position[2])],
 			yaw: round(c.body.yaw),
 			anim: c.anim,
-			animTime: round(c.animTime)
+			animTime: round(c.animTime),
+			...(c.hanging && { hanging: true as const })
 		}));
+	}
+
+	// --- critters (docs/dev/creatures.md#critters) ---
+
+	/** Admin: every nest sitting and every spider hanging within `range` m comes for this player. */
+	stirCritters(prey: Prey, range: number): void {
+		for (const c of this.living()) {
+			if (distance3(c.body.position, prey.state.position) > range) continue;
+			if (c.hanging) this.drop(c, prey);
+			else if (c.nest && c.mode === 'idle') this.stir(c, prey);
+		}
+	}
+
+	/** A nester sits at its nest (its anchor) until it is disturbed. */
+	private settle(c: Creature): void {
+		c.nest = true;
+		c.mode = 'idle';
+		c.modeLeft = Infinity;
+		c.target = null;
+		c.goal = null;
+		c.running = false;
+		this.resetPath(c);
+	}
+
+	/**
+	 * Its nest disturbed by someone: it comes out after them, and so does the rest of the nest
+	 * still sitting there (each within `disturb` m of one that came out, so a nest spread across a
+	 * room all comes).
+	 */
+	private stir(c: Creature, prey: Prey): void {
+		const nest = c.def.nest;
+		if (!nest) return;
+		const sitting = this.living().filter(
+			(o) => o.nest && o.mode === 'idle' && o.calm <= 0 && o.def === c.def && o !== c
+		);
+		const out = [c];
+		this.chase(c, prey);
+		for (let i = 0; i < out.length; i++) {
+			for (let j = sitting.length - 1; j >= 0; j--) {
+				if (distance3(sitting[j].anchor, out[i].anchor) > nest.disturb) continue;
+				const other = sitting.splice(j, 1)[0];
+				this.chase(other, prey);
+				out.push(other);
+			}
+		}
+	}
+
+	/**
+	 * A nester each tick: sitting, someone within `near` stirs the nest; out, too far from it, or
+	 * with a lamp on it, it goes home; otherwise it hunts as anything does.
+	 */
+	private nestWatch(c: Creature, targets: Prey[]): void {
+		const nest = c.def.nest;
+		if (!nest) return;
+		c.calm = Math.max(0, c.calm - TICK_DT);
+		if (c.mode === 'idle') {
+			// Scattered home: it heeds no one for a while yet.
+			if (c.calm > 0) return;
+			const near = this.nearest(c, targets, nest.near);
+			if (near) this.stir(c, near);
+			return;
+		}
+		if (c.calm > 0 || c.mode === 'patrol') return;
+		const [x, , z] = c.body.position;
+		if (Math.hypot(x - c.anchor[0], z - c.anchor[2]) > nest.leash) {
+			this.goHome(c, 0);
+			return;
+		}
+		if (targets.some((t) => this.lampOn(c, t.state, nest.lightRange))) {
+			this.goHome(c, nest.scatter);
+			return;
+		}
+		this.perceive(c, targets);
+	}
+
+	/** Back to its nest: scurrying, deaf to everything, for `scatter` seconds (0: just walking back). */
+	private goHome(c: Creature, scatter: number): void {
+		if (c.mode === 'attack' && !scatter) return;
+		c.mode = 'patrol';
+		c.target = null;
+		c.lastKnown = null;
+		c.goal = null;
+		c.calm = scatter;
+		c.running = scatter > 0;
+		this.resetPath(c);
+	}
+
+	/** Whether this player's lamp is on it: lit, within `range` m, it in their beam, in plain sight. */
+	private lampOn(c: Creature, s: PlayerState, range: number): boolean {
+		if (s.headlamp <= 0 || s.battery <= 0) return false;
+		const { origin: eye, direction: look } = aimRay(s, eyeHeight(s));
+		const b = c.body.position;
+		const at: Vec3 = [b[0], b[1] + c.def.height * 0.5, b[2]];
+		const to: Vec3 = [at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]];
+		const d = Math.hypot(to[0], to[1], to[2]);
+		if (d > range || d < 0.01) return false;
+		const facing = (look[0] * to[0] + look[1] * to[1] + look[2] * to[2]) / d;
+		return facing >= LAMP_BEAM && !segmentBlocked(this.world, eye, at);
+	}
+
+	/** Up on the ceiling over where it stands, if one is within `height` m: it hangs there. */
+	private hangUp(c: Creature, height: number): void {
+		const [x, y, z] = c.body.position;
+		const from: Vec3 = [x, y + 0.3, z];
+		const t = segmentHit(this.world, from, [x, y + height, z]);
+		if (t === null) return;
+		c.body.position = [x, from[1] + t * (height - 0.3), z];
+		c.body.velocity = [0, 0, 0];
+		c.hanging = true;
+		c.mode = 'idle';
+		c.modeLeft = Infinity;
+	}
+
+	/** Someone passing under it: within `drop` m across, below it, not too far down. */
+	private under(c: Creature, targets: Prey[]): Prey | null {
+		const hang = c.def.hang;
+		if (!hang) return null;
+		const [x, y, z] = c.body.position;
+		return (
+			targets.find((t) => {
+				const p = t.state.position;
+				return (
+					Math.hypot(p[0] - x, p[2] - z) <= hang.drop && p[1] < y && y - p[1] <= hang.height + 0.5
+				);
+			}) ?? null
+		);
+	}
+
+	/** It lets go: it falls, and goes for whoever was under it (or whoever hurt it). */
+	private drop(c: Creature, onto: Prey | null): void {
+		c.hanging = false;
+		c.body.velocity = [0, 0, 0];
+		c.body.grounded = false;
+		c.anchor = [...c.body.position];
+		if (onto) this.chase(c, onto);
 	}
 
 	// --- internals ---
@@ -1032,6 +1222,9 @@ export class CreatureDirector {
 			post: null,
 			modeLeft: 0,
 			knock: null,
+			nest: false,
+			calm: 0,
+			hanging: false,
 			strength: { health: 1, damage: 1 },
 			follow: null,
 			phase: this.rng.next() * Math.PI * 2,
