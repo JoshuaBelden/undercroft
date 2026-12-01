@@ -128,9 +128,6 @@ export type AdminCommand =
 	 */
 	| { kind: 'spawnCreature'; creature?: string; fated?: boolean }
 	| { kind: 'clearCreatures' }
-	/** Fill one of the party's attraction meters (a witch comes), or empty both. */
-	| { kind: 'fillAttraction'; meter: 'noise' | 'light' }
-	| { kind: 'resetAttraction' }
 	| { kind: 'setSanity'; value: number }
 	/** Take every condition off you (a hobble). */
 	| { kind: 'clearConditions' }
@@ -233,14 +230,10 @@ export type ServerMessage =
 			/** Fires burning, snares set, lines of salt (server/systems/hazards.ts). */
 			hazards: HazardsSnapshot;
 			/**
-			 * Dev mode only (the admin bars): how full the party's noise and light meters are, 0..1
-			 * (full for a moment after one brings a witch), how many witches are alive, and why the
-			 * last one came (a meter, an omen, a dweller turning, admin) and how long ago.
-			 * See docs/dev/creatures.md#attraction.
+			 * Dev mode only (the admin creature readout): how many witches are alive, why the last one
+			 * came (an omen, a dweller turning, admin) and how long ago, and each creature at a post.
 			 */
-			attraction?: {
-				noise: number;
-				light: number;
+			readout?: {
 				witches: number;
 				last?: { cause: string; seconds: number };
 				/**

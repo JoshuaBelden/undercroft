@@ -15,13 +15,17 @@ import type { NavReach } from '../shared/map/nav.ts';
 /** The animation slot a creature is in, as the server sends it. See content/animations.ts. */
 export type CreatureAnim = AnimSlot;
 
+/** How someone is moving, for the noise it makes (server/creatures.ts, `movementNoise`). */
+export type Movement =
+	'still' | 'creep' | 'crouch' | 'crawl' | 'walk' | 'sprint' | 'swim' | 'climb';
+
 /** A creature's sounds; each falls back to the shared `creature.*` one. */
 export type CreatureSound =
 	'step' | 'burst' | 'attack' | 'hurt' | 'die' | 'breath' | 'alert' | 'agro';
 
 /**
  * How a kind comes to be in the catacombs.
- * - `attracted`: none at the start; the party's noise and light bring them (server/attraction.ts).
+ * - `lair`: none at the start of a generated map; the fixed map places them (`MapDef.lairs`).
  * - `scatter`: placed when the map is made, in `groups` of `size`, each group within `spread` m
  *   of its first member, at least `minDistance` (along the grid) from the start. `chance` that
  *   any appear at all (default 1). `where`: anywhere it can stand, or only in corners and dead
@@ -29,7 +33,7 @@ export type CreatureSound =
  *   them when it patrols; any level if left out.
  */
 export type SpawnRule =
-	| { kind: 'attracted' }
+	| { kind: 'lair' }
 	/** None at the start: they come to lamps (`flight`). */
 	| { kind: 'lamp' }
 	| {
@@ -324,8 +328,8 @@ export const CREATURES: Record<string, CreatureDef> = {
 			aggroRange: 10,
 			lose: 30
 		},
-		// On a generated map: drawn by the party's noise and light (server/attraction.ts), and by omens.
-		spawn: { kind: 'attracted' }
+		// Where the map puts her (MapDef.lairs); on a generated map, only the omens bring her.
+		spawn: { kind: 'lair' }
 	},
 	rat: {
 		id: 'rat',

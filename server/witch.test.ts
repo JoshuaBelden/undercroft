@@ -146,6 +146,23 @@ describe('the Parish Walk witch', () => {
 		expect(other.mode).toBe('idle');
 	});
 
+	it('hears walking from 25 m; Soft Step carries steps less far', () => {
+		/** A diver walking in the dark about 20 m in front of her; whether she noticed. */
+		const hears = (moveNoise: number) => {
+			const session = open(1);
+			const d = diver(session);
+			const her = witch(session);
+			session['creatures'].litAt = () => false;
+			d.state.mods.moveNoise = moveNoise;
+			d.put(walk(session, 12.4, 0));
+			d.hold({ moveX: 1 }, 0.5);
+			return her.mode !== 'idle';
+		};
+		expect(hears(1)).toBe(true);
+		// Soft Step at its last rank: 35% less far, about 16 m.
+		expect(hears(0.65)).toBe(false);
+	});
+
 	it('gives up the chase once they have been out of her sight for 30 s, and patrols', () => {
 		const session = open(1);
 		const d = diver(session);

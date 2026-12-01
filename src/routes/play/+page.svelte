@@ -100,7 +100,7 @@
 	import HitMarker from '#lib/ui/HitMarker.svelte';
 	import ExpeditionClock from '#lib/ui/ExpeditionClock.svelte';
 	import ExperienceGain from '#lib/ui/ExperienceGain.svelte';
-	import AttractionBars from '#lib/ui/AttractionBars.svelte';
+	import CreatureReadout from '#lib/ui/CreatureReadout.svelte';
 	import Settings from '#lib/ui/Settings.svelte';
 	import SpectateBar from '#lib/ui/SpectateBar.svelte';
 	import type { PartyMember } from '#lib/ui/PartyHealth.svelte';
@@ -144,9 +144,9 @@
 	/** Dev: what the map is made of, for the map view's side panel. */
 	let mapCounts = $state<MapDebugCounts | null>(null);
 	let markers = $state(false);
-	/** Admin: the party's attraction meters (and the omens) as bars under the clock. */
-	let showAttraction = $state(false);
-	let attraction = $state<TickMessage['attraction'] | null>(null);
+	/** Admin: the omens, the witches and each creature at a post, under the clock. */
+	let showReadout = $state(false);
+	let readout = $state<TickMessage['readout'] | null>(null);
 	/** Dev: teammates' gamer tags drawn over the rock. */
 	let tagsThroughWalls = $state(false);
 	/** Dev: the Grip check's item (null: off) and what it does with it. */
@@ -511,7 +511,7 @@
 						}
 						remote.apply(message.players, client.playerId, message.serverTime);
 						creatures.apply(message.creatures);
-						if (showAttraction) attraction = message.attraction ?? null;
+						if (showReadout) readout = message.readout ?? null;
 						for (const feature of list) feature.tick?.(message);
 						for (const event of message.events) {
 							for (const feature of list) feature.event?.(event);
@@ -1459,14 +1459,12 @@
 	{#if expedition}
 		<ExperienceGain {gains} />
 	{/if}
-	{#if devMode && showAttraction}
-		<AttractionBars
-			noise={attraction?.noise ?? null}
-			light={attraction?.light ?? null}
+	{#if devMode && showReadout}
+		<CreatureReadout
 			omen={features.affliction.meter}
-			witches={attraction?.witches ?? null}
-			last={attraction?.last ?? null}
-			posted={attraction?.posted ?? []}
+			witches={readout?.witches ?? null}
+			last={readout?.last ?? null}
+			posted={readout?.posted ?? []}
 		/>
 	{/if}
 {/if}
@@ -1605,7 +1603,7 @@
 		{freecam}
 		{gridView}
 		{markers}
-		attraction={showAttraction}
+		readout={showReadout}
 		{tagsThroughWalls}
 		{gripItem}
 		{gripPose}
@@ -1630,9 +1628,9 @@
 			capture();
 		}}
 		onmarkers={(enabled) => setMarkers(enabled)}
-		onattraction={(enabled) => {
-			showAttraction = enabled;
-			if (!enabled) attraction = null;
+		onreadout={(enabled) => {
+			showReadout = enabled;
+			if (!enabled) readout = null;
 		}}
 		ontagsthroughwalls={(enabled) => (tagsThroughWalls = enabled)}
 		ongripcheck={(item, pose) => setGripCheck(item, pose)}

@@ -903,11 +903,9 @@ export class Session implements SessionContext {
 			tasks: this.systems.tasks.snapshot(),
 			walls: this.systems.walls.snapshot(),
 			hazards: this.systems.hazards.snapshot(),
-			// For the admin bars only: never sent outside dev mode.
+			// For the admin readout only: never sent outside dev mode.
 			...(config.devMode && {
-				attraction: {
-					noise: round2(this.creatures.attraction.fraction('noise')),
-					light: round2(this.creatures.attraction.fraction('light')),
+				readout: {
 					witches: this.creatures.alive('witch'),
 					posted: this.creatures.posted(),
 					...(this.creatures.lastWitch && {
@@ -1057,9 +1055,4 @@ export class Session implements SessionContext {
 		if (socket.readyState !== socket.OPEN) return;
 		socket.send(typeof message === 'string' ? message : encode(message));
 	}
-}
-
-/** Two decimal places (the admin bars). */
-function round2(v: number): number {
-	return Math.round(v * 100) / 100;
 }

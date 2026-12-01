@@ -402,9 +402,7 @@ Salts only count when they are to hand, in a quick-use slot. At the bottom of yo
 		category: 'Surviving',
 		body: `You are not alone down here.
 
-Noise and light draw them to you. Everything your party does adds up: walking and climbing carry, running carries far, and a gunshot carries furthest of all. A lamp on bright draws them too. Do enough of it and something comes to look, a little way off, and starts searching for you. It doesn't take one crate or a moment of bright light, but it doesn't take long either.
-
-What you've drawn fades if you go quiet: keep still or creep, and put your lamp out. A lamp on low draws nothing more, but doesn't undo what you've already drawn either.
+They live here. Each keeps to its own rooms, and nothing comes out of nowhere: what finds you was somewhere near already, and heard you or saw your light. Walking and climbing carry, running carries far, and a gunshot carries furthest of all. A lamp on bright is seen from further off than one on low.
 
 The dark hides them. Get a lamp on one and you'll see it, but it may see your light too.
 

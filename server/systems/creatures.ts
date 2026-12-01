@@ -45,11 +45,6 @@ export class CreatureSystem implements SessionSystem {
 				player.id
 			),
 		clearCreatures: () => this.ctx.creatures.clear(),
-		fillAttraction: (_player, command) => this.ctx.creatures.attraction.fill(command.meter),
-		resetAttraction: () => {
-			this.ctx.creatures.attraction.reset('noise');
-			this.ctx.creatures.attraction.reset('light');
-		},
 		killCreatures: () => this.ctx.creatures.killAll()
 	} satisfies SessionSystem['admin'];
 }

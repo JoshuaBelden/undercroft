@@ -29,7 +29,7 @@ It stops at 1, at the last omen stage. **Nothing manifests when it fills:** only
 `stages` are ascending thresholds (Gloaming: 25%, 50%, 75%, 90%). Entering a stage:
 
 - sets the **gloom** baseline for every lamp;
-- sets creature **boldness** (`CreatureDirector.boldness`): perception and hearing radii scale by it, creep time between bursts shrinks, and the party's noise and light meters fill faster (so witches are drawn in sooner; see [creatures.md](creatures.md#attraction));
+- sets creature **boldness** (`CreatureDirector.boldness`): perception and hearing radii scale by it, and creep time between bursts shrinks;
 - **spawns** `spawn` extra witches far from players (`spawnFar`, the manifestation's spawn distance), on top of those the party draws in;
 - sends an `omen` event, and the snapshot's `omen` changes. Clients apply the stage's `ambience`: distant knocks and swells come `knocks`/`swells` times as often, and `whispers` per minute play close by. A stage with a `sting` plays it once, for everyone, as it begins (a one-shot on the `omen` event, from the Affliction feature, so a late joiner hears none of the past ones): the Gloaming's 75% stage stings with `omen.drone`, a low drone rolling through.
 
