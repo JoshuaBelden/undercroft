@@ -4,7 +4,7 @@ import type { MapLayout } from '#lib/shared/map/types.ts';
 import type { PlayContext, PlayFeature } from './feature.ts';
 
 /**
- * Candles standing in the map (docs/dev/map-generation.md#candles): the start room's, lit for
+ * Candles standing in the map (docs/dev/fixed-map.md#what-a-rooms-markers-do): the start room's, lit for
  * the party as they gather, fading out once they have gone on down.
  */
 export class Candles implements PlayFeature {

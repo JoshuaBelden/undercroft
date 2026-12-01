@@ -7,8 +7,8 @@ import type { MapLayout, PieceDef, RoomDef, Vec3 } from './types.ts';
 
 /**
  * The fixed map (docs/dev/fixed-map.md): every expedition is laid out from the map's data, its
- * rooms where they stand, nothing generated. The layout is the same shape the generator's was
- * (one placement per room), so collision, doors, ropes and crates read it as they did.
+ * rooms where they stand, nothing generated: one placement per room, which collision, doors, ropes
+ * and crates read.
  */
 
 /** Every room the map is built of, as the pieces a layout names. */
@@ -65,7 +65,7 @@ export interface Whereabouts {
 
 /**
  * The room (or passage) a world position is in on a fixed map, named from its map's titles; null
- * outside them all, and always on a generated map.
+ * outside them all.
  */
 export function whereaboutsLookup(
 	layout: MapLayout,
@@ -98,7 +98,7 @@ export function sealedDoors(layout: MapLayout, map: MapDef = UNDER_PARISH): stri
  * Which placements of a fixed map touch each other (by their bounds, `margin` m apart at most):
  * a room and the passages at its doorways, a passage and the rooms at its ends, the rooms of the
  * Bone Well stacked on each other. For drawing only what is near (`placementsAround`). Empty
- * when a placement has no bounds (a generated map): draw everything.
+ * when a placement has no bounds (none does): draw everything.
  */
 export function placementNeighbours(
 	layout: MapLayout,

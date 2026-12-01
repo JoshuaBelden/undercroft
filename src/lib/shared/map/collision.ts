@@ -1,6 +1,5 @@
 import { DOOR_TYPES, DOORS, GATES } from '../../content/doors.ts';
 import { LOOTABLES } from '../../content/lootables.ts';
-import { MAP_KIT } from '../../content/map/kit.ts';
 import { toWorld } from './grid.ts';
 import type { ColliderBox, MapLayout, PieceDef, Quat, Vec3 } from './types.ts';
 import { CLIMB } from '../../content/player/movement.ts';
@@ -179,11 +178,7 @@ export function buildCollisionWorld(
 		for (const box of piece.colliders) {
 			world.boxes.push(toWorldBox(box, placement.rotation, toWorld(placement, box.center)));
 		}
-		// The generator's final room keeps its way out sealed till the end; a fixed room (bounds:
-		// some share a retired piece's name) is never that.
-		const final = !piece.bounds && MAP_KIT[placement.piece]?.final;
-		const ways = final ? world.sealedExtracts : world.extracts;
-		for (const point of piece.extracts) ways.push(toWorld(placement, point));
+		for (const point of piece.extracts) world.extracts.push(toWorld(placement, point));
 		for (const rope of piece.ropes) {
 			const top = toWorld(placement, rope.top);
 			world.ropes.push({

@@ -121,8 +121,7 @@ The idea: a creature can be hidden from. Turn your lamp off, keep still or move 
 
 Each def's `spawn` rule (`SpawnRule`) says how it gets into the catacombs. Nothing comes back once it's killed.
 
-- **`lair`** (the witch): none at the start of a generated map; the fixed map places them (Lairs). Omen stages also add one with `spawnFar` (at a `creature-*` marker or a corner far from every player), and a dweller can turn into one.
-- **`scatter`**: `populate(start)` places them when the map is made: `groups` (a [min, max] count), each of `size`, at least `minDistance` along the grid from the start and 20 m from the kind's other groups. The first of a group stands at a spot (`where`: `anywhere` it can go, dry; or `corner`: dead ends and room corners, a standing point with at most 4 neighbours, facing into it); the rest stand within `spread` m of it and share its anchor. `chance` (default 1) that the kind appears at all. `tiers` keeps a kind to some levels of the map (0 the first). The rat, spider, giant spider, dweller and surveyor scatter.
+- **`lair`** (every kind but the moth): where the map places them (Lairs, below). Omen stages also add a witch with `spawnFar` (at a `creature-*` marker or a corner far from every player), and a dweller can turn into one.
 - **`lamp`** (the moth): comes to lit headlamps (see Moths).
 
 A new creature stands for one `patrol.pause`, then patrols with its spawn point as the anchor.
@@ -139,7 +138,7 @@ On the fixed map the creatures live where the map says (`MapDef.lairs`, `src/lib
 | 2     | dwellers in the Ossuary Hall and the Burial Gallery; rats in the Rat Warren and the Sorting Vault; spiders and a giant spider in the Webbed Gallery; a witch in the Plague Pit |
 | 3     | witches in the Quarry Gallery and the Lower Chapel; a giant spider in the Sinkhole; rats in the Quarrymen's Lodge                                                              |
 
-None live in the Sewer, where the way in is. **Strength by depth:** a creature's health and blows are times `DEPTH_STRENGTH` for the depth of the room it lives in (`Creature.strength`): half on depth 1, three quarters on depth 2, full on depth 3. The witch in the Parish Walk has half a deep one's health and hits half as hard. A creature not placed by depth (a generated map's, one summoned) is at full strength.
+None live in the Sewer, where the way in is. **Strength by depth:** a creature's health and blows are times `DEPTH_STRENGTH` for the depth of the room it lives in (`Creature.strength`): half on depth 1, three quarters on depth 2, full on depth 3. The witch in the Parish Walk has half a deep one's health and hits half as hard. A creature not placed by depth (one an omen brings, one summoned) is at full strength.
 
 ### Modes
 
@@ -169,7 +168,7 @@ Chasing someone it can't reach (in a crawl, a squeeze, water), it paths to the n
 
 ### No attraction meters
 
-Nothing is drawn in from nowhere: the party's noise and light no longer fill meters that bring a witch (the pivot, docs/handoff-pivot.md). Each creature alerts by its own sight and hearing (`perceive`, `perceiveModes`, `hear`) and comes from where it was. The fixed map's creatures live in their lairs; on a generated map (tests only) witches come only from omens and dwellers that turn.
+Nothing is drawn in from nowhere: the party's noise and light no longer fill meters that bring a witch (the pivot, docs/handoff-pivot.md). Each creature alerts by its own sight and hearing (`perceive`, `perceiveModes`, `hear`) and comes from where it was. The creatures live in their lairs; more witches come only from omens and dwellers that turn.
 
 ### States
 
@@ -220,7 +219,7 @@ Small (`small(speed, sprint)` movement: as quick through a crawl as in the open,
 
 ### Critters
 
-Rats and spiders are hazards, not fodder (docs/handoff-pivot.md). Both behaviours come from the def (`nest`, `hang`) and start with `spawnLairs`, so they belong to the fixed map's lairs; scattered ones (a generated map) hunt as before.
+Rats and spiders are hazards, not fodder (docs/handoff-pivot.md). Both behaviours come from the def (`nest`, `hang`) and start with `spawnLairs`; one spawned some other way (admin) hunts as anything does.
 
 - **Nest** (rats, `CreatureDef.nest`): the lair's rats begin as a huddle (`Session.lairSpots`: each within half of `disturb` of the first, `NEST_SPREAD` apart), each sitting at its spot (`Creature.nest`, mode `idle`, its `anchor` the nest). It stirs at a noise within `disturb` (6 m) of its nest (`hear`: a lid opened, a shot, a door) or someone within `near` (2.5 m) of it (`nestWatch`). Stirred by someone, the whole huddle comes out after them (`stir`: every sitting one within `disturb` of one that came, so it spreads through the nest); a noise nobody made only sends it to look. Out, it hunts as anything does, but past `leash` (10 m) from the nest it turns back, and a lamp on it (lit, within `lightRange` 5 m, it in the beam: `LAMP_BEAM`, in plain sight) sends it home running, deaf to everything for `scatter` (4) s (`goHome`, `Creature.calm`). Home again (`patrol` is going home, for a nester), it settles.
 - **Hang** (spiders, `CreatureDef.hang`): a lair's spiders begin at the room's mouths, where it meets a passage (nav points with a neighbour in another placement), and go up to the ceiling over the spot if it is within `height` (4 m) (`hangUp`: a ray straight up). Hanging (`Creature.hanging`, the snapshot's `hanging`), it doesn't move or perceive; someone passing under it, within `drop` (0.9 m) across and below, or a hit, and it lets go (`drop`): it falls with the player physics and goes for them. Its `anchor` is where it let go; it chases no further than `leash` (6 m) from it. Its hit body hangs down from the ceiling. The client turns it upside down while it hangs and plays its `drop` sound (`spider.drop`) as it lets go.
@@ -244,9 +243,9 @@ Fliers don't use the nav grid or the player simulation while alive. `lampFliers`
 
 ### The surveyor (`friendly`, `wanders`, `invulnerable`)
 
-He is kept off the first level: the scatter rule's `tiers` ([1, 2]) limits where he spawns and every patrol spot (`onTier`, with `populate`'s `tierOf` from the session's tier cells). One that `wanders` patrols corner to corner: its patrol spots are only dead ends and room corners within `patrol.radius` (35 m), and each walk re-anchors where the last ended. It pauses `patrol.pause` (6–14 s) at each, in its idle slot (`CrouchLookAroundBow`). `friendly`: with an explorer within `notice` (4 m), it stops and turns to the nearest.
+He lives in the Survey Station (his lair). One that `wanders` patrols corner to corner: its patrol spots are only dead ends and room corners within `patrol.radius` (35 m), and each walk re-anchors where the last ended. It pauses `patrol.pause` (6–14 s) at each, in its idle slot (`CrouchLookAroundBow`). `friendly`: with an explorer within `notice` (4 m), it stops and turns to the nearest.
 
-`SurveyorSystem` keeps its route: every block of the floor plan (`SurveySystem.blockAt`) it walks through. On first sight it also adds `legs` (5) walks planned from where it stands (`wanderRoute`), so it has "been" somewhere before anyone arrives. Holding interact on it (`lookedAtFriendly`: within `range` 2.5 m, in sight, no floor item or crate taking interact first) fills `PlayerState.consulting`; at `seconds` (1.5) its route is drawn into that player's sketchbook (`SurveySystem.reveal`, which sends the map if it grew) and a `surveyorMap` event goes out. Once per player per surveyor. The client (`play/surveyor.ts`) shows "to look at his map" until he has shared with you, plays `surveyor.share`, and banners what you got. Without a sketchbook there is nothing to draw it in (`blocks` is 0). A generated map has no floor plan, so there it draws nothing.
+`SurveyorSystem` keeps its route: every block of the floor plan (`SurveySystem.blockAt`) it walks through. On first sight it also adds `legs` (5) walks planned from where it stands (`wanderRoute`), so it has "been" somewhere before anyone arrives. Holding interact on it (`lookedAtFriendly`: within `range` 2.5 m, in sight, no floor item or crate taking interact first) fills `PlayerState.consulting`; at `seconds` (1.5) its route is drawn into that player's sketchbook (`SurveySystem.reveal`, which sends the map if it grew) and a `surveyorMap` event goes out. Once per player per surveyor. The client (`play/surveyor.ts`) shows "to look at his map" until he has shared with you, plays `surveyor.share`, and banners what you got. Without a sketchbook there is nothing to draw it in (`blocks` is 0).
 
 ## Boldness and extra spawns
 
@@ -315,7 +314,7 @@ Each rig in the script lists its bones by job (spine, legs front to back, wings)
 
 1. Export the model (feet at the origin, animations included) to `art/export/creatures/<name>.glb` and run `pnpm asset:build`. Without clips, key some in `critters.py` (a new `RIGS` entry) or borrow them (`CLIP_DONORS`).
 2. Add a `CreatureDef` to `CREATURES`. `pnpm asset:build` prints the clip names in the file; map each one you want to a slot in `animations` and leave the rest out. Size it with `scale`/`lift` if the model isn't to scale.
-3. Give it a spawn rule (`scatter`, `attracted`, `lamp`), a `reach`, and its own `sounds` (in `content/audio/sounds.ts`; silent until there are recordings).
+3. Give it a spawn rule (`lair`, or `lamp`) and its lairs in the map (`MapDef.lairs`), a `reach`, and its own `sounds` (in `content/audio/sounds.ts`; silent until there are recordings).
 4. Add a help topic for players.
 
 Behaviour beyond the shared states (a different perception, a ranged attack) goes in the director, keyed by def fields, not by kind name.

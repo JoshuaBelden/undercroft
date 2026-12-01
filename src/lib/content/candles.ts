@@ -1,7 +1,7 @@
 /**
  * Candles standing in the map (candle-* markers in a piece, such as the start room's): a flame
- * at each wick, and one warm light for the room they stand in. See docs/dev/map-generation.md
- * (Candles).
+ * at each wick, and one warm light for the room they stand in. See
+ * docs/dev/fixed-map.md#what-a-rooms-markers-do.
  */
 export const CANDLES = {
 	/** One light per piece with candles, over the middle of them; it casts no shadows. */

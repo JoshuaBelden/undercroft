@@ -49,8 +49,7 @@ pnpm test               # unit tests (Vitest; pnpm test:watch to rerun on save)
 pnpm test:coverage      # unit tests with a coverage report (coverage/index.html)
 pnpm format             # Prettier
 pnpm asset:dev          # regenerate the placeholder dev asset
-pnpm asset:export       # art/blender/catacomb-kit.blend -> art/export/<piece>.glb, headless Blender
-pnpm asset:build        # art/export/*.glb -> optimized static/assets/map + piece manifest
+pnpm asset:build        # art/export models + rooms -> optimized static/assets + manifests
 pnpm asset:audio        # art/sfx/*.wav -> Opus in static/assets/shared/audio + sound file list
 pnpm asset:images       # art/images/*.png -> WebP in static/assets/ui/images (interface art)
 pnpm asset:levels       # how loud every sound plays, for mixing; writes levels for the admin Art & Assets page (docs/dev/player.md#mix)

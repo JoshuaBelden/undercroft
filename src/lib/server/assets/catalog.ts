@@ -10,7 +10,6 @@ import { MODELS } from '../../content/models.generated.ts';
 import { PLANNED_ASSETS, type PlannedAsset } from '../../content/planned.ts';
 import { bodyPaths, PLAYER_MODEL, wearPath } from '../../content/player/model.ts';
 import { BODIES, WEAR, type BodyId, type WearId } from '../../content/player/wardrobe.ts';
-import { PIECES } from '../../shared/map/pieces.generated.ts';
 import { ROOMS } from '../../shared/map/rooms.generated.ts';
 import {
 	ASSET_KINDS,
@@ -48,7 +47,6 @@ export interface CatalogContent {
 		string,
 		{ url: string; lightmap: { url: string } | null; probes?: { url: string } | null }
 	>;
-	pieces: Record<string, { url: string }>;
 	images: Record<string, string>;
 	audioFiles: Record<string, string[]>;
 	audioLevels: Record<string, { lufs: number; peak: number; level: number; urls: string[] }>;
@@ -67,7 +65,6 @@ export interface CatalogContent {
 
 export const GAME_CONTENT: CatalogContent = {
 	models: MODELS,
-	pieces: PIECES,
 	rooms: ROOMS,
 	images: IMAGE_URLS,
 	audioFiles: AUDIO_FILES,
@@ -221,23 +218,6 @@ export function buildCatalog(
 				: room.lightmap
 					? undefined
 					: 'No lightmap baked'
-		});
-	}
-
-	// Map pieces: every piece the generator can place.
-	for (const [name, piece] of Object.entries(content.pieces)) {
-		const file = assetPath(piece.url);
-		const files = withDependencies(file);
-		for (const each of files) used.add(each);
-		const gone = files.filter((each) => !present(each));
-		rows.push({
-			kind: 'piece',
-			id: name,
-			usedBy: ['Map generation'],
-			files: files.map((each) => `/assets/${each}`),
-			bytes: files.reduce((sum, each) => sum + size(each), 0),
-			status: gone.length ? 'missing' : 'ok',
-			note: gone.length ? `Missing ${gone.join(', ')}` : undefined
 		});
 	}
 
@@ -405,7 +385,7 @@ export function buildCatalog(
 			case 'model':
 				return asset.id in content.models;
 			case 'piece':
-				return asset.id in content.pieces;
+				return asset.id in (content.rooms ?? {});
 			case 'sound':
 				return asset.id in content.sounds;
 			case 'animation':

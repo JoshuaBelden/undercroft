@@ -1,157 +1,13 @@
-import { FALSE_WALLS, RUBBLE_WALLS, WEBS } from '../../content/map/walls.ts';
-import { Rng } from '../rng.ts';
+import { FALSE_WALLS } from '../../content/map/walls.ts';
 import { segmentHit, type CollisionWorld } from './collision.ts';
-import { pieceLinks } from './debug.ts';
-import {
-	CELL,
-	EDGE_DIR,
-	LEVEL_HEIGHT,
-	OPPOSITE,
-	rotateEdge,
-	toWorld,
-	worldSocket,
-	type WorldSocket
-} from './grid.ts';
-import type { Edge, MapKit, MapLayout, PieceDef, Placement, Vec3, WallPlacement } from './types.ts';
+import { EDGE_DIR, rotateEdge } from './grid.ts';
+import type { Edge, MapLayout, Vec3, WallPlacement } from './types.ts';
 
 /**
- * False walls (docs/dev/map-generation.md#false-walls). A few openings that lead into a side
- * passage, the only way into it, are walled up with the same cap that seals any unused opening,
- * so from the outside it is a dead end like the rest. Only passages of plain connectors qualify:
- * never a room on the route, a stair or a rope drop. Seeded by the map seed.
+ * Walls standing in an opening (`layout.walls`, docs/dev/world.md#walls): a false wall a crowbar
+ * brings down, rubble a pickaxe breaks, a web torn or cut or burned. What is shared between client
+ * and server: where each is looked at, and which one a player is looking at.
  */
-export function placeWalls(
-	layout: MapLayout,
-	pieces: Record<string, PieceDef>,
-	kit: MapKit,
-	seed: number
-): WallPlacement[] {
-	const rng = new Rng(seed ^ 0xfa15e);
-	const links = pieceLinks(layout, pieces);
-	const plain = (index: number): boolean => {
-		const entry = kit[layout.placements[index].piece];
-		return (
-			(entry?.role === 'connector' || entry?.role === 'end') && !entry.descends && !entry.needsRope
-		);
-	};
-	const [fewest, most] = FALSE_WALLS.pieces;
-	// Every opening that is the only way into what lies beyond it (a bridge, from the start).
-	const found: { from: number; to: number; beyond: Set<number> }[] = [];
-	const reached = reach(links, null);
-	for (let a = 0; a < links.length; a++) {
-		for (const b of links[a]) {
-			const beyond = cutOff(links, reached, a, b);
-			if (!beyond || beyond.size < fewest || beyond.size > most) continue;
-			if (![...beyond].every(plain)) continue;
-			if (![...beyond].some((i) => (pieces[layout.placements[i].piece]?.crates.length ?? 0) > 0))
-				continue;
-			found.push({ from: a, to: b, beyond });
-		}
-	}
-	const caps = Object.entries(kit).filter(([name, entry]) => entry.role === 'cap' && pieces[name]);
-	const walls: WallPlacement[] = [];
-	const hidden = new Set<number>();
-	// False walls first, then rubble, then webs, each from the side passages left.
-	const kinds: WallPlacement['kind'][] = [
-		...Array.from({ length: FALSE_WALLS.count }, () => undefined),
-		...Array.from({ length: RUBBLE_WALLS.count }, () => 'rubble' as const),
-		...Array.from({ length: WEBS.count }, () => 'web' as const)
-	];
-	for (const { from, to, beyond } of rng.shuffle(found)) {
-		if (walls.length >= kinds.length) break;
-		// Not inside, or around, a passage already hidden.
-		if (hidden.has(from) || [...beyond].some((i) => hidden.has(i))) continue;
-		const socket = between(layout, pieces, from, to);
-		const cap = socket && caps.find(([, entry]) => entry.seals === socket.type)?.[0];
-		if (!socket || !cap) continue;
-		const kind = kinds[walls.length];
-		walls.push({
-			id: `w${walls.length + 1}`,
-			...capAt(cap, socket, layout.placements[from].tier),
-			...(kind ? { kind } : {})
-		});
-		for (const i of beyond) hidden.add(i);
-	}
-	return walls;
-}
-
-/**
- * What can no longer be reached from the start (placement 0) without the link from `a` to `b`,
- * when that is everything on `b`'s side of it; null when `b` is still reached some other way.
- */
-function cutOff(
-	links: Set<number>[],
-	reached: Set<number>,
-	a: number,
-	b: number
-): Set<number> | null {
-	if (!reached.has(a) || !reached.has(b)) return null;
-	const seen = reach(links, [a, b]);
-	if (!seen.has(a) || seen.has(b)) return null;
-	return new Set([...reached].filter((i) => !seen.has(i)));
-}
-
-/** Placements linked to the start (placement 0), leaving out the link without. */
-function reach(links: Set<number>[], without: [number, number] | null): Set<number> {
-	const [a, b] = without ?? [-1, -1];
-	const seen = new Set<number>([0]);
-	const queue = [0];
-	while (queue.length) {
-		const at = queue.pop()!;
-		for (const next of links[at]) {
-			if ((at === a && next === b) || (at === b && next === a) || seen.has(next)) continue;
-			seen.add(next);
-			queue.push(next);
-		}
-	}
-	return seen;
-}
-
-/** The socket of placement `a` that opens into placement `b`. */
-function between(
-	layout: MapLayout,
-	pieces: Record<string, PieceDef>,
-	a: number,
-	b: number
-): WorldSocket | null {
-	const pa = layout.placements[a];
-	const pb = layout.placements[b];
-	const da = pieces[pa.piece];
-	const db = pieces[pb.piece];
-	if (!da || !db) return null;
-	const theirs = db.sockets.map((s) => worldSocket(db, pb, s));
-	for (const s of da.sockets) {
-		const mine = worldSocket(da, pa, s);
-		const [dx, dz] = EDGE_DIR[mine.edge];
-		const across = theirs.find(
-			(t) =>
-				t.type === mine.type &&
-				t.level === mine.level &&
-				t.edge === OPPOSITE[mine.edge] &&
-				t.cell[0] === mine.cell[0] + dx &&
-				t.cell[1] === mine.cell[1] + dz
-		);
-		if (across) return mine;
-	}
-	return null;
-}
-
-/** A cap sealing `socket` from its own side, placed the way the generator places caps. */
-function capAt(piece: string, socket: WorldSocket, tier: number): Placement {
-	const [ex, ez] = EDGE_DIR[socket.edge];
-	// Caps are modelled facing north with their origin on the opening.
-	const rotation = [0, 1, 2, 3].find((r) => rotateEdge('n', r) === socket.edge) ?? 0;
-	return {
-		piece,
-		position: [
-			(socket.cell[0] + ex / 2) * CELL,
-			socket.level * LEVEL_HEIGHT,
-			(socket.cell[1] + ez / 2) * CELL
-		],
-		rotation,
-		tier
-	};
-}
 
 /** A wall at the end of a dead end, where a crowbar can be tried. */
 export interface PrySpot {
@@ -162,55 +18,27 @@ export interface PrySpot {
 }
 
 /**
- * Every wall a crowbar can be tried on: each cap (a sealed opening), each dead end's fall of
- * rock, and each false wall. Shared, so the client prompts for exactly what the server pries.
+ * Every wall a crowbar can be tried on: each false wall in the map (`layout.walls` with no kind).
+ * Shared, so the client prompts for exactly what the server pries.
  */
-export function prySpots(
-	layout: MapLayout,
-	pieces: Record<string, PieceDef>,
-	kit: MapKit
-): PrySpot[] {
-	const spots: PrySpot[] = [];
-	const onCap = (placement: Placement, wall: string | null): void => {
-		const edge = rotateEdge('n', placement.rotation) as Edge;
-		const [ex, ez] = EDGE_DIR[edge];
-		const [x, y, z] = placement.position;
-		spots.push({
-			position: [x - ex * FALSE_WALLS.depth, y + FALSE_WALLS.height, z - ez * FALSE_WALLS.depth],
-			wall
-		});
+export function prySpots(layout: MapLayout): PrySpot[] {
+	return (layout.walls ?? []).filter((wall) => !wall.kind).map((wall) => wallSpot(wall));
+}
+
+/** Where a wall (a cap standing in an opening) is looked at: on its face, about chest high. */
+function wallSpot(wall: WallPlacement): PrySpot {
+	const edge = rotateEdge('n', wall.rotation) as Edge;
+	const [ex, ez] = EDGE_DIR[edge];
+	const [x, y, z] = wall.position;
+	return {
+		position: [x - ex * FALSE_WALLS.depth, y + FALSE_WALLS.height, z - ez * FALSE_WALLS.depth],
+		wall: wall.id
 	};
-	for (const placement of layout.placements) {
-		const role = kit[placement.piece]?.role;
-		if (role === 'cap') onCap(placement, null);
-		if (role !== 'end') continue;
-		for (const rubble of pieces[placement.piece]?.rubble ?? []) {
-			const [x, y, z] = toWorld(placement, rubble);
-			spots.push({ position: [x, y + FALSE_WALLS.height * 0.7, z], wall: null });
-		}
-	}
-	// Only false walls are pried: rubble and webs are what they look like.
-	for (const wall of layout.walls ?? []) if (!wall.kind) onCap(wall, wall.id);
-	return spots;
 }
 
 /** The point looked at on each wall of a kind (rubble, webs): where it is broken or cut. */
 export function wallSpots(layout: MapLayout, kind: 'rubble' | 'web'): PrySpot[] {
-	return (layout.walls ?? [])
-		.filter((wall) => wall.kind === kind)
-		.map((wall) => {
-			const edge = rotateEdge('n', wall.rotation) as Edge;
-			const [ex, ez] = EDGE_DIR[edge];
-			const [x, y, z] = wall.position;
-			return {
-				position: [
-					x - ex * FALSE_WALLS.depth,
-					y + FALSE_WALLS.height,
-					z - ez * FALSE_WALLS.depth
-				] as Vec3,
-				wall: wall.id
-			};
-		});
+	return (layout.walls ?? []).filter((wall) => wall.kind === kind).map((wall) => wallSpot(wall));
 }
 
 /**

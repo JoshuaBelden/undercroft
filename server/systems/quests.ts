@@ -36,7 +36,7 @@ export class QuestSystem implements SessionSystem {
 	private reached = new Map<string, number>();
 	/** The rooms of the fixed map each player has been in this expedition, so each counts once. */
 	private visited = new Map<string, Set<string>>();
-	/** The room of the fixed map a position is in (none on a generated map). */
+	/** The room of the map a position is in. */
 	private roomAt: (position: Vec3) => string | null = () => null;
 
 	constructor(private ctx: SessionContext) {}

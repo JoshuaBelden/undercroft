@@ -8,7 +8,7 @@ To see what is built, what is still a placeholder and what is missing (every sou
 
 - **Units:** 1 Blender unit = 1 meter. Apply scale before export (Ctrl+A > Scale).
 - **Up axis:** export with **+Y Up** (the glTF exporter default).
-- **Origin:** at floor level, centered on the piece's grid footprint.
+- **Origin:** at floor level, centered.
 - **Names:** lowercase-kebab-case, e.g. `hall-straight`, `ossuary-hall`. Object names survive export and are used to find markers.
 - **Materials:** Principled BSDF only. Keep textures power-of-two.
 - **Location:** built files live in `static/assets/` under content-hashed names (see [Delivery](#delivery)).
@@ -18,7 +18,7 @@ To see what is built, what is still a placeholder and what is missing (every sou
 File > Export > glTF 2.0:
 
 - Format: **glTF Binary (.glb)**
-- Include: Selected Objects (or the piece's collection)
+- Include: Selected Objects (or the model's collection)
 - Transform: +Y Up
 - Data: Apply Modifiers on; UVs, Normals on; Tangents off unless using normal maps
 - Lighting: do not export lights; lights are placed by the game
@@ -41,22 +41,22 @@ Every run should download only what it uses, load it all before the player takes
 **Folders.** `static/assets/` is split by owner:
 
 ```
-shared/            map, textures, creatures, player, items, props, audio: every run
+shared/            rooms, creatures, player, items, props, audio: every run
 ui/images/         interface pictures (hub, menus)
-afflictions/<id>/  map, creatures: only runs against that Affliction
+afflictions/<id>/  creatures: only runs against that Affliction
 dev/               the placeholder cube (dev only)
 ```
 
-A map piece belongs to an Affliction when its kit entry says so (`affliction` in `src/lib/content/map/kit.ts`; the generator also only places it in that Affliction's maps, see [map-generation.md](map-generation.md)). A creature belongs to one when its raw export sits in `art/export/afflictions/<id>/creatures/` (the Gloaming's boss). The build scripts clear their output folders first, so a moved or removed file doesn't linger.
+A creature belongs to one when its raw export sits in `art/export/afflictions/<id>/creatures/` (the Gloaming's boss). The build scripts clear their output folders first, so a moved or removed file doesn't linger.
 
-**Content-hashed names.** Every built file is named `<name>.<hash>.<ext>` (`scripts/hashed.ts`): its name changes whenever its contents do, so the production proxy serves `/assets/*` as `immutable` with a one-year max-age (see [deployment.md](deployment.md)). Code finds files through the generated manifests: `PIECES` (map pieces), `modelUrl()` (other models), `AUDIO_FILES` (sounds) and `imageUrl()` (pictures). Map textures are named by their hash alone and shared by every piece. Builds must be deterministic, so a file that didn't change keeps its name and stays cached: the Opus encoder runs with `-fflags +bitexact` (WebM otherwise writes a random segment id and the date into every file). Check after changing a build script: run it twice, and `git status` should show nothing new.
+**Content-hashed names.** Every built file is named `<name>.<hash>.<ext>` (`scripts/hashed.ts`): its name changes whenever its contents do, so the production proxy serves `/assets/*` as `immutable` with a one-year max-age (see [deployment.md](deployment.md)). Code finds files through the generated manifests: `ROOMS` (the map's rooms, see [fixed-map.md](fixed-map.md#shipping-a-room)), `modelUrl()` (other models), `AUDIO_FILES` (sounds) and `imageUrl()` (pictures). Builds must be deterministic, so a file that didn't change keeps its name and stays cached: the Opus encoder runs with `-fflags +bitexact` (WebM otherwise writes a random segment id and the date into every file). Check after changing a build script: run it twice, and `git status` should show nothing new.
 
-**Compression.** Meshes use `EXT_meshopt_compression` (map pieces with 16-bit positions so seams between pieces stay closed). Props are left uncompressed: quantization rewrites mesh node transforms, and the game animates the crate lid's node. Textures are WebP; sounds are Opus.
+**Compression.** Meshes use `EXT_meshopt_compression` (rooms with 16-bit positions). Props are left uncompressed: quantization rewrites mesh node transforms, and the game animates the crate lid's node. Textures are WebP; sounds are Opus.
 
 **Preloading** (`src/lib/game/preload.ts`):
 
 - `prefetchCore` starts when the hub opens (`startPrefetch` in `src/lib/game/prefetch.svelte.ts`). It loads every shared model into the loader caches and fetches every sound into the browser cache, at low priority. The Expedition page shows "Preparing the descent... n%" until it's done.
-- `preloadRun` runs when a map arrives (`welcome`, or an admin regenerate). Behind the "Descending" bar (`DescentLoading.svelte`) it loads the map's pieces, the explorer, creatures, items and props, the Affliction's own models, and decodes every sound. Take Control appears and the descent stinger plays only once it's done, so nothing pops in or plays late mid-run. Progress is counted in bytes, from the sizes the build manifests record.
+- `preloadRun` runs when a map arrives (`welcome`, or an admin regenerate). Behind the "Descending" bar (`DescentLoading.svelte`) it loads the map's rooms, the explorer, creatures, items and props, the Affliction's own models, and decodes every sound. Take Control appears and the descent stinger plays only once it's done, so nothing pops in or plays late mid-run. Progress is counted in bytes, from the sizes the build manifests record.
 
 A new model or sound is picked up automatically if it's in the content data (`CREATURES`, `ITEMS`, an Affliction's `manifestation.body`, `AUDIO_FILES`). A model loaded some other way needs adding to `sharedModels()` in `preload.ts`.
 
@@ -90,10 +90,9 @@ Git LFS keeps large files out of the git history. The repository stores a small 
    git clone https://github.com/JoshuaBelden/undercroft-art.git art
    ```
 
-4. **Write the map-piece exports** (needs Blender, see below), then build:
+4. **Build:**
 
    ```
-   pnpm asset:export
    pnpm asset:build
    ```
 
@@ -102,16 +101,16 @@ Check it worked: `git -C art lfs ls-files` lists every LFS file with `*` when it
 ### Day to day
 
 - The two repositories are separate: pull both (`git pull`, then `git -C art pull`), and commit and push art changes inside `art/`.
-- After pulling a change to `catacomb-kit.blend`, run `pnpm asset:export` and `pnpm asset:build`.
-- When an art change goes with a code change (a new piece and its `MAP_KIT` entry, say), push the art first, then commit the code and the rebuilt `static/assets/` here, and name the art commit in the message.
-- **Only one person edits a `.blend` at a time.** Binary files can't be merged: if two people change `catacomb-kit.blend`, one of them has to throw their changes away. Say so before you start, or lock it: `git -C art lfs lock blender/catacomb-kit.blend` (and `git lfs unlock` when you've pushed). `git lfs locks` shows who has what.
+- After pulling a change to the exports, run `pnpm asset:build`.
+- When an art change goes with a code change (a new room and its place in the map, say), push the art first, then commit the code and the rebuilt `static/assets/` here, and name the art commit in the message.
+- **Only one person edits a `.blend` at a time.** Binary files can't be merged: if two people change the same `.blend`, one of them has to throw their changes away. Say so before you start, or lock it: `git -C art lfs lock blender/rooms/sewer.blend` (and `git lfs unlock` when you've pushed). `git lfs locks` shows who has what.
 
 ### Committing art
 
 - Put files where `art/README.md` says. Most binary types are already tracked; to add a new one (say `.tga`), track it **before** you add the files: `git -C art lfs track "*.tga"`, and commit the changed `.gitattributes` with them.
 - Before pushing, check the new files are in LFS: `git -C art lfs ls-files` should list them. A large file committed by mistake as a plain git file can be moved while it is still unpushed: `git -C art lfs migrate import --include="*.tga"`. Once it is pushed, it stays in the history for good.
 - Commit an export or a `.blend` when it is done, not after every save: every commit of a changed file stores the whole file again.
-- Don't commit the map-piece exports (`art/export/<piece>.glb`) or Blender's backups (`.blend1`); `art/.gitignore` leaves them out.
+- Don't commit Blender's backups (`.blend1`); `art/.gitignore` leaves them out.
 
 ### Saving the quota
 
@@ -123,102 +122,62 @@ git -C art config lfs.fetchinclude "sfx/**"
 git -C art lfs pull
 ```
 
-(In PowerShell, set the variable first: `$env:GIT_LFS_SKIP_SMUDGE=1`.) From then on pulls only download what `lfs.fetchinclude` matches; `git -C art config --unset lfs.fetchinclude` and `git -C art lfs pull` get the rest. Note that `pnpm asset:export` needs the `.blend` and all of `textures/`.
+(In PowerShell, set the variable first: `$env:GIT_LFS_SKIP_SMUDGE=1`.) From then on pulls only download what `lfs.fetchinclude` matches; `git -C art config --unset lfs.fetchinclude` and `git -C art lfs pull` get the rest.
 
 ### When something's wrong
 
-- **`pnpm asset:export` says files are still Git LFS pointers**: they haven't been downloaded. Run `git -C art lfs pull` (and check `lfs.fetchinclude` if you set it).
 - **A model or texture won't open, or is a few hundred bytes**: same thing, a pointer (`-` in `git -C art lfs ls-files`); `git -C art lfs pull`.
 - **Push rejected, or "LFS: ... over quota"**: the owner's monthly LFS allowance is used up. Wait for it to reset or ask the owner; nothing is lost locally.
 - **`git -C art status` shows files changed that you didn't touch**: usually Git LFS isn't installed for your user. Run `git lfs install`. If they still show, and you are sure you have no changes of your own there, `git -C art checkout -- <path>` puts them back as committed (it throws away changes to those files).
 
 ```
 art/
-  blender/catacomb-kit.blend   # map kit source
+  blender/rooms/<room>.blend   # the fixed map's rooms (built by scripts/blender/map/)
+  blender/catacomb-kit.blend   # items and props
   textures/<Set>_4K-JPG/       # raw ambientCG / Poly Haven downloads, as downloaded
   sfx/, images/                # raw recordings and interface art
-  export/items/, props/, ...   # exports with no other source, in the repository
-  export/<piece>.glb           # map pieces: not stored, written by `pnpm asset:export`
+  export/rooms/                # the rooms' exports, lightmaps and probes
+  export/items/, props/, ...   # the other exports
 ```
-
-**Map-piece exports aren't stored.** They are most of the size (about 3 GB), and they come out of the .blend byte for byte the same every time. `pnpm asset:export` (`scripts/export-map.ts`) finds Blender (`BLENDER`, the usual install folder, or the PATH), opens `catacomb-kit.blend` headless and runs `scripts/blender/export_map.py`, which exports every piece in `kit.PIECES` that the .blend has, without saving it. It refuses to run while the .blend or a texture is still an LFS pointer (not yet downloaded), since Blender would otherwise export the pieces with no textures. Run it after changing the .blend or pulling a change to it, then `pnpm asset:build`.
 
 From each texture set use `_Color`, `_NormalGL` (glTF uses the OpenGL convention; never `_NormalDX`), `_Roughness`, and `_Metalness` where present. `_Displacement` isn't supported by glTF.
 
-## Map kit
+## Rooms
 
-The first catacomb pieces were bootstrapped procedurally by `scripts/blender/kit.py`. In Blender (Text Editor, or through the Blender MCP):
-
-```python
-import sys, importlib
-sys.path.insert(0, r"D:/Code/undercroft/scripts/blender")
-import kit; importlib.reload(kit)
-kit.build_all()    # build pieces that do not exist yet; existing ones are skipped
-kit.export_all()   # write art/export/<piece>.glb (or `pnpm asset:export`, without opening Blender)
-```
-
-Then run `pnpm asset:build`. Exports with no root empty named after the file (for example a character model) are skipped with a warning; only map pieces go through this build.
-
-**The .blend file is the source of truth.** `kit.py` only bootstrapped the first pieces. Edit pieces by hand in Blender. `build_all()` never touches a collection that already exists. Regenerating one (`kit.build_angel_well(force=True)`) wipes its hand edits, so only do it deliberately. The only pnpm script that runs Blender is `pnpm asset:export`, and it never saves the .blend. `export_all()` and `pnpm asset:build` only read your work. Commit .blend changes to undercroft-art when they are done rather than after every save: each commit stores the whole file again in LFS.
-
-#To see what is built, what is still a placeholder and what is missing (every sound not recorded yet), open the admin app's [Art & Assets page](admin.md#art-and-assets).
+The map's rooms are built in Blender by the scripts in `scripts/blender/map/`, one `.blend` per room, exported to `art/export/rooms/` and shipped by `pnpm asset:rooms` (part of `pnpm asset:build`). Building, baking and shipping a room are in [room-viewer.md](room-viewer.md#building-a-room) and [fixed-map.md](fixed-map.md#shipping-a-room). `scripts/blender/kit.py` holds mesh tools those scripts share (profiles, materials, `rope_anchor`, `rope_post`).
 
 ## Conventions
 
-- **Grid:** 4 m cells, 4 m levels. Blender **+Y is north** (it becomes -Z in glTF and Three.js).
-- **Root:** an empty named after the piece (`hall-straight`) at the origin. All other objects are parented to it. Custom properties: `footprint_w`, `footprint_d` (cells along X and Y), `levels`, and optionally `max_texture` (default 1024) and `headroom` (m the piece may rise over its top level, only for a piece nothing is ever built over: the start room's dome).
-- **Origin:** floor of the lowest level, centred on the footprint.
-- **Standard `hall` opening:** 2 m wide, vertical sides to 1.8 m, semicircular arch to 2.8 m, centred on a cell edge. Use `kit.hall_profile()`, and the `gauge-opening-hall` in the `_reference` collection to check by eye. Hall passages sweep the same profile, so seams match.
-- **`gate` opening:** the double door between levels: 3.2 m wide, sides to 2.2 m, arch to 3.2 m (`kit.gate_profile()`, `GATE_HALF_W`, `GATE_SPRING`). It has the same point count as the hall profile, so a passage can `morph` from one to the other. Behind the door, `stairs-deep` narrows from gate to hall before the stairs begin.
-- **Room walls** sit 0.25 m inside the footprint. Each opening gets a short throat out to the boundary.
+- **Axes:** Blender **+Y is north** (it becomes -Z in glTF and Three.js).
+- **Root:** an empty named after the room at the origin. All other objects are parented to it.
+- **Origin:** on the floor.
 - **Markers** (empties, kebab-case prefixes):
-  - `socket-<type>-<n>`: an opening, at floor level, on the footprint boundary, centred on a cell edge. The edge and cell are derived from the position.
-  - `spawn-<n>`: player start, one per party member: players take them in the order they join, facing the middle of the room (the start room, `angel-well`, has four, `WELL_SPAWNS`). `extract-<n>`: extraction point, at the foot of a ladder made with `extraction_ladder` (see `build_extraction_shaft`, and the chapel's in `build_gloaming_chapel`). `rite-<n>`: where the rite is initiated. `altar-<n>`: where a rite's item lies (on the altar's top; `PieceDef.altars`, see [rite.md](rite.md#in-the-map)).
-  - `rope-<n>`: the top of a rope players climb, hanging straight down. Custom properties: `length` (m it hangs) and, on a way out, `exit` (how far up it you get out). Use `kit.rope_anchor`; `extraction-gate` has one up its shaft (`ropes_for_extractions` put it in the hand-edited .blend, and `build_extraction_gate` builds it). See [rope.md](rope.md).
-  - `anchor-<n>`: where a rope can be tied at the top of a drop. On the ledge floor at the edge, turned about Z only, with its local +Y out over the drop. `kit.rope_post` adds one with its post beside it. With a custom property `rope` (m), a rope is tied there for good instead: one of the map's ropes, climbed from the ledge, that nobody unties. It is measured from where a climber's hands reach at the top (0.9 m over the ledge) to where their feet are at its end, and when that is above the floor, it hangs free (the start room's, see [rope.md](rope.md#the-start-rope)).
-  - `door-<n>`: a door, on the floor in the middle of the doorway, its local +Y pointing to the room side (the leaves swing away from it). The game stands `prop-door-double` there and makes it solid until opened (see [map-generation.md](map-generation.md#doors)). `stairs-deep` has one, and so does `gloaming-chapel`, turned so its +Y points out along the way in (the leaves swing into the nave).
+  - `spawn-<n>`: player start, one per party member: players take them in the order they join, facing the way the marker faces. `extract-<n>`: an extraction point. `rite-<n>`: where the rite is initiated. `altar-<n>`: where a rite's item lies (on the altar's top; `PieceDef.altars`, see [rite.md](rite.md#in-the-map)).
+  - `rope-<n>`: the top of a rope players climb, hanging straight down. Custom properties: `length` (m it hangs) and, on a way out, `exit` (how far up it you get out); `ladder = 1` makes it a ladder drawn by the room. `kit.rope_anchor` adds one. See [rope.md](rope.md).
+  - `anchor-<n>`: where a rope can be tied at the top of a drop. On the ledge floor at the edge, turned about Z only, with its local +Y out over the drop. `kit.rope_post` adds one with its post beside it. With a custom property `rope` (m), a rope is tied there for good instead: one of the map's ropes, climbed from the ledge, that nobody unties. It is measured from where a climber's hands reach at the top (0.9 m over the ledge) to where their feet are at its end, and when that is above the floor, it hangs free.
+  - `door-<n>`: a door, on the floor in the middle of the doorway, its local +Y pointing to the room side (the leaves swing away from it). The game stands the door's model there and makes it solid until opened (see [fixed-map.md](fixed-map.md#doors)).
   - `rubble-<n>`: a collapsed wall, on the floor at the foot of the fall. Bricks lie only by these, 1 to 3 at each (see [items.md](items.md)).
-  - `candle-<n>`: a candle's wick, just over the top of the wax (which is part of the mesh; `kit._candle` adds both). The game draws a flame at each and lights the room with one light (see [map-generation.md](map-generation.md#candles)).
-  - `creature-<n>`: where a creature may start, on the floor with standing room (it snaps to the nav grid within 2 m). Markers too close to the start are skipped; with too few, creatures start in dead-end corners instead (see [creatures.md](creatures.md#spawning)).
+  - `candle-<n>`: a candle's wick, just over the top of the wax (which is part of the mesh; `kit._candle` adds both). The game draws a flame at each, and a room's candles share one light (`src/lib/game/map/Candles.ts`).
+  - `creature-<n>`: where a creature an omen brings may come in, on the floor with standing room (it snaps to the nav grid within 2 m). With none far enough from the players, it comes in at a dead-end corner instead (see [creatures.md](creatures.md#spawning)).
   - `crate-<n>`: where a loot crate may stand (the game fills only some). On the floor at the crate's centre, turned about Z only, with its local +Y pointing at the wall behind the crate. Leave 1.2 m of clear floor in front. `props.crate_marker(piece, x, y, wall)` adds one pushed back against the `'n'`, `'s'`, `'e'` or `'w'` wall near a point, and reports anything in its way.
-  - `lootable-<type>-<n>`: where a lootable of one kind may stand (`type` a key of `LOOTABLES`: `niche`, `bonePile`, `sarcophagus`...; see [lootables.md](lootables.md)). Like a crate marker, but on the floor at that lootable's own centre, its local +Y pointing at the wall behind it. Filled like crate markers; an unknown type fails the build. Placed by script: `scripts/blender/lootables.py` (see [lootables.md](lootables.md#rooms)).
-  - `spot-<name>`: a named place in a piece: where a room task's object stands (`spot-oath`, `spot-bell`, `spot-winch`, `spot-niche`, placed by `scripts/blender/task_spots.py`; see [quests.md](quests.md#room-tasks)).
-- **Collision:** `col-*` meshes are unit cubes scaled and rotated into place. They go into the manifest as oriented boxes and are stripped from the shipped model. Keep the boxes inside the visible rock everywhere the player can reach, because walls are single-sided: a player whose camera ends up inside the rock sees the void and the pieces behind it. Where a passage narrows or lowers gradually (the ease into `hall-crawl` and `hall-squeeze`), step the boxes every 0.2 m to follow it (`narrow_end_cols` in `kit.py`). The walls should count only below the head of the tallest stance that fits, and the ceiling box should cover the arch across the capsule's reach. Every rock face also has to be closed: an open edge anywhere except a socket ring shows up as a see-through gap.
-- **Volumes:** `vol-<kind>-<n>` unit cubes mark gameplay volumes, such as `vol-water-0` (swimmable water) in the Cistern or `vol-squeeze-0` (slow, no sprinting, no fighting) in `hall-squeeze-long`. Like colliders, they go into the manifest and are stripped from the model.
-- **Every water volume needs a way out:** steps, or an edge no more than 0.9 m above the water surface (the swim-out mantle height, `MOVEMENT.mantle.maxFromWater`). The Cistern has both: steps on the south side of the basin and a walkway 0.45 m above the water. The edge has to be solid below the water too: the swim-out mantle looks for something in the way at the swimmer's feet, so a walkway that is only a thin slab at the top can't be climbed onto. Walkway colliders go down to the basin floor, where they are the basin's walls (`_sunken_basin` in `rooms.py`, the Cistern in `kit.py`). Keep water deeper than the swim threshold (`MOVEMENT.swim.depth`, 1.2 m) or shallow enough to wade out of: at exactly the threshold you wade on the bottom, too low to mantle. A test swims out of every real piece with water (`simulate.test.ts`).
-- **Water connectors dip below their sockets,** so they declare an extra level with the origin at the bottom and sockets at level 1, like the Cistern:
-  - `hall-canal`: a widened passage with a 1 m ledge beside a water channel; the water is 0.3 m below the ledge.
-  - `hall-ledge` (`build_hall_ledge`): 1x2 cells, a tall passage with a ledge. The north half is a hall at socket height; the south half's floor is `LEDGE_DROP` (1.1 m, under the 1.2 m mantle) lower under the same vault, up to a 0.4 m shelf (`LEDGE_LIP`) at the south socket. Either way through you drop down once and mantle up once. It declares the extra level like the water pieces. Side branches only (`offRoute` in `MAP_KIT`): creatures can't climb it, so what lies past one is off the nav grid, like a rope drop's foot. Tested in `src/lib/shared/map/ledge.test.ts`.
-  - `hall-flooded`: a sump. The floor slopes 2 m down and the ceiling dips under the water for about 2 m, so you dive through; the slopes are the shores.
-- **Caps** (`cap-hall`) have footprint 0×0. Their single socket is at the origin facing north, and their geometry fills the -Y side (inside the piece they seal).
-- **Materials:** single-sided (backface culling on, so they export with `doubleSided: false`). Name them by use (`mat-wall-tunnel`), not by texture, so a texture can be swapped without renaming. Texture sets per material are listed in `MATERIALS` in `kit.py`.
-- **UVs:** world-scale, one texture repeat per `tile` metres per material.
-- **Budgets:** 1-cell pieces ≤ 5k triangles, rooms ≤ 40k.
+  - `lootable-<type>-<n>`: where a lootable of one kind may stand (`type` a key of `LOOTABLES`: `niche`, `bonePile`, `sarcophagus`...; see [lootables.md](lootables.md)). Like a crate marker, but on the floor at that lootable's own centre, its local +Y pointing at the wall behind it. An unknown type fails the build.
+  - `spot-<name>`: a named place in a room: where a room task's object stands (`spot-oath`, `spot-bell`...; see [quests.md](quests.md#room-tasks)).
+  - `sound-<id>-<n>`: a sound from `sounds.ts` playing there (see [room-viewer.md](room-viewer.md#ladders-locks-keys-and-sounds)).
+- **Collision:** `col-*` meshes are unit cubes scaled and rotated into place. They go into the manifest as oriented boxes and are stripped from the shipped model. Keep the boxes inside the visible rock everywhere the player can reach, because walls are single-sided: a player whose camera ends up inside the rock sees the void and whatever is behind it. Where a passage narrows or lowers gradually, step the boxes every 0.2 m to follow it. The walls should count only below the head of the tallest stance that fits, and the ceiling box should cover the arch across the capsule's reach. Every rock face also has to be closed: an open edge anywhere except a doorway shows up as a see-through gap.
+- **Volumes:** `vol-<kind>-<n>` unit cubes mark gameplay volumes, such as `vol-water-0` (swimmable water) or `vol-squeeze-0` (slow, no sprinting, no fighting). Like colliders, they go into the manifest and are stripped from the model.
+- **Every water volume needs a way out:** steps, or an edge no more than 0.9 m above the water surface (the swim-out mantle height, `MOVEMENT.mantle.maxFromWater`). The edge has to be solid below the water too: the swim-out mantle looks for something in the way at the swimmer's feet, so a walkway that is only a thin slab at the top can't be climbed onto; take its colliders down to the basin floor. Keep water deeper than the swim threshold (`MOVEMENT.swim.depth`, 1.2 m) or shallow enough to wade out of: at exactly the threshold you wade on the bottom, too low to mantle.
+- **Materials:** single-sided (backface culling on, so they export with `doubleSided: false`). Name them by use (`mat-sewer-wall`), not by texture, so a texture can be swapped without renaming.
+- **Budgets:** `ROOM_BUDGET` (see [room-viewer.md](room-viewer.md#what-it-shows)).
 
-**Level pieces** (`build_extraction_gate` and `build_stairs_deep` in kit.py):
-
-- `extraction-gate` is a 3×2 room with the shaft in the middle and a rope up it (`rope-0`, the way out), three hall openings, and the `gate` in its north wall framed in marble.
-- `gloaming-chapel` is 9×7 cells and 3 levels, built by `build_gloaming_chapel` (a rebuild with `force=True` replaced the old hand-edited 3×3 chapel): one `hall` socket, the door, the nave, the side halls with their stairs and the balcony. See [map-generation.md](map-generation.md#the-final-room).
-- `stairs-deep` is 1×6 cells and 4 levels: the `gate` at the top (level 3) with the door just inside it, the narrowing, then two 30-riser flights with a landing between, down to a hall at level 0.
-
-**Big rooms:** `room-vault` (3×3, four pillars round a bier, an opening on every side) and `room-gallery` (4×2, niches three high down both long walls, two openings at each end). `hall-squeeze-long` is the squeeze stretched to 3 cells, about 9 m of it tight.
-
-**The door** is a prop (`props.build_door_double`): two `mat-prop-door` (PaintedWood007B) leaves, `door-leaf-l` and `door-leaf-r`, with their origins on their hinges, and a `door-bar` across them on the room side.
-
-Blender adds `.001` suffixes when names repeat across collections (`col-floor.001`). The build script strips them.
+Blender adds `.001` suffixes when names repeat across collections (`col-floor.001`). The build strips them.
 
 ## `pnpm asset:build`
 
-`scripts/build-assets.ts` processes every `art/export/*.glb`:
-
-1. **Validates:** the root empty and footprint, that sockets lie on the boundary and are centred on cell edges, that heights sit on a level, and the triangle budget. It exits non-zero naming the piece and marker.
-2. **Optimizes:** strips collision meshes, volumes and Blender scene properties, runs dedup, weld, and prune, re-encodes textures to WebP at 1024 px, and compresses the meshes (meshopt). The 4K sources are never touched.
-3. **Writes shared textures:** each piece becomes `static/assets/shared/map/<piece>.<hash>.gltf` + `<piece>.<hash>.bin` (or `afflictions/<id>/map/` for a piece owned by an Affliction). Textures go to `static/assets/shared/textures/<content-hash>.webp`, so a texture used by many pieces is stored, committed and downloaded once. On the client, `loadModel` (`src/lib/game/assets.ts`) also points every piece at one GPU texture per file. Output is deterministic: rebuilding unchanged pieces produces identical files, so git only stores what actually changed. The output folder is cleared first, so removed pieces and unused textures don't linger.
-4. **Generates `src/lib/shared/map/pieces.generated.ts`:** URL and download size, footprint, sockets, spawns, extracts, rite points, crate markers, colliders, and volumes per piece. The server and client both read it, so the server never parses model files. Commit it with the built assets.
+`scripts/build-assets.ts` builds the creatures, the explorer, items and props (below), then the fixed map's rooms (`scripts/build-rooms.ts`, the same as `pnpm asset:rooms`; see [fixed-map.md](fixed-map.md#shipping-a-room)). Each pass clears its output folder first, so a removed file doesn't linger, and its output is deterministic, so git only stores what actually changed.
 
 ### Creature models
 
-`art/export/creatures/*.glb` (skinned, with animations) skip the piece checks. Each one keeps its skin and animation clips, is deduplicated and pruned, has its textures re-encoded to WebP at 1024 px, and is meshopt-compressed and written to `static/assets/shared/creatures/<name>.<hash>.glb`. The witch drops from 53 MB to about 1.3 MB. Creatures in `art/export/afflictions/<id>/creatures/` go to `static/assets/afflictions/<id>/creatures/` (the Gloaming's boss, about 1 MB).
+`art/export/creatures/*.glb` (skinned, with animations) are built on their own. Each one keeps its skin and animation clips, is deduplicated and pruned, has its textures re-encoded to WebP at 1024 px, and is meshopt-compressed and written to `static/assets/shared/creatures/<name>.<hash>.glb`. The witch drops from 53 MB to about 1.3 MB. Creatures in `art/export/afflictions/<id>/creatures/` go to `static/assets/afflictions/<id>/creatures/` (the Gloaming's boss, about 1 MB).
 
 The explorer (every player's body) has its own pass: see [The explorer](#the-explorer).
 
@@ -293,7 +252,7 @@ The Gloaming's manifestation (`gloaming_boss`) walks, charges, idles and casts w
 
 ### Item models
 
-Weapons, ammo and consumables are built by `scripts/blender/items.py` in the kit .blend, each in its own `item-<id>` collection under a root empty. As with pieces, building skips existing collections, so hand edits are kept.
+Weapons, ammo and consumables are built by `scripts/blender/items.py` in the kit .blend, each in its own `item-<id>` collection under a root empty. Building skips existing collections, so hand edits are kept.
 
 - **Origin:** at the grip.
 - **Orientation:** forward is +Y (the barrel or blade), up is +Z.
@@ -318,7 +277,7 @@ Whatever its source, an item over 6,000 triangles is simplified down to that, an
 
 ### Props
 
-Things that stand in the map but aren't part of a piece: the loot crate, the corpse, room tasks' objects. `scripts/blender/props.py` builds them in the kit .blend, each in a `prop-<name>` collection under a root empty; as with pieces and items, building skips a collection that exists.
+Things that stand in the map but aren't part of a room: the loot crate, the corpse, room tasks' objects. `scripts/blender/props.py` builds them in the kit .blend, each in a `prop-<name>` collection under a root empty; as with items, building skips a collection that exists.
 
 - **Origin:** on the floor, centred. The front faces -Y; the back (+Y) goes against a wall.
 - **Moving parts** are their own objects with the origin on the pivot. The crate's lid, `crate-lid`, has its origin on the back top edge; the game turns it about its X axis.
@@ -330,7 +289,7 @@ Things that stand in the map but aren't part of a piece: the loot crate, the cor
 
 ### Decor
 
-Models from elsewhere that are built into a piece rather than standing in the map on their own, like the angel statue in the start room and the Gloaming Chapel, go in `art/export/decor/` (tracked in undercroft-art, and never read by `pnpm asset:build`). The piece's builder imports, simplifies and places them: `kit.import_angel` brings in `decor/angel.glb`, welds the vertices the glTF importer split along UV seams (or simplifying tears it apart along them), simplifies it to `ANGEL_TRIS` (14,000) triangles, scales it to `ANGEL_HEIGHT` (or the height it is given: 2.8 m in the chapel) and stands it on its plinth, keeping its own material (`mat-angel`) and textures. They ship as part of the piece, so its triangle budget covers them.
+Models from elsewhere that are built into a room rather than standing in the map on their own go in `art/export/decor/` (tracked in undercroft-art, and never read by `pnpm asset:build`). The room's build script imports, simplifies and places them: `kit.import_angel`, for one, brings in `decor/angel.glb`, welds the vertices the glTF importer split along UV seams (or simplifying tears it apart along them), simplifies it to `ANGEL_TRIS` (14,000) triangles, scales it to `ANGEL_HEIGHT` (or the height it is given) and stands it on its plinth, keeping its own material (`mat-angel`) and textures. They ship as part of the room, so its budget covers them.
 
 ## Audio
 

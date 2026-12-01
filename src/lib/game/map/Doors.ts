@@ -27,7 +27,7 @@ const SLAM = 5;
  * The double doors between levels. Where they stand comes with the map layout; each tick says
  * which are open. An opened door swings open (bar up, then the leaves), and the local collision
  * world lets the player through. One the tick no longer lists (the final room's, at the rite)
- * slams shut and is solid again. See docs/dev/map-generation.md#doors.
+ * slams shut and is solid again. See docs/dev/fixed-map.md#doors.
  */
 export class Doors {
 	readonly root = new THREE.Group();

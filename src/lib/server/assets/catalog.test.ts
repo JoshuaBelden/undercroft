@@ -13,7 +13,11 @@ function diskFor(content: CatalogContent, sources: AssetDisk['sources'] = []): A
 	const files = new Map<string, number>();
 	const add = (url: string): void => void files.set(assetPath(url), 1024);
 	for (const model of Object.values(content.models)) add(model.url);
-	for (const piece of Object.values(content.pieces)) add(piece.url);
+	for (const room of Object.values(content.rooms ?? {})) {
+		add(room.url);
+		if (room.lightmap) add(room.lightmap.url);
+		if (room.probes) add(room.probes.url);
+	}
 	for (const url of Object.values(content.images)) add(url);
 	for (const urls of Object.values(content.audioFiles)) urls.forEach(add);
 	return { files, gltf: new Map(), sources };
@@ -95,10 +99,10 @@ describe('buildCatalog', () => {
 
 	it('lists a file nothing uses once, and keeps what a glTF loads', () => {
 		const disk = diskFor(GAME_CONTENT);
-		const piece = assetPath(Object.values(GAME_CONTENT.pieces)[0].url);
-		const buffer = piece.replace(/\.gltf$/, '.bin');
+		const room = assetPath(Object.values(GAME_CONTENT.rooms ?? {})[0].url);
+		const buffer = room.replace(/\.(gltf|glb)$/, '.bin');
 		disk.files.set(buffer, 10);
-		disk.gltf.set(piece, { animations: [], uris: [buffer] });
+		disk.gltf.set(room, { animations: [], uris: [buffer] });
 		disk.files.set('shared/stray.png', 7);
 		const catalog = buildCatalog(disk);
 		const files = catalog.rows.filter((r) => r.kind === 'file').map((r) => r.id);

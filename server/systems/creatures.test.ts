@@ -9,8 +9,7 @@ import type { Session } from '../session.ts';
 import { useSessions, kit, Diver } from '../testing/harness.ts';
 
 const SEED = 1;
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
-const open = useSessions({ generated: true });
+const open = useSessions();
 
 /** The middle of the first living creature's body. */
 function creatureChest(session: Session): Vec3 {
@@ -127,10 +126,11 @@ describe('the admin creature readout', () => {
 		const session = open(SEED);
 		const diver = new Diver(session, 'A', kit());
 		diver.state.flags.godMode = true;
-		diver.descend();
-		// Noise and light no longer draw anything in: a minute of bright lamp and sprinting.
+		// The lairs' own creatures gone: what comes now came of itself.
+		session.admin(diver.id, { kind: 'clearCreatures' });
+		// Light no longer draws anything in: a minute of bright lamp (which filled the old meter).
 		diver.state.headlamp = 2;
-		diver.hold({ moveZ: 1, sprint: true }, 60);
+		diver.hold({}, 60);
 		expect(session['creatures'].alive('witch')).toBe(0);
 		session.admin(diver.id, { kind: 'spawnCreature', creature: 'witch' });
 		diver.hold({}, 0.2);

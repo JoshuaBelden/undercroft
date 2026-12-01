@@ -1,4 +1,3 @@
-import { MAP_KIT } from '../../src/lib/content/map/kit.ts';
 import { ITEMS } from '../../src/lib/content/items.ts';
 import { MOVEMENT } from '../../src/lib/content/player/movement.ts';
 import { addWear, lasting, mend, wreck } from '../../src/lib/shared/items/durability.ts';
@@ -105,9 +104,8 @@ export class CheatSystem implements SessionSystem {
 		teleport: (player, command) => {
 			const { layout, pieces } = this.ctx;
 			const at =
-				[...roomPoints(layout, pieces, MAP_KIT), ...testPoints(layout, pieces)].find(
-					(r) => r.name === command.room
-				)?.position ?? this.secretPoint(command.room);
+				[...roomPoints(layout, pieces), ...testPoints(layout)].find((r) => r.name === command.room)
+					?.position ?? this.secretPoint(command.room);
 			if (!at) return false;
 			player.state.position = this.ctx.freeSpot(at);
 			player.state.velocity = [0, 0, 0];

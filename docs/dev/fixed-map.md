@@ -1,6 +1,6 @@
 # The fixed map
 
-Every expedition goes into one hand-built map, the Under-Parish, instead of a generated one ([#142](https://github.com/JoshuaBelden/undercroft/issues/142), part of the pivot: [handoff-pivot.md](../handoff-pivot.md#maps-a-place-not-a-maze-decided)). Players learn it run by run. Its rooms are built one at a time in Blender ([room-viewer.md](room-viewer.md#building-a-room)), shipped through the asset build, and laid out from data. The procedural generator is retired; it survives only for the tests that need content no room has yet (see [Tests](#tests)).
+Every expedition goes into one hand-built map, the Under-Parish ([#142](https://github.com/JoshuaBelden/undercroft/issues/142), part of the pivot: [handoff-pivot.md](../handoff-pivot.md#maps-a-place-not-a-maze-decided)). Players learn it run by run. Its rooms are built one at a time in Blender ([room-viewer.md](room-viewer.md#building-a-room)), shipped through the asset build, and laid out from data. The procedural generator that came before it is gone.
 
 The map is the way in (#150: the Sewer, the crack, the Storeroom and the First Stair, one room), the first tunnel on from the door at the foot of the stair to the Parish Walk, the four rooms round the Walk, and the rest of the handoff's room catalogue (grey boxes: [The rooms](#the-rooms), [The catalogue](#the-catalogue)), joined by real passages on three depths ([The layout](#the-layout)), all in the map's assembly file ([The assembly](#the-assembly)). Expeditions start in the Sewer (`UNDER_PARISH.start`).
 
@@ -73,7 +73,7 @@ A tunnel is built from its curve as a room of its own (`tunnels.py`), in the map
 
 The first, `tunnel-0`, runs 52 m from the double door at the foot of the First Stair: south, a bend, and down 1.2 m to a dead end, where the Parish will join.
 
-`fixedLayout` turns it into a `MapLayout`, the same shape the generator made, so collision, doors, ropes and crates read it as they did: one placement per room (its `tier` is its depth), a crate at every lootable marker (`roomCrates`: nothing is rolled away or turned into another kind, as the generator's `placeCrates` did), and a door at every door marker (`placeDoors`).
+`fixedLayout` turns it into a `MapLayout`, which collision, doors, ropes and crates read: one placement per room (its `tier` is its depth), a crate at every lootable marker (`roomCrates`: nothing is rolled away or turned into another kind), and a door at every door marker (`placeDoors`).
 
 ## The rooms
 
@@ -176,7 +176,7 @@ Each kind of door is data, `DOOR_TYPES` in `src/lib/content/doors.ts`: its model
 
 | Type               | What                                                                                                 |
 | ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `double`           | Two painted, iron-strapped leaves and a bar across them (the generator's stairs, the chapel)         |
+| `double`           | Two painted, iron-strapped leaves and a bar across them                                              |
 | `simple-wood-door` | A plank door in a timber frame (1.2 × 2.2 m), hung on its left, an iron thumb latch: the Storeroom's |
 
 The models are built by `scripts/blender/map/doors.py` into `art/blender/props/doors.blend` and exported as props (`art/export/props/<door>.glb`, then `pnpm asset:build`). The conventions are the double door's: the origin on the floor in the middle of the doorway, the room side +Y (the door marker's +Y points into the room), each leaf its own object (`door-leaf-l` hinged at -X, `door-leaf-r` at +X) swinging away from the room side, a bar as `door-bar`. The frame is part of the model, so the room's doorway is cut to the frame's outside.
@@ -185,7 +185,7 @@ The models are built by `scripts/blender/map/doors.py` into `art/blender/props/d
 
 ## The server
 
-`Session` lays out `fixedLayout(seed)` (a test can ask for the generator, below). `populateFixed` fills it: its crates (`Crates`, with what each holds), its seams barred. Nothing is scattered: what is in the map is what its rooms put there. The creatures are those that live in the map's lairs (`MapDef.lairs`, stronger the deeper: [creatures.md](creatures.md#lairs)); nothing comes to noise or light (`creatures.quiet`), and no Affliction is laid on the map (Phase 7: the Affliction is calmed, so nothing is summoned). `regenerate` (admin) lays the same map out again with a new seed: new loot.
+`Session` lays out `fixedLayout(seed)` (a test can put content into it first, below). `populateFixed` fills it: its crates (`Crates`, with what each holds), its seams barred. Nothing is scattered: what is in the map is what its rooms put there. The creatures are those that live in the map's lairs (`MapDef.lairs`, stronger the deeper: [creatures.md](creatures.md#lairs)); no moths come to lamps (`creatures.quiet`), and no Affliction is laid on the map (Phase 7: the Affliction is calmed, so nothing is summoned). `regenerate` (admin) lays the same map out again with a new seed: new loot.
 
 ## Light probes
 
@@ -199,21 +199,21 @@ A room's lightmap lights its own surfaces. Anything that moves (an explorer, a c
 
 ## The nav grid
 
-A fixed room has no cells on the generator's grid, so `buildNav` samples its bounds (`PieceDef.bounds`, from its colliders) on the same 0.5 m lattice, every floor in each column from the top down: the walkway, the channel, the Storeroom, the foot of the stair 4 m below. Points not connected to the spawn are dropped. A passage the grid has to thread must leave a body's radius (0.28 m) either side of a lattice line: the Sewer's squeeze is 0.8 m wide with its middle no more than 0.1 m off a line (`fixed.test.ts` checks the grid reaches the stair's foot, and on through its door to the far end of the first tunnel).
+`buildNav` samples each room's bounds (`PieceDef.bounds`, from its colliders) on the same 0.5 m lattice, every floor in each column from the top down: the walkway, the channel, the Storeroom, the foot of the stair 4 m below. Points not connected to the spawn are dropped. A passage the grid has to thread must leave a body's radius (0.28 m) either side of a lattice line: the Sewer's squeeze is 0.8 m wide with its middle no more than 0.1 m off a line (`fixed.test.ts` checks the grid reaches the stair's foot, and on through its door to the far end of the first tunnel).
 
 ## The client
 
 `MapRenderer` loads each room's model as it is and lights it with its lightmap (`roomModel.ts`: on the second UV, at pi, as in the room viewer), static. The preloader (`preloadRun`) fetches each room's model and lightmap behind the descent bar, and the hub's prefetch warms them. Everything that reads a server layout looks its pieces up in `MAP_PIECES`.
 
-**Only what is near is drawn.** `placementNeighbours` joins the placements whose bounds touch (within 1 m): a room and the passages at its doorways, a passage and what is at its ends, the Bone Well's rooms stacked on each other. `MapRenderer.showAround` draws the placement you are in and those within `DRAW_HOPS` (3) joins of it, so the passage out of a room, the junction or room at its end and the next passage on (about 19 of the Under-Parish's 92 on average, 35 at most); the play page calls it from its room check, four times a second. The map view and the free camera draw everything, as does a generated map (no bounds).
+**Only what is near is drawn.** `placementNeighbours` joins the placements whose bounds touch (within 1 m): a room and the passages at its doorways, a passage and what is at its ends, the Bone Well's rooms stacked on each other. `MapRenderer.showAround` draws the placement you are in and those within `DRAW_HOPS` (3) joins of it, so the passage out of a room, the junction or room at its end and the next passage on (about 19 of the Under-Parish's 92 on average, 35 at most); the play page calls it from its room check, four times a second. The map view and the free camera draw everything.
 
-The diagnostics benchmark still walks a generated map, drawn with the generator's pieces (`MapRenderer` falls back to `PIECES`), until it walks the fixed map.
+The diagnostics benchmark walks the fixed map too (`benchmarkRoute`: from where the catacombs begin through each room with a spawn).
 
 ## Tests
 
 Tests run on the fixed map (the real built `ROOMS`): `src/lib/shared/map/fixed.test.ts` (the layout, the key, the doors, the ladder, the nav grid; every passage joined to both its ends with no lip a player can't step up, no rope hung but the ladder, and a way out of every pool) and `server/fixed.test.ts`, which plays the way in end to end: the key from its crate, the door opened with it and the key used up, the stair's door opened onto the tunnel, out by the ladder. `Diver.climbOut()` (`server/testing/harness.ts`) climbs the map's way out.
 
-Tests of what no room has yet (creatures, the Gloaming and his rite, kinds of lootable, webs, rubble walls, the gate, the stash, room tasks) run on a map from the retired generator: `useSessions({ generated: true })` for a file, or `{ generated: true }` as `newSession`'s options for one test. They move to the fixed map as rooms with that content are built, or go with their feature.
+Every test runs on the fixed map. What no room has yet (walls, a gate, the barred stair) a test stands in the map itself, with `SessionOptions.edit` and the fixtures in `src/lib/shared/testing/maps.ts`; the Gloaming, calmed on the map until #148, is woken with `SessionOptions.awake` ([testing.md](testing.md#fixed-map-fixtures)).
 
 ## Adding a room
 

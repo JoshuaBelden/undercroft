@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { BENCHMARK, BENCHMARK_SECONDS, type BenchmarkStageDef } from '#lib/content/diagnostics.ts';
 import { CREATURES } from '#lib/content/creatures.ts';
-import { MAP_KIT } from '#lib/content/map/kit.ts';
 import { Animator } from '#lib/game/Animator.ts';
 import { loadCharacter } from '#lib/game/assets.ts';
 import { Engine } from '#lib/game/Engine.ts';
@@ -16,8 +15,7 @@ import {
 	type BenchmarkResult,
 	type BenchmarkStageResult
 } from '#lib/shared/diagnostics.ts';
-import { generateLayout } from '#lib/shared/map/generate.ts';
-import { PIECES } from '#lib/shared/map/pieces.generated.ts';
+import { fixedLayout, MAP_PIECES } from '#lib/shared/map/fixed.ts';
 import type { Vec3 } from '#lib/shared/map/types.ts';
 import { DEFAULT_LOOK } from '#lib/shared/player/look.ts';
 import { createPlayerState, eyeHeight } from '#lib/shared/player/simulate.ts';
@@ -86,10 +84,8 @@ export async function runBenchmark(
 		const maxParty = Math.max(...BENCHMARK.stages.map((s) => s.party));
 		const start = BENCHMARK.spacing * (maxParty - 1);
 		const walk = BENCHMARK.speed * (BENCHMARK.warmup + BENCHMARK.seconds);
-		const layout = generateLayout(BENCHMARK.seed, PIECES, MAP_KIT, {
-			affliction: BENCHMARK.affliction
-		});
-		const route = benchmarkRoute(layout, PIECES, MAP_KIT, start + walk + LOOK_AHEAD);
+		const layout = fixedLayout(BENCHMARK.seed);
+		const route = benchmarkRoute(layout, MAP_PIECES, start + walk + LOOK_AHEAD);
 
 		const loadStart = performance.now();
 		const creature = Object.values(CREATURES)[0];

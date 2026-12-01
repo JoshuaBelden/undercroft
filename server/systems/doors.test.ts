@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { DOORS } from '../../src/lib/content/doors.ts';
-import { MAP_KIT } from '../../src/lib/content/map/kit.ts';
 import { segmentHit } from '../../src/lib/shared/map/collision.ts';
 import { doorBox } from '../../src/lib/shared/map/doors.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
-import { roomPoints } from '../../src/lib/shared/map/points.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import type { Session } from '../session.ts';
 import { useSessions, Diver } from '../testing/harness.ts';
 
 const SEED = 1;
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
-const open = useSessions({ generated: true });
+const open = useSessions();
 
 describe('doors between levels', () => {
 	/** Stand a diver on the room side of the first door, a little back, looking at it. */
 	function atDoor(session: Session, diver: Diver) {
-		const door = session.layout.doors[0];
+		// The Sewer's plain door (the other takes a key: persistence.test.ts).
+		const door = session.layout.doors.find((d) => !d.key)!;
 		// The room side is the door's local north (-Z) turned by its yaw.
 		const out: Vec3 = [-Math.sin(door.yaw), 0, -Math.cos(door.yaw)];
 		const front: Vec3 = [
@@ -32,9 +29,9 @@ describe('doors between levels', () => {
 		return { door, look, out };
 	}
 
-	it('every level but the deepest ends at a shut door, and so does the way into the final room', () => {
+	it('the way in has its doors, every one shut at the start', () => {
 		const session = open(SEED);
-		expect(session.layout.doors.map((d) => d.tier)).toEqual([1, 2, 2]);
+		expect(session.layout.doors.map((d) => d.piece)).toEqual(['sewer', 'sewer']);
 		const diver = new Diver(session);
 		diver.hold({}, 0.1);
 		expect(diver.socket.last('tick')!.doors).toEqual([]);
@@ -77,16 +74,14 @@ describe('doors between levels', () => {
 		expect(side(diver.state.position)).toBeLessThan(0);
 	});
 
-	it('admin can open them all, and the deepest level reached counts levels of the map', () => {
+	it('admin can open them all, and the deepest depth reached counts', () => {
 		const session = open(SEED);
 		const diver = new Diver(session);
 		session.admin(diver.id, { kind: 'clearCreatures' });
 		session.admin(diver.id, { kind: 'openDoors' });
 		expect(session['doors'].snapshot()).toEqual(session.layout.doors.map((d) => d.id));
-		const chapel = roomPoints(session.layout, PIECES, MAP_KIT).find(
-			(r) => r.name === 'gloaming-chapel'
-		)!;
-		session.admin(diver.id, { kind: 'teleport', room: chapel.name });
+		// The Quarry Gallery, on the third depth.
+		session.admin(diver.id, { kind: 'teleport', room: 'quarry-gallery' });
 		diver.hold({}, 0.2);
 		expect(diver.player.deepestLevel).toBe(2);
 	});

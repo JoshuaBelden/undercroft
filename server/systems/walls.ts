@@ -1,11 +1,9 @@
-import { MAP_KIT } from '../../src/lib/content/map/kit.ts';
 import { heldDef, ITEMS } from '../../src/lib/content/items.ts';
 import { FALSE_WALLS, RUBBLE_WALLS, WEBS } from '../../src/lib/content/map/walls.ts';
 import { works } from '../../src/lib/shared/items/durability.ts';
 import { held, heldWorking } from '../../src/lib/shared/items/inventory.ts';
 import { aimRay } from '../../src/lib/shared/items/weapons.ts';
 import { openDoor } from '../../src/lib/shared/map/collision.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
 import {
 	lookedAtPrySpot,
 	prySpots,
@@ -19,7 +17,7 @@ import { log } from '../log.ts';
 import { TICK_DT, type Player, type SessionContext, type SessionSystem } from './system.ts';
 
 /**
- * Walls across side passages (docs/dev/map-generation.md#false-walls, docs/dev/world.md):
+ * Walls across side passages (docs/dev/world.md#walls, docs/dev/world.md):
  * - False walls: holding interact with a crowbar in the hand at the wall of any dead end pries at
  *   it for FALSE_WALLS.prySeconds, loudly. A false wall then comes down; solid rock just stays.
  * - Rubble: holding interact with something that `breaks` rubble in the hand (a pickaxe) breaks
@@ -40,7 +38,7 @@ export class WallSystem implements SessionSystem {
 	constructor(private ctx: SessionContext) {}
 
 	mapBuilt(): void {
-		this.spots = prySpots(this.ctx.layout, PIECES, MAP_KIT);
+		this.spots = prySpots(this.ctx.layout);
 		this.rubble = wallSpots(this.ctx.layout, 'rubble');
 		this.webs = wallSpots(this.ctx.layout, 'web');
 		this.torn.clear();

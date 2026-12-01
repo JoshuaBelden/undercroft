@@ -12,7 +12,7 @@ src/
       protocol.ts           WebSocket message types, encode/decode
       rng.ts                seeded PRNG (deterministic on server and client)
       player/               player state types, fixed-step simulation, headlamp output
-      map/                  map types, grid math, layout generator, piece manifest, nav grid, the explorer's map (survey)
+      map/                  map types, grid math, the fixed map's layout, room manifest, nav grid, the explorer's map (survey)
       creature/             creature snapshot type, half-light visibility
       affliction/           Affliction snapshot type
       items/                inventory helpers, weapon step, pickup rule, item/event types
@@ -20,7 +20,7 @@ src/
     game/
       Engine.ts             Three.js renderer, scene, camera, frame loop, stats, light budget
       assets.ts             glTF model loading and cache, asset path registry
-      map/MapRenderer.ts    places map pieces from a layout, merged into chunks by material
+      map/MapRenderer.ts    draws the fixed map's rooms from a layout, lit by their lightmaps
       player/               local player prediction, headlamp light, remote players, player audio
       creatures/            creature models, animation, half-light fade, sounds
       affliction/           the manifestation (the figure) renderer
@@ -55,7 +55,7 @@ src/
       github.ts             filing bug reports as GitHub issues
     content/
       help/index.ts         player help topics
-      map/kit.ts            map piece roles and weights
+      map/under-parish.ts   the fixed map: its rooms, names, kinds, lairs, acoustics
       map/survey.ts         the explorer's map: sketching and showing tuning
       player/movement.ts    movement and stamina tuning
       player/sanity.ts      sanity, downed and revive tuning
@@ -115,12 +115,14 @@ server/
   log.ts                    logging
 scripts/
   make-dev-asset.ts         generates the placeholder dev asset
-  build-assets.ts           optimizes Blender exports, writes the piece and model manifests
+  build-assets.ts           optimizes Blender exports, writes the model manifest, then the rooms
+  build-rooms.ts            pnpm asset:rooms: the fixed map's rooms and their manifest
   build-audio.ts            builds Opus sounds from art/sfx
   build-images.ts           builds WebP interface pictures from art/images
   hashed.ts                 content-hashed file names for built assets
   admin-grant.ts            pnpm admin:grant: make an account an admin
-  blender/kit.py            builds the catacomb kit pieces inside Blender
+  blender/map/              builds the fixed map's rooms, tunnels and layout inside Blender
+  blender/kit.py            mesh tools the Blender scripts share (profiles, materials, ropes)
   blender/items.py          builds the item models inside Blender
   blender/props.py          builds the loot crate and adds crate markers inside Blender
 deploy/                     production: Caddyfile, provision.ts (DigitalOcean), deploy.ts

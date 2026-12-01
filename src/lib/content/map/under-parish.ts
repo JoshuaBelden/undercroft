@@ -1,6 +1,6 @@
 import { ASSEMBLIES } from '../../shared/map/maps.generated.ts';
 import type { SketchFrame } from '../../shared/map/sketch.ts';
-import type { MapRoom, Vec3 } from '../../shared/map/types.ts';
+import type { Acoustics, MapRoom, Vec3 } from '../../shared/map/types.ts';
 import type { RoomKind } from '../lootables.ts';
 
 export type { MapRoom };
@@ -49,6 +49,13 @@ export interface MapDef {
 	 * its spot as its post. How strong each is goes by the room's depth (`DEPTH_STRENGTH`).
 	 */
 	lairs: Lair[];
+	/**
+	 * How each room sounds (reverb, damping: `ACOUSTICS`), by room; a room left out, and every
+	 * passage, is a tunnel (docs/dev/audio.md#ambience).
+	 */
+	acoustics: Record<string, Acoustics>;
+	/** Searching a lootable in these rooms takes this much sanity (among the plague dead). */
+	searchSanity: Record<string, number>;
 }
 
 /**
@@ -100,6 +107,25 @@ export const UNDER_PARISH: MapDef = {
 	},
 	// From each room's creatures in the catalogue (docs/handoff-pivot.md). None in the Sewer, where
 	// the way in is.
+	acoustics: {
+		'rat-warren': 'tight',
+		'ossuary-hall': 'hall',
+		vestry: 'hall',
+		'smugglers-cellar': 'hall',
+		'pump-room': 'hall',
+		'explorers-camp': 'hall',
+		'family-mausoleum': 'hall',
+		'webbed-gallery': 'hall',
+		'saints-crypt': 'hall',
+		'sunken-ossuary': 'hall',
+		'quarry-gallery': 'vast',
+		cistern: 'vast',
+		'plague-pit': 'vast',
+		'drowned-chapel': 'vast',
+		sinkhole: 'vast',
+		'broken-stair': 'vast'
+	},
+	searchSanity: { 'plague-pit': 4 },
 	lairs: [
 		// Depth 1. A witch on the Parish Walk's landing where the side halls cross, looking up the
 		// hall to its entrance (parish_walk.py: the landing from y -25.4 to -39.4 m, 1.44 m down).
@@ -174,3 +200,8 @@ export type Lair =
 
 /** The fixed maps by id (`MapLayout.map`). */
 export const MAPS: Record<string, MapDef> = { [UNDER_PARISH.id]: UNDER_PARISH };
+
+/** A room's name as players see it (its title), or its id if it has none. */
+export function roomTitle(room: string, map: MapDef = UNDER_PARISH): string {
+	return map.titles[room]?.title ?? room;
+}

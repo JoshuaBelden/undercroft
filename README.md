@@ -9,7 +9,7 @@ Descend into a catacomb that is different every time, lit only by your headlamp.
 ## Features
 
 - **Solo or co-op** in the same server-authoritative game: invite friends by gamer tag.
-- **Procedural catacombs** built from hand-made modular pieces: tunnels, ossuaries, a flooded cistern, crawlspaces, squeezes and stairs down.
+- **Hand-built catacombs:** one map of rooms and tunnels under the parish, three depths deep.
 - **Afflictions:** a hidden meter that worsens as you linger, read through omens, resolved by a rite you piece together from hints. The first is the Gloaming.
 - **Extraction loop:** a stash, a loadout and a store on the surface. Loot crates and the dead below.
 - **Light and sound as the game:** your headlamp's battery, sanity in the dark, chalk marks to find your way, and spatial audio with captions.
@@ -42,24 +42,23 @@ More in [docs/dev/setup.md](docs/dev/setup.md).
 
 ## Commands
 
-| Command               | What                                                           |
-| --------------------- | -------------------------------------------------------------- |
-| `pnpm dev`            | the client, with hot reload                                    |
-| `pnpm dev:server`     | the game server, restarting on changes                         |
-| `pnpm check`          | Svelte and TypeScript checks (must be clean)                   |
-| `pnpm lint`           | Prettier and ESLint (must be clean); `pnpm format` fixes style |
-| `pnpm asset:export`   | map kit (.blend) → map-piece exports, headless in Blender      |
-| `pnpm asset:build`    | Blender exports → optimized models in `static/assets/`         |
-| `pnpm asset:audio`    | raw sounds → Opus                                              |
-| `pnpm asset:images`   | interface art → WebP                                           |
-| `pnpm release <bump>` | with the notes written: version, tag, GitHub release, deploy   |
-| `pnpm deploy:release` | ship the committed build to the server                         |
+| Command               | What                                                             |
+| --------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`            | the client, with hot reload                                      |
+| `pnpm dev:server`     | the game server, restarting on changes                           |
+| `pnpm check`          | Svelte and TypeScript checks (must be clean)                     |
+| `pnpm lint`           | Prettier and ESLint (must be clean); `pnpm format` fixes style   |
+| `pnpm asset:build`    | Blender exports → optimized models and rooms in `static/assets/` |
+| `pnpm asset:audio`    | raw sounds → Opus                                                |
+| `pnpm asset:images`   | interface art → WebP                                             |
+| `pnpm release <bump>` | with the notes written: version, tag, GitHub release, deploy     |
+| `pnpm deploy:release` | ship the committed build to the server                           |
 
 The asset commands need the raw art (see below).
 
 ## Working on art
 
-The built, optimized assets are committed in `static/assets/`, so **working on code needs none of this**. The raw art (the Blender map kit, 4K textures, raw recordings and exports) is a separate private repository, [undercroft-art](https://github.com/JoshuaBelden/undercroft-art), whose large files are in [Git LFS](https://git-lfs.com). To work on art:
+The built, optimized assets are committed in `static/assets/`, so **working on code needs none of this**. The raw art (the Blender rooms and models, 4K textures, raw recordings and exports) is a separate private repository, [undercroft-art](https://github.com/JoshuaBelden/undercroft-art), whose large files are in [Git LFS](https://git-lfs.com). To work on art:
 
 1. Install Git LFS once per machine (it comes with Git for Windows; `brew install git-lfs` on macOS, `sudo apt install git-lfs` on Debian or Ubuntu), then run `git lfs install`.
 2. Ask the owner for access to undercroft-art.
@@ -69,7 +68,7 @@ The built, optimized assets are committed in `static/assets/`, so **working on c
    git clone https://github.com/JoshuaBelden/undercroft-art.git art
    ```
 
-4. Install [Blender](https://www.blender.org), then run `pnpm asset:export` (writes the map-piece exports, which aren't stored) and `pnpm asset:build`.
+4. Install [Blender](https://www.blender.org) to change art, and run `pnpm asset:build` to build it.
 
 Then use git in `art/` as usual: pull it alongside this repository (`git -C art pull`), and commit and push art changes there. Only one person edits a `.blend` at a time, since binary files can't be merged. The LFS quota is shared, so commit finished work rather than every save. The full guide (checking files downloaded, adding a new file type to LFS, locking, fetching only part of it, fixing problems) is in [docs/dev/asset-pipeline.md](docs/dev/asset-pipeline.md#raw-art).
 
@@ -78,7 +77,7 @@ Then use git in `art/` as usual: pull it alongside this repository (`git -C art 
 ```
 src/lib/shared/    types and simulation shared by client and server
 src/lib/game/      the client game: rendering, input, audio, networking
-src/lib/content/   game content as data: Afflictions, creatures, items, loot, map kit, credits
+src/lib/content/   game content as data: Afflictions, creatures, items, loot, the map, credits
 src/lib/ui/        Svelte components
 src/routes/        pages: the dashboard, the expedition, sign-in, About
 server/            the authoritative game server

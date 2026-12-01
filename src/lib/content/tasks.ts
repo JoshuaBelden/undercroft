@@ -10,7 +10,7 @@ import { modelUrl } from './models.ts';
 
 export interface TaskDef {
 	id: string;
-	/** The room (a MAP_KIT entry id) it is in. */
+	/** The room (of the map: `MapDef.rooms`) it is in. */
 	room: string;
 	/** The `spot-<name>` marker in that room's piece its object stands at (the room's middle, without). */
 	spot: string;

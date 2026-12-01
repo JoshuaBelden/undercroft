@@ -36,26 +36,14 @@ export const DROP_BOXES = {
 	ahead: 0.7
 };
 
-/**
- * The dead: lying by the walls in place of some of the crates (LOOTABLES.corpse is what one is).
- * Only where the body fits.
- */
+/** The dead (LOOTABLES.corpse is what one is), where the rooms' markers lay them. */
 export const CORPSES = {
-	/** About this share of a map's crates are corpses instead (where a body fits). */
-	share: 1 / 3,
 	/** How far (m) inside a lootable's footprint must be clear of walls: a body doesn't fill its corners. */
 	inset: 0.12
 };
 
-/**
- * Locked trunks standing in place of some crates (LOOTABLES.trunk is what one is): only on the
- * third level, at random. Rooms that keep one (a family mausoleum) put theirs where they say.
- */
+/** Locked trunks (LOOTABLES.trunk is what one is), where the rooms' markers stand them. */
 export const TRUNKS = {
-	/** The levels of the map (a tier, 0 first) crates turn into trunks on. */
-	tiers: [2],
-	/** Chance that a crate on such a level is a trunk instead (about ten crates a level). */
-	chance: 0.15,
 	/** The item that opens one. A map holds one per locked lootable, in ones that aren't locked or jammed. */
 	key: 'key'
 };

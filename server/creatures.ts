@@ -205,8 +205,6 @@ const STRIKE_ARC = Math.PI / 3;
 const MIN_PATROL_STEP = 4;
 /** Creature markers snap to a nav point within this distance. */
 const MARKER_SNAP = 2;
-/** Groups of one kind spawned at the start keep at least this far apart. */
-const SPREAD = 20;
 /** A chase target out of its reach: it heads for the nearest point it can stand within this. */
 const EDGE_RADIUS = 6;
 
@@ -216,8 +214,6 @@ export class CreatureDirector {
 	private nextId = 1;
 	/** Nav points of the map's creature-* markers. */
 	private markers: number[];
-	/** The level of the map a position is on (from `populate`), for kinds kept to some levels. */
-	private tierOf: ((position: Vec3) => number | null) | null = null;
 	/**
 	 * Each lamp's fliers, by `<kind>:<player>`: seconds it has been on bright, seconds it has been off, and seconds until the next one arrives.
 	 */
@@ -235,53 +231,6 @@ export class CreatureDirector {
 
 	get count(): number {
 		return this.creatures.length;
-	}
-
-	/**
-	 * Place the creatures a map starts with: every kind that scatters, by its spawn rule, far
-	 * (along the grid) from the start. Kinds drawn in later (the witch) start with none. `tierOf`
-	 * gives the level of the map a position is on, for kinds kept to some levels.
-	 */
-	populate(start: Vec3, tierOf?: (position: Vec3) => number | null): void {
-		this.tierOf = tierOf ?? null;
-		for (const def of Object.values(CREATURES)) {
-			if (def.spawn.kind === 'scatter') this.scatter(def, start);
-		}
-	}
-
-	/** One scattering kind's groups, spread out from each other. */
-	private scatter(def: CreatureDef, start: Vec3): void {
-		const rule = def.spawn;
-		if (rule.kind !== 'scatter') return;
-		if (this.rng.next() >= (rule.chance ?? 1)) return;
-		const allow = reachFilter(def.reach);
-		const from = nearestPoint(this.nav, start, 2, allow);
-		if (from < 0) return;
-		const distance = gridDistances(this.nav, [from], true, allow);
-		const spots = (
-			rule.where === 'corner'
-				? this.cornerSpots(distance, rule.minDistance, allow)
-				: this.openSpots(distance, rule.minDistance, allow)
-		).filter((spot) => this.onTier(def, spot.position));
-		const groups = this.rng.int(rule.groups[0], rule.groups[1]);
-		const placed: Vec3[] = [];
-		for (let tries = 0; tries < 200 && placed.length < groups && spots.length; tries++) {
-			const spot = this.rng.pick(spots);
-			if (
-				placed.some((p) => Math.hypot(p[0] - spot.position[0], p[2] - spot.position[2]) < SPREAD)
-			) {
-				continue;
-			}
-			placed.push(spot.position);
-			const size = this.rng.int(rule.size[0], rule.size[1]);
-			const anchor = this.add(def, spot.position, spot.yaw);
-			// The rest of the group: open points near the first, where it can go.
-			const near = this.nearby(spot.position, rule.spread, allow);
-			for (let i = 1; i < size && near.length; i++) {
-				const at = this.nav.points[near.splice(this.rng.int(0, near.length - 1), 1)[0]];
-				this.add(def, at.position, this.rng.next() * Math.PI * 2).anchor = [...anchor.anchor];
-			}
-		}
 	}
 
 	/**
@@ -416,7 +365,7 @@ export class CreatureDirector {
 	quiet = false;
 	/**
 	 * Whether a place is in a lit room (a baked-lit room of the fixed map): someone standing there
-	 * is seen without a lamp by one at its post. None on a generated map.
+	 * is seen without a lamp by one at its post.
 	 */
 	litAt: (position: Vec3) => boolean = () => false;
 
@@ -1631,8 +1580,6 @@ export class CreatureDirector {
 			if (point.water || point.clearance !== 'stand') continue;
 			// One that wanders goes corner to corner.
 			if (c.def.wanders && point.neighbours.length > 4) continue;
-			// Kept to its levels.
-			if (!this.onTier(c.def, point.position)) continue;
 			c.spots.push(i);
 		}
 	}
@@ -1883,14 +1830,6 @@ export class CreatureDirector {
 		} else {
 			c.animTime += TICK_DT;
 		}
-	}
-
-	/** On a level of the map this kind keeps to (always, if it isn't kept to any). */
-	private onTier(def: CreatureDef, position: Vec3): boolean {
-		const tiers = def.spawn.kind === 'scatter' ? def.spawn.tiers : undefined;
-		if (!tiers || !this.tierOf) return true;
-		const tier = this.tierOf(position);
-		return tier !== null && tiers.includes(tier);
 	}
 
 	/** Whether the nav point under a position is one it may use. */

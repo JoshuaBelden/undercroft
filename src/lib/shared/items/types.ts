@@ -248,7 +248,7 @@ export type GameEvent =
 	| { kind: 'dig'; id: string; player: string; position: Vec3 }
 	/** A web took a blow (`down`: it is torn through), or burned away. */
 	| { kind: 'webHit'; id: string; position: Vec3; down: boolean; burned: boolean }
-	/** A false wall came down under the crowbar (see map-generation.md#false-walls). */
+	/** A false wall came down under the crowbar (see world.md#walls). */
 	| { kind: 'wallDown'; id: string; player: string; position: Vec3 }
 	/** A hint was found: what it says, and the requirements (item ids) and room (piece id) it revealed. */
 	| {

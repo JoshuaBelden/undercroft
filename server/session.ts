@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { WebSocket } from 'ws';
 import { achievementsForRun } from '../src/lib/content/achievements.ts';
-import { MAP_KIT } from '../src/lib/content/map/kit.ts';
 import { SANITY } from '../src/lib/content/player/sanity.ts';
 import { FALL, MOVEMENT } from '../src/lib/content/player/movement.ts';
 import { type ClimberSpot } from '../src/lib/shared/player/climb.ts';
@@ -11,12 +10,9 @@ import {
 	findFreeSpot,
 	type CollisionWorld
 } from '../src/lib/shared/map/collision.ts';
-import { generateLayout } from '../src/lib/shared/map/generate.ts';
 import { AFFLICTIONS, DEFAULT_AFFLICTION } from '../src/lib/content/afflictions.ts';
 import { CREATURES } from '../src/lib/content/creatures.ts';
 import { buildNav, type NavGrid } from '../src/lib/shared/map/nav.ts';
-import { PIECES } from '../src/lib/shared/map/pieces.generated.ts';
-import { occupiedCells } from '../src/lib/shared/map/grid.ts';
 import { DEFAULT_MARK_WHEEL } from '../src/lib/content/marks.ts';
 import { cleanLook, DEFAULT_LOOK, type Look } from '../src/lib/shared/player/look.ts';
 import { placementLookup, tierLookup } from '../src/lib/shared/map/doors.ts';
@@ -26,13 +22,7 @@ import { ITEMS } from '../src/lib/content/items.ts';
 import { discoverable, recipesUsing } from '../src/lib/shared/items/crafting.ts';
 import { allStacks, removeItem } from '../src/lib/shared/items/inventory.ts';
 import type { GameEvent, Kept } from '../src/lib/shared/items/types.ts';
-import { placeCrates } from '../src/lib/shared/map/crates.ts';
-import {
-	creatureSpawns,
-	entryPoint,
-	rubbleSites,
-	spawnPoint
-} from '../src/lib/shared/map/points.ts';
+import { creatureSpawns, entryPoint, spawnPoint } from '../src/lib/shared/map/points.ts';
 import type { CratePlacement, MapLayout, PieceDef, Vec3 } from '../src/lib/shared/map/types.ts';
 import { fixedLayout, MAP_PIECES, sealedDoors } from '../src/lib/shared/map/fixed.ts';
 import { withoutSketches } from '../src/lib/shared/map/sketch.ts';
@@ -58,7 +48,7 @@ import { AfflictionDirector } from './affliction.ts';
 import { crashMessage, serverCrash } from './errors.ts';
 import { carriedValue, logRun } from './stats.ts';
 import type { RunOutcome } from '../src/lib/server/store/runs.ts';
-import { RiteDirector, scatterRite } from './rite.ts';
+import { RiteDirector } from './rite.ts';
 import { Crates } from './crates.ts';
 import { Doors } from './doors.ts';
 import { CreatureDirector, yawTo } from './creatures.ts';
@@ -84,15 +74,21 @@ const NEST_SPREAD = 0.8;
 const MAX_QUEUE = SIM_RATE * 2;
 const MAX_FRAMES_PER_MESSAGE = 30;
 
-/**
- * The retired generator's map for a seed (only for tests of creatures, until they live in the
- * fixed map's rooms): the layout, and which of its crate markers have a crate. `require`: rooms
- * it must have (those of the party's room tasks, docs/dev/quests.md#room-tasks).
- */
-function generate(seed: number, affliction: string, require: string[] = []): MapLayout {
-	const layout = generateLayout(seed, PIECES, MAP_KIT, { affliction, require });
-	layout.crates = placeCrates(layout, PIECES, seed);
-	return layout;
+/** How a session is made. */
+export interface SessionOptions {
+	/** The room the fixed map starts in, in place of its own (`MapDef.start`). */
+	start?: string;
+	/**
+	 * Tests only: put something into the map as it is laid out, before anything is built from it
+	 * (a lootable of a kind, a gate, a web), into the layout or into `pieces` (a copy, for this
+	 * session). For content no room has yet (docs/dev/testing.md#fixed-map-fixtures).
+	 */
+	edit?: (layout: MapLayout, pieces: Record<string, PieceDef>) => void;
+	/**
+	 * Tests only: the Affliction awake, as on a map it is laid on (Phase 7, #148), so what it does
+	 * (its meter, its omens, what the rite summons) can be tried. The map calms it otherwise.
+	 */
+	awake?: boolean;
 }
 
 /** Lets the owner (the party) follow who is still down there. */
@@ -141,13 +137,11 @@ export class Session implements SessionContext {
 	seed = randomSeed();
 	/** Authoritative map layout, sent to clients in `welcome`. */
 	layout!: MapLayout;
-	/** What the map is built of: the fixed map's rooms (MAP_PIECES), or the generator's pieces. */
+	/** What the map is built of: the fixed map's rooms (MAP_PIECES; a copy a test can add to). */
 	readonly pieces: Record<string, PieceDef>;
-	/**
-	 * A generated map (the retired generator), not the fixed one: for tests of creatures and the
-	 * Affliction, which have no rooms of their own yet (docs/dev/fixed-map.md).
-	 */
-	private readonly generated: boolean;
+	/** Tests only: content put into the map as it is laid out (`SessionOptions.edit`). */
+	private readonly edit: SessionOptions['edit'];
+	private readonly awake: boolean;
 	/** The room the fixed map starts in, in place of its own (`MapDef.start`): tests start in the Sewer. */
 	private readonly startRoom: string | undefined;
 	// Everything built from the map: set by `build`, from the constructor and `regenerate`.
@@ -197,23 +191,24 @@ export class Session implements SessionContext {
 	constructor(
 		private chosen: string,
 		readonly hooks: SessionHooks = {},
-		options: { generated?: boolean; start?: string } = {}
+		options: SessionOptions = {}
 	) {
 		if (!AFFLICTIONS[chosen]) this.chosen = DEFAULT_AFFLICTION.id;
-		this.generated = options.generated ?? false;
+		this.edit = options.edit;
+		this.awake = options.awake ?? false;
 		this.startRoom = options.start;
-		this.pieces = this.generated ? PIECES : MAP_PIECES;
+		this.pieces = options.edit ? { ...MAP_PIECES } : MAP_PIECES;
 		this.build(this.seed);
 	}
 
-	/** Lay out the map (the fixed map; a generated one in tests) and fill it. */
+	/** Lay out the map and fill it. */
 	private build(seed: number): void {
-		this.layout = this.generated
-			? generate(seed, this.chosen, this.systems.tasks.wantedRooms)
-			: fixedLayout(
-					seed,
-					this.startRoom ? { ...UNDER_PARISH, start: this.startRoom } : UNDER_PARISH
-				);
+		this.layout = fixedLayout(
+			seed,
+			this.startRoom ? { ...UNDER_PARISH, start: this.startRoom } : UNDER_PARISH,
+			this.pieces
+		);
+		this.edit?.(this.layout, this.pieces);
 		// The key to a door the host's catacombs keep unlocked isn't needed: what holds it (the
 		// Storeroom's body) isn't there at all.
 		this.layout.crates = this.layout.crates.filter((crate) => !this.keyNotNeeded(crate));
@@ -238,52 +233,16 @@ export class Session implements SessionContext {
 		);
 		// The fixed map has no Afflictions laid on it yet (Phase 7): nothing for one to summon or set
 		// loose.
-		if (!this.generated) this.affliction.calmed = true;
+		if (!this.awake) this.affliction.calmed = true;
 		this.rite = new RiteDirector(this.affliction.def.rite, this.layout, this.pieces);
 		this.populate();
 		for (const system of this.ordered) system.mapBuilt?.();
 	}
 
-	/** Creatures and loose items for the current map. */
+	/** Creatures and lootables for the map. */
 	private populate(): void {
 		// Measured from where the catacombs begin: the foot of the start room's rope.
-		const start = entryPoint(this.world, this.layout, this.pieces);
-		if (!this.generated) {
-			this.populateFixed(start);
-			return;
-		}
-		this.creatures.populate(start, this.tierOf);
-		const cells = new Set<string>();
-		for (const placement of this.layout.placements) {
-			const piece = this.pieces[placement.piece];
-			if (!piece) continue;
-			for (const [x, z, level] of occupiedCells(piece, placement)) cells.add(`${x},${z},${level}`);
-		}
-		this.crates = new Crates(
-			this.world,
-			this.layout.crates,
-			this.nav,
-			start,
-			this.seed,
-			this.layout.doors.filter((door) => door.kind === 'gate').length
-		);
-		this.items.scatter(this.nav, this.seed, start, rubbleSites(this.layout, this.pieces));
-		this.items.scatterLoot(this.nav, this.seed, start, cells.size);
-		scatterRite(
-			this.affliction.def.rite,
-			{
-				layout: this.layout,
-				pieces: this.pieces,
-				kit: MAP_KIT,
-				world: this.world,
-				nav: this.nav,
-				start,
-				seed: this.seed
-			},
-			this.items,
-			this.crates,
-			this.withheld
-		);
+		this.populateFixed(entryPoint(this.world, this.layout, this.pieces));
 	}
 
 	/**

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CREATURES, creatureHealth, type CreatureDef } from '../src/lib/content/creatures.ts';
 import { TICK_RATE } from '../src/lib/shared/constants.ts';
-import { gridDistances, nearestPoint, reachFilter } from '../src/lib/shared/map/nav.ts';
-import { PIECES } from '../src/lib/shared/map/pieces.generated.ts';
-import { tierAt, tierCells } from '../src/lib/shared/map/doors.ts';
+import { nearestPoint, reachFilter } from '../src/lib/shared/map/nav.ts';
+import { MAP_PIECES } from '../src/lib/shared/map/fixed.ts';
 import { creatureSpawns } from '../src/lib/shared/map/points.ts';
 import type { Vec3 } from '../src/lib/shared/map/types.ts';
 import { CreatureDirector, type Prey } from './creatures.ts';
@@ -23,7 +22,7 @@ function withKind(def: CreatureDef, test: () => void): void {
 }
 
 function director(): CreatureDirector {
-	return new CreatureDirector(map.world, map.nav, creatureSpawns(map.layout, PIECES), map.seed);
+	return new CreatureDirector(map.world, map.nav, creatureSpawns(map.layout, MAP_PIECES), map.seed);
 }
 
 function run(creatures: CreatureDirector, seconds: number, players: Prey[] = []) {
@@ -44,68 +43,6 @@ function faceOff() {
 }
 
 describe('CreatureDirector', () => {
-	it('scatters a kind in groups far from the start; none are drawn in at the start', () => {
-		withKind(
-			{
-				...WITCH,
-				id: 'crowd',
-				spawn: {
-					kind: 'scatter',
-					groups: [3, 3],
-					size: [2, 2],
-					spread: 4,
-					minDistance: 25,
-					where: 'corner'
-				}
-			},
-			() => {
-				const creatures = director();
-				creatures.populate(map.start);
-				// Witches live in the fixed map's lairs; on a generated one only omens bring them.
-				expect(creatures.alive('witch')).toBe(0);
-				expect(creatures.alive('crowd')).toBe(6);
-				const distance = gridDistances(map.nav, [nearestPoint(map.nav, map.start)], true);
-				const bodies = creatures.bodies().filter((b) => b.kind === 'crowd');
-				for (const { position } of bodies) {
-					expect(distance[nearestPoint(map.nav, position)]).toBeGreaterThanOrEqual(25 - 5);
-				}
-				// Each one has a partner close by.
-				for (const a of bodies) {
-					const near = bodies.filter(
-						(b) =>
-							b !== a &&
-							Math.hypot(a.position[0] - b.position[0], a.position[2] - b.position[2]) < 5
-					);
-					expect(near.length).toBeGreaterThan(0);
-				}
-				expect(creatures.snapshots().every((c) => c.state === 'patrol')).toBe(true);
-			}
-		);
-	});
-
-	it('a kind with no chance never appears', () => {
-		withKind(
-			{
-				...WITCH,
-				id: 'never',
-				spawn: {
-					kind: 'scatter',
-					groups: [3, 3],
-					size: [1, 1],
-					spread: 4,
-					minDistance: 0,
-					chance: 0,
-					where: 'anywhere'
-				}
-			},
-			() => {
-				const creatures = director();
-				creatures.populate(map.start);
-				expect(creatures.alive('never')).toBe(0);
-			}
-		);
-	});
-
 	it('an unknown kind spawns nothing', () => {
 		const creatures = director();
 		creatures.spawnNear(prey('p', map.start).state, 'no-such');
@@ -297,16 +234,6 @@ describe('CreatureDirector', () => {
 describe('rats', () => {
 	const RAT = CREATURES.rat;
 
-	it('nest in small groups about the map', () => {
-		const creatures = director();
-		creatures.populate(map.start);
-		const rats = creatures.alive('rat');
-		const rule = RAT.spawn;
-		if (rule.kind !== 'scatter') throw new Error('rats scatter');
-		expect(rats).toBeGreaterThanOrEqual(rule.groups[0]);
-		expect(rats).toBeLessThanOrEqual(rule.groups[1] * rule.size[1]);
-	});
-
 	it('come for a lamp, and bite a little at a time', () => {
 		const creatures = director();
 		const player = prey('p', map.start, 0);
@@ -319,7 +246,7 @@ describe('rats', () => {
 
 	it('leave someone still in the dark alone, unless they come right up to them', () => {
 		const creatures = director();
-		const player = prey('p', map.start, 0);
+		const player = prey('p', map.open, 0);
 		player.state.headlamp = 0;
 		creatures.spawnNear(player.state, 'rat');
 		const rat = creatures.hitBodies()[0].position;
@@ -351,7 +278,7 @@ describe('spiders', () => {
 
 	it('ignore a lit, noisy player beside them, but bite back once hit, and the bite poisons', () => {
 		const creatures = director();
-		const player = prey('p', map.start, 0);
+		const player = prey('p', map.open, 0);
 		player.state.headlamp = 2;
 		creatures.spawnNear(player.state, 'spider');
 		const [spider] = creatures.hitBodies();
@@ -378,19 +305,6 @@ describe('spiders', () => {
 		expect(hits[0]?.playerId).toBe('p');
 		expect(SPIDER.perception.near).toBeLessThan(CREATURES.rat.perception.agro.darkRange);
 	});
-
-	it('a giant appears at most once', () => {
-		for (const seed of [1, 2, 3, 4, 5, 6]) {
-			const creatures = new CreatureDirector(
-				map.world,
-				map.nav,
-				creatureSpawns(map.layout, PIECES),
-				seed
-			);
-			creatures.populate(map.start);
-			expect(creatures.alive('giant-spider')).toBeLessThanOrEqual(1);
-		}
-	});
 });
 
 describe('dwellers', () => {
@@ -399,7 +313,7 @@ describe('dwellers', () => {
 	/** A dweller a few metres in front of someone, lamp on bright, not yet close. */
 	function seen(fated: boolean) {
 		const creatures = director();
-		const player = prey('p', map.start, 0);
+		const player = prey('p', map.open, 0);
 		player.state.headlamp = 2;
 		creatures.spawnNear(player.state, 'dweller', fated);
 		return { creatures, player };
@@ -424,7 +338,8 @@ describe('dwellers', () => {
 		const { creatures, player } = seen(false);
 		const start = [...creatures.hitBodies()[0].position];
 		onTopOf(creatures, player);
-		run(creatures, 0.1, [player]);
+		// A moment to settle on the floor first.
+		run(creatures, 0.3, [player]);
 		expect(creatures.snapshots()[0].state).toBe('flee');
 		expect(creatures.snapshots()[0].kind).toBe('dweller');
 		run(creatures, 20, [player]);
@@ -439,7 +354,8 @@ describe('dwellers', () => {
 		player.state.headlamp = 0;
 		player.state.yaw = Math.PI;
 		onTopOf(creatures, player);
-		run(creatures, 0.1, [player]);
+		// A moment to settle on the floor first.
+		run(creatures, 0.3, [player]);
 		expect(creatures.snapshots()[0].state).toBe('flee');
 	});
 
@@ -549,27 +465,5 @@ describe('moths', () => {
 		expect(positions.length).toBeGreaterThan(0);
 		expect(creatures.damage(moth.id, 1, player)).toBe(true);
 		expect(creatures.kills).toBe(0);
-	});
-});
-
-describe('kept to some levels', () => {
-	it('the surveyor is never placed on the first level, nor wanders onto it', () => {
-		const tiers = tierCells(map.layout, PIECES);
-		const tierOf = (p: Vec3) => tierAt(tiers, p);
-		for (const seed of [1, 2, 3, 4, 5]) {
-			const creatures = new CreatureDirector(
-				map.world,
-				map.nav,
-				creatureSpawns(map.layout, PIECES),
-				seed
-			);
-			creatures.populate(map.start, tierOf);
-			const [him] = creatures.friendlies();
-			expect(him).toBeDefined();
-			expect(tierOf(him.position)).not.toBe(0);
-			const spots: number[] = creatures['creatures'].find((c) => c.id === him.id)!.spots;
-			expect(spots.length).toBeGreaterThan(0);
-			for (const i of spots) expect(tierOf(map.nav.points[i].position)).not.toBe(0);
-		}
 	});
 });

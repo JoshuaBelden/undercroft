@@ -1,11 +1,11 @@
 import { DOOR_TYPES, DOORS, GATES } from '../../content/doors.ts';
 import { segmentHit, type CollisionWorld } from './collision.ts';
-import { LEVEL_HEIGHT, cellKey, occupiedCells, toWorld, worldCell } from './grid.ts';
+import { toWorld } from './grid.ts';
 import type { DoorMarker, DoorPlacement, MapLayout, PieceDef, Vec3 } from './types.ts';
 
 /**
  * Doors (between levels, and into the final room), and which level of the map a place is on. See
- * docs/dev/map-generation.md#levels and #doors.
+ * docs/dev/fixed-map.md#depths and #doors.
  */
 
 const round = (v: number): number => Math.round(v * 1000) / 1000;
@@ -116,38 +116,6 @@ export function lookedAtDoor(
 	return best;
 }
 
-/** Grid floor of a world height: the one whose floor is at or just below it. */
-function floorOf(y: number): number {
-	return Math.floor((y + 0.5) / LEVEL_HEIGHT);
-}
-
-/**
- * Which level of the map (tier) each occupied cell of a generated map is on: "x,z,floor" -> tier.
- * A fixed map's rooms (those with bounds) aren't on the grid: see `tierLookup`.
- */
-export function tierCells(
-	layout: MapLayout,
-	pieces: Record<string, PieceDef>
-): Map<string, number> {
-	const cells = new Map<string, number>();
-	for (const placement of layout.placements) {
-		const piece = pieces[placement.piece];
-		if (!piece || piece.bounds) continue;
-		for (const [x, z, level] of occupiedCells(piece, placement)) {
-			const key = cellKey(x, z, level);
-			// A cell two pieces claim (never, but a cap at its edge has none) keeps the first.
-			if (!cells.has(key)) cells.set(key, placement.tier);
-		}
-	}
-	return cells;
-}
-
-/** The level of the map (tier) a world position is on, or null outside the map. */
-export function tierAt(cells: Map<string, number>, position: Vec3): number | null {
-	const [x, z] = worldCell(position[0], position[2]);
-	return cells.get(cellKey(x, z, floorOf(position[1]))) ?? null;
-}
-
 /** A fixed map's passages are its tunnel pieces; the rest are rooms (and junctions). */
 export function isPassage(piece: string): boolean {
 	return piece.startsWith('tunnel-');
@@ -156,8 +124,7 @@ export function isPassage(piece: string): boolean {
 /**
  * Which of a fixed map's placements (its index in `layout.placements`) a world position is in, or
  * null outside them all: by the placements' bounds, a room before a passage; where two meet, the
- * one whose floor is higher (as a room stacked on another is), then the smaller. A generated
- * map's pieces have no bounds: always null.
+ * one whose floor is higher (as a room stacked on another is), then the smaller.
  */
 export function placementLookup(
 	layout: MapLayout,
@@ -185,19 +152,17 @@ export function placementLookup(
 }
 
 /**
- * The level of the map (tier) a world position is on, or null outside it. On a fixed map, the
- * depth of the room it is in (`placementLookup`): whatever its height, so a stair or a slope in a
- * room keeps to the room's depth (docs/dev/fixed-map.md#depths). On a generated map, its grid
- * cell's (`tierCells`).
+ * The level of the map (tier) a world position is on, or null outside it: the depth of the room it
+ * is in (`placementLookup`), whatever its height, so a stair or a slope in a room keeps to the
+ * room's depth (docs/dev/fixed-map.md#depths).
  */
 export function tierLookup(
 	layout: MapLayout,
 	pieces: Record<string, PieceDef>
 ): (position: Vec3) => number | null {
 	const placementAt = placementLookup(layout, pieces);
-	const cells = tierCells(layout, pieces);
 	return (position) => {
 		const index = placementAt(position);
-		return index !== null ? layout.placements[index].tier : tierAt(cells, position);
+		return index !== null ? layout.placements[index].tier : null;
 	};
 }

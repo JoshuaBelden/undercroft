@@ -10,7 +10,7 @@ export type AssetStatus = 'ok' | 'missing' | 'placeholder' | 'unused';
 
 export const ASSET_KINDS: { id: AssetKind; label: string }[] = [
 	{ id: 'model', label: 'Models' },
-	{ id: 'piece', label: 'Map pieces' },
+	{ id: 'piece', label: 'Rooms' },
 	{ id: 'image', label: 'Pictures' },
 	{ id: 'sound', label: 'Sounds' },
 	{ id: 'animation', label: 'Animations' },

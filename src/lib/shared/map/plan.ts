@@ -231,7 +231,7 @@ export interface SketchMap {
 /**
  * The map page's map of a fixed layout: the plan (`PLANS`, by `layout.map`), and labels for its
  * rooms (by `titles`), its ways out (extract markers and exit ropes) and its ropes between depths.
- * Null on a generated map.
+ * Null for a map with no plan.
  */
 export function sketchMap(
 	layout: MapLayout,

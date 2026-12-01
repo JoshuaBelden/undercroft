@@ -10,7 +10,7 @@ import {
 	segmentHit,
 	sphereVsBox
 } from './collision.ts';
-import { PIECES } from './pieces.generated.ts';
+import { MAP_PIECES } from './fixed.ts';
 import { spawnPoint } from './points.ts';
 
 // A floor with a 1 m cube standing on it at x = 3.
@@ -95,7 +95,7 @@ describe('real maps', () => {
 		for (const seed of [1, 2, 3, 4, 5]) {
 			const map = realMap(seed);
 			const w = realWorld(map);
-			const spot = findFreeSpot(w, spawnPoint(map, PIECES).position, 1.7, 0.3);
+			const spot = findFreeSpot(w, spawnPoint(map, MAP_PIECES).position, 1.7, 0.3);
 			expect(capsuleFits(w, spot, 1.7, 0.3), `seed ${seed}`).toBe(true);
 			expect(hasFloor(w, spot, 0.3), `seed ${seed}`).toBe(true);
 		}

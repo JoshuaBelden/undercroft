@@ -344,7 +344,7 @@ export interface ItemDef {
 	survey?: boolean;
 	/**
 	 * Held in the hand, it pries: jammed crates open, and false walls at the ends of dead ends
-	 * down (the crowbar, see docs/dev/items.md#jammed-crates and map-generation.md#false-walls).
+	 * down (the crowbar, see docs/dev/items.md#jammed-crates and world.md#walls).
 	 */
 	pry?: boolean;
 	/**

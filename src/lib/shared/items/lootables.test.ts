@@ -1,9 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../../content/items.ts';
 import { LOOTABLES, type LootableId } from '../../content/lootables.ts';
-import { MAP_KIT } from '../../content/map/kit.ts';
-import { PIECES } from '../map/pieces.generated.ts';
 import { HAND } from '../player/types.ts';
 import { wreck } from './durability.ts';
 import { emptyInventory, newStack } from './inventory.ts';
@@ -19,16 +16,6 @@ import {
 } from './lootables.ts';
 
 describe('the lootable data and the kit', () => {
-	it('every room mix names lootables, on a piece with crate markers to put them on', () => {
-		for (const [piece, entry] of Object.entries(MAP_KIT)) {
-			if (!entry.lootables) continue;
-			expect(PIECES[piece]?.crates.length, piece).toBeGreaterThan(0);
-			for (const type of Object.keys(entry.lootables)) {
-				expect(Object.hasOwn(LOOTABLES, type), `${piece}: ${type}`).toBe(true);
-			}
-		}
-	});
-
 	it('knows which kinds nothing in the game can open yet', () => {
 		expect(openable(LOOTABLES.crate)).toBe(true);
 		expect(openable(LOOTABLES.trunk)).toBe(true);
@@ -101,37 +88,6 @@ describe('looking at one', () => {
 		const def = LOOTABLES.niche;
 		expect(flavorOf(def, 'c12')).toBe(flavorOf(def, 'c12'));
 		expect(def.flavor).toContain(flavorOf(def, 'c7'));
-	});
-});
-
-describe('the Blender script that places their markers (scripts/blender/lootables.py)', () => {
-	const script = readFileSync(
-		new URL('../../../../scripts/blender/lootables.py', import.meta.url),
-		'utf8'
-	);
-
-	it('has every kind at the size the game gives it', () => {
-		const sizes = new Map(
-			[...script.matchAll(/^\s+"(\w+)": \(([\d.]+), ([\d.]+), ([\d.]+)\),/gm)].map((m) => [
-				m[1],
-				[Number(m[2]), Number(m[3]), Number(m[4])]
-			])
-		);
-		for (const [id, def] of Object.entries(LOOTABLES)) {
-			// The crate is checked below; a drop box is never placed by the script.
-			if (id === 'crate' || def.dropped) continue;
-			expect(sizes.get(id), id).toEqual(def.size);
-		}
-		expect(sizes.get('crate')).toEqual(LOOTABLES.crate.size);
-	});
-
-	it('lets only what is stepped over stand in the way through a room', () => {
-		const set = script.match(/STEPPED_OVER = \{([^}]*)\}/)?.[1] ?? '';
-		const listed = new Set([...set.matchAll(/"(\w+)"/g)].map((m) => m[1]));
-		const stepped = Object.values(LOOTABLES)
-			.filter((def) => !def.solid && !def.dropped)
-			.map((def) => def.id);
-		expect(listed).toEqual(new Set(stepped));
 	});
 });
 
