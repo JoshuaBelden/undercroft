@@ -101,6 +101,7 @@
 	import ExpeditionClock from '#lib/ui/ExpeditionClock.svelte';
 	import ExperienceGain from '#lib/ui/ExperienceGain.svelte';
 	import CreatureReadout from '#lib/ui/CreatureReadout.svelte';
+	import { takeRoom } from '#lib/game/rooms/playRoom.ts';
 	import Settings from '#lib/ui/Settings.svelte';
 	import SpectateBar from '#lib/ui/SpectateBar.svelte';
 	import type { PartyMember } from '#lib/ui/PartyHealth.svelte';
@@ -455,6 +456,11 @@
 						result = null;
 						expedition = true;
 						loadMap(message.layout, !message.resumed);
+						// Play mode (the room viewer): straight into the room it was playing.
+						if (devMode && !message.resumed) {
+							const room = takeRoom();
+							if (room) sendAdmin({ kind: 'teleport', room });
+						}
 						break;
 					case 'extracted':
 					case 'died':

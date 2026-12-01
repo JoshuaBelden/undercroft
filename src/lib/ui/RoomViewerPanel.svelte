@@ -29,6 +29,8 @@
 		ontoggle: (key: keyof RoomToggles) => void;
 		onmode: (mode: RoomViewMode) => void;
 		ongoto: (marker: RoomMarker) => void;
+		/** Descend into this room on the full map (play mode). */
+		onplay: () => void;
 	}
 
 	let {
@@ -43,7 +45,8 @@
 		reloadedAt,
 		ontoggle,
 		onmode,
-		ongoto
+		ongoto,
+		onplay
 	}: Props = $props();
 
 	const key = (action: Action) => {
@@ -58,7 +61,8 @@
 		{ key: 'labels', label: 'Marker names' },
 		{ key: 'lightmap', label: 'Lightmap', action: 'roomLightmap' },
 		{ key: 'fullbright', label: 'Even light', action: 'roomFullbright' },
-		{ key: 'headlamp', label: 'Headlamp' }
+		{ key: 'headlamp', label: 'Headlamp' },
+		{ key: 'nav', label: 'Nav grid' }
 	];
 
 	/** The room's markers by kind, the kinds it has, in their usual order. */
@@ -116,6 +120,8 @@
 			</p>
 		{/if}
 		{#if problem}<p class="problem">{problem}</p>{/if}
+		<button class="play" onclick={onplay}>Play this room</button>
+		<p class="muted">Your next descent puts you here, on the full map.</p>
 	</header>
 
 	<section>
@@ -294,6 +300,17 @@
 		gap: 0.4rem;
 		align-items: center;
 	}
+	.play {
+		margin-top: 8px;
+		width: 100%;
+		padding: 6px 10px;
+		border: 1px solid currentColor;
+		border-radius: 4px;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+	}
+
 	.modes button {
 		padding: 0.2rem 0.8rem;
 		background: var(--panel);

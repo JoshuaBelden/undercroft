@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { ROOM_VIEWER } from '#lib/content/map/roomViewer.ts';
+import { NAV_COLOURS, ROOM_VIEWER } from '#lib/content/map/roomViewer.ts';
+import { buildNav } from '#lib/shared/map/nav.ts';
 import { Engine } from '#lib/game/Engine.ts';
 import type { InputMap } from '#lib/game/input/InputMap.ts';
 import type { Action } from '#lib/game/input/actions.ts';
@@ -47,6 +48,8 @@ export interface RoomToggles {
 	/** Even light everywhere (for a room with nothing baked yet). */
 	fullbright: boolean;
 	headlamp: boolean;
+	/** The nav grid creatures path on (`buildNav`), a dot a point, coloured by what fits there. */
+	nav: boolean;
 }
 
 export interface RoomStats {
@@ -88,12 +91,15 @@ export class RoomViewer {
 		labels: true,
 		lightmap: true,
 		fullbright: true,
-		headlamp: false
+		headlamp: false,
+		nav: false
 	};
 
 	private labelRenderer = new CSS2DRenderer();
 	private room: THREE.Object3D | null = null;
 	private overlays: RoomOverlays | null = null;
+	/** The nav grid's dots, built the first time they are shown. */
+	private navDots: THREE.Points | null = null;
 	private lightmap: THREE.Texture | null = null;
 	private lightmapInfo: RoomStats['lightmap'] = null;
 	private roomStats = { triangles: 0, textures: 0, textureMB: 0 };
@@ -294,6 +300,13 @@ export class RoomViewer {
 			this.engine.scene.remove(colliders, volumes, markers, labels);
 			this.overlays.dispose();
 		}
+		if (this.navDots) {
+			this.engine.scene.remove(this.navDots);
+			this.navDots.geometry.dispose();
+			(this.navDots.material as THREE.Material).dispose();
+			this.navDots = null;
+		}
+		this.navCount = null;
 		this.lightmap?.dispose();
 		this.room = null;
 		this.overlays = null;
@@ -315,7 +328,55 @@ export class RoomViewer {
 		this.hemisphere.visible = t.fullbright;
 		this.headlamp.visible = t.headlamp;
 		if (this.room) applyLightmap(this.room, t.lightmap ? this.lightmap : null);
+		if (t.nav && !this.navDots) this.buildNavDots();
+		if (this.navDots) this.navDots.visible = t.nav;
 	}
+
+	/**
+	 * The room's nav grid, as the server builds it for the map (`buildNav`), rooted at every marker
+	 * (they stand on its floors), so what no marker reaches is left out as it would be in the map.
+	 */
+	private buildNavDots(): void {
+		const manifest = this.manifest;
+		if (!manifest || !this.world) return;
+		const layout = {
+			seed: 0,
+			affliction: null,
+			placements: [{ piece: manifest.name, position: [0, 0, 0] as Vec3, rotation: 0, tier: 0 }],
+			crates: [],
+			doors: []
+		};
+		const nav = buildNav(
+			this.world,
+			layout,
+			{ [manifest.name]: roomPiece(manifest) },
+			manifest.markers.map((m) => m.position)
+		);
+		const positions = new Float32Array(nav.points.length * 3);
+		const colours = new Float32Array(nav.points.length * 3);
+		const colour = new THREE.Color();
+		nav.points.forEach((point, i) => {
+			positions.set([point.position[0], point.position[1] + 0.05, point.position[2]], i * 3);
+			colour.set(point.water ? NAV_COLOURS.water : NAV_COLOURS[point.clearance]);
+			colours.set([colour.r, colour.g, colour.b], i * 3);
+		});
+		const geometry = new THREE.BufferGeometry();
+		geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+		geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+		const material = new THREE.PointsMaterial({
+			size: 4,
+			sizeAttenuation: false,
+			vertexColors: true,
+			depthTest: false
+		});
+		this.navDots = new THREE.Points(geometry, material);
+		this.navDots.renderOrder = 9;
+		this.engine.scene.add(this.navDots);
+		this.navCount = nav.points.length;
+	}
+
+	/** Points in the nav grid, once it has been shown. */
+	navCount: number | null = null;
 
 	private nextStance(): void {
 		if (this.mode !== 'walk') return;
