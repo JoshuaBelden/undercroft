@@ -10,7 +10,7 @@ import { log } from '../log.ts';
 import { TICK_DT, type Player, type SessionContext, type SessionSystem } from './system.ts';
 
 /**
- * Doors between levels (docs/dev/map-generation.md): holding interact on a shut one (when no
+ * Doors (docs/dev/fixed-map.md#doors): holding interact on a shut one (when no
  * floor item or crate is what interact would take) lifts the bar and pushes it open after
  * DOORS.openSeconds. It stays open, for everyone, and creatures can path through it from then on.
  * A locked gate (docs/dev/world.md#gates) takes a key (used up) or lockpicks in the hand, quietly,

@@ -150,79 +150,10 @@ export interface PieceDef {
 	triangles: number;
 }
 
-/**
- * start: the expedition start room. major: one of the static major rooms, all placed on the
- * main route. extraction: a room with a way up to the surface, placed on the main route
- * at the end of every level but the deepest. connector: passages and minor rooms. descent: the long
- * stair from an extraction room's `gate` down to the next level. end: dead ends that close branches. cap: seals an unused opening without occupying a cell.
- */
-export type PieceRole = 'start' | 'major' | 'extraction' | 'connector' | 'descent' | 'end' | 'cap';
-
-/** Gameplay data for a piece (hand-authored, in `src/lib/content/map/kit.ts`). */
-export interface KitEntry {
-	role: PieceRole;
-	/** Relative chance when picking among pieces of the same role. */
-	weight?: number;
-	/** Caps: the socket type this piece seals. */
-	seals?: string;
-	/** Start rooms: piece always attached to the start room's opening. */
-	exit?: string;
-	/** Changes level: only ever attached by its highest socket, so it always leads down. */
-	descends?: boolean;
-	/**
-	 * Connectors: a drop that takes a rope to get down (and back up). Never on the main route,
-	 * only off it, so a party without rope can't be stuck; see docs/dev/map-generation.md.
-	 */
-	needsRope?: boolean;
-	/**
-	 * Connectors: never on the main route, only on side branches (a ledge the nav grid can't climb,
-	 * so creatures and the rite's things never need to get past it; map-generation.md).
-	 */
-	offRoute?: boolean;
-	/** Major rooms: placed last on the main route, after a descent, so it is the deepest. */
-	final?: boolean;
-	/**
-	 * Connectors: a minor room rather than a passage. Start, major and extraction pieces are rooms
-	 * already. Only the map debug view uses it (docs/dev/map-generation.md#debug-grid).
-	 */
-	room?: boolean;
-	/**
-	 * What the explorer's map draws on the piece's cells (docs/dev/map.md). Stairs (`descends`
-	 * or the `descent` role) and extraction rooms get theirs from those.
-	 */
-	sketch?: SketchSymbol;
-	/** Name shown in the room banner when a player first enters it. */
-	title?: string;
-	/** A line under the title in its banner ("Where the priests made ready"). */
-	banner?: string;
-	/**
-	 * The levels of a map it may appear on, counted from 1 as players see them (`[2, 3]`). Left
-	 * out: any level. A level a map doesn't have (a map of one level) doesn't count.
-	 */
-	levels?: number[];
-	/** How the space sounds (reverb, damping); default 'tunnel'. See src/lib/content/audio/ambience.ts. */
-	acoustics?: Acoustics;
-	/**
-	 * Until its piece has lootable-* markers: what its crate markers hold, by relative weight
-	 * (`crate` among them keeps some crates). A type nothing can open yet is left out. See
-	 * docs/dev/lootables.md#rooms.
-	 */
-	lootables?: Partial<Record<LootableId, number>>;
-	/** Opening a lootable here takes this much sanity off whoever opens it (the plague pit). */
-	searchSanity?: number;
-	/**
-	 * Owned by one Affliction (key into AFFLICTIONS): only generated in its maps, and its model
-	 * lives in static/assets/afflictions/<id>/. Unset: shared by every map.
-	 */
-	affliction?: string;
-}
-
 export type Acoustics = 'tight' | 'tunnel' | 'hall' | 'vast';
 
 /** A passage the explorer's map marks with a symbol: wet, low or tight. */
 export type SketchSymbol = 'water' | 'crawl' | 'squeeze' | 'ledge';
-
-export type MapKit = Record<string, KitEntry>;
 
 /** One piece placed in the world. */
 export interface Placement {
@@ -254,7 +185,7 @@ export interface CratePlacement {
 	piece?: string;
 	/**
 	 * The kinds of room it is in, on a fixed map (`MapDef.kinds`; none in a passage): loot tagged
-	 * for other kinds of room isn't rolled in it. Left out on a generated map: anything is.
+	 * for other kinds of room isn't rolled in it. Left out: anything is.
 	 */
 	rooms?: RoomKind[];
 	/** The level of the map it is on (its piece's tier): what it can hold depends on it. */
@@ -290,7 +221,7 @@ export interface DoorPlacement {
 }
 
 /**
- * A false wall (docs/dev/map-generation.md#false-walls): a cap piece standing in an opening that
+ * A false wall (docs/dev/world.md#walls): a cap piece standing in an opening that
  * does lead on, to a side passage nothing else reaches. Solid until pried down.
  */
 export interface WallPlacement extends Placement {
@@ -317,9 +248,9 @@ export interface MapLayout {
 	placements: Placement[];
 	/** Loot crates (see docs/dev/items.md). Solid: they are part of the collision world. */
 	crates: CratePlacement[];
-	/** Doors between levels (see docs/dev/map-generation.md#doors). Solid while shut. */
+	/** Doors between levels (see docs/dev/fixed-map.md#doors). Solid while shut. */
 	doors: DoorPlacement[];
-	/** False walls (map-generation.md#false-walls); none in a layout made before them. */
+	/** False walls (world.md#walls); none in a layout made before them. */
 	walls?: WallPlacement[];
 	/** Room tasks' objects the party's quests need (docs/dev/quests.md#room-tasks). */
 	tasks?: TaskPlacement[];
@@ -335,7 +266,7 @@ export interface TaskPlacement {
 
 /**
  * A fixed map's room, built from art/export/rooms by `pnpm asset:rooms` (rooms.generated.ts): a
- * piece the collision, doors, crates and ropes read as they read the generator's, with its baked
+ * piece the collision, doors, crates and ropes read, with its baked
  * lightmap and its sounds. See docs/dev/fixed-map.md.
  */
 export interface RoomDef extends PieceDef {

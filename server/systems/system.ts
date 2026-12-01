@@ -86,7 +86,7 @@ export interface SessionContext {
 	readonly id: string;
 	readonly seed: number;
 	readonly layout: MapLayout;
-	/** What the map is built of: the fixed map's rooms, or the retired generator's pieces. */
+	/** What the map is built of: the fixed map's rooms (MAP_PIECES). */
 	readonly pieces: Record<string, PieceDef>;
 	// Built from the map: replaced when it is regenerated, so read them each time, never keep one.
 	readonly world: CollisionWorld;

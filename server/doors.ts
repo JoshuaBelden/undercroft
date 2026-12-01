@@ -9,7 +9,7 @@ import type { DoorPlacement, Vec3 } from '../src/lib/shared/map/types.ts';
  * is for everyone, and for good, but for the final room's: the rite slams that shut and seals it
  * until what it summoned is banished. A barred door (the stair to the Gloaming's lowest level,
  * docs/dev/quests.md#the-barred-stair) won't open by hand at all: only a charge blows it open.
- * See docs/dev/map-generation.md#doors.
+ * See docs/dev/fixed-map.md#doors.
  */
 export class Doors {
 	/** Shut and not to be opened (the final room's, during the fight). */

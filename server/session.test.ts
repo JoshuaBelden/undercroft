@@ -17,11 +17,8 @@ function wayOut(session: Session): Vec3 {
 }
 
 const SEED = 1;
-/**
- * The Gloaming and his rite, and the generator's start room: on a generated map, until
- * Afflictions are laid on the fixed one (Phase 7; docs/dev/fixed-map.md#tests).
- */
-const GENERATED = { generated: true };
+/** The Gloaming awake (the map calms him until #148 lays Afflictions on maps). */
+const AWAKE = { awake: true };
 const RITE = HINTED_RITE;
 const GLOAMING_RITE = AFFLICTIONS.gloaming.rite;
 afterEach(() => {
@@ -74,34 +71,6 @@ describe('joining and leaving', () => {
 		const session = open(SEED);
 		const start = session.layout.placements[0];
 		expect(session.pieces[start.piece].ropes.filter((r) => r.exit !== undefined)).toHaveLength(1);
-	});
-
-	it('the generator’s start: the way down is the rope on the pit lip, and no way back up it', () => {
-		const session = open(SEED, {}, 'gloaming', { generated: true });
-		const diver = new Diver(session);
-		session.admin(diver.id, { kind: 'clearCreatures' });
-		const rope = session['world'].ropes.find((r) => r.hangsFree)!;
-		expect(rope).toBeDefined();
-		expect(session['world'].anchors.some((a) => a.landing[1] === rope.landing![1])).toBe(false);
-		// From the chapel floor: stand on the landing, look at the rope and take hold.
-		diver.put(rope.landing!);
-		const look = diver.lookAt(rope.top);
-		diver.hold(look, 0.2);
-		diver.press({ ...look, interact: true });
-		expect(diver.state.climbing?.rope).toBe(rope.id);
-		// All the way down, and off the end.
-		for (let i = 0; i < 40 && diver.state.climbing; i++) diver.hold({ moveZ: -1 }, 0.5);
-		diver.hold({}, 1);
-		expect(diver.state.climbing).toBeNull();
-		const foot = entryPoint(session['world'], session.layout, session.pieces);
-		expect(diver.state.position[1]).toBeCloseTo(foot[1] - 0.05, 1);
-		expect(diver.state.sanity).toBe(SANITY.max);
-		expect(diver.state.conditions).toEqual([]);
-		// The end hangs out of reach: a press under it takes hold of nothing.
-		const up = diver.lookAt([rope.top[0], rope.bottom + 1, rope.top[2]]);
-		diver.put([rope.top[0] + 0.3, diver.state.position[1], rope.top[2]]);
-		diver.press({ ...up, interact: true });
-		expect(diver.state.climbing).toBeNull();
 	});
 
 	it('admin can teleport to the start room, or skip the climb to the foot of its pit', () => {
@@ -281,7 +250,7 @@ describe('getting out', () => {
 	});
 
 	it("can't hold out at an extraction point with the menu open: the hands are on it", () => {
-		const session = open(SEED, {}, 'gloaming', GENERATED);
+		const session = open(SEED, {}, 'gloaming', AWAKE);
 		const diver = new Diver(session);
 		session.admin(diver.id, { kind: 'clearCreatures' });
 		const point = wayOut(session);
@@ -305,15 +274,13 @@ describe('getting out', () => {
 		const resolved = vi.fn();
 		// A rite resolved by banishing alone (the Gloaming's wants his lantern laid: rite.test.ts).
 		AFFLICTIONS.gloaming.rite = HINTED_RITE;
-		const session = open(SEED, { onResolved: resolved }, 'gloaming', GENERATED);
+		const session = open(SEED, { onResolved: resolved }, 'gloaming', AWAKE);
 		const a = new Diver(session, 'A');
 		const b = new Diver(session, 'B');
 		session.admin(a.id, { kind: 'manifest' });
 		wait(0.2);
 		const manifestation = a.socket.last('tick')!.affliction.manifestation!;
 		expect(manifestation).not.toBeNull();
-		// Summoned into the rite's room.
-		expect(session['rite'].inRoom(manifestation.position)).toBe(true);
 		const events = a.socket.all('tick').flatMap((t) => t.events);
 		expect(events.some((e) => e.kind === 'manifest')).toBe(true);
 		session.admin(a.id, { kind: 'banish' });
@@ -343,7 +310,7 @@ describe('achievements', () => {
 
 	it('a banishing earns it for everyone still down there, who then still have to get out', () => {
 		AFFLICTIONS.gloaming.rite = HINTED_RITE;
-		const session = open(SEED, {}, 'gloaming', GENERATED);
+		const session = open(SEED, {}, 'gloaming', AWAKE);
 		const a = new Diver(session, 'A');
 		const b = new Diver(session, 'B');
 		session.admin(a.id, { kind: 'manifest' });
@@ -364,24 +331,6 @@ describe('achievements', () => {
 		expect(diver.socket.last('died')).toBeDefined();
 		expect(earned(diver)).toEqual([]);
 	});
-
-	it('performing the rite earns it for everyone still down there', () => {
-		AFFLICTIONS.gloaming.rite = HINTED_RITE;
-		const session = open(SEED, {}, 'gloaming', GENERATED);
-		const stacks = RITE.requirements.map((r): [string, number] => [r.item, r.count]);
-		const performer = new Diver(session, 'A', kit(...stacks));
-		const other = new Diver(session, 'B');
-		session.admin(performer.id, { kind: 'clearCreatures' });
-		session.revealClues(RITE.clues.length);
-		session.admin(performer.id, { kind: 'teleport', room: RITE.room });
-		performer.hold({}, 0.5);
-		performer.hold({ interact: true }, RITE.seconds + 0.5);
-		// Performed, not resolved: that takes banishing what it summons.
-		expect(session['rite'].performed).toBe(true);
-		expect(session['rite'].resolved).toBe(false);
-		expect(earned(performer)).toEqual(['RITE_PERFORMED']);
-		expect(earned(other)).toEqual(['RITE_PERFORMED']);
-	});
 });
 
 describe('admin commands', () => {
@@ -394,8 +343,8 @@ describe('admin commands', () => {
 	});
 
 	it('set the player flags, the meter, the clock and the items', () => {
-		// The meter is the Gloaming's: on a generated map, where he is.
-		const session = open(SEED, {}, 'gloaming', GENERATED);
+		// The meter is the Gloaming's: awake.
+		const session = open(SEED, {}, 'gloaming', AWAKE);
 		const diver = new Diver(session, 'A', kit(['revolver']));
 		for (const kind of ['noclip', 'infiniteStamina', 'infiniteBattery', 'godMode'] as const) {
 			session.admin(diver.id, { kind, enabled: true });

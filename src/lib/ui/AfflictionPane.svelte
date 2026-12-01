@@ -2,7 +2,7 @@
 	import { AFFLICTIONS } from '#lib/content/afflictions.ts';
 	import { imageUrl } from '#lib/content/images.ts';
 	import { ITEMS } from '#lib/content/items.ts';
-	import { MAP_KIT } from '#lib/content/map/kit.ts';
+	import { roomTitle } from '#lib/content/map/under-parish.ts';
 	import type { ExplorerView } from '#lib/shared/account/types.ts';
 	import { riteSnapshot } from '#lib/shared/affliction/rite.ts';
 	import Slot from './Slot.svelte';
@@ -62,7 +62,7 @@
 				})
 			: []
 	);
-	const room = $derived(rite?.room ? (MAP_KIT[rite.room]?.title ?? rite.room) : null);
+	const room = $derived(rite?.room ? roomTitle(rite.room) : null);
 	const resolved = $derived(known?.resolved ?? false);
 
 	/** What a requirement's slot says on hover. */

@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { MAP_KIT } from '#lib/content/map/kit.ts';
 import { ITEMS } from '#lib/content/items.ts';
 import { FALSE_WALLS, RUBBLE_WALLS, WEBS } from '#lib/content/map/walls.ts';
 import { works } from '#lib/shared/items/durability.ts';
@@ -16,7 +15,7 @@ import { HeldSounds } from './heldSounds.ts';
 import { keyPrompt } from './prompt.ts';
 
 /**
- * Walls across side passages (docs/dev/map-generation.md#false-walls, docs/dev/world.md): a false
+ * Walls across side passages (docs/dev/world.md#walls, docs/dev/world.md): a false
  * wall drawn as the cap it looks like, a rubble wall as a fall of rock, a web as its strands
  * (torn into holes blow by blow, shaking as it is hit), each until the tick says it is down, then
  * gone and no longer solid. With a crowbar in the hand, the wall at the end of any dead end
@@ -54,7 +53,7 @@ export class Walls implements PlayFeature {
 	mapLoaded(layout: MapLayout, world: CollisionWorld): void {
 		this.clear();
 		this.world = world;
-		this.spots = prySpots(layout, MAP_PIECES, MAP_KIT);
+		this.spots = prySpots(layout);
 		this.rubble = wallSpots(layout, 'rubble');
 		this.webSpots = wallSpots(layout, 'web');
 		const id = this.buildId;

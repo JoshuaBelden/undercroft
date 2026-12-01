@@ -11,9 +11,10 @@ export default defineConfig({
 			'wick/packages/*/src/**/*.test.ts'
 		],
 		environment: 'node',
-		// Session tests play out seconds of an expedition: alone they take one or two seconds, but a
-		// full parallel run on a busy machine can push some past vitest's 5 s default.
-		testTimeout: 15_000,
+		// Session tests lay out the whole fixed map (its nav grid most of all) and play out seconds of
+		// an expedition: alone a few seconds each, but a full parallel run on a busy machine can take
+		// several times that.
+		testTimeout: 40_000,
 		// Quiets the game server's log (server/testing/setup.ts).
 		setupFiles: ['server/testing/setup.ts'],
 		// `pnpm test:coverage`: only the code meant to be unit tested is counted.

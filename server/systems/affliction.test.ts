@@ -8,8 +8,8 @@ import type { Session } from '../session.ts';
 import { useSessions, Diver } from '../testing/harness.ts';
 
 const SEED = 1;
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
-const open = useSessions({ generated: true });
+// The Gloaming awake: the map calms him until #148 lays Afflictions on maps.
+const open = useSessions({ awake: true });
 
 describe('the manifestation', () => {
 	/** Summon it and set it hunting right beside the diver, who stands in the start room. */

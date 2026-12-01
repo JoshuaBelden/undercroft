@@ -97,7 +97,7 @@ export function rollLootable(
 
 /**
  * The entries a lootable in a room of these kinds can roll: those for any room, and those for one
- * of its kinds (`LootEntry.rooms`). Every one when the kinds aren't known (a generated map).
+ * of its kinds (`LootEntry.rooms`). Every one when the kinds aren't known.
  */
 export function inRoom(table: LootEntry[], rooms: readonly RoomKind[] | undefined): LootEntry[] {
 	if (!rooms) return table;

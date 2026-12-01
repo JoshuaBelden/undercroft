@@ -3,7 +3,6 @@ import { ITEMS, rarityOf } from '../../src/lib/content/items.ts';
 import { CRATES } from '../../src/lib/content/loot.ts';
 import { LOOTABLES } from '../../src/lib/content/lootables.ts';
 import { crateCentre } from '../../src/lib/shared/map/crates.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
 import { spawnPoint } from '../../src/lib/shared/map/points.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import type { Crate } from '../crates.ts';
@@ -13,8 +12,7 @@ import { HAND } from '../../src/lib/shared/player/types.ts';
 import { useSessions, Diver, kit } from '../testing/harness.ts';
 
 const SEED = 1;
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
-const open = useSessions({ generated: true });
+const open = useSessions();
 const OPEN_SECONDS = LOOTABLES.crate.open[0].seconds;
 const PRY_SECONDS = LOOTABLES.crate.sealed!.open[0].seconds;
 
@@ -97,7 +95,7 @@ describe('crates', () => {
 		const { look } = atCrate(session, diver);
 		diver.hold({ ...look, interact: true }, OPEN_SECONDS + 0.2);
 		expect(diver.player.crate).not.toBeNull();
-		diver.put(spawnPoint(session.layout, PIECES).position);
+		diver.put(spawnPoint(session.layout, session.pieces).position);
 		diver.hold({}, 0.2);
 		expect(diver.player.crate).toBeNull();
 	});
@@ -206,14 +204,16 @@ describe('crates', () => {
 		expect(diver.socket.last('tick')!.crates.locked).toContain(crate.id);
 	});
 
-	it('every trunk and gate has its key in a crate that is neither locked nor jammed', () => {
+	it('every trunk, gate and locked door has its key in a crate that is neither locked nor jammed', () => {
 		for (const seed of [1, 2, 3]) {
 			const session = open(seed);
 			const crates = session['crates'].list().map(({ crate }) => crate);
 			const trunks = crates.filter((c) => c.kind === 'trunk');
 			const keys = crates.flatMap((c) => c.slots.filter((s) => s?.item === 'key').map(() => c));
 			const gates = session.layout.doors.filter((d) => d.kind === 'gate').length;
-			expect(keys.length, `seed ${seed}`).toBe(trunks.length + gates);
+			// And the key a locked door's own room always holds (the Storeroom's, for the Sewer door).
+			const doors = session.layout.doors.filter((d) => d.key === 'key').length;
+			expect(keys.length, `seed ${seed}`).toBe(trunks.length + gates + doors);
 			for (const c of keys) expect(c.lock).toBeNull();
 		}
 	});

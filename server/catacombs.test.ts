@@ -56,7 +56,7 @@ describe('the catacombs remember pitons and tied ropes', () => {
 		expect(next.socket.last('ropes')!.tied).toHaveLength(1);
 		expect(again.world.ropes.some((r) => r.id === 'tied-piton-0')).toBe(true);
 		expect(again.world.anchors.some((a) => a.id === 'piton-0')).toBe(true);
-	}, 30_000); // two whole expeditions, one after the other
+	}, 60_000); // two whole expeditions, one after the other
 
 	it('forgets a rope untied, and one on a piton that is gone', () => {
 		const kept = vi.fn<(part: Partial<Kept>) => void>();

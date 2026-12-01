@@ -4,8 +4,8 @@ import type { WebSocket } from 'ws';
 import { SIM_RATE, TICK_RATE } from '../../src/lib/shared/constants.ts';
 import { addItem, emptyInventory, newStack } from '../../src/lib/shared/items/inventory.ts';
 import type { CollisionWorld } from '../../src/lib/shared/map/collision.ts';
-import { buildNav, type NavGrid } from '../../src/lib/shared/map/nav.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
+import { buildNav, nearestPoint, type NavGrid } from '../../src/lib/shared/map/nav.ts';
+import { MAP_PIECES } from '../../src/lib/shared/map/fixed.ts';
 import { entryPoint } from '../../src/lib/shared/map/points.ts';
 import type { MapLayout, Vec3 } from '../../src/lib/shared/map/types.ts';
 import { realMap, realWorld } from '../../src/lib/shared/testing/maps.ts';
@@ -13,7 +13,7 @@ import { createPlayerState, eyeHeight, idleFrame } from '../../src/lib/shared/pl
 import type { InputFrame, Inventory, PlayerState } from '../../src/lib/shared/player/types.ts';
 import type { ServerMessage } from '../../src/lib/shared/protocol.ts';
 import { config } from '../config.ts';
-import { Session, type SessionHooks } from '../session.ts';
+import { Session, type SessionHooks, type SessionOptions } from '../session.ts';
 
 /**
  * Test fixtures for the game server (only imported by *.test.ts files). A real `Session` runs
@@ -77,17 +77,9 @@ export function fakeTime(): void {
 }
 
 /**
- * Where a test's expedition goes: the fixed map (the default), or `generated`, a map from the
- * retired generator, for tests of what the fixed map has no room for yet (creatures, the
- * Affliction, kinds of lootable no room has). See docs/dev/fixed-map.md#tests. The fixed map starts
- * in the Sewer, whichever room it starts in while being built (`MapDef.start`), unless `start` says.
+ * A new expedition on the fixed map: `Session` picks its seed with Math.random. It starts in the
+ * Sewer, whichever room the map starts in while being built (`MapDef.start`), unless `start` says.
  */
-export interface SessionOptions {
-	generated?: boolean;
-	start?: string;
-}
-
-/** A new expedition on a known map: `Session` picks its seed with Math.random. */
 export function newSession(
 	seed: number,
 	hooks: SessionHooks = {},
@@ -107,7 +99,7 @@ export function newSession(
  * each test, and every session the returned `open` makes is stopped after it.
  */
 export function useSessions(
-	/** Every session the file makes: `{ generated: true }` for a file of generated-map tests. */
+	/** Every session the file makes (content to put in the map: `SessionOptions.edit`). */
 	defaults: SessionOptions = {}
 ): (...args: Parameters<typeof newSession>) => Session {
 	let sessions: Session[] = [];
@@ -263,9 +255,12 @@ export function mapFixture(seed: number) {
 	if (!map) {
 		const layout = realMap(seed);
 		const world = realWorld(layout);
-		const start = entryPoint(world, layout, PIECES);
-		const nav = buildNav(world, layout, PIECES, start);
-		map = { layout, world, nav, start, seed };
+		const start = entryPoint(world, layout, MAP_PIECES);
+		const nav = buildNav(world, layout, MAP_PIECES, start);
+		// Room to move: the nav point nearest the middle of the Parish Walk, facing down it (-Z).
+		const walk = layout.placements.find((p) => p.piece === 'parish-walk')!.position;
+		const open = nav.points[nearestPoint(nav, [walk[0], walk[1], walk[2] + 16], 6)].position;
+		map = { layout, world, nav, start, open, seed };
 		maps.set(seed, map);
 	}
 	return map;
@@ -273,7 +268,7 @@ export function mapFixture(seed: number) {
 
 const maps = new Map<
 	number,
-	{ layout: MapLayout; world: CollisionWorld; nav: NavGrid; start: Vec3; seed: number }
+	{ layout: MapLayout; world: CollisionWorld; nav: NavGrid; start: Vec3; open: Vec3; seed: number }
 >();
 
 /** A player standing somewhere, for the directors (creatures, the Affliction) to see. */

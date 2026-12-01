@@ -224,8 +224,8 @@ function rotate([x, y, z, w]: Quat, [vx, vy, vz]: Vec3): Vec3 {
 
 /**
  * The room as a map piece, to walk it with the game's own collision and movement: its colliders,
- * volumes, ropes and anchors, and every marker the piece format has. It isn't on the generator's
- * grid, so it has no footprint or sockets.
+ * volumes, ropes and anchors, and every marker the piece format has. It has no footprint or
+ * sockets: rooms are joined by where they stand, not on a grid.
  */
 export function roomPiece(manifest: RoomManifest): PieceDef {
 	const of = (kind: RoomMarkerKind) => manifest.markers.filter((m) => m.kind === kind);

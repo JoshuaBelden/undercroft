@@ -4,18 +4,17 @@ Everything in the map that is searched for loot: crates, the dead, locked trunks
 
 ## Files
 
-| File                                 | What                                                                                   |
-| ------------------------------------ | -------------------------------------------------------------------------------------- |
-| `src/lib/content/lootables.ts`       | `LOOTABLES` (every kind, as data), `PENDING_ITEMS`, `LOOT_BUDGET`                      |
-| `src/lib/content/loot.ts`            | `CRATES` (fill, reveal), `CORPSES` and `TRUNKS` (how many), `LOOSE_LOOT`, `DROP_BOXES` |
-| `src/lib/content/map/kit.ts`         | Each room's `lootables` mix, until its piece has lootable markers                      |
-| `src/lib/shared/items/lootables.ts`  | The rules: how one opens (`waysFor`, `bestWay`, `canUse`, `hasTool`), its middle       |
-| `src/lib/shared/items/loot.ts`       | `rollLootable`, `trimToBudget`, `rollLoose`                                            |
-| `src/lib/shared/map/crates.ts`       | `placeCrates`: which markers have a lootable, and what                                 |
-| `server/crates.ts`                   | `Crates`: what each holds, sealed or not, keys, the budget, who has it open            |
-| `server/systems/crates.ts`           | `CrateSystem`: opening one (the way, its time and noise), going through it             |
-| `src/lib/game/items/Crates.ts`       | Their models (or placeholder boxes), lids, highlight                                   |
-| `src/lib/game/play/crates.svelte.ts` | The prompt (the same rule as the server), sounds, the loot screen's title and flavor   |
+| File                                 | What                                                                                     |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `src/lib/content/lootables.ts`       | `LOOTABLES` (every kind, as data), `PENDING_ITEMS`, `LOOT_BUDGET`                        |
+| `src/lib/content/loot.ts`            | `CRATES` (fill, reveal), `CORPSES` (fit), `TRUNKS` (the key), `LOOSE_LOOT`, `DROP_BOXES` |
+| `src/lib/shared/items/lootables.ts`  | The rules: how one opens (`waysFor`, `bestWay`, `canUse`, `hasTool`), its middle         |
+| `src/lib/shared/items/loot.ts`       | `rollLootable`, `trimToBudget`, `rollLoose`                                              |
+| `src/lib/shared/map/crates.ts`       | `roomCrates`: a lootable at every marker; `fitsWhereItIs`                                |
+| `server/crates.ts`                   | `Crates`: what each holds, sealed or not, keys, the budget, who has it open              |
+| `server/systems/crates.ts`           | `CrateSystem`: opening one (the way, its time and noise), going through it               |
+| `src/lib/game/items/Crates.ts`       | Their models (or placeholder boxes), lids, highlight                                     |
+| `src/lib/game/play/crates.svelte.ts` | The prompt (the same rule as the server), sounds, the loot screen's title and flavor     |
 
 ## A lootable (`LootableDef`)
 
@@ -63,25 +62,9 @@ What goes wrong reaching into some of them (a rat nest's bite, a cocoon's poison
 
 ## Where they stand
 
-`placeCrates(layout, pieces, seed, kit = MAP_KIT)`, seeded by the map seed, each step in its own random stream so one doesn't reshuffle the others:
+Every lootable stands where a room's marker puts it: a `crate-<n>` marker is a crate, and a `lootable-<type>-<n>` marker a lootable of that kind (its kind in its name, at the lootable's own centre, its back to the wall; see [asset-pipeline.md](asset-pipeline.md#conventions-1)). `roomCrates` (`src/lib/shared/map/crates.ts`) puts one at every marker the map's rooms have, as placed by hand: nothing is rolled away or turned into another kind. A marker's `holds` names what that one always holds (the Storeroom's key, see [fixed-map.md](fixed-map.md#what-a-rooms-markers-do)).
 
-1. **Markers.** Every `crate-<n>` marker is filled with probability `CRATES.fill`, and every `lootable-<type>-<n>` marker (its kind in its name, exported by `pnpm asset:build` into the piece's `lootables`, at the lootable's own centre) with `CRATES.lootableFill`, higher, as each stands where its room wants one. None within `CRATES.minDistance` of the start, none in the start room, and none of a kind nothing can open yet.
-2. **Corpses:** about `CORPSES.share` of the crates become corpses, where a body fits. The dead lie anywhere, whatever the room.
-3. **Trunks:** on `TRUNKS.tiers` (the third level), about `TRUNKS.chance` of the crates left become locked trunks.
-4. **Rooms.** A crate left in a piece whose kit entry has `lootables` holds one of those instead, by weight (`crate` among them keeps some crates), pushed out from the wall by the difference in depth, where it fits (clear of walls and the others, on dry floor all over; otherwise it stays a crate). Kinds that nothing in the game can open yet (`openable`: the offering box, until there are lockpicks or a sledgehammer) are left out.
-
-### Rooms
-
-What a room holds is how room type restricts loot: its `lootable-*` markers. The existing pieces have theirs from the handoff's table of existing pieces: bone piles, niches and a rat nest in the Ossuary Hall, tool chests in the Quarry Gallery, lockers in the Shaft, sarcophagi and niches in crypts, cabinets, sarcophagi, offering boxes and the alcove in the Gloaming Chapel, and so on. Pieces with no markers (the Cistern, the canals and flooded halls, the crawls) have only what the dead and loose loot bring.
-
-**Placing them** is scripted (`scripts/blender/lootables.py`): `ROOMS` lists each piece's kinds in the order spots are given out, and `place_all()` finds a spot for each. It tries every point of a half-metre grid over the footprint that has a wall near, pushes the lootable back against that wall, and keeps the best spot where the wall behind is even enough, nothing stands on the floor under it, the floor in front is clear, it is clear of every other marker and doorway, and the game's own fit test passes (`fits`, the same rule as `placeCrates`'s: colliders as boxes, collision floor under every point, clear of floor-box edges). `SIZES` there must match each kind's `size`. Headless:
-
-```
-blender --background art/blender/catacomb-kit.blend --python scripts/blender/place_lootables.py -- --force
-pnpm asset:export && pnpm asset:build
-```
-
-(`--force` places every room's again; without it rooms that have markers are skipped.) Solid kinds also keep off the straight line between any two doorways on the same floor (`WAY_CLEAR`), so they never close the way through a room; kinds that are stepped over (`STEPPED_OVER`: bodies, bone piles, nests...) may stand there. `ROOMS` can also give out `crate` spots (crate markers), as the new rooms do. A test checks the script's sizes and stepped-over kinds against `LOOTABLES`. **Wet** lootables (`wet: true`, the sunken satchel) may stand in water. `crates.test.ts` checks every marker's lootable fits its piece. A kit entry's `lootables` mix is still there for a piece with no markers of its own (none uses it now).
+What a room holds is how room type restricts loot: its markers, and its room kinds ([Room-tagged loot](#room-tagged-loot)). The grey-box rooms list theirs in `LOOT` (`scripts/blender/map/catalogue.py`, see [fixed-map.md](fixed-map.md#the-catalogue)), each against a wall and slid along it to the nearest place clear of doorways, holes, solid parts and the rest, or set just where it is (a sarcophagus on its plinth, a satchel under the water); the hand-built rooms place theirs in their own scripts. **Wet** lootables (`wet: true`, the sunken satchel) may stand in water. `fixed.test.ts` checks each fits where it stands (`fitsWhereItIs`: clear of walls and the others, on floor all over, out of the water unless it is wet) and that every named room but the Parish Walk has some.
 
 ## What they hold
 
@@ -100,15 +83,13 @@ Each kind has its own **table** (`loot`: item, how many come together, weight ne
 On the fixed map ([fixed-map.md](fixed-map.md)) a lootable rolls from what fits both its kind and the room it is in, so players learn where to hunt for what.
 
 - **Room kinds** (`ROOM_KINDS` in `src/lib/content/lootables.ts`): `parish`, `chapel`, `crypt`, `ossuary`, `works`, `smugglers`, `explorers`, `vermin`, `quarry`, `water`. Each room of the map has one or more (`MapDef.kinds` in `src/lib/content/map/under-parish.ts`: the Priests' Crypt is `parish`, `chapel` and `crypt`); passages and junctions have none.
-- **A tagged entry** (`LootEntry.rooms`, the fourth argument of `entry`) is only rolled in a lootable in a room of one of its kinds: candles in `parish` and `chapel` rooms, the pickaxe in `quarry` and `works` rooms. An untagged one is rolled anywhere its lootable is. A lootable in a passage rolls only untagged entries; one on a generated map (no kinds) rolls them all.
+- **A tagged entry** (`LootEntry.rooms`, the fourth argument of `entry`) is only rolled in a lootable in a room of one of its kinds: candles in `parish` and `chapel` rooms, the pickaxe in `quarry` and `works` rooms. An untagged one is rolled anywhere its lootable is. A lootable in a passage rolls only untagged entries.
 - **How it gets there:** `roomCrates` puts the room's kinds on each lootable (`CratePlacement.rooms`), and `Crates.fill` hands them to `rollLootable`, which keeps only what fits (`inRoom`).
 - **What is tagged** is what a kind of lootable holds that belongs in some of the rooms it turns up in, not others: in crates, candles, rosaries, candlesticks, chalices, relics, tarot cards and dolls; lamp oil in lockers; the pickaxe, the sledgehammer and rock salt in tool chests; grave dirt in niches. Lootables found in one kind of room (vestry cabinets, tool chests in the lodge, satchels in the water) need no tags: where they stand already says it. Corpses aren't tagged (explorers die everywhere), nor are ammunition and medicine.
 
-**The fixed map's lootables** are markers in each room ([fixed-map.md](fixed-map.md#the-catalogue)): the grey-box rooms list theirs in `LOOT` (`scripts/blender/map/catalogue.py`), each against a wall and slid along it to the nearest place clear of doorways, holes, solid parts and the rest, or set just where it is (a sarcophagus on its plinth, a satchel under the water); the hand-built rooms place theirs in their own scripts. `fixed.test.ts` checks each fits where it stands (`fitsWhereItIs`) and that every named room but the Parish Walk has some.
-
 ## Drop boxes
 
-Not every item has a model to lie on the floor as (materials, treasure). Dropped underground, one of those goes into a **drop box** instead ([#104](https://github.com/JoshuaBelden/undercroft/issues/104)): `LOOTABLES.dropBox`, an iron strongbox (`drop_box.glb`), `dropped: true` so no map ever places one (the script and its tests leave it out).
+Not every item has a model to lie on the floor as (materials, treasure). Dropped underground, one of those goes into a **drop box** instead ([#104](https://github.com/JoshuaBelden/undercroft/issues/104)): `LOOTABLES.dropBox`, an iron strongbox (`drop_box.glb`), `dropped: true` so no map ever places one.
 
 - **Where:** `CrateSystem.dropInBox`, called for every drop (`PackSystem.afterRequest`, from the pack screen or the loot screen). A new box goes on the floor `DROP_BOXES.ahead` in front of the player if the floor is there and nothing is in the way, else at their feet, its front to them.
 - **Near a box of your own,** anything you drop goes in it (into the first of yours within `DROP_BOXES.reach` with room), models or not; when they are full, a new one. Something with a model, away from any box of yours, lies on the floor as before.
@@ -126,6 +107,6 @@ Not every item has a model to lie on the floor as (materials, treasure). Dropped
 ## Adding a kind
 
 1. Add its id to `LootableId` and its `LootableDef` to `LOOTABLES`: name, flavor, size, ways, noise, table, counts. A sound for it in `sounds.ts` (`file: 'loot.open'` until it has its own recording).
-2. Place it: a `lootable-<id>-<n>` marker in the pieces it belongs in (or, for now, a weight in a kit entry's `lootables`).
+2. Place it: a `lootable-<id>-<n>` marker in the rooms it belongs in (`LOOT` in `catalogue.py` for a grey-box room), then `pnpm asset:rooms`.
 3. Its model: in `art/export/props/`, built into `static/assets/shared/props/`, and its `model` set. Until then it is a box, and its planned model is in `src/lib/content/planned.ts`.
 4. A help line for it, and anything new about opening it (a new tool: a field on the item, and a case in `hasTool`).

@@ -2394,7 +2394,7 @@ def build_hall_flooded(force=False):
 
 # ---------------------------------------------------------------------------
 # Levels: the extraction room with the double door, and the long stair down to the next level
-# (see docs/dev/map-generation.md#levels)
+# (see docs/dev/fixed-map.md#depths)
 
 
 def _ceiling_with_hole(mb, ix, iy, h, radius, mat, segs=16):

@@ -5,8 +5,8 @@ import {
 	type CollisionWorld,
 	type RopeLine
 } from './collision.ts';
-import { EDGE_DIR, LEVEL_HEIGHT, rotateEdge, rotateXZ, toWorld } from './grid.ts';
-import type { MapKit, MapLayout, PieceDef, Vec3 } from './types.ts';
+import { EDGE_DIR, rotateEdge, rotateXZ, toWorld } from './grid.ts';
+import type { MapLayout, PieceDef, Vec3 } from './types.ts';
 
 /**
  * Where a player appears: the start room's spawn marker `index` (the order players join, so a
@@ -67,50 +67,21 @@ export function entryPoint(
 const ENTRY_REACH = 8;
 
 /**
- * Floor-level centre of each major and extraction room, for admin teleports. A piece used more
- * than once (extraction rooms) is numbered from the second on: `extraction-gate-2`. The start
- * room is its first spawn, and a start room over a pit also has `<name>-foot`, the floor under
- * the pit (its origin), to skip the climb down. A fixed map's rooms (they have bounds): each one's
- * first spawn. Then the room side of each door (a fixed room's by its marker: `sewer-door-1`).
- * Every name is used once (the admin screen lists them by name): a repeat gets a number.
+ * Where admin teleports go: each room with a spawn, at its first one, then the room side of each
+ * door (by its marker: `sewer-door-1`). Every name is used once (the admin screen lists them by
+ * name): a repeat gets a number.
  */
 export function roomPoints(
 	layout: MapLayout,
-	pieces: Record<string, PieceDef>,
-	kit: MapKit
+	pieces: Record<string, PieceDef>
 ): { name: string; position: Vec3 }[] {
-	const rooms = new Set(['start', 'major', 'extraction']);
-	const seen = new Map<string, number>();
-	// A fixed map's rooms (they have bounds, a generated piece cells): each one's first spawn.
-	const fixed = layout.placements
-		.filter((p) => pieces[p.piece]?.bounds && pieces[p.piece].spawns.length > 0)
+	// Each room with a spawn: its first one.
+	const points = layout.placements
+		.filter((p) => pieces[p.piece]?.spawns.length > 0)
 		.map((p) => {
 			const at = toWorld(p, pieces[p.piece].spawns[0]);
 			return { name: p.piece, position: [at[0], at[1] + 0.05, at[2]] as Vec3 };
 		});
-	const points: { name: string; position: Vec3 }[] = layout.placements
-		// The generator's pieces (a fixed room may share a retired piece's name: not this way).
-		.filter((p) => !pieces[p.piece]?.bounds && rooms.has(kit[p.piece]?.role ?? ''))
-		.flatMap((p) => {
-			const floor = pieces[p.piece]?.sockets[0]?.level ?? 0;
-			const n = (seen.get(p.piece) ?? 0) + 1;
-			seen.set(p.piece, n);
-			const name = n > 1 ? `${p.piece}-${n}` : p.piece;
-			if (kit[p.piece]?.role !== 'start') {
-				const centre: Vec3 = [
-					p.position[0],
-					p.position[1] + floor * LEVEL_HEIGHT + 0.05,
-					p.position[2]
-				];
-				return [{ name, position: centre }];
-			}
-			// The start room's middle can be a pit: go where players start, or down to its foot.
-			const start = [{ name, position: spawnPoint(layout, pieces).position }];
-			if ((pieces[p.piece]?.levels ?? 1) < 2) return start;
-			const foot: Vec3 = [p.position[0], p.position[1] + 0.05, p.position[2]];
-			return [...start, { name: `${name}-foot`, position: foot }];
-		});
-	points.push(...fixed);
 	// The doors: in front of each, on the room side. A long stair's is named for the level it leads
 	// to (`level-2-door`), any other for its piece (`gloaming-chapel-door`).
 	for (const door of layout.doors) {
@@ -144,15 +115,8 @@ export function roomPoints(
  * docs/dev/quests.md). The server adds `stuck-crate`, `tomb` and `lantern`, which only it
  * knows (server/systems/cheats.ts).
  */
-export function testPoints(
-	layout: MapLayout,
-	pieces: Record<string, PieceDef>
-): { name: string; position: Vec3 }[] {
+export function testPoints(layout: MapLayout): { name: string; position: Vec3 }[] {
 	const points: { name: string; position: Vec3 }[] = [];
-	const ledge = layout.placements.find((p) => p.piece === 'hall-ledge');
-	if (ledge && pieces[ledge.piece]) {
-		points.push({ name: 'ledge-hall', position: toWorld(ledge, [0, LEVEL_HEIGHT + 0.05, -2]) });
-	}
 	(layout.walls ?? []).forEach((wall, i) => {
 		// The cap seals its piece's opening on edge dge: stand a step and a half inside that piece.
 		const [ex, ez] = EDGE_DIR[rotateEdge('n', wall.rotation)];

@@ -10,9 +10,7 @@ import type { Inventory } from '../../src/lib/shared/player/types.ts';
 
 /** Opening lootables of every kind (docs/dev/lootables.md). */
 
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
-
-const open = useSessions({ generated: true });
+const open = useSessions();
 
 /**
  * A session (on the first of these seeds that has one) and a diver standing in front of a
@@ -132,7 +130,9 @@ describe('keys and the budget', () => {
 			const session = open(seed);
 			const crates = session['crates'];
 			const gates = session.layout.doors.filter((d) => d.kind === 'gate').length;
-			const locks = crates.trunks().length + gates;
+			// And the key a locked door's own room always holds (the Storeroom's, for the Sewer door).
+			const doors = session.layout.doors.filter((d) => d.key === 'key').length;
+			const locks = crates.trunks().length + gates + doors;
 			const holding = crates
 				.list()
 				.filter(({ crate }) => crate.slots.some((s) => s?.item === 'key'))

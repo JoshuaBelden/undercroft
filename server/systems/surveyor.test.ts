@@ -5,8 +5,7 @@ import type { Session } from '../session.ts';
 import { Diver, kit, useSessions } from '../testing/harness.ts';
 
 const SEED = 1;
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
-const open = useSessions({ generated: true });
+const open = useSessions();
 
 /** The surveyor: there is always exactly one. */
 function surveyor(session: Session) {
@@ -49,8 +48,7 @@ describe('the surveyor', () => {
 		const events = () => diver.socket.all('tick').flatMap((t) => t.events);
 		const shared = events().filter((e) => e.kind === 'surveyorMap');
 		expect(shared).toHaveLength(1);
-		// A generated map has no floor plan to draw in: what his map draws into a sketchbook is
-		// tested on the fixed map (server/survey.test.ts, `reveal`).
+		// What his map draws into a sketchbook: server/survey.test.ts (`reveal`).
 		// Once only.
 		diver.hold({ interact: false }, 0.2);
 		diver.hold({ ...faceHim(session, diver), interact: true }, 2);

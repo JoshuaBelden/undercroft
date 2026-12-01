@@ -25,27 +25,11 @@ export type CreatureSound =
 
 /**
  * How a kind comes to be in the catacombs.
- * - `lair`: none at the start of a generated map; the fixed map places them (`MapDef.lairs`).
- * - `scatter`: placed when the map is made, in `groups` of `size`, each group within `spread` m
- *   of its first member, at least `minDistance` (along the grid) from the start. `chance` that
- *   any appear at all (default 1). `where`: anywhere it can stand, or only in corners and dead
- *   ends. `tiers`: only on these levels of the map (0 the first, at the top), and it keeps to
- *   them when it patrols; any level if left out.
+ * - `lair`: where the map places it (`MapDef.lairs`, docs/dev/creatures.md#lairs); an omen or a
+ *   dweller turning can bring more (the witch).
+ * - `lamp`: none at the start: they come to lamps (`flight`).
  */
-export type SpawnRule =
-	| { kind: 'lair' }
-	/** None at the start: they come to lamps (`flight`). */
-	| { kind: 'lamp' }
-	| {
-			kind: 'scatter';
-			groups: [number, number];
-			size: [number, number];
-			spread: number;
-			minDistance: number;
-			chance?: number;
-			where: 'anywhere' | 'corner';
-			tiers?: number[];
-	  };
+export type SpawnRule = { kind: 'lair' } | { kind: 'lamp' };
 
 export interface CreatureDef {
 	id: string;
@@ -344,7 +328,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 			aggroRange: 10,
 			lose: 30
 		},
-		// Where the map puts her (MapDef.lairs); on a generated map, only the omens bring her.
+		// Where the map puts her (MapDef.lairs); an omen, or a dweller turning, brings another.
 		spawn: { kind: 'lair' }
 	},
 	rat: {
@@ -400,15 +384,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 			hurt: 'rat.squeak',
 			die: 'rat.die'
 		},
-		// 4-7 nests of 1-4 about the catacombs.
-		spawn: {
-			kind: 'scatter',
-			groups: [4, 7],
-			size: [1, 4],
-			spread: 3,
-			minDistance: 20,
-			where: 'anywhere'
-		}
+		spawn: { kind: 'lair' }
 	},
 	spider: {
 		id: 'spider',
@@ -464,14 +440,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 			hurt: 'spider.hiss',
 			die: 'spider.die'
 		},
-		spawn: {
-			kind: 'scatter',
-			groups: [6, 10],
-			size: [2, 5],
-			spread: 3,
-			minDistance: 15,
-			where: 'anywhere'
-		}
+		spawn: { kind: 'lair' }
 	},
 	dweller: {
 		id: 'dweller',
@@ -518,14 +487,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 		corpseTime: 4,
 		visibleBand: [0.04, Infinity],
 		sounds: { step: 'dweller.step', hurt: 'dweller.murmur', die: 'creature.die' },
-		spawn: {
-			kind: 'scatter',
-			groups: [3, 6],
-			size: [1, 1],
-			spread: 0,
-			minDistance: 15,
-			where: 'corner'
-		},
+		spawn: { kind: 'lair' },
 		// One in five is a witch.
 		shy: { seenRange: 2.5, fleeDistance: 25, turnChance: 0.2, turnInto: 'witch' }
 	},
@@ -634,17 +596,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 		corpseTime: 4,
 		visibleBand: [0.04, Infinity],
 		sounds: { step: 'dweller.step' },
-		// Always one, somewhere off from the start.
-		spawn: {
-			kind: 'scatter',
-			groups: [1, 1],
-			size: [1, 1],
-			spread: 0,
-			minDistance: 30,
-			where: 'corner',
-			// Never on the first level: he's further down.
-			tiers: [1, 2]
-		},
+		spawn: { kind: 'lair' },
 		invulnerable: true,
 		wanders: true,
 		friendly: { notice: 4, range: 2.5, seconds: 1.5, legs: 5 }
@@ -698,16 +650,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 			hurt: 'spider.giant.hiss',
 			die: 'spider.giant.die'
 		},
-		// Only sometimes, and only ever one, somewhere far off.
-		spawn: {
-			kind: 'scatter',
-			groups: [1, 1],
-			size: [1, 1],
-			spread: 0,
-			minDistance: 30,
-			chance: 0.6,
-			where: 'corner'
-		}
+		spawn: { kind: 'lair' }
 	}
 };
 
@@ -726,7 +669,7 @@ export const DEFAULT_CREATURE = CREATURES.witch;
 /**
  * How strong a creature living on each depth of the fixed map is (docs/dev/creatures.md#lairs):
  * its health and its blows times these, depth 1 first. The further down, the stronger, the witch
- * as much as the rest. A creature not placed by depth (a generated map's) is at full strength.
+ * as much as the rest. A creature not placed by depth (one an omen brings) is at full strength.
  */
 export const DEPTH_STRENGTH: { health: number; damage: number }[] = [
 	{ health: 0.5, damage: 0.5 },

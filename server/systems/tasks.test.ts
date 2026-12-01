@@ -7,13 +7,14 @@ import { taskCentre } from '../../src/lib/shared/quests/tasks.ts';
 import type { QuestRecord } from '../../src/lib/shared/quests/types.ts';
 import { upTo } from '../../src/lib/shared/testing/quests.ts';
 import type { Session } from '../session.ts';
+import { standTestBarredStair } from '../../src/lib/shared/testing/maps.ts';
 import { Diver, useSessions } from '../testing/harness.ts';
 
 /** Room tasks, the barred stair and the charge (docs/dev/quests.md). */
 
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
+// No room has the barred stair yet: the tests stand its door in the Parish Walk.
 
-const open = useSessions({ generated: true });
+const open = useSessions({ edit: (layout) => standTestBarredStair(layout) });
 
 function quiet(): Session {
 	const session = open(1);
@@ -80,7 +81,7 @@ describe('room tasks', () => {
 
 describe('the barred stair', () => {
 	function barredDoor(session: Session) {
-		return session.layout.doors.find((d) => d.piece === 'stairs-deep' && d.tier === 2)!;
+		return session.layout.doors.find((d) => d.id === 'test-stair')!;
 	}
 
 	/** On the near side of a door, a little back, looking at it. */

@@ -2,7 +2,6 @@
 	import * as THREE from 'three';
 	import { onMount } from 'svelte';
 	import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-	import { MAP_KIT } from '#lib/content/map/kit.ts';
 	import { PLAYER_MODEL, SHOULDER_CAMERA } from '#lib/content/player/model.ts';
 	import { MOVEMENT } from '#lib/content/player/movement.ts';
 	import { SANITY } from '#lib/content/player/sanity.ts';
@@ -28,8 +27,6 @@
 	import { device, promptCode } from '#lib/game/input/device.svelte.ts';
 	import { rumble } from '#lib/game/input/gamepad.ts';
 	import { MapRenderer } from '#lib/game/map/MapRenderer.ts';
-	import { MapDebugGrid } from '#lib/game/map/MapDebugGrid.ts';
-	import { mapDebugGrid, type MapDebugCounts } from '#lib/shared/map/debug.ts';
 	import { connection, gameClient, me, start, subscribe } from '#lib/game/net/connection.svelte.ts';
 	import { createFeatures, type Features } from '#lib/game/play/index.ts';
 	import type {
@@ -56,12 +53,11 @@
 	import { tierLookup } from '#lib/shared/map/doors.ts';
 	import { loadProbes, ProbeLight } from '#lib/game/rooms/probeLight.ts';
 	import { byDepth, roomPoints, testPoints, type TeleportGroup } from '#lib/shared/map/points.ts';
-	import { LEVEL_HEIGHT, cellKey, occupiedCells, worldCell } from '#lib/shared/map/grid.ts';
 	import { nearExtract } from '#lib/shared/player/simulate.ts';
 	import { CONDITIONS, isConditionId } from '#lib/content/player/conditions.ts';
 	import { EXPEDITION } from '#lib/content/expedition.ts';
 	import { bindingLabel, type Action } from '#lib/game/input/actions.ts';
-	import type { MapLayout, Placement, Vec3 } from '#lib/shared/map/types.ts';
+	import type { MapLayout, Vec3 } from '#lib/shared/map/types.ts';
 	import {
 		HAND,
 		type Inventory,
@@ -140,10 +136,7 @@
 	let mapView = $state(false);
 	/** Dev: the map view flown through with the move keys and mouse, instead of orbited. */
 	let freecam = $state(false);
-	/** Dev: the cell and entrance grid drawn over the map view. */
-	let gridView = $state(false);
-	/** Dev: what the map is made of, for the map view's side panel. */
-	let mapCounts = $state<MapDebugCounts | null>(null);
+
 	let markers = $state(false);
 	/** Admin: the omens, the witches and each creature at a post, under the clock. */
 	let showReadout = $state(false);
@@ -253,9 +246,7 @@
 	let setFreecam = (enabled: boolean): void => {
 		freecam = enabled;
 	};
-	let setGridView = (enabled: boolean): void => {
-		gridView = enabled;
-	};
+
 	/** Dev, in the free camera: your body to where the camera is, and back into it. */
 	let bodyToCamera = (): void => {};
 	/** Dev, in the free camera: the camera back to where your body is, still flying. */
@@ -404,8 +395,6 @@
 		const orbit = new OrbitControls(engine.camera, canvas);
 		orbit.enableDamping = true;
 		orbit.enabled = false;
-		const debugGrid = new MapDebugGrid();
-		engine.scene.add(debugGrid.root);
 
 		// The player's head: where their eyes are and which way they look. It is the camera,
 		// except over the shoulder, where the camera hangs back and the lamp stays on the head.
@@ -548,30 +537,18 @@
 		};
 		const lookDir = new THREE.Vector3();
 
-		/** World cell + level -> title of the room there (titled start, major and extraction rooms). */
-		let roomCells: Record<string, string> = {};
-		/** World cell + level -> which titled room (its placement index), so two alike are told apart. */
-		let roomIds: Record<string, number> = {};
 		/** The level of the map (a tier, 0 first) a place is on: the depth of the room it is in. */
 		let tierOf: (position: Vec3) => number | null = () => null;
 		/** The levels the player has reached this expedition: reaching a new one shows its banner. */
 		let levelsSeen: number[] = [];
-		/** The pieces of the map that is loaded, for the room banners. */
-		let placements: Placement[] = [];
+
 		/** The titled room the player was last in; null in the passages between. */
 		let inRoom: number | null = null;
 		/** Its title, for bug reports. */
 		let roomName: string | null = null;
-		/** On a fixed map: the room or passage a position is in, named, and its depth. */
+		/** The room or passage a position is in, named, and its depth. */
 		let whereaboutsAt: (position: Vec3) => Whereabouts | null = () => null;
 		let bannerCheck = 0;
-
-		/** The map cell (with its level) a position is in. */
-		function cellOf(position: Vec3): string {
-			const [cx, cz] = worldCell(position[0], position[2]);
-			const level = Math.floor((position[1] + 0.5) / LEVEL_HEIGHT);
-			return cellKey(cx, cz, level);
-		}
 
 		const ui: PlayUi = {
 			get inWorld() {
@@ -596,7 +573,10 @@
 				banner = { title, subtitle, key: (banner?.key ?? 0) + 1 };
 			},
 			capture,
-			roomTitleAt: (position) => roomCells[cellOf(position)],
+			roomTitleAt: (position) => {
+				const where = whereaboutsAt(position);
+				return where && !where.passage ? where.title?.title : undefined;
+			},
 			hitMarker: (kill) => {
 				if (!settings.accessibility.hitMarker) return;
 				hitMark = { key: (hitMark?.key ?? 0) + 1, kill };
@@ -633,8 +613,6 @@
 		 */
 		function loadMap(layout: MapLayout, arrived = false): void {
 			seed = layout.seed;
-			roomCells = {};
-			roomIds = {};
 			tierOf = tierLookup(layout, MAP_PIECES);
 			whereaboutsAt = whereaboutsLookup(layout, MAP_PIECES);
 			// A creature in a lit room (its lamps baked in) is seen by that light, not only by lamps.
@@ -644,21 +622,11 @@
 			};
 			here = null;
 			levelsSeen = [0];
-			placements = layout.placements;
 			inRoom = null;
-			layout.placements.forEach((placement, index) => {
-				const title = MAP_KIT[placement.piece]?.title;
-				const piece = MAP_PIECES[placement.piece];
-				if (!title || !piece) return;
-				for (const [x, z, level] of occupiedCells(piece, placement)) {
-					roomCells[cellKey(x, z, level)] = title;
-					roomIds[cellKey(x, z, level)] = index;
-				}
-			});
 			rooms = byDepth(
 				[
-					...roomPoints(layout, MAP_PIECES, MAP_KIT),
-					...testPoints(layout, MAP_PIECES),
+					...roomPoints(layout, MAP_PIECES),
+					...testPoints(layout),
 					// Only the server knows these (server/systems/cheats.ts).
 					{ name: 'stuck-crate' },
 					{ name: 'tomb' },
@@ -684,9 +652,7 @@
 					requestAnimationFrame(() => requestAnimationFrame(() => reveal()));
 				})
 				.catch((error) => console.error('Map load failed', error));
-			const grid = mapDebugGrid(layout, MAP_PIECES, MAP_KIT);
-			debugGrid.build(grid);
-			mapCounts = grid.counts;
+
 			const world = buildCollisionWorld(layout, MAP_PIECES);
 			player.setWorld(world);
 			for (const feature of list) feature.mapLoaded?.(layout, world);
@@ -817,7 +783,6 @@
 		 * its own line. The first time they reach a new level of the map, that level's banner instead.
 		 */
 		function checkRoom(position: Vec3): void {
-			const key = cellOf(position);
 			const tier = tierOf(position);
 			if (tier !== null && !levelsSeen.includes(tier)) {
 				levelsSeen.push(tier);
@@ -827,35 +792,20 @@
 			// Only what is near is drawn; everything from the map view or the free camera.
 			if (mapView || freecam) map.showAround(null);
 			else if (where) map.showAround(where.index);
-			if (where) {
-				// A fixed map: by the room you are in. Passages and junctions keep the last banner.
-				here = {
-					name: where.passage ? (here?.name ?? null) : (where.title?.title ?? null),
-					depth: where.depth
-				};
-				if (where.passage || where.index === inRoom) return;
-				inRoom = where.index;
-				roomName = where.title?.title ?? null;
-				if (!where.title || where.title.minor) return;
-				banner = {
-					title: where.title.title,
-					subtitle: where.title.line,
-					level: levelName(where.depth - 1),
-					key: (banner?.key ?? 0) + 1
-				};
-				return;
-			}
-			const room = roomIds[key] ?? null;
-			if (room === inRoom) return;
-			inRoom = room;
-			const title = roomCells[key];
-			roomName = room !== null ? (title ?? null) : null;
-			if (room === null || !title) return;
-			const placement = placements[room];
+			if (!where) return;
+			// By the room you are in. Passages and junctions keep the last banner.
+			here = {
+				name: where.passage ? (here?.name ?? null) : (where.title?.title ?? null),
+				depth: where.depth
+			};
+			if (where.passage || where.index === inRoom) return;
+			inRoom = where.index;
+			roomName = where.title?.title ?? null;
+			if (!where.title || where.title.minor) return;
 			banner = {
-				title,
-				subtitle: placement ? MAP_KIT[placement.piece]?.banner : undefined,
-				level: placement ? levelName(placement.tier) : undefined,
+				title: where.title.title,
+				subtitle: where.title.line,
+				level: levelName(where.depth - 1),
 				key: (banner?.key ?? 0) + 1
 			};
 		}
@@ -1010,7 +960,7 @@
 			freecam = false;
 			orbit.enabled = enabled;
 			debugLight.visible = enabled;
-			debugGrid.setVisible(enabled && gridView);
+
 			if (enabled) {
 				document.exitPointerLock();
 				const eye = player.eyePosition();
@@ -1060,11 +1010,6 @@
 			if (eye) engine.camera.position.set(eye[0], eye[1], eye[2]);
 			fly.yaw = look.yaw;
 			fly.pitch = look.pitch;
-		};
-
-		setGridView = (enabled) => {
-			gridView = enabled;
-			debugGrid.setVisible(mapView && enabled);
 		};
 
 		function flyFreecam(delta: number): void {
@@ -1366,7 +1311,6 @@
 			gripCheck.dispose();
 			remote.dispose();
 			orbit.dispose();
-			debugGrid.dispose();
 			input.dispose();
 			unsubscribeNet();
 			engine.dispose();
@@ -1530,8 +1474,8 @@
 	{status}{statusDetail ? `: ${statusDetail}` : ''}
 </div>
 
-{#if devMode && mapView && mapCounts}
-	<MapDebugPanel counts={mapCounts} {seed} {freecam} />
+{#if devMode && mapView}
+	<MapDebugPanel {seed} {freecam} />
 {/if}
 
 {#if settings.interface.showStats}
@@ -1607,7 +1551,6 @@
 		{flags}
 		{mapView}
 		{freecam}
-		{gridView}
 		{markers}
 		readout={showReadout}
 		{tagsThroughWalls}
@@ -1623,7 +1566,6 @@
 			panel = null;
 			setFreecam(enabled);
 		}}
-		ongridview={(enabled) => setGridView(enabled)}
 		onbodytocamera={() => {
 			panel = null;
 			bodyToCamera();

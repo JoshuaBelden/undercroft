@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { loadModel } from '#lib/game/assets.ts';
 import { applyLightmap, loadLightmap } from '#lib/game/rooms/roomModel.ts';
 import { MAP_PIECES, placementNeighbours, placementsAround } from '#lib/shared/map/fixed.ts';
-import { PIECES } from '#lib/shared/map/pieces.generated.ts';
 import type { MapLayout } from '#lib/shared/map/types.ts';
 
 /**
@@ -17,11 +16,10 @@ const LADDER_SECONDS = 2.2;
 
 /**
  * Draws the fixed map (docs/dev/fixed-map.md): each room the layout places, as built, lit by its
- * baked lightmap. Rooms are a few big models each (not the generator's hundreds of small pieces,
- * which were merged into chunks), so each is added as it is and never moves.
+ * baked lightmap. Rooms are a few big models each, so each is added as it is and never moves.
  *
  * Only what is near is drawn (`showAround`): the room you are in and those within DRAW_HOPS joins
- * of it (`placementNeighbours`); everything when you are in none (the map view, a generated map).
+ * of it (`placementNeighbours`); everything when you are in none (the map view).
  *
  * `lowerLadders` is the rite's ladder coming down in the final room: no room has one yet, so it has
  * nothing to lower until the rite returns (Phase 7).
@@ -49,13 +47,11 @@ export class MapRenderer {
 		this.lowered = null;
 		const models = await Promise.all(
 			layout.placements.map(async (placement) => {
-				// A room of the fixed map; or a piece of the retired generator's, for the diagnostics
-				// benchmark's map (src/lib/game/benchmark), until it walks the fixed map.
-				const def = MAP_PIECES[placement.piece] ?? PIECES[placement.piece];
+				const def = MAP_PIECES[placement.piece];
 				if (!def) throw new Error(`Unknown room "${placement.piece}"`);
 				const [model, lightmap] = await Promise.all([
 					loadModel(def.url),
-					'lightmap' in def && def.lightmap ? loadLightmap(def.lightmap.url) : Promise.resolve(null)
+					def.lightmap ? loadLightmap(def.lightmap.url) : Promise.resolve(null)
 				]);
 				applyLightmap(model, lightmap);
 				model.position.set(...placement.position);

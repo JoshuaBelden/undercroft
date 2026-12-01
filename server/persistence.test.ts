@@ -52,7 +52,7 @@ describe('the catacombs remember the locked doors opened', () => {
 		const next = new Diver(again, 'B');
 		next.hold({}, 0.1);
 		expect(next.socket.last('tick')!.doors).toContain(door.id);
-	}, 30_000); // two whole expeditions
+	}, 60_000); // two whole expeditions
 
 	it('does not keep a door that was never locked, nor one an admin opened', () => {
 		const keep = vi.fn<(part: Partial<Kept>) => void>();
@@ -124,5 +124,5 @@ describe('the Storeroom’s body and its key', () => {
 		expect(diver.socket.last('tick')!.doors).toContain(door.id);
 		// Not in the map the client is sent, nor in what it collides with.
 		expect(diver.socket.last('welcome')!.layout.crates.some((c) => c.holds === 'key')).toBe(false);
-	}, 30_000);
+	}, 60_000);
 });

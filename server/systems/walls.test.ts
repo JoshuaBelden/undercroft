@@ -1,18 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FALSE_WALLS } from '../../src/lib/content/map/walls.ts';
-import { MAP_KIT } from '../../src/lib/content/map/kit.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
+import { standTestWalls } from '../../src/lib/shared/testing/maps.ts';
 import { prySpots, type PrySpot } from '../../src/lib/shared/map/walls.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import { HAND } from '../../src/lib/shared/player/types.ts';
 import type { Session } from '../session.ts';
 import { Diver, kit, useSessions } from '../testing/harness.ts';
 
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
+// No room has a wall yet: the tests stand theirs in the Parish Walk.
+const open = useSessions({ edit: standTestWalls });
 
-const open = useSessions({ generated: true });
-
-/** A session whose map has a false wall (seed 1's has three). */
+/** A session whose map has the test walls (a false wall among them). */
 function withWall(): Session {
 	const session = open(1);
 	expect(session.layout.walls?.length).toBeGreaterThan(0);
@@ -42,7 +40,7 @@ describe('false walls', () => {
 		const session = withWall();
 		session.admin('x', { kind: 'clearCreatures' });
 		const diver = new Diver(session, 'A', kit(['crowbar', 1]));
-		const spot = prySpots(session.layout, PIECES, MAP_KIT).find((s) => s.wall)!;
+		const spot = prySpots(session.layout).find((s) => s.wall)!;
 		const look = facing(session, diver, spot);
 		diver.hold({ ...look, select: HAND.primary }, 0.3);
 		const noise = vi.spyOn(session['creatures'], 'hear');
@@ -59,7 +57,7 @@ describe('false walls', () => {
 		const session = withWall();
 		session.admin('x', { kind: 'clearCreatures' });
 		const diver = new Diver(session);
-		const spots = prySpots(session.layout, PIECES, MAP_KIT);
+		const spots = prySpots(session.layout);
 		const wall = spots.find((s) => s.wall)!;
 		const look = facing(session, diver, wall);
 		diver.hold({ ...look, interact: true }, FALSE_WALLS.prySeconds + 0.3);

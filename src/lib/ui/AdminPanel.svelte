@@ -58,8 +58,6 @@
 		mapView: boolean;
 		/** The map view flown through (F9) instead of orbited. */
 		freecam: boolean;
-		/** Cell and entrance grid over the map view. */
-		gridView: boolean;
 		/** Creature markers drawn through walls. */
 		markers: boolean;
 		/** The omens, the witches and each creature at a post, under the clock. */
@@ -79,7 +77,6 @@
 		oninventory: (action: InventoryAction) => void;
 		onmapview: (enabled: boolean) => void;
 		onfreecam: (enabled: boolean) => void;
-		ongridview: (enabled: boolean) => void;
 		/** In the free camera: your body to the camera, and back into it. */
 		onbodytocamera: () => void;
 		/** In the free camera: the camera back to your body, still flying. */
@@ -100,7 +97,6 @@
 		flags,
 		mapView,
 		freecam,
-		gridView,
 		markers,
 		readout,
 		tagsThroughWalls,
@@ -113,7 +109,6 @@
 		oninventory,
 		onmapview,
 		onfreecam,
-		ongridview,
 		onbodytocamera,
 		oncameratobody,
 		onmarkers,
@@ -384,12 +379,6 @@
 				'Every cell drawn in your map (docs/dev/map.md).'
 			)}
 			{@render action('Clear map', () => onadmin({ kind: 'clearMap' }), 'Nothing drawn in it.')}
-			<StepperField
-				label="Grid"
-				text={onOff(gridView)}
-				onstep={() => ongridview(!gridView)}
-				hint="In map view: cell outlines, rooms in yellow; entrances green when connected, red when blocked (cap or dead end)."
-			/>
 			{@render action(
 				'Open the doors',
 				() => onadmin({ kind: 'openDoors' }),

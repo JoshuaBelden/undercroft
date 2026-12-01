@@ -6,7 +6,10 @@ import { carriedCount, newStack } from '../../src/lib/shared/items/inventory.ts'
 import { pitonAnchor } from '../../src/lib/shared/items/rope.ts';
 import { crateCentre } from '../../src/lib/shared/map/crates.ts';
 import { doorBox } from '../../src/lib/shared/map/doors.ts';
+import type { Anchor } from '../../src/lib/shared/map/collision.ts';
+import { placementLookup } from '../../src/lib/shared/map/doors.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
+import { standTestGate, standTestWalls } from '../../src/lib/shared/testing/maps.ts';
 import { wallSpots, type PrySpot } from '../../src/lib/shared/map/walls.ts';
 import { hasCondition } from '../../src/lib/shared/player/conditions.ts';
 import type { SimEvent } from '../../src/lib/shared/player/types.ts';
@@ -18,7 +21,8 @@ import { Diver, kit, useSessions } from '../testing/harness.ts';
 
 /**
  * World mechanics (docs/dev/world.md): lootable catches, fragile and cursed loot, rubble and webs,
- * the mausoleum gate, the smuggler's stash and climbing pitons. Seed 2's map has every one.
+ * the mausoleum gate, the smuggler's stash and climbing pitons, on the fixed map (its walls and gate
+ * stood in by the tests).
  */
 
 beforeAll(() => addTestItems());
@@ -26,8 +30,13 @@ afterAll(() => removeTestItems());
 afterEach(() => vi.restoreAllMocks());
 
 const SEED = 2;
-// On a generated map: the fixed map has no room for what these test yet (docs/dev/fixed-map.md#tests).
-const open = useSessions({ generated: true });
+// No room has walls or a gate yet: the tests stand theirs in the Parish Walk.
+const open = useSessions({
+	edit: (layout, pieces) => {
+		standTestWalls(layout, pieces);
+		standTestGate(layout);
+	}
+});
 
 function quiet(): Session {
 	const session = open(SEED);
@@ -99,7 +108,9 @@ describe('lootable catches', () => {
 	});
 
 	it('opening the reliquary alcove feeds the meter, once', () => {
-		const session = quiet();
+		// Awake: the meter is the Gloaming's (the map calms him until #148).
+		const session = open(SEED, {}, 'gloaming', { awake: true });
+		session.admin('x', { kind: 'clearCreatures' });
 		const diver = new Diver(session);
 		const alcove = crateOf(session, (c) => c.kind === 'alcove');
 		const before = session['affliction'].meter;
@@ -309,7 +320,9 @@ describe('the mausoleum gate', () => {
 		const keys = session['crates']
 			.list()
 			.reduce((n, { crate }) => n + crate.slots.filter((s) => s?.item === 'key').length, 0);
-		expect(keys).toBe(session['crates'].trunks().length + gates);
+		// And the Storeroom's, for the Sewer door.
+		const doors = session.layout.doors.filter((d) => d.key === 'key').length;
+		expect(keys).toBe(session['crates'].trunks().length + gates + doors);
 	});
 });
 
@@ -349,29 +362,51 @@ function aim(diver: Diver): Vec3 {
 }
 
 describe('climbing pitons', () => {
+	/**
+	 * A drop's edge in the map, as a piton would make it an anchor: on the Bone Well's rim, the
+	 * first that falls more than 3 m.
+	 */
+	function edge(session: Session): Anchor {
+		const at = placementLookup(session.layout, session.pieces);
+		const rim = session.layout.placements.findIndex((p) => p.piece === 'bone-well-rim');
+		for (const point of session['nav'].points) {
+			if (at(point.position) !== rim) continue;
+			for (let k = 0; k < 8; k++) {
+				const a = (k * Math.PI) / 4;
+				const found = pitonAnchor(
+					session.world,
+					point.position,
+					[Math.sin(a), 0, Math.cos(a)],
+					'edge'
+				);
+				if (found && point.position[1] - found.bottom > 3) return found;
+			}
+		}
+		throw new Error('No drop on the rim');
+	}
+
 	it('go in at the edge of a drop, an anchor like any other; not on flat floor', () => {
 		const session = quiet();
-		const anchor = session.world.anchors[0];
-		expect(anchor).toBeDefined();
+		const anchor = edge(session);
 		const out: Vec3 = [
 			anchor.position[0] - anchor.landing[0],
 			0,
 			anchor.position[2] - anchor.landing[2]
 		];
 		// Not right by an anchor already there.
-		expect(pitonAnchor(session.world, anchor.landing, out, 'piton-0')).toBeNull();
-		const bare = { ...session.world, anchors: [] };
-		const piton = pitonAnchor(bare, anchor.landing, out, 'piton-0');
+		const held = { ...session.world, anchors: [anchor] };
+		expect(pitonAnchor(held, anchor.landing, out, 'piton-0')).toBeNull();
+		const piton = pitonAnchor(session.world, anchor.landing, out, 'piton-0');
 		expect(piton).not.toBeNull();
 		expect(piton!.bottom).toBeCloseTo(anchor.bottom, 0);
 		// Turned the other way, back from the edge: no drop in front.
 		const back: Vec3 = [-out[0], 0, -out[2]];
-		expect(pitonAnchor(bare, anchor.landing, back, 'piton-0')).toBeNull();
+		expect(pitonAnchor(session.world, anchor.landing, back, 'piton-0')).toBeNull();
 	});
 
 	it('set down at an edge, everyone can tie a rope there; nowhere to go, it is kept', () => {
 		const session = quiet();
-		const anchor = session.world.anchors[0];
+		const anchor = edge(session);
 		const out: Vec3 = [
 			anchor.position[0] - anchor.landing[0],
 			0,
@@ -383,8 +418,6 @@ describe('climbing pitons', () => {
 				events: [{ kind: 'place', item: 'test.piton', origin: diver.eye, direction }],
 				pressedAttack: false
 			} as never);
-		// At the map's anchor with it taken away: an anchor of the player's own.
-		session.world.anchors = session.world.anchors.filter((a) => a !== anchor);
 		diver.state.position = [...anchor.landing];
 		// Facing back from the edge: no anchor, and the piton comes back.
 		place([-out[0], 0, -out[2]]);

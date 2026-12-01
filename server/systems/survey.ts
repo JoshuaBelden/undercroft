@@ -25,7 +25,7 @@ import { TICK_DT, type Player, type SessionContext, type SessionSystem } from '.
  * it is let go).
  */
 export class SurveySystem implements SessionSystem {
-	/** This map's floor plan (none on a generated map: nothing to draw). */
+	/** This map's floor plan (none: nothing to draw). */
 	plan: FloorPlan | null = null;
 	/** The plan and where its sketches keep their blocks (`MapDef.frame`). */
 	space: SketchSpace | null = null;

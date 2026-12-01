@@ -192,7 +192,7 @@ describe('room-tagged loot', () => {
 		expect(inRoom(table, ['chapel', 'crypt'])).toContain(tagged);
 		expect(inRoom(table, ['quarry'])).not.toContain(tagged);
 		expect(inRoom(table, ['quarry'])).toHaveLength(table.length - 1);
-		// In a passage (no kinds), only what goes anywhere; on a generated map, everything.
+		// In a passage (no kinds), only what goes anywhere; with the kinds not known, everything.
 		expect(inRoom(table, [])).not.toContain(tagged);
 		expect(inRoom(table, undefined)).toEqual(table);
 	});

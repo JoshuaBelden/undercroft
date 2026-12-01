@@ -1,5 +1,5 @@
 import { ITEMS } from '#lib/content/items.ts';
-import { MAP_KIT } from '#lib/content/map/kit.ts';
+import { roomTitle } from '#lib/content/map/under-parish.ts';
 import { carriesAll, riteCount } from '#lib/shared/affliction/rite.ts';
 import type { RiteSnapshot } from '#lib/shared/affliction/types.ts';
 import type { GameEvent } from '#lib/shared/items/types.ts';
@@ -72,7 +72,7 @@ export class Rite implements PlayFeature {
 			// Everyone learns it at once, wherever they are.
 			sounds.play('clue.sting');
 			const learned = event.requirements.map((item) => ITEMS[item]?.name ?? item);
-			if (event.room) learned.push(MAP_KIT[event.room]?.title ?? event.room);
+			if (event.room) learned.push(roomTitle(event.room));
 			ui.banner(
 				learned.length ? 'A hint: ' + learned.join(' · ') : 'A hint',
 				event.text || undefined
@@ -127,7 +127,7 @@ export class Rite implements PlayFeature {
 
 	/** Standing in the room the rite is held in (once a clue has told where that is). */
 	private inRoom(state: PlayerState): boolean {
-		const title = this.known?.room ? MAP_KIT[this.known.room]?.title : undefined;
+		const title = this.known?.room ? roomTitle(this.known.room) : undefined;
 		return !!title && this.ctx.ui.roomTitleAt(state.position) === title;
 	}
 

@@ -11,7 +11,7 @@ interface CandleRoom {
 }
 
 /**
- * Candles standing in the map (candle-* markers, docs/dev/map-generation.md#candles): every
+ * Candles standing in the map (candle-* markers, docs/dev/fixed-map.md#what-a-rooms-markers-do): every
  * flame is a point in one `Points` (a single draw call), and each piece with candles gets one
  * warm light over them that flickers and fades out with distance, so it only counts against the
  * light budget (LIGHT_BUDGET) near the room. The wax is part of the piece's mesh.

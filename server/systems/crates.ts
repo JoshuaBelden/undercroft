@@ -11,7 +11,7 @@ import {
 } from '../../src/lib/shared/items/inventory.ts';
 import { fragmentFinds } from '../../src/lib/shared/items/crafting.ts';
 import { bestWay, lootableOf, waysFor, firstKey } from '../../src/lib/shared/items/lootables.ts';
-import { MAP_KIT } from '../../src/lib/content/map/kit.ts';
+import { MAPS } from '../../src/lib/content/map/under-parish.ts';
 import { addWear } from '../../src/lib/shared/items/durability.ts';
 import { workingGear } from '../../src/lib/shared/items/inventory.ts';
 import { DROP_BOXES } from '../../src/lib/content/loot.ts';
@@ -250,8 +250,8 @@ export class CrateSystem implements SessionSystem {
 			}
 		}
 		if (first && def.meter) ctx.affliction.raise(def.meter);
-		const drain =
-			MAP_KIT[ctx.layout.crates.find((p) => p.id === crate.id)?.piece ?? '']?.searchSanity;
+		const room = ctx.layout.crates.find((p) => p.id === crate.id)?.piece ?? '';
+		const drain = ctx.layout.map ? MAPS[ctx.layout.map]?.searchSanity[room] : undefined;
 		if (drain) ctx.hurt(player, drain);
 	}
 

@@ -30,7 +30,7 @@ What players carry (equipment, backpack and quick-use slots, weight), weapons, d
 | `src/lib/game/play/tend.ts`            | Teammates for prediction, the prompts, the bandage sound                   |
 | `server/items.ts`                      | `WorldItems`: bricks scattered, pickups, drops, death drops, throws        |
 | `server/crates.ts`                     | `Crates`: what each loot crate holds, revealing it, who has it open        |
-| `src/lib/shared/map/crates.ts`         | `placeCrates`: which crate markers of a map have a crate                   |
+| `src/lib/shared/map/crates.ts`         | `roomCrates`: a lootable at every crate and lootable marker of the map     |
 | `src/lib/game/items/Crates.ts`         | Crate models, their lids, highlight of the one you'd open                  |
 | `src/lib/ui/CrateScreen.svelte`        | The loot screen                                                            |
 | `scripts/blender/props.py`             | Builds the crate model and adds crate markers in the kit .blend            |
@@ -219,7 +219,7 @@ Creatures (see [creatures.md](creatures.md)):
 
 ## World items (`server/items.ts`)
 
-- **Scatter:** bricks lie only by collapsed walls: `rubble-<n>` markers in the pieces (for now the rock fall in `hall-dead-end`; `rubbleSites` in `src/lib/shared/map/points.ts`). Each gets `BRICKS.perRubble` (1 to 3), on standing, dry nav points within `BRICKS.radius` (1.8 m) of it, seeded from the map seed. None by a rubble marker within 6 m of the start. To make bricks lie somewhere else, add a `rubble-<n>` empty to that piece in Blender, export it and run `pnpm asset:build`.
+- **Scatter:** bricks lie only by collapsed walls: `rubble-<n>` markers in the rooms (`rubbleSites` in `src/lib/shared/map/points.ts`). Each gets `BRICKS.perRubble` (1 to 3), on standing, dry nav points within `BRICKS.radius` (1.8 m) of it, seeded from the map seed. None by a rubble marker within 6 m of the start. To make bricks lie somewhere else, add a `rubble-<n>` empty to that room in Blender, export it and run `pnpm asset:rooms`.
 - **Pick up:** pressing interact picks up the item `lookedAtItem` picks: within `PICKUP.range` of the eye, within `PICKUP.angle` of the look direction (or right at your feet), and not behind a wall. It goes where `addItem` puts it. The client highlights the same item and prompts "[E] to pick up …". `pickUp` returns the item and how many it took, and the `pickup` event carries both: your own pickups raise an alert ("Picked up 3 × Bandage", [alerts.md](alerts.md)).
 - **Death:** when a player dies, everything they carried is dropped around where they fell.
 - **On walls:** `WorldItems.mount(stack, position, normal)` hangs an item where it is put, without settling it on a floor (rite hints, see [rite.md](rite.md#in-the-map)). Its snapshot carries `normal`; the client stands it upright against the wall, its thin side along the normal (`WorldItems.ts`, `mounted`). Picking it up works the same at any height.
@@ -240,9 +240,9 @@ Where one is found is the rite's to say (`place: 'crate'` on the requirement, se
 
 Most loot is in lootables: crates, corpses, locked trunks, and wall niches, bone piles, sarcophagi and the rest, which are the same thing in other shapes. What each kind is, how it opens and what it holds is data (`LOOTABLES` in `src/lib/content/lootables.ts`); where they stand, what opening one takes, their loot and the budget are in [lootables.md](lootables.md). This section is how going through any of them works.
 
-**Where they stand.** Pieces carry `crate-<n>` and `lootable-<type>-<n>` markers (see [asset-pipeline.md](asset-pipeline.md)). `placeCrates(layout, PIECES, seed)` fills some of them (see [lootables.md](lootables.md#where-they-stand)). The server calls it once the layout is generated and stores the result in `layout.crates` (`id`, `position`, `yaw`, `tier` (the level of the map) and `kind`, absent for a crate), which goes to clients with the layout.
+**Where they stand.** Rooms carry `crate-<n>` and `lootable-<type>-<n>` markers (see [asset-pipeline.md](asset-pipeline.md#conventions-1)). `roomCrates(layout, pieces)` puts a lootable at every one (see [lootables.md](lootables.md#where-they-stand)). `fixedLayout` stores them in `layout.crates` (`id`, `position`, `yaw`, `tier` (the level of the map) and `kind`, absent for a crate), which goes to clients with the layout.
 
-**Not in the start room.** The start room (`angel-well`) has no markers, and `placeCrates` would leave any it had empty. To try the loot screen without walking for it, teleport to a lootable from the admin panel (`lootable-<kind>`, see [lootables.md](lootables.md#admin)).
+**Trying it.** To try the loot screen without walking for it, teleport to a lootable from the admin panel (`lootable-<kind>`, see [lootables.md](lootables.md#admin)).
 
 **Solid.** `buildCollisionWorld` adds a box of its `size` for each solid lootable in `layout.crates` (crates, trunks, chests, lockers...; corpses, bone piles and the like are stepped over). Server and client both build the world from the layout, so movement prediction, line of sight and the nav grid all take them into account. A crate's box is a little higher than the model (0.55 m), above the nav grid's step height, so nothing treats a lid as a floor.
 
@@ -275,7 +275,7 @@ About a quarter of the crates are jammed ([#25](https://github.com/JoshuaBelden/
 
 ### Locked trunks
 
-On the third level (`TRUNKS.tiers`) about `TRUNKS.chance` of the crates are locked trunks ([#95](https://github.com/JoshuaBelden/undercroft/issues/95)): `placeCrates` turns them in its own stream after the corpses (`kind: 'trunk'`), pushed out from the wall since a trunk is deeper than a crate. They are solid, drawn with `shared/props/trunk.glb` (from `art/export/props/trunk.glb`, fitted by `PROP_FIT`; no lid), and searched like a crate once open.
+Locked trunks ([#95](https://github.com/JoshuaBelden/undercroft/issues/95), `kind: 'trunk'`) stand where a room has a `lootable-trunk-<n>` marker. They are solid, drawn with `shared/props/trunk.glb` (from `art/export/props/trunk.glb`, fitted by `PROP_FIT`; no lid), and searched like a crate once open.
 
 - **A prize:** the trunk's `prize` makes sure each holds something epic or legendary (legendary with probability 0.25 when it rolled neither), among the usual things.
 - **Keys:** the `key` (`unlocks: true`, a backpack item, `TRUNKS.key`) opens one and is used up. `Crates.hideKeys` puts one key per thing a key opens in a lootable you can walk to and open by hand, that is neither jammed nor locked, so no key is behind a lock; keys are kept through an admin refill. A key carried out is kept like anything else.
@@ -288,7 +288,7 @@ On the third level (`TRUNKS.tiers`) about `TRUNKS.chance` of the crates are lock
 
 The dead (`LOOTABLES.corpse`, "Dead explorer") are `layout.crates` entries with `kind: 'corpse'`, searched like crates (8 slots, their own table: the main source of ammunition), except:
 
-- **Where:** once `placeCrates` has chosen the crates, about `CORPSES.share` (a third) of them become corpses instead, picked in their own seeded stream so which markers have crates doesn't change, before any room's mix is applied: the dead lie anywhere. The body is pushed out from the wall so its back lies where the crate's was, and turned either way round at random. A crate only becomes a corpse where the whole footprint (tested `CORPSES.inset` inside its edges) is clear of walls and columns, on floor all over and out of the water, and no other lootable crowds it; otherwise it stays a crate. About 10 a map.
+- **Where:** at a room's `lootable-corpse-<n>` markers, placed by hand like any lootable. `fixed.test.ts` checks each fits where it lies (`fitsWhereItIs`): the whole footprint, tested `CORPSES.inset` inside its edges (a body doesn't fill its corners), clear of walls and columns, on floor all over and out of the water.
 - **Not solid:** `buildCollisionWorld` skips them, so you step over a body and the nav grid ignores it.
 - **Looked at:** their middle is `lookHeight` (0.2 m) up (`lootableCentre`).
 - **Searching** takes 2 s ("Search the body"), plays `corpse.search` (the `bag_searching` recording) instead of the lid, and is heard only 3 m away. There is no lid.

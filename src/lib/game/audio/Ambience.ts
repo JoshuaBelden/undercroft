@@ -1,8 +1,8 @@
 import { ACOUSTICS, AMBIENCE } from '#lib/content/audio/ambience.ts';
-import { MAP_KIT } from '#lib/content/map/kit.ts';
+import { MAPS } from '#lib/content/map/under-parish.ts';
 import type { OmenStage } from '#lib/content/afflictions.ts';
 import type { CollisionWorld } from '#lib/shared/map/collision.ts';
-import { LEVEL_HEIGHT, cellKey, occupiedCells, worldCell } from '#lib/shared/map/grid.ts';
+import { placementLookup } from '#lib/shared/map/doors.ts';
 import { MAP_PIECES } from '#lib/shared/map/fixed.ts';
 import type { Acoustics, MapLayout, Vec3 } from '#lib/shared/map/types.ts';
 import type { PlayerState } from '#lib/shared/player/types.ts';
@@ -17,8 +17,8 @@ import type { SoundBank } from './SoundBank.ts';
  * Tuning lives in src/lib/content/audio/ambience.ts. See docs/dev/player.md (Audio).
  */
 export class Ambience {
-	/** World cell + level -> acoustics of the piece there. */
-	private acoustics: Record<string, Acoustics> = {};
+	/** The acoustics of the room a place is in (`MapDef.acoustics`); a passage, null. */
+	private acousticsAt: (position: Vec3) => Acoustics | null = () => null;
 	private world: CollisionWorld | null = null;
 	private dripIn = 2;
 	private distantIn = 30;
@@ -38,15 +38,12 @@ export class Ambience {
 
 	setMap(layout: MapLayout, world: CollisionWorld): void {
 		this.world = world;
-		this.acoustics = {};
-		for (const placement of layout.placements) {
-			const piece = MAP_PIECES[placement.piece];
-			const kind = MAP_KIT[placement.piece]?.acoustics;
-			if (!piece || !kind) continue;
-			for (const [x, z, level] of occupiedCells(piece, placement)) {
-				this.acoustics[cellKey(x, z, level)] = kind;
-			}
-		}
+		const placementAt = placementLookup(layout, MAP_PIECES);
+		const table = layout.map ? (MAPS[layout.map]?.acoustics ?? {}) : {};
+		this.acousticsAt = (position) => {
+			const index = placementAt(position);
+			return index === null ? null : (table[layout.placements[index].piece] ?? null);
+		};
 	}
 
 	clear(): void {
@@ -67,10 +64,8 @@ export class Ambience {
 			return;
 		}
 
-		// The space: ease toward the acoustics of the piece the player is in.
-		const [cx, cz] = worldCell(state.position[0], state.position[2]);
-		const level = Math.floor((state.position[1] + 0.5) / LEVEL_HEIGHT);
-		const space = ACOUSTICS[this.acoustics[cellKey(cx, cz, level)] ?? 'tunnel'];
+		// The space: ease toward the acoustics of the room the player is in (a passage: a tunnel).
+		const space = ACOUSTICS[this.acousticsAt(state.position) ?? 'tunnel'];
 		const k = Math.min(1, delta * 2);
 		this.reverb += (space.reverb - this.reverb) * k;
 		this.muffle += (space.muffle - this.muffle) * k;

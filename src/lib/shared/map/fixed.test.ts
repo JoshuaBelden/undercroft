@@ -18,7 +18,6 @@ import { toWorld } from './grid.ts';
 import { fitsWhereItIs } from './crates.ts';
 import { buildNav } from './nav.ts';
 import { byDepth, roomPoints, spawnPoint } from './points.ts';
-import { MAP_KIT } from '../../content/map/kit.ts';
 import { MOVEMENT } from '../../content/player/movement.ts';
 import { SIM_RATE } from '../constants.ts';
 import { createPlayerState, idleFrame, stepPlayer } from '../player/simulate.ts';
@@ -404,7 +403,7 @@ describe('drawing only what is near', () => {
 		expect(placementsAround(neighbours, index('sewer'), 0)).toEqual(new Set([index('sewer')]));
 	});
 
-	it('draws everything on a generated map (no bounds)', () => {
+	it('draws everything when the placements have no bounds', () => {
 		const pieces = { ...MAP_PIECES, sewer: { ...MAP_PIECES.sewer, bounds: undefined } };
 		expect(placementNeighbours(layout, pieces)).toEqual([]);
 	});
@@ -412,7 +411,7 @@ describe('drawing only what is near', () => {
 
 describe('admin teleports on the fixed map', () => {
 	it('go to every room, each name once (the admin screen lists them by name: #152)', () => {
-		const names = roomPoints(fixedLayout(1), MAP_PIECES, MAP_KIT).map((p) => p.name);
+		const names = roomPoints(fixedLayout(1), MAP_PIECES).map((p) => p.name);
 		expect(new Set(names).size).toBe(names.length);
 		for (const { room } of UNDER_PARISH.rooms) {
 			if (MAP_PIECES[room].spawns.length) expect(names, room).toContain(room);
@@ -423,7 +422,7 @@ describe('admin teleports on the fixed map', () => {
 
 	it('list each room under the depth the map gives it', () => {
 		const layout = fixedLayout(1);
-		const groups = byDepth(roomPoints(layout, MAP_PIECES, MAP_KIT), tierLookup(layout, MAP_PIECES));
+		const groups = byDepth(roomPoints(layout, MAP_PIECES), tierLookup(layout, MAP_PIECES));
 		expect(groups.map((g) => g.heading)).toEqual(['Depth 1', 'Depth 2', 'Depth 3']);
 		for (const { room, depth } of UNDER_PARISH.rooms) {
 			if (!MAP_PIECES[room].spawns.length) continue;

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ITEMS } from '#lib/content/items.ts';
-	import { MAP_KIT } from '#lib/content/map/kit.ts';
+	import { roomTitle } from '#lib/content/map/under-parish.ts';
 	import type { RiteSnapshot } from '#lib/shared/affliction/types.ts';
 	import KeyCap from './KeyCap.svelte';
 	import Slot from './Slot.svelte';
@@ -44,7 +44,7 @@
 		nameOnly = false
 	}: Props = $props();
 
-	const room = $derived(rite.room ? (MAP_KIT[rite.room]?.title ?? rite.room) : null);
+	const room = $derived(rite.room ? roomTitle(rite.room) : null);
 	const laid = $derived(rite.laid ? (ITEMS[rite.laid.item]?.name ?? rite.laid.item) : null);
 
 	/** This player carries some of it: its picture is in full colour. */

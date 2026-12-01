@@ -1205,7 +1205,7 @@ export const SOUNDS = {
 	'ui.hold': { file: 'ui.button', category: 'sfx', volume: 0.6 },
 	/**
 	 * Hiding or showing the rite panel underground (docs/dev/rite.md), and the admin free camera
-	 * (docs/dev/map-generation.md#debug-grid): a quiet tick.
+	 * (docs/dev/admin.md): a quiet tick.
 	 */
 	'ui.toggle': {
 		file: 'ui.click',

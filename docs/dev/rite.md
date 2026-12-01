@@ -3,7 +3,7 @@
 The rite is how an Affliction is resolved ([affliction.md](affliction.md)). The engine supports two kinds, and an Affliction's `RiteSpec` can use either or both:
 
 - **Carried things and hints:** players learn what it needs and where it is held from written hints, bring the items to that room, and one of them performs it. No Affliction uses this today (the tests keep it working on a fixture, `HINTED_RITE` in `server/testing/rites.ts`).
-- **A quest's rite** (`begin` and `laid`): the Gloaming's. It is Fontaine's last quest ([quests.md](quests.md)): what it needed was committed on the surface, so nothing is carried and nothing is hinted. Those whose last quest is open begin it at the chapel's altar; put down, he leaves his lantern, and laying it in his tomb under the altar resolves it. See [A quest's rite](#a-quests-rite).
+- **A quest's rite** (`begin` and `laid`): the Gloaming's. It is Fontaine's last quest ([quests.md](quests.md)): what it needed was committed on the surface, so nothing is carried and nothing is hinted. Those whose last quest is open begin it at the chapel's altar (the chapel itself waits on rite sites, [#148](https://github.com/JoshuaBelden/undercroft/issues/148)); put down, he leaves his lantern, and laying it in his tomb under the altar resolves it. See [A quest's rite](#a-quests-rite).
 
 ## Files
 
@@ -14,7 +14,7 @@ The rite is how an Affliction is resolved ([affliction.md](affliction.md)). The 
 | `src/lib/content/items.ts`           | Rite items (`kind: 'rite'`) and the hint item (`kind: 'clue'`)                                                 |
 | `src/lib/shared/affliction/rite.ts`  | Shared rules: what hints reveal, the snapshot, "carries it all"                                                |
 | `src/lib/shared/affliction/types.ts` | `RiteSnapshot` (part of `AfflictionSnapshot`)                                                                  |
-| `server/rite.ts`                     | `RiteDirector` (hints found, the room, who can perform), scatter                                               |
+| `server/rite.ts`                     | `RiteDirector` (hints found, the room, who can perform)                                                        |
 | `server/hints.ts`                    | Hint spots: crates, corpses, walls, furniture; spreading the copies                                            |
 | `server/progress.ts`                 | `Progress`: hints found and resolutions, kept across expeditions                                               |
 | `src/lib/ui/RitePanel.svelte`        | What is known of the rite: on the HUD (hidden, just the name and the toggle's binding) and the menu's Rite tab |
@@ -25,7 +25,7 @@ The rite is how an Affliction is resolved ([affliction.md](affliction.md)). The 
 `AfflictionDef.rite` is a `RiteSpec`:
 
 - `requirements`: `{ item, count, place? }[]`, what the holder must carry. `place` says where the map holds it: `'crate'` in a loot crate, `'room'` on the floor of a major room, `'altar'` on the altar of the rite's own room (the Pendant, in the fixture). Without `place` it isn't put in the map at all: players buy it or find it as loot (candles, chalk).
-- `room`: piece id of the room it is performed in (`gloaming-chapel`).
+- `room`: the room it is performed in (`gloaming-chapel`, which the fixed map doesn't have: see [In the map](#in-the-map)).
 - `seconds`: how long the holder holds interact.
 - `clues`: the hints, in the order they are learned: `{ text, reveals }[]`. `reveals` is a requirement's item id, or `'room'`. Any number of hints and requirements works; once every hint is found everything is known, even a requirement no hint names (`revealed` in `rite.ts`).
 - `clueCopies`: hint items placed in the map per hint. They are all alike: whichever is read reveals the next hint (`RiteDirector.find`), so 4 hints × 3 copies puts 12 in the map and any 4 of them tell everything.
@@ -37,11 +37,10 @@ Changing what a rite needs is a change to this data. A new requirement needs an 
 
 ## In the map
 
-`scatterRite` (called from `Session.populate`, seeded by the map seed) places:
+Nothing puts a rite's items or hints in the map now. What did (`scatterRite`) went with the map generator, and so did the rite's room, the Gloaming Chapel: where a rite is performed in the fixed map waits on rite sites ([#148](https://github.com/JoshuaBelden/undercroft/issues/148)). Until then the map calms the Affliction, so the rite isn't reached in play; tests wake it with `SessionOptions.awake` ([testing.md](testing.md#fixed-map-fixtures)). What still holds:
 
-- **Required items** with a `place`. `'crate'`: `Crates.stow` puts it in one of the map's crates, after whatever the crate rolled, so it is the last thing revealed (in a map with no crates it lies in a major room). `'altar'`: on the room's `altar-0` marker (`altarSpot`; the Gloaming Chapel's is on the altar's top before the angel, between its inner candles), so a hint can say exactly where it is. A room without the marker uses the furniture top nearest its `rite-0` marker (`furnitureSpots`), and one with nothing to lay it on a major room's floor. Never a crate or a corpse. `'room'`: on a standing, dry nav point in a major room other than the rite's own.
 - **Withheld items:** a requirement in `Session.withhold` is left out. `Parties.begin` withholds every quest requirement that anyone in the party owns: in their stash or loadout on the surface (`owned` in `belongings.ts`, `itemsOwned` in the explorer store) or in the kit they are taking down. That is checked before anyone arrives, and whatever was already placed is taken out again.
-- **Hints:** `clues.length × clueCopies` hint items. **Never on a floor.** `server/hints.ts` gathers every spot outside the rite's room, of four kinds:
+- **Hints:** `clues.length × clueCopies` hint items, **never on a floor**. `server/hints.ts` keeps the rules for where they go, for rite sites to use: it gathers every spot outside the rite's room, of four kinds:
   - `crate` and `corpse`: every loot crate and corpse (`crateSpots`). The hint goes in last (`Crates.stowIn`). A full crate loses its commonest thing to make room, never a hint or quest item, and a refill keeps both.
   - `wall`: hung at eye level (`HINTS.wall.height`, 1.5 m) on a flat wall of a major room (`wallSpots`). From each standing nav point in a major room, a ray along each axis must hit a collider between 0.4 and 2 m away, and four more rays 15 cm to the sides and above and below must hit within 4 cm of it. The hint is mounted 3 cm out from the collider, facing back along the ray (`WorldItems.mount`).
   - `furniture`: lying on a top at table or coffin height (`furnitureSpots`): a collider no bigger than `HINTS.furniture.maxHalf`, standing on the floor, with its top 0.5 to 1.3 m above a nav point within reach, and clear above. Sarcophagi and the altar qualify. The spot is on the top, inset from the edges, nearest where someone stands.
@@ -111,9 +110,9 @@ There is no holder role. Whoever carries every requirement (in any slot: `carrie
 - `RiteDirector.performed` is set (the snapshot's `performed`): it can't be performed again in this expedition;
 - a `rite` game event plays `rite.perform` and a banner ("Something answers it") for everyone;
 - **it summons the manifestation** into the room (`AfflictionSystem.summon`, see [affliction.md](affliction.md#the-manifestation)). The Affliction is **not** resolved yet;
-- **the room is shut in:** its door slams and is sealed (`Doors.seal`, a `doorSeal` event; see [map-generation.md](map-generation.md#doors)). Nobody gets in or out until it is banished, and the room has no way out of its own yet: its ladder only comes down once it is resolved.
+- **the room is shut in:** its door slams and is sealed (`Doors.seal`, a `doorSeal` event; see [fixed-map.md](fixed-map.md#doors)). Nobody gets in or out until it is banished.
 
-**Resolving it:** banishing what the rite summoned resolves the Affliction. Then `RiteDirector.resolved` is set (the snapshot's `resolved`), `resolved` is saved for everyone who went down (`SessionHooks.onResolved`), straight away (dying afterwards doesn't undo it), the Affliction is calmed (no more meter or omens, see [affliction.md](affliction.md#calmed)), and a `resolved` event plays `rite.resolve` and a "Banished" banner. The sealed door opens by itself (`doorRelease`), and the final room's ladder comes down from its hatch (`unsealExtracts`, `MapRenderer.lowerLadders`; see [map-generation.md](map-generation.md#the-final-room)): it is a way out from then on. Performing the rite and then dying, or getting out without banishing it, resolves nothing: the next expedition needs the rite again.
+**Resolving it:** banishing what the rite summoned resolves the Affliction. Then `RiteDirector.resolved` is set (the snapshot's `resolved`), `resolved` is saved for everyone who went down (`SessionHooks.onResolved`), straight away (dying afterwards doesn't undo it), the Affliction is calmed (no more meter or omens, see [affliction.md](affliction.md#calmed)), and a `resolved` event plays `rite.resolve` and a "Banished" banner. The sealed door opens by itself (`doorRelease`), and any way out the rite's room keeps sealed opens (`unsealExtracts`, `MapRenderer.lowerLadders`): no room has one yet, waiting on [#148](https://github.com/JoshuaBelden/undercroft/issues/148). Performing the rite and then dying, or getting out without banishing it, resolves nothing: the next expedition needs the rite again.
 
 Nobody is carried out: they still have to extract before the deadline (see [expedition.md](expedition.md#deadline)), past the creatures that are still there. Extracting afterwards shows the results screen with the `resolved` outcome.
 

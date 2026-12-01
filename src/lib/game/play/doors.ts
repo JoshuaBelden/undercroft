@@ -10,7 +10,7 @@ import type { Aim, PlayContext, PlayFeature, Prompt, TickMessage } from './featu
 import { keyPrompt } from './prompt.ts';
 
 /**
- * Doors between levels (docs/dev/map-generation.md): drawn barred until the tick says one is
+ * Doors (docs/dev/fixed-map.md#doors): drawn barred until the tick says one is
  * open, unbarred by holding interact on it. The final room's slams shut at the rite and can't be
  * opened until what it summoned is banished. A barred one (docs/dev/quests.md#the-barred-stair)
  * only rattles: a charge blows it open.
