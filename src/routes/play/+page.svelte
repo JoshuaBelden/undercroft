@@ -97,6 +97,7 @@
 	import RitePanel from '#lib/ui/RitePanel.svelte';
 	import RoomBanner from '#lib/ui/RoomBanner.svelte';
 	import Minimap from '#lib/ui/Minimap.svelte';
+	import HitMarker from '#lib/ui/HitMarker.svelte';
 	import ExpeditionClock from '#lib/ui/ExpeditionClock.svelte';
 	import ExperienceGain from '#lib/ui/ExperienceGain.svelte';
 	import AttractionBars from '#lib/ui/AttractionBars.svelte';
@@ -229,6 +230,8 @@
 	 * in a passage) and the depth.
 	 */
 	let here = $state<{ name: string | null; depth: number } | null>(null);
+	/** The hit marker showing; `key` starts it again for each hit. */
+	let hitMark = $state<{ key: number; kill: boolean } | null>(null);
 	let banner = $state<{ title: string; subtitle?: string; level?: string; key: number } | null>(
 		null
 	);
@@ -587,7 +590,11 @@
 				banner = { title, subtitle, key: (banner?.key ?? 0) + 1 };
 			},
 			capture,
-			roomTitleAt: (position) => roomCells[cellOf(position)]
+			roomTitleAt: (position) => roomCells[cellOf(position)],
+			hitMarker: (kill) => {
+				if (!settings.accessibility.hitMarker) return;
+				hitMark = { key: (hitMark?.key ?? 0) + 1, kill };
+			}
 		};
 		const all = createFeatures({
 			engine,
@@ -624,6 +631,11 @@
 			roomIds = {};
 			tierOf = tierLookup(layout, MAP_PIECES);
 			whereaboutsAt = whereaboutsLookup(layout, MAP_PIECES);
+			// A creature in a lit room (its lamps baked in) is seen by that light, not only by lamps.
+			creatures.litAt = (position) => {
+				const where = whereaboutsAt(position);
+				return !!where && !!MAP_PIECES[where.room]?.lightmap;
+			};
 			here = null;
 			levelsSeen = [0];
 			placements = layout.placements;
@@ -1361,6 +1373,11 @@
 
 {#if spawned && !mapView && !result}
 	<Hud {...hud} lampKey={promptCode('headlamp')} />
+	{#if hitMark}
+		{#key hitMark.key}
+			<HitMarker kill={hitMark.kill} />
+		{/key}
+	{/if}
 {/if}
 
 {#if spawned && !mapView && !result && !panel && features?.survey.map && features.survey.place && features.survey.hereDrawn}
@@ -1449,6 +1466,7 @@
 			omen={features.affliction.meter}
 			witches={attraction?.witches ?? null}
 			last={attraction?.last ?? null}
+			posted={attraction?.posted ?? []}
 		/>
 	{/if}
 {/if}

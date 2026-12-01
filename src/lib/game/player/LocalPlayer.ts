@@ -1,4 +1,5 @@
 import { ITEMS } from '#lib/content/items.ts';
+import { EVADE } from '#lib/content/player/evade.ts';
 import { MOVEMENT } from '#lib/content/player/movement.ts';
 import type { Action } from '#lib/game/input/actions.ts';
 import type { InputDevice } from '#lib/game/input/device.svelte.ts';
@@ -71,6 +72,9 @@ const LIMP = {
 	nod: 0.025
 } as const;
 
+/** The movement keys a double tap of dodges (docs/dev/combat.md#shove-and-dodge). */
+const MOVE_KEYS: Action[] = ['moveForward', 'moveBack', 'moveLeft', 'moveRight'];
+
 export class LocalPlayer {
 	/** Predicted state; null until the first snapshot arrives. */
 	state: PlayerState | null = null;
@@ -123,6 +127,11 @@ export class LocalPlayer {
 	private teammates: TeammateSpot[] = [];
 	/** Stance pressed on a rope: let go in the next frame. */
 	private letGo = false;
+	/** Each movement key: held last frame, and when (ms) it was last pressed (a double tap dodges). */
+	private moveHeld: Partial<Record<Action, boolean>> = {};
+	private moveTapAt: Partial<Record<Action, number>> = {};
+	/** A double tap made this frame: dodge the way it was tapped. */
+	private dodgeTap = false;
 	/** Hobbled: how much the limp shows (eases in and out, 0..1) and where in the step it is. */
 	private limp = 0;
 	private limpPhase = 0;
@@ -500,6 +509,32 @@ export class LocalPlayer {
 		return letGo;
 	}
 
+	/**
+	 * A movement key pressed twice within EVADE.doubleTap: a dodge that way (the key, still held,
+	 * says which way: the simulation dodges the way you're moving).
+	 */
+	private doubleTaps(key: (action: Action) => boolean): void {
+		const now = performance.now();
+		for (const action of MOVE_KEYS) {
+			const down = key(action);
+			if (down && !this.moveHeld[action]) {
+				if (now - (this.moveTapAt[action] ?? -Infinity) <= EVADE.doubleTap * 1000) {
+					this.dodgeTap = true;
+					this.moveTapAt[action] = -Infinity;
+				} else {
+					this.moveTapAt[action] = now;
+				}
+			}
+			this.moveHeld[action] = down;
+		}
+	}
+
+	private takeDodgeTap(): boolean {
+		const tap = this.dodgeTap;
+		this.dodgeTap = false;
+		return tap;
+	}
+
 	private takeSelect(): number {
 		const slot = this.select;
 		this.select = -1;
@@ -515,6 +550,7 @@ export class LocalPlayer {
 		const key = (action: Action) => input.isDown(action, 'keyboard');
 		const keysX = axis(key('moveRight'), key('moveLeft'));
 		const keysZ = axis(key('moveForward'), key('moveBack'));
+		if (active) this.doubleTaps(key);
 		const stickMoves = active && pushed;
 		const walking = active || reading;
 		const moveX = !walking ? 0 : stickMoves ? stick.x : keysX;
@@ -540,6 +576,9 @@ export class LocalPlayer {
 			climb: active && input.isDown('climb'),
 			swimDown: active && input.isDown('swimDown'),
 			letGo: this.takeLetGo(active),
+			// Held is enough: the simulation acts on a fresh press (EVADE).
+			dodge: active && (input.isDown('dodge') || this.takeDodgeTap()),
+			shove: active && input.isDown('shove'),
 			interact: active && input.isDown('interact'),
 			// Choosing from the wheel is not a swing or a shot; a throw drawn before it opened is
 			// still drawn.

@@ -1,3 +1,4 @@
+import { dodgeVelocity, stepEvade } from './evade.ts';
 import { EXPEDITION } from '../../content/expedition.ts';
 import { SANITY } from '../../content/player/sanity.ts';
 import { DEFAULT_HEADLAMP, type HeadlampModel } from '../../content/items/headlamps.ts';
@@ -85,6 +86,13 @@ export function createPlayerState(
 		conditions: [],
 		interactKey: false,
 		climbKey: false,
+		dodgeKey: false,
+		shoveKey: false,
+		dodging: 0,
+		dodgeLeft: 0,
+		dodgeX: 0,
+		dodgeZ: 0,
+		evadeCooldown: 0,
 		extracting: 0,
 		extracted: false,
 		sanity: SANITY.max,
@@ -142,6 +150,8 @@ export function idleFrame(seq: number, s: PlayerState): InputFrame {
 		climb: false,
 		swimDown: false,
 		letGo: false,
+		dodge: false,
+		shove: false,
 		interact: false,
 		attack: false,
 		aim: false,
@@ -169,7 +179,9 @@ export function handsBusy(frame: InputFrame): InputFrame {
 		attack: false,
 		aim: false,
 		reload: false,
-		select: -1
+		select: -1,
+		// Both hands on the menu: no shove (a dodge is the feet).
+		shove: false
 	};
 }
 
@@ -203,6 +215,8 @@ export function sanitizeFrame(raw: unknown): InputFrame | null {
 		climb: f.climb === true,
 		swimDown: f.swimDown === true,
 		letGo: f.letGo === true,
+		dodge: f.dodge === true,
+		shove: f.shove === true,
 		interact: f.interact === true,
 		attack: f.attack === true,
 		aim: f.aim === true,
@@ -294,6 +308,8 @@ export function stepPlayer(
 		wz /= wishLen;
 	}
 	const moving = wishLen > 0.01;
+	// A dodge or a shove, on a fresh press (on the floor, from where you were last step).
+	if (!s.flags.noclip) stepEvade(s, input, [wx, wz], eyeHeight(s, t), dt, events);
 	s.squeezing =
 		!s.swimming &&
 		!s.flags.noclip &&
@@ -346,6 +362,9 @@ export function stepPlayer(
 		const accel = Math.min(1, (s.grounded ? t.acceleration : t.airAcceleration) * dt);
 		s.velocity[0] += (wx * speed - s.velocity[0]) * accel;
 		s.velocity[2] += (wz * speed - s.velocity[2]) * accel;
+		// A dodge's quick step carries you, whatever else.
+		const dodge = dodgeVelocity(s);
+		if (dodge) [s.velocity[0], s.velocity[2]] = dodge;
 		if (s.squeezing) {
 			// No carrying momentum into a squeeze: clamp to the squeeze speed straight away.
 			const h = Math.hypot(s.velocity[0], s.velocity[2]);

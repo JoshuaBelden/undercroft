@@ -58,7 +58,7 @@ function tryDoor(session: Session, diver: Diver, door: DoorPlacement, seconds: n
 }
 
 describe('the way in, played', () => {
-	it('starts on the walkway, with nothing down here but its rooms', () => {
+	it('starts on the walkway, nothing near it: the creatures are in their lairs', () => {
 		const session = open(SEED);
 		const diver = new Diver(session);
 		diver.hold({}, 0.5);
@@ -67,8 +67,16 @@ describe('the way in, played', () => {
 			Math.hypot(diver.state.position[0] - spawn[0], diver.state.position[2] - spawn[2])
 		).toBeLessThan(0.5);
 		expect(diver.state.position[1]).toBeCloseTo(0, 1);
-		expect(session['creatures'].count).toBe(0);
-		expect(diver.socket.last('tick')!.creatures).toEqual([]);
+		// The creatures live in their lairs (MapDef.lairs), none in the Sewer, none near the start.
+		const creatures = diver.socket.last('tick')!.creatures;
+		expect(creatures.length).toBeGreaterThan(10);
+		for (const c of creatures) {
+			const d = Math.hypot(c.position[0] - spawn[0], c.position[2] - spawn[2]);
+			expect(d, c.kind).toBeGreaterThan(30);
+		}
+		// The witches (the Walk's, and one each in the Plague Pit, the Quarry Gallery and the Lower
+		// Chapel), each idle at her post.
+		expect(creatures.filter((c) => c.kind === 'witch' && c.state === 'idle').length).toBe(4);
 		expect(diver.socket.last('tick')!.affliction.manifestation).toBeNull();
 	});
 

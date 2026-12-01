@@ -185,7 +185,7 @@ The models are built by `scripts/blender/map/doors.py` into `art/blender/props/d
 
 ## The server
 
-`Session` lays out `fixedLayout(seed)` (a test can ask for the generator, below). `populateFixed` fills it: its crates (`Crates`, with what each holds), its seams barred. Nothing is scattered: what is in the map is what its rooms put there. There are no creatures yet (Phase 4: `creatures.quiet`), and no Affliction is laid on the map (Phase 7: the Affliction is calmed, so nothing is summoned). `regenerate` (admin) lays the same map out again with a new seed: new loot.
+`Session` lays out `fixedLayout(seed)` (a test can ask for the generator, below). `populateFixed` fills it: its crates (`Crates`, with what each holds), its seams barred. Nothing is scattered: what is in the map is what its rooms put there. The creatures are those that live in the map's lairs (`MapDef.lairs`, stronger the deeper: [creatures.md](creatures.md#lairs)); nothing comes to noise or light (`creatures.quiet`), and no Affliction is laid on the map (Phase 7: the Affliction is calmed, so nothing is summoned). `regenerate` (admin) lays the same map out again with a new seed: new loot.
 
 ## Light probes
 

@@ -95,6 +95,14 @@ export class Animator {
 		}
 	}
 
+	/**
+	 * How fast everything plays (1 as it should; 0 holds the pose): a hit-stop, a wind-up drawn
+	 * out. Multiplies the clips' own speeds.
+	 */
+	setTimeScale(scale: number): void {
+		this.mixer.timeScale = scale;
+	}
+
 	update(delta: number): void {
 		this.mixer.update(delta);
 	}

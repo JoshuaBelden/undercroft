@@ -58,6 +58,35 @@ With nothing in the hand (an empty weapon slot, a knife thrown, a brick used up,
 
 What is set down or set off is in every tick's `hazards` (`HazardsSnapshot`: fires, snares, wards, tripwires), and drawn by every client.
 
+## Reach and shape
+
+A melee weapon's `shape` decides what its swing reaches (`reaches` in `server/combat.ts`; tuning in `MELEE`, `src/lib/content/combat.ts`):
+
+- **`thrust`** (the short spear, the knife): straight out along your aim to the weapon's full `range`, hitting only what its line passes within `MELEE.thrustWidth` of. Long and exact.
+- **`sweep`** (the trench spade, the nail club): flat across its `arc`, to `MELEE.sweepReach` of its range. Catches what is to the side; `sweep: true` hits everything caught.
+- **`chop`** (the hatchet, the pickaxe, the sledgehammer, the crowbar, a brick, bare hands: the default): within its `arc`, to its range.
+
+**Facing matters:** a hit on a creature from outside `MELEE.flank.arc` of where it faces (round its flank, or from behind) does `MELEE.flank.damage` times as much (`flanked`), so it staggers more easily too. Creature hit bodies carry their `yaw` for it.
+
+## Shove and dodge
+
+Two defensive moves, in the shared simulation (`src/lib/shared/player/evade.ts`, tuning `EVADE` in `src/lib/content/player/evade.ts`) so the client predicts them. Each is a fresh press (`dodge`, `shove` input actions: on the keyboard a double tap of a movement key dodges that way, within `EVADE.doubleTap`, `LocalPlayer.doubleTaps`, and the dodge key is unbound by default; G shoves; D-pad down and left), paid in stamina, on the floor only (not swimming, climbing, crawling or down), with `EVADE.cooldown` shared between them.
+
+- **Dodge:** a quick step the way you're moving (back from where you look, if you aren't), `speed` for `seconds`, and for `window` seconds a creature's strike misses you (`PlayerState.dodging`, checked by `CreatureDirector.strikes`).
+- **Shove:** both hands out: a `shove` SimEvent, resolved by `CreatureDirector.shove`. Every creature within `reach` and `arc` in front, in clear sight, is pushed back `push` m (it stumbles there while it reels), reels `stagger` seconds, and one winding up its strike loses it. It turns on whoever shoved it.
+- **Clips:** the player model has no dodge or shove clip yet; the view dips (a dodge) or kicks (a shove) as a stand-in.
+
+## Telegraphs
+
+A creature's strike is committed: as its wind-up (`attack.windup`) begins it stops turning to follow you, and at the end of it the blow lands only if you are still within its reach and `STRIKE_ARC` (60°) of where it faces, and not dodging (`strikes`, `server/creatures.ts`). Step aside, round it or back, dodge, or shove it in the wind-up. On the client its attack clip is drawn out over the first part of the wind-up and snaps into the strike so the blow lands with the server's (`HIT_FEEL.windup`, `Creatures.timeScale`), and its `attack` voice plays as it begins.
+
+## Hit feedback
+
+- **Events:** `creatureHit` carries `amount`, `by` and `from` (where the attacker stood); `playerHit` (a creature's strike landing: `amount` after armour, `from`) goes to everyone.
+- **Your hits:** the hit marker on the crosshair (`HitMarker.svelte`, red for a kill; Accessibility: Hit marker), a jolt in the controller (`landed`), and the struck creature flinching away from the blow, harder the harder it was, and holding still for a hit-stop (`HIT_FEEL`, Accessibility: Hit-stop), with a puff where it was struck (`Effects.impact`).
+- **Sounds:** a hit on a creature (yours played in your hands, full, and the creature's hurt cry where it is), a hit on a wall, and, for your own swing into nothing, a miss (`melee.miss`, not recorded yet: silent); dodges (`player.dodge`, the swoosh, quick) and shoves (`player.shove`, the grunt). A creature with its own `alert` and `agro` sounds (`CreatureDef.sounds`; the shared set has none) makes them as something first catches its attention and as it turns to come at you: the telegraphs that it is coming. The witch's are `witch.alert`, `witch.agro` and `witch.hurt` (`sfx_witch_*.mp3`); her aggro stands in for the burst a run used to start with (`burst: null`).
+- **Struck:** the view is knocked away from the blow (scaled by Camera shake), with the hurt flash and shake as before.
+
 ## Crawling, squeezed or down
 
 Using anything needs room: crawling or squeezed, nothing works, but for things made for it (`ItemDef.cramped`: a short spear, a derringer). Down, only things made for that (`ItemDef.downed`: a derringer). `canUseHeld` decides it for `stepWeapon`.

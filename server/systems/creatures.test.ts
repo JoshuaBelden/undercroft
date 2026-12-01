@@ -138,6 +138,7 @@ describe('attraction', () => {
 			noise: expect.any(Number),
 			light: 1,
 			witches: 1,
+			posted: [],
 			last: { cause: 'light', seconds: 0 }
 		});
 		diver.hold({}, 2);

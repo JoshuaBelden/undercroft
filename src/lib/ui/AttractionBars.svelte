@@ -13,9 +13,18 @@
 		witches: number | null;
 		/** Why the last witch came (a meter, an omen, a dweller turning, admin), and when. */
 		last: { cause: string; seconds: number } | null;
+		/** Creatures at a post: mode, seconds left in it, seconds unseen, sight and aggro (m). */
+		posted: {
+			kind: string;
+			mode: string;
+			left: number;
+			unseen: number;
+			sight: number;
+			aggro: number;
+		}[];
 	}
 
-	let { noise, light, omen, witches, last }: Props = $props();
+	let { noise, light, omen, witches, last, posted }: Props = $props();
 
 	const bars = $derived([
 		{ label: 'Noise', value: noise },
@@ -38,6 +47,14 @@
 		Witches: {witches ?? '—'}
 		{#if last}· last: {last.cause}, {last.seconds}s ago{/if}
 	</p>
+	{#each posted as c, i (i)}
+		<p class="last">
+			{c.kind}: {c.mode}
+			{#if c.mode === 'idle' || c.mode === 'patrol'}({c.left}s left){/if}
+			{#if c.mode === 'agro' || c.mode === 'attack'}(unseen {c.unseen}s){/if}
+			· notices from {c.sight} m, aggro {c.aggro} m
+		</p>
+	{/each}
 </div>
 
 <style>

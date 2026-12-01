@@ -1,6 +1,6 @@
 import { ASSEMBLIES } from '../../shared/map/maps.generated.ts';
 import type { SketchFrame } from '../../shared/map/sketch.ts';
-import type { MapRoom } from '../../shared/map/types.ts';
+import type { MapRoom, Vec3 } from '../../shared/map/types.ts';
 import type { RoomKind } from '../lootables.ts';
 
 export type { MapRoom };
@@ -42,6 +42,13 @@ export interface MapDef {
 	 * (`LootEntry.rooms`, docs/dev/lootables.md#room-tagged-loot). None for a passage or junction.
 	 */
 	kinds: Record<string, RoomKind[]>;
+	/**
+	 * The creatures that live in the map, each kind in its rooms (docs/dev/creatures.md#lairs):
+	 * one at a `post` in the room (game axes, from its origin), facing `toward` a point there; or
+	 * `count` of them ([min, max]) at spots about the room. A kind with `modes` (the witch) keeps
+	 * its spot as its post. How strong each is goes by the room's depth (`DEPTH_STRENGTH`).
+	 */
+	lairs: Lair[];
 }
 
 /**
@@ -91,6 +98,29 @@ export const UNDER_PARISH: MapDef = {
 		'saints-crypt': ['chapel', 'crypt'],
 		'lower-chapel': ['chapel', 'quarry']
 	},
+	// From each room's creatures in the catalogue (docs/handoff-pivot.md). None in the Sewer, where
+	// the way in is.
+	lairs: [
+		// Depth 1. A witch on the Parish Walk's landing where the side halls cross, looking up the
+		// hall to its entrance (parish_walk.py: the landing from y -25.4 to -39.4 m, 1.44 m down).
+		{ kind: 'witch', room: 'parish-walk', post: [0, -1.44, 32.4], toward: [0, 0, 0] },
+		{ kind: 'rat', room: 'pump-room', count: [2, 3] },
+		{ kind: 'spider', room: 'explorers-camp', count: [1, 2] },
+		{ kind: 'surveyor', room: 'survey-station', count: [1, 1] },
+		// Depth 2: the Ossuary, where the dwellers live, and the first lairs.
+		{ kind: 'dweller', room: 'ossuary-hall', count: [2, 2] },
+		{ kind: 'dweller', room: 'burial-gallery', count: [1, 1] },
+		{ kind: 'rat', room: 'rat-warren', count: [4, 6] },
+		{ kind: 'rat', room: 'sorting-vault', count: [2, 3] },
+		{ kind: 'spider', room: 'webbed-gallery', count: [3, 4] },
+		{ kind: 'giant-spider', room: 'webbed-gallery', count: [1, 1] },
+		{ kind: 'witch', room: 'plague-pit', count: [1, 1] },
+		// Depth 3: the Quarries and the water, dark and vast.
+		{ kind: 'witch', room: 'quarry-gallery', count: [1, 1] },
+		{ kind: 'witch', room: 'lower-chapel', count: [1, 1] },
+		{ kind: 'giant-spider', room: 'sinkhole', count: [1, 1] },
+		{ kind: 'rat', room: 'quarrymens-lodge', count: [2, 3] }
+	],
 	titles: {
 		// The way in.
 		sewer: { title: 'The Sewer', line: 'The one way in' },
@@ -136,6 +166,11 @@ export const UNDER_PARISH: MapDef = {
 		'carters-tee': { title: "Carters' Turn", minor: true }
 	}
 };
+
+/** Where creatures of a kind live (`MapDef.lairs`). */
+export type Lair =
+	| { kind: string; room: string; post: Vec3; toward: Vec3 }
+	| { kind: string; room: string; count: [number, number] };
 
 /** The fixed maps by id (`MapLayout.map`). */
 export const MAPS: Record<string, MapDef> = { [UNDER_PARISH.id]: UNDER_PARISH };

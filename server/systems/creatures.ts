@@ -20,6 +20,14 @@ export class CreatureSystem implements SessionSystem {
 			const { through, broke } = absorbBlow(s.inventory, hit.damage * s.mods.blowSanity);
 			if (broke) ctx.events.push({ kind: 'break', item: broke, position: [...s.position] });
 			ctx.hurt(player, through);
+			// For the one hit to feel it, and the rest to see it (docs/dev/combat.md#hit-feedback).
+			ctx.events.push({
+				kind: 'playerHit',
+				player: player.id,
+				creature: hit.creature,
+				amount: through,
+				from: hit.from
+			});
 			if (hit.condition && !s.dead) applyCondition(s, hit.condition.id, hit.condition.seconds);
 		}
 		// Bled to death: told like any other kill, to whoever opened the wound.

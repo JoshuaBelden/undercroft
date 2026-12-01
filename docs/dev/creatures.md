@@ -129,6 +129,40 @@ Each def's `spawn` rule (`SpawnRule`) says how it gets into the catacombs. Nothi
 
 A new creature stands for one `patrol.pause`, then patrols with its spawn point as the anchor.
 
+- **In their lairs** (the fixed map): see Lairs, below.
+
+### Lairs
+
+On the fixed map the creatures live where the map says (`MapDef.lairs`, `src/lib/content/map/under-parish.ts`), from each room's creatures in the handoff's catalogue. A lair is a kind and a room, and either a `post` in the room (game axes, from its origin) and a point it faces `toward`, or a `count` ([min, max]) at spots about the room. `Session.lairSpots` works out where each begins, seeded by the map: a post as it is; spots from the room's nav points with standing room, dry and out of the doorways, `LAIR_SPREAD` m apart. `spawnLairs` places them. A kind with `modes` (the witch) keeps its spot as its post and goes by its modes (below); the rest patrol from where they stand as anywhere.
+
+| Depth | Lairs                                                                                                                                                                          |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | the witch on the Parish Walk's landing; rats in the Pump Room; spiders in the Explorers' Camp; the surveyor in the Survey Station                                              |
+| 2     | dwellers in the Ossuary Hall and the Burial Gallery; rats in the Rat Warren and the Sorting Vault; spiders and a giant spider in the Webbed Gallery; a witch in the Plague Pit |
+| 3     | witches in the Quarry Gallery and the Lower Chapel; a giant spider in the Sinkhole; rats in the Quarrymen's Lodge                                                              |
+
+None live in the Sewer, where the way in is. **Strength by depth:** a creature's health and blows are times `DEPTH_STRENGTH` for the depth of the room it lives in (`Creature.strength`): half on depth 1, three quarters on depth 2, full on depth 3. The witch in the Parish Walk has half a deep one's health and hits half as hard. A creature not placed by depth (a generated map's, one summoned) is at full strength.
+
+### Modes
+
+A creature at a post (`Creature.post`, with `CreatureDef.modes`; the witch's: idle 60 s, patrol 45 s, notices from 25 m (quiet, dim) or 35 m (loud, bright), aggro within 10 m, lose 30 s) goes about it like this (`perceiveModes` and the switch in `step`):
+
+| Mode                             | What it does                                                                                                                      | Leaves when                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `idle`                           | Stands at its post, facing the way it keeps watch.                                                                                | `modes.idle` seconds pass: patrol; it sees or hears someone: alerted                               |
+| `patrol`                         | Walks between spots round its post (`patrol.radius` along the grid), for `modes.patrolTime` seconds, then walks back to its post. | back at its post: idle; sees or hears someone: alerted                                             |
+| `alert`, `investigate` (alerted) | Stops and turns to it, then walks over to where it saw or heard them, and looks round.                                            | within `modes.aggroRange` of them, in its sight: aggro; nothing there after `alert.linger`: patrol |
+| `agro`, `attack` (aggro)         | Runs at them (no creep and burst) and strikes in reach.                                                                           | out of its sight for `modes.lose` seconds: patrol round its post                                   |
+
+**Noticing** (`perceiveModes`): light in its line of sight and in front of it, or noise, alerts it, from further for something loud or bright:
+
+|                                                                    | Quiet or dim: `notice.quiet` (25 m)                                              | Loud or bright: `notice.loud` (35 m)                                                                          |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Light** (`lightOn`: a lamp bright 2, low 1; a lit room 1, added) | 1: a low lamp, or a lit room (`litAt`: its lamps baked in, like the Parish Walk) | 2 or more: a bright lamp, or a low lamp in a lit room                                                         |
+| **Noise**                                                          | walking (`stepNoise` 1)                                                          | running (`stepNoise` 2), or any noise the world makes (`hear`: a lootable searched or opened, a shot, a bell) |
+
+Sneaking, crouched or crawling, or standing still, the steps make none; with the lamp off, out of a lit room, there is no light to see. **Aggro:** only once alerted (`alert`, `investigate`), at someone it still notices (their light, their steps, or within `touch`), within `aggroRange` (10 m). Someone dark and quiet it never notices, however close, and from idle or patrol it is always alerted first. Chasing, it keeps them while they are in its line of sight, and gives up `lose` seconds after. Ranges grow with boldness. The admin readout (Show attraction) lists each one's mode, seconds left in it, seconds unseen, and its ranges.
+
 ### Reach
 
 `reach: { crouch, crawl, swim }` turns into a nav filter (`reachFilter` in `nav.ts`), which `findPath`, `gridDistances` and `nearestPoint` take as `allow`. A creature never paths onto a point its reach leaves out, and its spawn and patrol spots are only where it may go. The witch, the dweller and the surveyor are upright (`UPRIGHT`: none of the three); the giant spider squeezes but can't crawl or swim; rats, small spiders and moths go anywhere (`ANYWHERE`).
@@ -250,9 +284,9 @@ This is on top of perception (above), which only covers the player's own movemen
 - × `(1 − distance / range)²`;
 - 0 if anything blocks the line from the lamp.
 
-`creatureLight` takes the brightest of three samples up the body, summed over all lamps. A creature is visible when that is inside `visibleBand`. A finite upper bound hides it in full light as well as in the dark (true half-light). `Infinity` means any light above the lower bound shows it.
+`creatureLight` takes the brightest of three samples up the body, summed over all lamps, plus `ROOM_LIGHT` (0.5) when it stands in a lit room (one with its lamps baked in, like the Parish Walk: `litAt`, set by the play page on the client and by `populateFixed` on the server). A creature is visible when that is inside `visibleBand`. A finite upper bound hides it in full light as well as in the dark (true half-light). `Infinity` means any light above the lower bound shows it.
 
-The witch's band is 0.04–Infinity: a bright lamp shows her, so only the dark (or the faint edge of a beam) hides her:
+The witch has no band (`visibleBand` left out): she is always drawn and always seen, whatever light is on her; only the dark around her hides her. Other kinds keep theirs. A band of 0.04–Infinity (the rat, the spider) means a bright lamp shows it, so only the dark (or the faint edge of a beam) hides it:
 
 | Light                    | Result  |
 | ------------------------ | ------- |
