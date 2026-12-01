@@ -15,13 +15,17 @@ import type { NavReach } from '../shared/map/nav.ts';
 /** The animation slot a creature is in, as the server sends it. See content/animations.ts. */
 export type CreatureAnim = AnimSlot;
 
+/** How someone is moving, for the noise it makes (server/creatures.ts, `movementNoise`). */
+export type Movement =
+	'still' | 'creep' | 'crouch' | 'crawl' | 'walk' | 'sprint' | 'swim' | 'climb';
+
 /** A creature's sounds; each falls back to the shared `creature.*` one. */
 export type CreatureSound =
-	'step' | 'burst' | 'attack' | 'hurt' | 'die' | 'breath' | 'alert' | 'agro';
+	'step' | 'burst' | 'attack' | 'hurt' | 'die' | 'breath' | 'alert' | 'agro' | 'drop';
 
 /**
  * How a kind comes to be in the catacombs.
- * - `attracted`: none at the start; the party's noise and light bring them (server/attraction.ts).
+ * - `lair`: none at the start of a generated map; the fixed map places them (`MapDef.lairs`).
  * - `scatter`: placed when the map is made, in `groups` of `size`, each group within `spread` m
  *   of its first member, at least `minDistance` (along the grid) from the start. `chance` that
  *   any appear at all (default 1). `where`: anywhere it can stand, or only in corners and dead
@@ -29,7 +33,7 @@ export type CreatureSound =
  *   them when it patrols; any level if left out.
  */
 export type SpawnRule =
-	| { kind: 'attracted' }
+	| { kind: 'lair' }
 	/** None at the start: they come to lamps (`flight`). */
 	| { kind: 'lamp' }
 	| {
@@ -183,6 +187,22 @@ export interface CreatureDef {
 		aggroRange: number;
 		lose: number;
 	};
+	/**
+	 * Vermin that keep to a nest (docs/dev/creatures.md#critters), where the map places them: it
+	 * sits there until the nest is disturbed, by a noise within `disturb` m of it (a lid opened, a
+	 * shot) or someone within `near` m. Then it comes out (every one of the nest the noise reaches)
+	 * and goes for whoever it was, but no further than `leash` m from the nest. A lamp on it,
+	 * within `lightRange` m and facing it, sends it scurrying home, deaf to everything for
+	 * `scatter` seconds.
+	 */
+	nest?: { disturb: number; near: number; leash: number; lightRange: number; scatter: number };
+	/**
+	 * It waits on the ceiling (docs/dev/creatures.md#critters), where the map places it, over a
+	 * doorway if its room has one, up to `height` m above the floor: someone passing under it,
+	 * within `drop` m across, and it drops on them and bites. Once down it goes no further than
+	 * `leash` m from where it landed.
+	 */
+	hang?: { height: number; drop: number; leash: number };
 	/** How it comes to be in the catacombs. Nothing comes back once killed. */
 	spawn: SpawnRule;
 	/**
@@ -324,8 +344,8 @@ export const CREATURES: Record<string, CreatureDef> = {
 			aggroRange: 10,
 			lose: 30
 		},
-		// On a generated map: drawn by the party's noise and light (server/attraction.ts), and by omens.
-		spawn: { kind: 'attracted' }
+		// Where the map puts her (MapDef.lairs); on a generated map, only the omens bring her.
+		spawn: { kind: 'lair' }
 	},
 	rat: {
 		id: 'rat',
@@ -371,6 +391,8 @@ export const CREATURES: Record<string, CreatureDef> = {
 		hitRadius: 0.2,
 		corpseTime: 4,
 		visibleBand: [0.04, Infinity],
+		// A nest stirred boils out, but not far, and a lamp sends them home.
+		nest: { disturb: 6, near: 2.5, leash: 10, lightRange: 5, scatter: 4 },
 		sounds: {
 			step: 'rat.step',
 			burst: 'rat.squeak',
@@ -432,8 +454,11 @@ export const CREATURES: Record<string, CreatureDef> = {
 		hitRadius: 0.2,
 		corpseTime: 4,
 		visibleBand: [0.04, Infinity],
+		// Over a doorway, it drops on whoever walks under it.
+		hang: { height: 4, drop: 0.9, leash: 6 },
 		sounds: {
 			step: 'spider.step',
+			drop: 'spider.drop',
 			burst: 'spider.hiss',
 			attack: 'spider.hiss',
 			hurt: 'spider.hiss',
@@ -691,8 +716,8 @@ export function creatureSound(def: CreatureDef | undefined, which: CreatureSound
 	if (def?.silent) return null;
 	const own = def?.sounds;
 	if (own && which in own) return own[which] ?? null;
-	// Alert and aggro have no shared sound: only a kind's own.
-	if (which === 'alert' || which === 'agro') return null;
+	// Alert, aggro and a drop from the ceiling have no shared sound: only a kind's own.
+	if (which === 'alert' || which === 'agro' || which === 'drop') return null;
 	return `creature.${which}`;
 }
 

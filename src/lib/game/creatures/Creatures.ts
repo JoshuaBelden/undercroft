@@ -44,6 +44,8 @@ interface Entry {
 	attackAt: number;
 	/** performance.now() when its burst (jump scare) sound last played. */
 	burstSoundAt: number;
+	/** On the ceiling, upside down (`CreatureSnapshot.hanging`). */
+	hanging: boolean;
 }
 
 /**
@@ -140,6 +142,9 @@ export class Creatures {
 			if (snap.anim !== entry.anim) this.onAnim(entry, snap.anim);
 			entry.anim = snap.anim;
 			entry.animTime = snap.animTime;
+			// Let go of the ceiling: it drops, and is heard.
+			if (entry.hanging && !snap.hanging) this.voice(def, 'drop', snap.position, 5);
+			entry.hanging = !!snap.hanging;
 			if (snap.state !== entry.state) {
 				// Its alert (from idle or patrol) and its aggro (from anything but a chase): the telegraphs
 				// that it is coming to look, and coming at you. Only a kind with its own makes them.
@@ -174,6 +179,8 @@ export class Creatures {
 			let dyaw = entry.yaw - root.rotation.y;
 			dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
 			root.rotation.y += dyaw * t;
+			// On the ceiling it hangs upside down, its feet to the stone.
+			root.rotation.z = entry.hanging ? Math.PI : 0;
 			// A hit jolts it away from the blow for a moment, harder the harder it was.
 			entry.flinch = Math.max(0, entry.flinch - delta * 5);
 			if (entry.model) {
@@ -284,7 +291,8 @@ export class Creatures {
 			flinchZ: -1,
 			stopUntil: 0,
 			attackAt: 0,
-			burstSoundAt: -Infinity
+			burstSoundAt: -Infinity,
+			hanging: !!snap.hanging
 		};
 		void loadCharacter(def.model).then(({ scene, clips }) => {
 			if (!root.parent) return;

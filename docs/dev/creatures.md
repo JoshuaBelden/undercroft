@@ -2,15 +2,15 @@
 
 Things that share the catacombs with the players. In code and docs they are **creatures**, and each kind is named after its model. Player-facing text never names the ones that hunt (the `witch`); it talks about "something in the dark" or "it". The animals (rats, spiders, moths) and the surveyor can be named.
 
-| Kind           | What it does                                                                                    | How it gets there                                                            |
-| -------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `witch`        | Hunts (patrol, alert, investigate, chase, attack). Won't crawl, squeeze or swim.                | Drawn by the party's noise and light (Attraction), omens, dwellers that turn |
-| `rat`          | Nests in small groups; noise and light draw it; a minor bite.                                   | Scattered at the start: 4-7 groups of 1-4                                    |
-| `spider`       | Ignores everyone until hit or crowded (`passive`, `near` 1 m); its bite poisons.                | Scattered: 6-10 groups of 2-5                                                |
-| `giant-spider` | Hunts like a witch at shorter ranges; its bite poisons. Can't fit a crawl.                      | 60% of maps, one only, in a far corner                                       |
-| `dweller`      | Sits in corners (`shy`); come upon, walks off to a far corner; one in five turns into a witch.  | Scattered: 3-6, in corners                                                   |
-| `moth`         | Flutters at headlamps (`flight`); harmless.                                                     | Comes to a high beam on for 5 s: one every 3 s, up to 15                     |
-| `surveyor`     | Friendly and unhurtable (`friendly`, `invulnerable`); wanders corner to corner; shares his map. | Always one, below the first level, 30 m or more from the start               |
+| Kind           | What it does                                                                                    | How it gets there                                                      |
+| -------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `witch`        | Hunts (patrol, alert, investigate, chase, attack). Won't crawl, squeeze or swim.                | Its lairs on the fixed map (`MapDef.lairs`); omens, dwellers that turn |
+| `rat`          | Nests in small groups; noise and light draw it; a minor bite.                                   | Scattered at the start: 4-7 groups of 1-4                              |
+| `spider`       | Ignores everyone until hit or crowded (`passive`, `near` 1 m); its bite poisons.                | Scattered: 6-10 groups of 2-5                                          |
+| `giant-spider` | Hunts like a witch at shorter ranges; its bite poisons. Can't fit a crawl.                      | 60% of maps, one only, in a far corner                                 |
+| `dweller`      | Sits in corners (`shy`); come upon, walks off to a far corner; one in five turns into a witch.  | Scattered: 3-6, in corners                                             |
+| `moth`         | Flutters at headlamps (`flight`); harmless.                                                     | Comes to a high beam on for 5 s: one every 3 s, up to 15               |
+| `surveyor`     | Friendly and unhurtable (`friendly`, `invulnerable`); wanders corner to corner; shares his map. | Always one, below the first level, 30 m or more from the start         |
 
 ## Files
 
@@ -23,12 +23,10 @@ Things that share the catacombs with the players. In code and docs they are **cr
 | `src/lib/shared/creature/visibility.ts` | Half-light: lamp illumination on a point, visibility band           |
 | `src/lib/shared/creature/types.ts`      | `CreatureState`, `CreatureSnapshot` (sent in every `tick`)          |
 | `server/creatures.ts`                   | `CreatureDirector`: spawning, AI states, perception, movement, hits |
-| `src/lib/content/attraction.ts`         | Attraction (data): the noise and light meters, thresholds, cap      |
-| `server/attraction.ts`                  | `Attraction`: the party's noise and light meters                    |
 | `server/systems/surveyor.ts`            | The surveyor's route and sharing his map                            |
 | `src/lib/shared/creature/talk.ts`       | `lookedAtFriendly`: the look-at test for talking to the surveyor    |
 | `src/lib/game/play/surveyor.ts`         | Client: the surveyor's prompt and the share sound                   |
-| `src/lib/ui/AttractionBars.svelte`      | Admin: noise, light and omen bars under the clock                   |
+| `src/lib/ui/CreatureReadout.svelte`     | Admin: the omen bar, witches, and each creature at a post           |
 | `scripts/blender/critters.py`           | The rat's, spider's and moth's clips (see Clips for the critters)   |
 | `src/lib/game/creatures/Creatures.ts`   | Client: model, animation, half-light fade, sounds, admin markers    |
 | `src/lib/game/assets.ts`                | `loadCharacter`: skinned clone and root-motion stripping            |
@@ -123,7 +121,7 @@ The idea: a creature can be hidden from. Turn your lamp off, keep still or move 
 
 Each def's `spawn` rule (`SpawnRule`) says how it gets into the catacombs. Nothing comes back once it's killed.
 
-- **`attracted`** (the witch): none at the start. The party's noise and light draw them in (see Attraction). Omen stages also add one with `spawnFar` (at a `creature-*` marker or a corner far from every player), and a dweller can turn into one.
+- **`lair`** (the witch): none at the start of a generated map; the fixed map places them (Lairs). Omen stages also add one with `spawnFar` (at a `creature-*` marker or a corner far from every player), and a dweller can turn into one.
 - **`scatter`**: `populate(start)` places them when the map is made: `groups` (a [min, max] count), each of `size`, at least `minDistance` along the grid from the start and 20 m from the kind's other groups. The first of a group stands at a spot (`where`: `anywhere` it can go, dry; or `corner`: dead ends and room corners, a standing point with at most 4 neighbours, facing into it); the rest stand within `spread` m of it and share its anchor. `chance` (default 1) that the kind appears at all. `tiers` keeps a kind to some levels of the map (0 the first). The rat, spider, giant spider, dweller and surveyor scatter.
 - **`lamp`** (the moth): comes to lit headlamps (see Moths).
 
@@ -161,7 +159,7 @@ A creature at a post (`Creature.post`, with `CreatureDef.modes`; the witch's: id
 | **Light** (`lightOn`: a lamp bright 2, low 1; a lit room 1, added) | 1: a low lamp, or a lit room (`litAt`: its lamps baked in, like the Parish Walk) | 2 or more: a bright lamp, or a low lamp in a lit room                                                         |
 | **Noise**                                                          | walking (`stepNoise` 1)                                                          | running (`stepNoise` 2), or any noise the world makes (`hear`: a lootable searched or opened, a shot, a bell) |
 
-Sneaking, crouched or crawling, or standing still, the steps make none; with the lamp off, out of a lit room, there is no light to see. **Aggro:** only once alerted (`alert`, `investigate`), at someone it still notices (their light, their steps, or within `touch`), within `aggroRange` (10 m). Someone dark and quiet it never notices, however close, and from idle or patrol it is always alerted first. Chasing, it keeps them while they are in its line of sight, and gives up `lose` seconds after. Ranges grow with boldness. The admin readout (Show attraction) lists each one's mode, seconds left in it, seconds unseen, and its ranges.
+Sneaking, crouched or crawling, or standing still, the steps make none; with the lamp off, out of a lit room, there is no light to see. **Aggro:** only once alerted (`alert`, `investigate`), at someone it still notices (their light, their steps, or within `touch`), within `aggroRange` (10 m). Someone dark and quiet it never notices, however close, and from idle or patrol it is always alerted first. Chasing, it keeps them while they are in its line of sight, and gives up `lose` seconds after. Ranges grow with boldness. The admin readout (Show readout) lists each one's mode, seconds left in it, seconds unseen, and its ranges.
 
 ### Reach
 
@@ -169,30 +167,9 @@ Sneaking, crouched or crawling, or standing still, the steps make none; with the
 
 Chasing someone it can't reach (in a crawl, a squeeze, water), it paths to the nearest point it may stand within 6 m of them and waits at the edge while its evade timer runs. Getting down into a crawl is a real way to lose a witch. "Straight at them" (within 3 m in plain view) only happens where it may stand.
 
-### Attraction
+### No attraction meters
 
-How witches arrive (`Attraction`, owned by the director; data in `src/lib/content/attraction.ts`). Two meters, **noise** and **light**, add up what the whole party does each tick (explorers not down, dead or out):
-
-| Source                           | Light (per second, each) | Noise (per second, each)                                                       |
-| -------------------------------- | ------------------------ | ------------------------------------------------------------------------------ |
-| Lamp bright (battery left)       | +1                       |                                                                                |
-| Lamp low                         | 0 (holds)                |                                                                                |
-| Lamp off, or a flat battery      | −2                       |                                                                                |
-| Movement (`movementNoise`)       |                          | still or sneaking −2, crouch or crawl 0, walk or climb +1, swim +2, sprint +4  |
-| Every `hear()` (gunshot, crate…) |                          | + its radius × `perNoise` (a gunshot about 35, a crate 6, each thing looted 4) |
-
-A noise nobody made (a crate, a door) counts to whoever is nearest it. Omen `boldness` multiplies what fills a meter (not what drains it). Neither goes below 0.
-
-**Thresholds:** light 60, noise 100, × `party[n]` for `n` explorers (`[1, 1.5, 1.9, 2.2]`). Alone, a minute of bright lamp, about two minutes of walking, 25 s of sprinting or three gunshots fills one; a bigger party fills them faster, against a higher bar.
-
-**A full meter** holds there (nothing drains it) and is a draw for whoever added the most to it:
-
-- under the cap (`cap[n]` witches alive, of any origin: `[1, 2, 3, 4]`), `summon` puts a witch 5–10 m from them along the witch's grid, out of their sight if any spot is, and sets it **investigating** their position: it creeps over, looks about, and perception does the rest;
-- at the cap, the nearest witch that isn't chasing someone goes to look there instead.
-
-Either way the meter starts again from nothing (`reset`), so a long fight can't fill the catacombs. With nowhere to put one, the meter stays full and tries again in `retry` (5) seconds.
-
-`CreatureDirector.hear` feeds the noise meter, so every existing noise source counts without a call of its own.
+Nothing is drawn in from nowhere: the party's noise and light no longer fill meters that bring a witch (the pivot, docs/handoff-pivot.md). Each creature alerts by its own sight and hearing (`perceive`, `perceiveModes`, `hear`) and comes from where it was. The fixed map's creatures live in their lairs; on a generated map (tests only) witches come only from omens and dwellers that turn.
 
 ### States
 
@@ -241,6 +218,15 @@ Behaviour beyond the shared states is keyed by def fields, never by kind name.
 
 Small (`small(speed, sprint)` movement: as quick through a crawl as in the open, a 0.2 m body) and go anywhere. The **rat** perceives like a witch at short range: a lamp in sight within 6 m, or anyone within 1.5 m in the dark, and noise alerts it. Its bite is 6. The **spider** is `passive`: noise and light don't reach it, and only a hit, or someone right by it (`perception.near`, 1 m, inside the rat's 1.5 m in the dark), sets it (and only it) on them. The **giant spider** hunts with full perception. Every spider bite carries `condition: { id: 'poisoned' }` (no faster than a crouch, no sprinting, 60 s), which `CreatureSystem` applies to whoever it lands on after the coat takes its share.
 
+### Critters
+
+Rats and spiders are hazards, not fodder (docs/handoff-pivot.md). Both behaviours come from the def (`nest`, `hang`) and start with `spawnLairs`, so they belong to the fixed map's lairs; scattered ones (a generated map) hunt as before.
+
+- **Nest** (rats, `CreatureDef.nest`): the lair's rats begin as a huddle (`Session.lairSpots`: each within half of `disturb` of the first, `NEST_SPREAD` apart), each sitting at its spot (`Creature.nest`, mode `idle`, its `anchor` the nest). It stirs at a noise within `disturb` (6 m) of its nest (`hear`: a lid opened, a shot, a door) or someone within `near` (2.5 m) of it (`nestWatch`). Stirred by someone, the whole huddle comes out after them (`stir`: every sitting one within `disturb` of one that came, so it spreads through the nest); a noise nobody made only sends it to look. Out, it hunts as anything does, but past `leash` (10 m) from the nest it turns back, and a lamp on it (lit, within `lightRange` 5 m, it in the beam: `LAMP_BEAM`, in plain sight) sends it home running, deaf to everything for `scatter` (4) s (`goHome`, `Creature.calm`). Home again (`patrol` is going home, for a nester), it settles.
+- **Hang** (spiders, `CreatureDef.hang`): a lair's spiders begin at the room's mouths, where it meets a passage (nav points with a neighbour in another placement), and go up to the ceiling over the spot if it is within `height` (4 m) (`hangUp`: a ray straight up). Hanging (`Creature.hanging`, the snapshot's `hanging`), it doesn't move or perceive; someone passing under it, within `drop` (0.9 m) across and below, or a hit, and it lets go (`drop`): it falls with the player physics and goes for them. Its `anchor` is where it let go; it chases no further than `leash` (6 m) from it. Its hit body hangs down from the ceiling. The client turns it upside down while it hangs and plays its `drop` sound (`spider.drop`) as it lets go.
+
+**Admin:** **Stir critters** (Creatures) brings out every nest and drops every hanging spider within 30 m of you.
+
 ### Dwellers (`shy`)
 
 A shy creature sits where it is (`patrol` mode, never walking) in its `crouch` slot. Each tick, `seenBy` checks every explorer: someone right on top of it, within `seenRange` (2.5 m) and in its line of sight, whatever the light and whichever way they face. Looked at from further off, lit or not, it stays crouched. Come upon:
@@ -254,7 +240,7 @@ A hit turns a fated one, and sends any other running (`flee` at a sprint).
 
 Fliers don't use the nav grid or the player simulation while alive. `lampFliers` watches each explorer's lamp. Once it has been on bright for `after` (5) seconds, one comes every `arrive` (3) seconds for as long as it stays bright, up to `max` (15), placed `from` m out along their look (or nearer, or to the side or behind, wherever is open). On low no more come, and those there stay. Lamp off for `disperse` seconds, or its owner down, dead or out: all theirs leave. Leaving is mode `flee`, flying off for `leave` seconds before they're removed.
 
-`fly` moves each toward a point `ahead` m out along its owner's look, wandering within `radius`, at up to `speed`, with a little jitter. A step that would cross anything solid isn't taken. Animation: `walking` (Fly) while fluttering, `running` (Dart) arriving or leaving. A hit kills one (health 1); dead, it falls with the player simulation like any corpse. Moths are `silent`: no sound at all, not even the shared creature ones. They aren't heard by, and don't add to, the attraction meters.
+`fly` moves each toward a point `ahead` m out along its owner's look, wandering within `radius`, at up to `speed`, with a little jitter. A step that would cross anything solid isn't taken. Animation: `walking` (Fly) while fluttering, `running` (Dart) arriving or leaving. A hit kills one (health 1); dead, it falls with the player simulation like any corpse. Moths are `silent`: no sound at all, not even the shared creature ones.
 
 ### The surveyor (`friendly`, `wanders`, `invulnerable`)
 
@@ -264,11 +250,11 @@ He is kept off the first level: the scatter rule's `tiers` ([1, 2]) limits where
 
 ## Boldness and extra spawns
 
-`CreatureDirector.boldness` (1 by default) is set by the Affliction's omen stage. Perception radii (lamp sight, hearing) scale by it, the creep phase between bursts is divided by it, and the attraction meters fill faster by it. `spawnFar(players, minDistance)` adds a creature at a corner at least that far (along the grid) from every player; omen stages use it. See [affliction.md](affliction.md).
+`CreatureDirector.boldness` (1 by default) is set by the Affliction's omen stage. Perception radii (lamp sight, hearing) scale by it, and the creep phase between bursts is divided by it. `spawnFar(players, minDistance)` adds a creature at a corner at least that far (along the grid) from every player; omen stages use it. See [affliction.md](affliction.md).
 
 ## Noise
 
-`hear(position, radius, source)` is called for gunfire, melee impacts and thrown items landing (and crates, doors, chalk, ropes, falls and sketching). It adds to the party's noise meter (see Attraction). Every living creature within `radius` and 5 m up or down (gunfire carries to the floors above and below) reacts, unless it's mid-attack or `passive`:
+`hear(position, radius, source)` is called for gunfire, melee impacts and thrown items landing (and crates, doors, chalk, ropes, falls and sketching). Every living creature within `radius` and 5 m up or down (gunfire carries to the floors above and below) reacts, unless it's mid-attack or `passive`:
 
 - **With a source player within `agro.litRange`** (or the one it's already chasing): it chases them.
 - **Otherwise** (a brick landing, gunfire further off): it's alerted to the spot, unless it's chasing someone. That's how lures work: it waits, then goes to look where the brick landed.
@@ -341,6 +327,6 @@ These need `DEV_MODE`:
 - **Kind** and **Spawn in front**: one of that kind about 4 m ahead, facing you (a moth goes to your lamp). **Spawn a dweller that turns**: one fated to become a witch.
 - **Kill all** (not the surveyor) and **Remove all**.
 - **Show creatures**: wireframe markers drawn through walls (client-only; positions are always sent), coloured by state: grey patrolling, amber alert or investigating, red chasing or attacking, blue fleeing.
-- **Show attraction**: bars for the noise and light meters and the Affliction's (omen) meter under the clock, then how many witches are alive and why the last one came (`noise`, `light`, at the cap, `omen`, `a dweller turned`, `admin`; `CreatureDirector.lastWitch`). A meter that brings one shows full for 1.5 s (`Attraction.answered`) though it has started again, so a gunshot that fills it at once still reads. The tick carries `attraction` only in dev mode.
+- **Show readout**: under the clock, the Affliction's (omen) meter as a bar, how many witches are alive and why the last one came (`omen`, `a dweller turned`, `admin`; `CreatureDirector.lastWitch`), and each creature at a post with its mode, time left in it and its ranges. The tick carries `readout` only in dev mode.
 - **Fill noise**, **Fill light** (a witch comes, or one goes to look at the cap) and **Empty both**.
 - **God mode** and **Set sanity** (player section).

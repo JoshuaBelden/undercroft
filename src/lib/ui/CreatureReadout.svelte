@@ -1,17 +1,15 @@
 <script lang="ts">
 	/**
-	 * Admin (dev mode): how full the party's noise and light meters are (a witch comes when one
-	 * fills), and the Affliction's meter (the omens), as bars under the clock. See
-	 * docs/dev/creatures.md#attraction.
+	 * Admin (dev mode), under the clock: the Affliction's meter (the omens) as a bar, the witches
+	 * alive and why the last came, and each creature at a post: its mode and ranges. See
+	 * docs/dev/creatures.md#admin.
 	 */
 	interface Props {
-		/** 0..1 each; null before the first tick with them. */
-		noise: number | null;
-		light: number | null;
+		/** 0..1; null before the first tick with it. */
 		omen: number | null;
 		/** Witches alive now. */
 		witches: number | null;
-		/** Why the last witch came (a meter, an omen, a dweller turning, admin), and when. */
+		/** Why the last witch came (an omen, a dweller turning, admin), and when. */
 		last: { cause: string; seconds: number } | null;
 		/** Creatures at a post: mode, seconds left in it, seconds unseen, sight and aggro (m). */
 		posted: {
@@ -24,16 +22,12 @@
 		}[];
 	}
 
-	let { noise, light, omen, witches, last, posted }: Props = $props();
+	let { omen, witches, last, posted }: Props = $props();
 
-	const bars = $derived([
-		{ label: 'Noise', value: noise },
-		{ label: 'Light', value: light },
-		{ label: 'Omen', value: omen }
-	]);
+	const bars = $derived([{ label: 'Omen', value: omen }]);
 </script>
 
-<div class="bars" aria-label="Attraction meters">
+<div class="bars" aria-label="Creature readout">
 	{#each bars as bar (bar.label)}
 		<div class="bar">
 			<span class="label">{bar.label}</span>

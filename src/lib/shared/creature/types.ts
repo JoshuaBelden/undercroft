@@ -20,4 +20,6 @@ export interface CreatureSnapshot {
 	anim: CreatureAnim;
 	/** Seconds into the current animation state (keeps one-shot clips in sync). */
 	animTime: number;
+	/** On the ceiling, upside down, waiting to drop (`CreatureDef.hang`). */
+	hanging?: true;
 }

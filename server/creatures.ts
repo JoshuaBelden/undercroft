@@ -1,18 +1,24 @@
 import { EVADE } from '../src/lib/content/player/evade.ts';
 import { stepLoudness } from '../src/lib/shared/items/gear.ts';
+import { aimRay } from '../src/lib/shared/items/weapons.ts';
 import { unseen } from '../src/lib/shared/player/conditions.ts';
 import {
 	CREATURES,
 	creatureHealth,
 	depthStrength,
 	type CreatureAnim,
-	type CreatureDef
+	type CreatureDef,
+	type Movement
 } from '../src/lib/content/creatures.ts';
 import { MOVEMENT } from '../src/lib/content/player/movement.ts';
 import { SIM_RATE, TICK_RATE } from '../src/lib/shared/constants.ts';
 import type { CreatureSnapshot, CreatureState } from '../src/lib/shared/creature/types.ts';
 import { bodySamples, lampIllumination } from '../src/lib/shared/creature/visibility.ts';
-import { segmentBlocked, type CollisionWorld } from '../src/lib/shared/map/collision.ts';
+import {
+	segmentBlocked,
+	segmentHit,
+	type CollisionWorld
+} from '../src/lib/shared/map/collision.ts';
 import {
 	findPath,
 	gridDistances,
@@ -30,8 +36,6 @@ import {
 	idleFrame,
 	stepPlayer
 } from '../src/lib/shared/player/simulate.ts';
-import { ATTRACTION, byParty, type Movement } from '../src/lib/content/attraction.ts';
-import { Attraction } from './attraction.ts';
 import type { PlayerState } from '../src/lib/shared/player/types.ts';
 import { Rng } from '../src/lib/shared/rng.ts';
 import { STROBE } from '../src/lib/content/statuses.ts';
@@ -52,7 +56,7 @@ import {
  * See docs/dev/creatures.md.
  */
 
-interface Creature {
+export interface Creature {
 	id: string;
 	def: CreatureDef;
 	/** The nav points it may use (its def's reach); undefined for anywhere. */
@@ -122,6 +126,12 @@ interface Creature {
 	modeLeft: number;
 	/** Shoved: where it is pushed back to, while it reels. */
 	knock: Vec3 | null;
+	/** Vermin at its nest (`def.nest`, its `anchor`): sitting there until it is disturbed. */
+	nest: boolean;
+	/** Scattered by a lamp (a nester): seconds left it heeds nothing, running home. */
+	calm: number;
+	/** On the ceiling (`def.hang`), waiting for someone to pass under. */
+	hanging: boolean;
 	/** Its health and blows, times these: by the depth it lives on (`DEPTH_STRENGTH`). */
 	strength: { health: number; damage: number };
 	/** A flier (`def.flight`): the player whose lamp it's at, and where it is in its flutter. */
@@ -183,6 +193,8 @@ const STILL_TIME = 0.6;
 const SWIM_AIM = 0.2;
 /** Noises are heard this far up or down (gunfire carries to the floor above and below). */
 const HEAR_HEIGHT = 5;
+/** How directly a lamp must point at something to be on it: the cosine of the beam's half-angle. */
+const LAMP_BEAM = Math.cos(0.45);
 /** Its own players' movement is heard this far up or down. */
 const STEP_HEIGHT = 3;
 /** How fast (rad/s) it turns to face something while standing still. */
@@ -206,8 +218,6 @@ export class CreatureDirector {
 	private markers: number[];
 	/** The level of the map a position is on (from `populate`), for kinds kept to some levels. */
 	private tierOf: ((position: Vec3) => number | null) | null = null;
-	/** The party's noise and light, drawing witches in (server/attraction.ts). */
-	readonly attraction = new Attraction();
 	/**
 	 * Each lamp's fliers, by `<kind>:<player>`: seconds it has been on bright, seconds it has been off, and seconds until the next one arrives.
 	 */
@@ -290,7 +300,7 @@ export class CreatureDirector {
 		if (index < 0) return;
 		const position = this.nav.points[index].position;
 		const c = this.add(def, position, yawTo(position, state.position));
-		if (kind === ATTRACTION.kind) this.noteWitch('admin');
+		if (kind === 'witch') this.noteWitch('admin');
 		if (fated !== undefined && def.shy) c.fated = fated;
 		// A flier goes to the lamp of whoever brought it.
 		if (def.flight) c.follow = by ?? null;
@@ -314,7 +324,10 @@ export class CreatureDirector {
 			.filter((c) => !c.def.invulnerable)
 			.map((c) => ({
 				id: c.id,
-				position: c.body.position,
+				// One on the ceiling hangs down from it.
+				position: c.hanging
+					? ([c.body.position[0], c.body.position[1] - c.def.height, c.body.position[2]] as Vec3)
+					: c.body.position,
 				height: c.def.height,
 				radius: c.def.hitRadius,
 				yaw: c.body.yaw
@@ -379,7 +392,7 @@ export class CreatureDirector {
 		const spot = this.rng.pick(spots);
 		this.add(def, spot.position, spot.yaw);
 		// Only the omens spawn far.
-		if (kind === ATTRACTION.kind) this.noteWitch('omen');
+		if (kind === 'witch') this.noteWitch('omen');
 		return true;
 	}
 
@@ -399,7 +412,7 @@ export class CreatureDirector {
 
 	/** Lines creatures won't cross right now (blessed salt, server/systems/hazards.ts). */
 	wards: Ward[] = [];
-	/** Nothing comes to noise or light (no witch, no moths): the fixed map, for now. */
+	/** No moths come to bright lamps (`lampFliers`): the fixed map, for now. */
 	quiet = false;
 	/**
 	 * Whether a place is in a lit room (a baked-lit room of the fixed map): someone standing there
@@ -452,6 +465,9 @@ export class CreatureDirector {
 				c.mode = 'idle';
 				c.modeLeft = def.modes.idle;
 			}
+			// Vermin sit at their nest; a spider goes up on the ceiling over its spot, if there is one.
+			if (def.nest) this.settle(c);
+			if (def.hang) this.hangUp(c, def.hang.height);
 			ids.push(c.id);
 		}
 		return ids;
@@ -665,7 +681,7 @@ export class CreatureDirector {
 		c.running = false;
 		c.mode = 'patrol';
 		this.chase(c, prey);
-		if (def.id === ATTRACTION.kind) this.noteWitch('a dweller turned');
+		if (def.id === 'witch') this.noteWitch('a dweller turned');
 	}
 
 	/**
@@ -733,11 +749,20 @@ export class CreatureDirector {
 	 * distant gunfire) it's alerted to the spot, unless it's already chasing someone.
 	 */
 	hear(position: Vec3, radius: number, source: Prey | null): void {
-		// Every noise adds to the party's (server/attraction.ts).
-		this.attraction.heard(radius, position, source?.id ?? null);
 		for (const c of this.living()) {
 			const b = c.body.position;
 			if (Math.abs(position[1] - b[1]) > HEAR_HEIGHT) continue;
+			// Vermin at their nest stir only at a noise close to it (and not while scattered).
+			const nest = c.nest ? c.def.nest : undefined;
+			if (nest) {
+				if (c.calm > 0) continue;
+				if (c.mode === 'idle') {
+					if (distance3(position, c.anchor) > nest.disturb) continue;
+					if (source) this.stir(c, source);
+					else this.alertTo(c, position);
+					continue;
+				}
+			}
 			// One at its post hears any noise the world makes (a lootable searched, a shot, a bell)
 			// as loud: from `notice.loud`, however far it carries for the rest. It comes to look.
 			const modes = c.post ? c.def.modes : undefined;
@@ -779,93 +804,6 @@ export class CreatureDirector {
 		this.kills += c.def.killWeight;
 	}
 
-	/**
-	 * The party's noise and light this tick. A meter that fills brings a witch to whoever added the
-	 * most, a few metres off, coming to look; with as many about as the party's cap, the nearest
-	 * one goes to look instead. Either way the meter starts again. With nowhere for one to appear,
-	 * it stays full and tries again shortly.
-	 */
-	private attract(targets: Prey[]): void {
-		const explorers = targets.map((p) => ({
-			id: p.id,
-			state: p.state,
-			movement: movementNoise(p.state)
-		}));
-		for (const draw of this.attraction.step(explorers, this.boldness)) {
-			const player = targets.find((p) => p.id === draw.player);
-			if (!player) continue;
-			const kind = ATTRACTION.kind;
-			if (this.alive(kind) >= byParty(ATTRACTION.cap, this.attraction.party)) {
-				this.lookNearest(kind, player.state.position);
-				this.attraction.answered(draw.meter);
-				this.noteWitch(`${draw.meter} (at the cap: one went to look)`);
-			} else if (this.summon(kind, player.state)) {
-				this.attraction.answered(draw.meter);
-				this.noteWitch(draw.meter);
-			} else {
-				this.attraction.hold(draw.meter);
-			}
-		}
-	}
-
-	/**
-	 * Bring a creature to someone: it appears `ATTRACTION.distance` m away along the grid (out of
-	 * their sight if it can) and comes to look where they are. Returns false with nowhere to put it.
-	 */
-	summon(kind: string, state: PlayerState): boolean {
-		const def = CREATURES[kind];
-		if (!def) return false;
-		const allow = reachFilter(def.reach);
-		let from = nearestPoint(this.nav, state.position, 2, allow);
-		if (from < 0) from = nearestPoint(this.nav, state.position, EDGE_RADIUS, allow);
-		if (from < 0) return false;
-		const distance = gridDistances(this.nav, [from], false, allow);
-		const [near, far] = ATTRACTION.distance;
-		const eye: Vec3 = [state.position[0], state.position[1] + eyeHeight(state), state.position[2]];
-		const spots: number[] = [];
-		const hidden: number[] = [];
-		distance.forEach((d, i) => {
-			const point = this.nav.points[i];
-			if (d === undefined || d < near || d > far) return;
-			if (point.water || point.clearance !== 'stand') return;
-			spots.push(i);
-			const p = point.position;
-			if (segmentBlocked(this.world, eye, [p[0], p[1] + def.height * 0.7, p[2]])) hidden.push(i);
-		});
-		const options = hidden.length ? hidden : spots;
-		if (!options.length) return false;
-		const position = this.nav.points[this.rng.pick(options)].position;
-		const c = this.add(def, position, yawTo(position, state.position));
-		this.lookInto(c, state.position);
-		return true;
-	}
-
-	/** The nearest of a kind that isn't hunting someone goes to look at a spot. */
-	private lookNearest(kind: string, point: Vec3): void {
-		let best: Creature | null = null;
-		let bestD = Infinity;
-		for (const c of this.living()) {
-			if (c.def.id !== kind || c.mode === 'agro' || c.mode === 'attack') continue;
-			const d = distance3(c.body.position, point);
-			if (d < bestD) {
-				bestD = d;
-				best = c;
-			}
-		}
-		if (best) this.lookInto(best, point);
-	}
-
-	/** Go and look at a spot now (investigating), without waiting first. */
-	private lookInto(c: Creature, point: Vec3): void {
-		c.mode = 'investigate';
-		c.alertPoint = [...point];
-		c.arrived = false;
-		c.linger = c.def.alert.linger;
-		c.goal = null;
-		c.pause = 0;
-		this.resetPath(c);
-	}
-
 	/** Advance every creature by one server tick. Returns the hits that landed. */
 	step(prey: Prey[]): CreatureHit[] {
 		const hits: CreatureHit[] = [];
@@ -874,10 +812,7 @@ export class CreatureDirector {
 			(p) => !p.state.downed && !p.state.dead && !p.state.extracted && !unseen(p.state)
 		);
 		if (this.lastWitch) this.lastWitch.seconds += TICK_DT;
-		if (!this.quiet) {
-			this.attract(targets);
-			this.lampFliers(targets);
-		}
+		if (!this.quiet) this.lampFliers(targets);
 		for (const c of this.creatures) {
 			if (c.mode === 'dead') {
 				// It drops where it is (a flier falls).
@@ -907,6 +842,15 @@ export class CreatureDirector {
 					continue;
 				}
 			}
+			if (c.hanging) {
+				// On the ceiling: it waits there, until someone passes under it or it is hurt.
+				const under = c.mode === 'idle' ? this.under(c, targets) : null;
+				if (c.mode === 'idle' && !under) {
+					this.animate(c, false);
+					continue;
+				}
+				this.drop(c, under);
+			}
 			if (c.held > 0) {
 				// Held fast: it struggles where it is.
 				c.held -= TICK_DT;
@@ -924,6 +868,8 @@ export class CreatureDirector {
 			const lure = this.lureFor(c);
 			if (lure) {
 				this.goTo(c, lure.position);
+			} else if (c.nest) {
+				this.nestWatch(c, targets);
 			} else {
 				this.perceive(c, targets);
 			}
@@ -957,6 +903,19 @@ export class CreatureDirector {
 					if (c.modeLeft <= 0) this.startPatrol(c, c.post ? [...c.post.position] : c.anchor);
 					break;
 				case 'patrol':
+					// Vermin away from their nest go home (running, scattered) and settle there.
+					if (c.nest) {
+						move = this.steer(c, c.anchor, null);
+						sprint = c.calm > 0;
+						if (
+							!move ||
+							Math.hypot(c.anchor[0] - c.body.position[0], c.anchor[2] - c.body.position[2]) < 0.6
+						) {
+							this.settle(c);
+							move = null;
+						}
+						break;
+					}
 					// One at a post: its patrol done, it walks back to its post and idles there.
 					if (c.post && c.def.modes) {
 						c.modeLeft -= TICK_DT;
@@ -1074,8 +1033,144 @@ export class CreatureDirector {
 			position: [round(c.body.position[0]), round(c.body.position[1]), round(c.body.position[2])],
 			yaw: round(c.body.yaw),
 			anim: c.anim,
-			animTime: round(c.animTime)
+			animTime: round(c.animTime),
+			...(c.hanging && { hanging: true as const })
 		}));
+	}
+
+	// --- critters (docs/dev/creatures.md#critters) ---
+
+	/** Admin: every nest sitting and every spider hanging within `range` m comes for this player. */
+	stirCritters(prey: Prey, range: number): void {
+		for (const c of this.living()) {
+			if (distance3(c.body.position, prey.state.position) > range) continue;
+			if (c.hanging) this.drop(c, prey);
+			else if (c.nest && c.mode === 'idle') this.stir(c, prey);
+		}
+	}
+
+	/** A nester sits at its nest (its anchor) until it is disturbed. */
+	private settle(c: Creature): void {
+		c.nest = true;
+		c.mode = 'idle';
+		c.modeLeft = Infinity;
+		c.target = null;
+		c.goal = null;
+		c.running = false;
+		this.resetPath(c);
+	}
+
+	/**
+	 * Its nest disturbed by someone: it comes out after them, and so does the rest of the nest
+	 * still sitting there (each within `disturb` m of one that came out, so a nest spread across a
+	 * room all comes).
+	 */
+	private stir(c: Creature, prey: Prey): void {
+		const nest = c.def.nest;
+		if (!nest) return;
+		const sitting = this.living().filter(
+			(o) => o.nest && o.mode === 'idle' && o.calm <= 0 && o.def === c.def && o !== c
+		);
+		const out = [c];
+		this.chase(c, prey);
+		for (let i = 0; i < out.length; i++) {
+			for (let j = sitting.length - 1; j >= 0; j--) {
+				if (distance3(sitting[j].anchor, out[i].anchor) > nest.disturb) continue;
+				const other = sitting.splice(j, 1)[0];
+				this.chase(other, prey);
+				out.push(other);
+			}
+		}
+	}
+
+	/**
+	 * A nester each tick: sitting, someone within `near` stirs the nest; out, too far from it, or
+	 * with a lamp on it, it goes home; otherwise it hunts as anything does.
+	 */
+	private nestWatch(c: Creature, targets: Prey[]): void {
+		const nest = c.def.nest;
+		if (!nest) return;
+		c.calm = Math.max(0, c.calm - TICK_DT);
+		if (c.mode === 'idle') {
+			// Scattered home: it heeds no one for a while yet.
+			if (c.calm > 0) return;
+			const near = this.nearest(c, targets, nest.near);
+			if (near) this.stir(c, near);
+			return;
+		}
+		if (c.calm > 0 || c.mode === 'patrol') return;
+		const [x, , z] = c.body.position;
+		if (Math.hypot(x - c.anchor[0], z - c.anchor[2]) > nest.leash) {
+			this.goHome(c, 0);
+			return;
+		}
+		if (targets.some((t) => this.lampOn(c, t.state, nest.lightRange))) {
+			this.goHome(c, nest.scatter);
+			return;
+		}
+		this.perceive(c, targets);
+	}
+
+	/** Back to its nest: scurrying, deaf to everything, for `scatter` seconds (0: just walking back). */
+	private goHome(c: Creature, scatter: number): void {
+		if (c.mode === 'attack' && !scatter) return;
+		c.mode = 'patrol';
+		c.target = null;
+		c.lastKnown = null;
+		c.goal = null;
+		c.calm = scatter;
+		c.running = scatter > 0;
+		this.resetPath(c);
+	}
+
+	/** Whether this player's lamp is on it: lit, within `range` m, it in their beam, in plain sight. */
+	private lampOn(c: Creature, s: PlayerState, range: number): boolean {
+		if (s.headlamp <= 0 || s.battery <= 0) return false;
+		const { origin: eye, direction: look } = aimRay(s, eyeHeight(s));
+		const b = c.body.position;
+		const at: Vec3 = [b[0], b[1] + c.def.height * 0.5, b[2]];
+		const to: Vec3 = [at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]];
+		const d = Math.hypot(to[0], to[1], to[2]);
+		if (d > range || d < 0.01) return false;
+		const facing = (look[0] * to[0] + look[1] * to[1] + look[2] * to[2]) / d;
+		return facing >= LAMP_BEAM && !segmentBlocked(this.world, eye, at);
+	}
+
+	/** Up on the ceiling over where it stands, if one is within `height` m: it hangs there. */
+	private hangUp(c: Creature, height: number): void {
+		const [x, y, z] = c.body.position;
+		const from: Vec3 = [x, y + 0.3, z];
+		const t = segmentHit(this.world, from, [x, y + height, z]);
+		if (t === null) return;
+		c.body.position = [x, from[1] + t * (height - 0.3), z];
+		c.body.velocity = [0, 0, 0];
+		c.hanging = true;
+		c.mode = 'idle';
+		c.modeLeft = Infinity;
+	}
+
+	/** Someone passing under it: within `drop` m across, below it, not too far down. */
+	private under(c: Creature, targets: Prey[]): Prey | null {
+		const hang = c.def.hang;
+		if (!hang) return null;
+		const [x, y, z] = c.body.position;
+		return (
+			targets.find((t) => {
+				const p = t.state.position;
+				return (
+					Math.hypot(p[0] - x, p[2] - z) <= hang.drop && p[1] < y && y - p[1] <= hang.height + 0.5
+				);
+			}) ?? null
+		);
+	}
+
+	/** It lets go: it falls, and goes for whoever was under it (or whoever hurt it). */
+	private drop(c: Creature, onto: Prey | null): void {
+		c.hanging = false;
+		c.body.velocity = [0, 0, 0];
+		c.body.grounded = false;
+		c.anchor = [...c.body.position];
+		if (onto) this.chase(c, onto);
 	}
 
 	// --- internals ---
@@ -1127,6 +1222,9 @@ export class CreatureDirector {
 			post: null,
 			modeLeft: 0,
 			knock: null,
+			nest: false,
+			calm: 0,
+			hanging: false,
 			strength: { health: 1, damage: 1 },
 			follow: null,
 			phase: this.rng.next() * Math.PI * 2,
@@ -1380,7 +1478,7 @@ export class CreatureDirector {
 			const heard =
 				steps > 0 &&
 				Math.abs(s.position[1] - c.body.position[1]) <= HEAR_HEIGHT &&
-				d <= noticeRange(modes, steps >= 2) * bold;
+				d <= noticeRange(modes, steps >= 2) * bold * s.mods.moveNoise;
 			const touched = d <= c.def.perception.touch;
 			if (!seen && !heard && !touched) continue;
 			if (d < noticedD) {
@@ -1918,7 +2016,8 @@ function noiseRadius(s: PlayerState, def: CreatureDef): number {
 		movement === 'climb' || movement === 'swim'
 			? 1
 			: stepLoudness(s.inventory, movement === 'crawl');
-	return hear[movement === 'climb' ? 'walk' : movement] * loudness;
+	// Soft Step (docs/dev/progression.md): steps carry less far.
+	return hear[movement === 'climb' ? 'walk' : movement] * loudness * s.mods.moveNoise;
 }
 
 function distance3(a: Vec3, b: Vec3): number {

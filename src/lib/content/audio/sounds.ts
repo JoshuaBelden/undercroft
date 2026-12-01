@@ -251,6 +251,14 @@ export const SOUNDS = {
 		variation: 0.2,
 		caption: 'a hiss'
 	},
+	// A spider letting go of the ceiling and landing (docs/dev/creatures.md#critters).
+	'spider.drop': {
+		file: 'spider.drop',
+		category: 'sfx',
+		volume: 0.6,
+		variation: 0.2,
+		caption: 'something drops'
+	},
 	'spider.die': {
 		file: 'spider.die',
 		category: 'sfx',

@@ -71,12 +71,15 @@ describe('crates', () => {
 		const view = diver.socket.last('crate')!;
 		expect(view.slots.every((s) => s !== 'hidden')).toBe(true);
 		const index = view.slots.findIndex((s) => s !== null && s !== 'hidden' && s.item !== 'clue');
-		// Taking it is heard: the party's noise goes up.
-		const quiet = session['creatures'].attraction;
-		const heard = vi.spyOn(quiet, 'heard');
+		// Taking it is heard: creatures about come to look.
+		const heard = vi.spyOn(session['creatures'], 'hear');
 		session.inventory(diver.id, { kind: 'quick', from: { area: 'stash', index } });
 		expect(crate.slots[index]).toBeNull();
-		expect(heard).toHaveBeenCalledWith(LOOTABLES.crate.lootNoise, crate.position, diver.id);
+		expect(heard).toHaveBeenCalledWith(
+			crate.position,
+			LOOTABLES.crate.lootNoise,
+			expect.objectContaining({ id: diver.id })
+		);
 		expect(diver.player.stats.crates).toBe(1);
 		expect(diver.socket.last('tick')!.crates.open).toContain(crate.id);
 		session.closeCrate(diver.id);

@@ -1,4 +1,3 @@
-import { ATTRACTION } from './attraction.ts';
 import { CREATURES } from './creatures.ts';
 import { HANDS, ITEMS } from './items.ts';
 import { DEFAULT_HEADLAMP } from './items/headlamps.ts';
@@ -11,6 +10,9 @@ import { CRAFT } from './recipes.ts';
  * expeditions, and the skill tree they spend it on. Each lootable, recipe and creature carries its
  * own `xp`; what is here is the rest of the table, and the skills.
  */
+
+/** How far the witch notices steps (m), for Soft Step's detail. */
+const WITCH_STEPS = CREATURES.witch.modes?.notice ?? { quiet: 25, loud: 35 };
 
 export const LEVELS = {
 	/** Experience per level, flat. */
@@ -204,9 +206,9 @@ export const SKILLS: SkillDef[] = [
 		icon: '∴',
 		ranks: [0.15, 0.25, 0.35],
 		effects: [{ key: 'moveNoise', how: 'less' }],
-		summary: 'Moving adds {n} less to the noise that draws her.',
+		summary: 'Your steps carry {n} less far.',
 		detail: (b) =>
-			`Walking +${num(less(ATTRACTION.noise.move.walk, b))}; sprinting +${num(less(ATTRACTION.noise.move.sprint, b))} a second.`
+			`A witch hears you walking from ${num(less(WITCH_STEPS.quiet, b))} m, running from ${num(less(WITCH_STEPS.loud, b))} m.`
 	},
 	{
 		id: 'still-as-stone',

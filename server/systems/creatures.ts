@@ -6,6 +6,9 @@ import type { SessionContext, SessionSystem } from './system.ts';
  * Creatures hunt and strike (docs/dev/creatures.md). What is worn takes the blow first; a bite
  * that carries a condition (a spider's poison) gives it whatever the coat stops.
  */
+/** How far (m) the admin's Stir critters reaches. */
+const STIR_RANGE = 30;
+
 export class CreatureSystem implements SessionSystem {
 	constructor(private ctx: SessionContext) {}
 
@@ -45,11 +48,8 @@ export class CreatureSystem implements SessionSystem {
 				player.id
 			),
 		clearCreatures: () => this.ctx.creatures.clear(),
-		fillAttraction: (_player, command) => this.ctx.creatures.attraction.fill(command.meter),
-		resetAttraction: () => {
-			this.ctx.creatures.attraction.reset('noise');
-			this.ctx.creatures.attraction.reset('light');
-		},
-		killCreatures: () => this.ctx.creatures.killAll()
+		killCreatures: () => this.ctx.creatures.killAll(),
+		stirCritters: (player) =>
+			this.ctx.creatures.stirCritters({ id: player.id, state: player.state }, STIR_RANGE)
 	} satisfies SessionSystem['admin'];
 }

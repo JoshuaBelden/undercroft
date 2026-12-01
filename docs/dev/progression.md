@@ -51,20 +51,20 @@ A skill (`SkillDef` in `SKILLS`) names its `ranks` (the bonus at each, as a frac
 
 `modifiersFor(skills)` turns ranks into `Modifiers`: one number per `ModifierKey`, 1 (or 0 for `scrounge`) changing nothing. The session puts them on `PlayerState.mods` as a player comes down. Being on the player state, they reach the client, so prediction (battery drain, bandaging, tending) agrees with the server. Where each is read:
 
-| Modifier                  | Skill            | Read in                                                                           |
-| ------------------------- | ---------------- | --------------------------------------------------------------------------------- |
-| `batteryDrain`            | Lamplighter      | `updateBattery` (shared simulate)                                                 |
-| `darkDrain`               | Used to the Dark | `server/systems/sanity.ts`                                                        |
-| `moveNoise`               | Soft Step        | `server/attraction.ts` (the noise meter)                                          |
-| `darkSpotted`             | Still as Stone   | `CreatureDirector.sees` (unlit range)                                             |
-| `melee`                   | Heavy Hand       | `server/combat.ts` melee hits (fists too)                                         |
-| `spread`                  | Steady Aim       | `server/combat.ts` shots                                                          |
-| `blowSanity`              | Thick Skin       | `server/systems/creatures.ts`, before armour                                      |
-| `healTime`                | Field Dressing   | bandaging and `tendSeconds` (shared), `vitals.ts`                                 |
-| `craftTime`, `craftNoise` | Tinker           | `server/systems/craft.ts`, `vitals.ts`                                            |
-| `wear`                    | Careful Hands    | every `addWear` and `wearHeld` call for use (guns, melee, gear, gloves, the kit)  |
-| `openTime`, `openNoise`   | Light Fingers    | `CrateSystem.work`, `crates.svelte.ts`                                            |
-| `scrounge`                | Scrounger        | `CrateSystem.scrounge`: one material from the lootable's table, first opener only |
+| Modifier                  | Skill            | Read in                                                                            |
+| ------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| `batteryDrain`            | Lamplighter      | `updateBattery` (shared simulate)                                                  |
+| `darkDrain`               | Used to the Dark | `server/systems/sanity.ts`                                                         |
+| `moveNoise`               | Soft Step        | `server/creatures.ts` (how far steps are heard: `noiseRadius`, the witch's notice) |
+| `darkSpotted`             | Still as Stone   | `CreatureDirector.sees` (unlit range)                                              |
+| `melee`                   | Heavy Hand       | `server/combat.ts` melee hits (fists too)                                          |
+| `spread`                  | Steady Aim       | `server/combat.ts` shots                                                           |
+| `blowSanity`              | Thick Skin       | `server/systems/creatures.ts`, before armour                                       |
+| `healTime`                | Field Dressing   | bandaging and `tendSeconds` (shared), `vitals.ts`                                  |
+| `craftTime`, `craftNoise` | Tinker           | `server/systems/craft.ts`, `vitals.ts`                                             |
+| `wear`                    | Careful Hands    | every `addWear` and `wearHeld` call for use (guns, melee, gear, gloves, the kit)   |
+| `openTime`, `openNoise`   | Light Fingers    | `CrateSystem.work`, `crates.svelte.ts`                                             |
+| `scrounge`                | Scrounger        | `CrateSystem.scrounge`: one material from the lootable's table, first opener only  |
 
 ### Adding a skill
 

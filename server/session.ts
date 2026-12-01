@@ -13,6 +13,7 @@ import {
 } from '../src/lib/shared/map/collision.ts';
 import { generateLayout } from '../src/lib/shared/map/generate.ts';
 import { AFFLICTIONS, DEFAULT_AFFLICTION } from '../src/lib/content/afflictions.ts';
+import { CREATURES } from '../src/lib/content/creatures.ts';
 import { buildNav, type NavGrid } from '../src/lib/shared/map/nav.ts';
 import { PIECES } from '../src/lib/shared/map/pieces.generated.ts';
 import { occupiedCells } from '../src/lib/shared/map/grid.ts';
@@ -78,6 +79,8 @@ const DT = 1 / SIM_RATE;
 const MAX_BANKED = SIM_RATE / 2;
 /** How far apart (m) the creatures of one lair begin. */
 const LAIR_SPREAD = 2.5;
+/** How far apart (m) the creatures of one nest (`CreatureDef.nest`) begin: a huddle. */
+const NEST_SPREAD = 0.8;
 const MAX_QUEUE = SIM_RATE * 2;
 const MAX_FRAMES_PER_MESSAGE = 30;
 
@@ -332,14 +335,34 @@ export class Session implements SessionContext {
 				out.push({ kind: lair.kind, position, yaw: yawTo(position, toward), depth });
 				continue;
 			}
-			const spots = this.nav.points.filter(
+			let spots = this.nav.points.filter(
 				(p) => p.clearance === 'stand' && !p.water && !p.door && placementAt(p.position) === index
 			);
+			// One that hangs over a doorway (a spider): the room's mouths, where it meets a passage.
+			if (CREATURES[lair.kind]?.hang) {
+				const mouths = spots.filter((p) =>
+					p.neighbours.some((n) => {
+						const other = placementAt(this.nav.points[n].position);
+						return other !== null && other !== index;
+					})
+				);
+				if (mouths.length) spots = mouths;
+			}
 			const taken: Vec3[] = [];
 			const count = rng.int(lair.count[0], lair.count[1]);
-			for (let tries = 0; taken.length < count && tries < count * 20 && spots.length; tries++) {
+			// A nest (rats) is a huddle: each close to the first, a step apart, all one noise stirs.
+			const nest = CREATURES[lair.kind]?.nest;
+			const spread = nest ? NEST_SPREAD : LAIR_SPREAD;
+			for (let tries = 0; taken.length < count && tries < count * 40 && spots.length; tries++) {
 				const position = [...rng.pick(spots).position] as Vec3;
-				if (taken.some((t) => Math.hypot(t[0] - position[0], t[2] - position[2]) < LAIR_SPREAD))
+				const [first] = taken;
+				if (
+					nest &&
+					first &&
+					Math.hypot(first[0] - position[0], first[2] - position[2]) > nest.disturb / 2
+				)
+					continue;
+				if (taken.some((t) => Math.hypot(t[0] - position[0], t[2] - position[2]) < spread))
 					continue;
 				taken.push(position);
 				out.push({ kind: lair.kind, position, yaw: rng.next() * Math.PI * 2, depth });
@@ -903,11 +926,9 @@ export class Session implements SessionContext {
 			tasks: this.systems.tasks.snapshot(),
 			walls: this.systems.walls.snapshot(),
 			hazards: this.systems.hazards.snapshot(),
-			// For the admin bars only: never sent outside dev mode.
+			// For the admin readout only: never sent outside dev mode.
 			...(config.devMode && {
-				attraction: {
-					noise: round2(this.creatures.attraction.fraction('noise')),
-					light: round2(this.creatures.attraction.fraction('light')),
+				readout: {
 					witches: this.creatures.alive('witch'),
 					posted: this.creatures.posted(),
 					...(this.creatures.lastWitch && {
@@ -1057,9 +1078,4 @@ export class Session implements SessionContext {
 		if (socket.readyState !== socket.OPEN) return;
 		socket.send(typeof message === 'string' ? message : encode(message));
 	}
-}
-
-/** Two decimal places (the admin bars). */
-function round2(v: number): number {
-	return Math.round(v * 100) / 100;
 }

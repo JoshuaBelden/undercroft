@@ -61,7 +61,7 @@ describe('CreatureDirector', () => {
 			() => {
 				const creatures = director();
 				creatures.populate(map.start);
-				// Witches come only when drawn in (server/attraction.ts).
+				// Witches live in the fixed map's lairs; on a generated one only omens bring them.
 				expect(creatures.alive('witch')).toBe(0);
 				expect(creatures.alive('crowd')).toBe(6);
 				const distance = gridDistances(map.nav, [nearestPoint(map.nav, map.start)], true);
@@ -530,11 +530,10 @@ describe('moths', () => {
 		expect(creatures.alive('moth')).toBe(0);
 	});
 
-	it('flutter in the beam, never through stone; one swat kills one; no meter moves', () => {
+	it('flutter in the beam, never through stone; one swat kills one', () => {
 		const creatures = director();
 		const player = prey('p', map.start, 0);
 		player.state.headlamp = 2;
-		const before = { ...creatures.attraction.levels };
 		const positions: Vec3[] = [];
 		for (let i = 0; i < 15 * TICK_RATE; i++) {
 			creatures.step([player]);
@@ -550,8 +549,6 @@ describe('moths', () => {
 		expect(positions.length).toBeGreaterThan(0);
 		expect(creatures.damage(moth.id, 1, player)).toBe(true);
 		expect(creatures.kills).toBe(0);
-		// The light meter moved with the lamp only (moths don't add to it), and noise didn't move.
-		expect(creatures.attraction.levels.noise).toBe(before.noise);
 	});
 });
 

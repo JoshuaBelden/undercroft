@@ -93,7 +93,8 @@ describe('tooltips read the game data', () => {
 		expect(at('lamplighter', 0.3)).toContain('21:26');
 		expect(at('used-to-the-dark', 0)).toContain('3:20');
 		expect(at('used-to-the-dark', 0.45)).toContain('6:04');
-		expect(at('soft-step', 0.35)).toContain('+2.6');
+		// The witch hears walking from 25 m, running from 35 m: 35% less.
+		expect(at('soft-step', 0.35)).toContain('16.25 m, running from 22.75 m');
 		expect(at('still-as-stone', 0.3)).toContain('2.5 m');
 		expect(at('heavy-hand', 0)).toContain('8');
 		expect(at('heavy-hand', 0.45)).toContain('12');
