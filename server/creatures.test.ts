@@ -117,7 +117,7 @@ describe('CreatureDirector', () => {
 		const { creatures, player } = faceOff();
 		const hits = run(creatures, 6, [player]);
 		expect(hits.length).toBeGreaterThan(0);
-		expect(hits[0]).toEqual({ playerId: 'p', damage: WITCH.attack.damage });
+		expect(hits[0]).toMatchObject({ playerId: 'p', damage: WITCH.attack.damage, creature: 'c1' });
 	});
 
 	it("a hit carries its kind's condition", () => {
@@ -360,7 +360,7 @@ describe('spiders', () => {
 		expect(creatures.snapshots()[0].state).not.toBe('agro');
 		creatures.damage(spider.id, 1, player);
 		const hits = run(creatures, 8, [player]);
-		expect(hits[0]).toEqual({
+		expect(hits[0]).toMatchObject({
 			playerId: 'p',
 			damage: SPIDER.attack.damage,
 			condition: { id: 'poisoned' }

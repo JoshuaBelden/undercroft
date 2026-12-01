@@ -134,6 +134,7 @@ export const WEAPONS: Record<string, ItemDef> = {
 			rarity: 'uncommon',
 			hits: 160,
 			melee: {
+				shape: 'sweep',
 				damage: 22,
 				range: 2.0,
 				arc: 1.1,
@@ -157,6 +158,7 @@ export const WEAPONS: Record<string, ItemDef> = {
 			rarity: 'uncommon',
 			hits: 100,
 			melee: {
+				shape: 'thrust',
 				damage: 26,
 				range: 2.4,
 				arc: 0.15,
@@ -179,6 +181,7 @@ export const WEAPONS: Record<string, ItemDef> = {
 			price: 5,
 			hits: 60,
 			melee: {
+				shape: 'sweep',
 				damage: 20,
 				range: 1.6,
 				arc: 0.6,

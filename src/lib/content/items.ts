@@ -48,6 +48,13 @@ export type ItemCategory = 'weapon' | 'defense' | 'quick' | 'gear' | 'material' 
 
 export interface MeleeSpec {
 	damage: number;
+	/**
+	 * Its shape (docs/dev/combat.md#reach-and-shape): a `thrust` goes straight out along your aim
+	 * to its full reach and hits only what is on that line (a spear, a knife); a `sweep` swings
+	 * flat across `arc`, a little short of its reach (a spade, a club); a `chop` comes down
+	 * within `arc` (a hatchet, a pickaxe, bare hands: the one when left out).
+	 */
+	shape?: 'thrust' | 'sweep' | 'chop';
 	/** Reach in metres from the eye. */
 	range: number;
 	/** Half-angle (radians) of the swing in front of you. */
@@ -515,7 +522,16 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		// Never sold now: found or crafted (it sells for 2).
 		price: 5,
 		durability: { max: 150, per: 'hit' },
-		melee: { damage: 18, range: 1.4, arc: 0.55, windup: 0.15, recovery: 0.3, noise: 2, stamina: 4 },
+		melee: {
+			shape: 'thrust',
+			damage: 18,
+			range: 1.4,
+			arc: 0.55,
+			windup: 0.15,
+			recovery: 0.3,
+			noise: 2,
+			stamina: 4
+		},
 		// It cuts a cocoon open in a few seconds, where bare hands take longer.
 		cuts: ['cocoon'],
 		// Faster and flatter than a brick, and quieter where it lands: no lure.

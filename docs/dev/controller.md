@@ -85,8 +85,8 @@ Controller bindings are their own settings group, `settings.padBindings` (action
 | B          | Stance (tap / hold to creep); swim down; let go of a rope | LT          | Aim (hold)                    |
 | X          | Interact / grab a rope / revive (hold)                    | LB          | Quick-use wheel (hold)        |
 | Y          | Other weapon                                              | RB          | Reload                        |
-| D-pad up   | Headlamp (tap: on/off, hold 1 s: low/bright)              | D-pad down  | (free)                        |
-| D-pad left | (free)                                                    | D-pad right | Help                          |
+| D-pad up   | Headlamp (tap: on/off, hold 1 s: low/bright)              | D-pad down  | Dodge                         |
+| D-pad left | Shove                                                     | D-pad right | Help                          |
 | View       | Pack and rite (the in-game menu)                          | Menu        | Settings                      |
 
 R3 is the rite panel underground (hide or show it, see [rite.md](rite.md#hiding-the-panel)) and Social on the dashboard (see the dashboard's shortcuts below). The two never listen at once, so they share the button.

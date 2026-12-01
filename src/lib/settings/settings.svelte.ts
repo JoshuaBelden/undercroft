@@ -83,6 +83,10 @@ export interface AccessibilitySettings {
 	toggleAim: boolean;
 	/** Both ears hear the same: everything is mixed to mono. */
 	monoAudio: boolean;
+	/** A mark on the crosshair when your hit lands (docs/dev/combat.md#hit-feedback). */
+	hitMarker: boolean;
+	/** What you hit holds still a moment as the blow lands. */
+	hitStop: boolean;
 }
 
 export interface SoundSettings {
@@ -176,7 +180,9 @@ function defaults(): Settings {
 			reduceFlashing: false,
 			toggleSprint: false,
 			toggleAim: false,
-			monoAudio: false
+			monoAudio: false,
+			hitMarker: true,
+			hitStop: true
 		}
 	};
 }

@@ -352,6 +352,24 @@
 			}}
 		/>
 		<StepperField
+			label="Hit marker"
+			text={onOff(settings.accessibility.hitMarker)}
+			onstep={() => {
+				settings.accessibility.hitMarker = !settings.accessibility.hitMarker;
+				saveSettings();
+			}}
+			hint="A mark on the crosshair when your blow or shot lands, brighter for a kill."
+		/>
+		<StepperField
+			label="Hit-stop"
+			text={onOff(settings.accessibility.hitStop)}
+			onstep={() => {
+				settings.accessibility.hitStop = !settings.accessibility.hitStop;
+				saveSettings();
+			}}
+			hint="What you hit holds still for a split second as the blow lands, so you feel it connect."
+		/>
+		<StepperField
 			label="Reduce flashing"
 			text={onOff(settings.accessibility.reduceFlashing)}
 			onstep={() => {

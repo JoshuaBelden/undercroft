@@ -3,10 +3,10 @@ import type { Vec3 } from '../map/types.ts';
 
 /**
  * What a creature is doing (its AI state); `flee` is one that keeps to itself (a dweller) leaving
- * after being seen. See docs/dev/creatures.md.
+ * after being seen; `idle` is one at its post (`CreatureDef.modes`). See docs/dev/creatures.md.
  */
 export type CreatureState =
-	'patrol' | 'alert' | 'investigate' | 'agro' | 'attack' | 'flee' | 'dead';
+	'idle' | 'patrol' | 'alert' | 'investigate' | 'agro' | 'attack' | 'flee' | 'dead';
 
 /** A creature's state as broadcast in each server tick. See docs/dev/creatures.md. */
 export interface CreatureSnapshot {

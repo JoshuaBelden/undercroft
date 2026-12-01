@@ -18,7 +18,8 @@ import { PIECES } from '../src/lib/shared/map/pieces.generated.ts';
 import { occupiedCells } from '../src/lib/shared/map/grid.ts';
 import { DEFAULT_MARK_WHEEL } from '../src/lib/content/marks.ts';
 import { cleanLook, DEFAULT_LOOK, type Look } from '../src/lib/shared/player/look.ts';
-import { tierLookup } from '../src/lib/shared/map/doors.ts';
+import { placementLookup, tierLookup } from '../src/lib/shared/map/doors.ts';
+import { Rng } from '../src/lib/shared/rng.ts';
 import { DEFAULT_HEADLAMP } from '../src/lib/content/items/headlamps.ts';
 import { ITEMS } from '../src/lib/content/items.ts';
 import { discoverable, recipesUsing } from '../src/lib/shared/items/crafting.ts';
@@ -34,7 +35,7 @@ import {
 import type { MapLayout, PieceDef, Vec3 } from '../src/lib/shared/map/types.ts';
 import { fixedLayout, MAP_PIECES, sealedDoors } from '../src/lib/shared/map/fixed.ts';
 import { withoutSketches } from '../src/lib/shared/map/sketch.ts';
-import { UNDER_PARISH } from '../src/lib/content/map/under-parish.ts';
+import { MAPS, UNDER_PARISH, type Lair } from '../src/lib/content/map/under-parish.ts';
 import { headlampOutput } from '../src/lib/shared/player/headlamp.ts';
 import { createPlayerState, sanitizeFrame, stepPlayer } from '../src/lib/shared/player/simulate.ts';
 import type {
@@ -59,7 +60,7 @@ import type { RunOutcome } from '../src/lib/server/store/runs.ts';
 import { RiteDirector, scatterRite } from './rite.ts';
 import { Crates } from './crates.ts';
 import { Doors } from './doors.ts';
-import { CreatureDirector } from './creatures.ts';
+import { CreatureDirector, yawTo } from './creatures.ts';
 import { WorldItems } from './items.ts';
 import { createSystems } from './systems/index.ts';
 import type { PlayerQuests } from './systems/quests.ts';
@@ -74,6 +75,8 @@ export type { Player } from './systems/system.ts';
 const DT = 1 / SIM_RATE;
 /** Most unused real time a player can bank (e.g. after a pause), in frames: bounds speed bursts. */
 const MAX_BANKED = SIM_RATE / 2;
+/** How far apart (m) the creatures of one lair begin. */
+const LAIR_SPREAD = 2.5;
 const MAX_QUEUE = SIM_RATE * 2;
 const MAX_FRAMES_PER_MESSAGE = 30;
 
@@ -276,11 +279,20 @@ export class Session implements SessionContext {
 	}
 
 	/**
-	 * The fixed map: a lootable at every marker (what each always holds in it), its seams sealed.
-	 * No creatures yet, and nothing scattered: what is in it is what its rooms put there.
+	 * The fixed map: a lootable at every marker (what each always holds in it), its seams sealed,
+	 * and the creatures it places (`MapDef.lairs`), each at its post. Nothing comes to noise or
+	 * light, and nothing is scattered: what is in it is what its rooms put there.
 	 */
 	private populateFixed(start: Vec3): void {
 		this.creatures.quiet = true;
+		const map = this.layout.map ? MAPS[this.layout.map] : undefined;
+		const placementAt = placementLookup(this.layout, this.pieces);
+		// A baked-lit room: someone standing in it is seen without a lamp.
+		this.creatures.litAt = (position) => {
+			const index = placementAt(position);
+			return index !== null && !!MAP_PIECES[this.layout.placements[index].piece]?.lightmap;
+		};
+		this.creatures.spawnLairs(this.lairSpots(map?.lairs ?? [], placementAt));
 		this.crates = new Crates(
 			this.world,
 			this.layout.crates,
@@ -290,6 +302,45 @@ export class Session implements SessionContext {
 			this.layout.doors.filter((door) => door.kind === 'gate').length
 		);
 		for (const id of sealedDoors(this.layout)) this.doors.bar(id);
+	}
+
+	/**
+	 * Where each of the map's creatures stands to begin (docs/dev/creatures.md#lairs), and the
+	 * depth it lives on: one at its post, or `count` at spots about its room (nav points in the
+	 * room with standing room, dry, not in a doorway, `LAIR_SPREAD` m apart), seeded by the map.
+	 */
+	private lairSpots(
+		lairs: Lair[],
+		placementAt: (position: Vec3) => number | null
+	): { kind: string; position: Vec3; yaw: number; depth: number }[] {
+		const rng = new Rng(this.seed ^ 0x1a125);
+		const out: { kind: string; position: Vec3; yaw: number; depth: number }[] = [];
+		for (const lair of lairs) {
+			const index = this.layout.placements.findIndex((p) => p.piece === lair.room);
+			if (index < 0) continue;
+			const placement = this.layout.placements[index];
+			const depth = placement.tier + 1;
+			const [x, y, z] = placement.position;
+			if ('post' in lair) {
+				const position: Vec3 = [x + lair.post[0], y + lair.post[1], z + lair.post[2]];
+				const toward: Vec3 = [x + lair.toward[0], y + lair.toward[1], z + lair.toward[2]];
+				out.push({ kind: lair.kind, position, yaw: yawTo(position, toward), depth });
+				continue;
+			}
+			const spots = this.nav.points.filter(
+				(p) => p.clearance === 'stand' && !p.water && !p.door && placementAt(p.position) === index
+			);
+			const taken: Vec3[] = [];
+			const count = rng.int(lair.count[0], lair.count[1]);
+			for (let tries = 0; taken.length < count && tries < count * 20 && spots.length; tries++) {
+				const position = [...rng.pick(spots).position] as Vec3;
+				if (taken.some((t) => Math.hypot(t[0] - position[0], t[2] - position[2]) < LAIR_SPREAD))
+					continue;
+				taken.push(position);
+				out.push({ kind: lair.kind, position, yaw: rng.next() * Math.PI * 2, depth });
+			}
+		}
+		return out;
 	}
 
 	/** Every system's admin commands in one table; two systems may not claim the same one. */
@@ -830,6 +881,7 @@ export class Session implements SessionContext {
 					noise: round2(this.creatures.attraction.fraction('noise')),
 					light: round2(this.creatures.attraction.fraction('light')),
 					witches: this.creatures.alive('witch'),
+					posted: this.creatures.posted(),
 					...(this.creatures.lastWitch && {
 						last: {
 							cause: this.creatures.lastWitch.cause,

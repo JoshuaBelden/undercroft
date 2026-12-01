@@ -241,6 +241,18 @@ export type ServerMessage =
 				light: number;
 				witches: number;
 				last?: { cause: string; seconds: number };
+				/**
+				 * Each creature at a post (docs/dev/creatures.md#modes): its mode, seconds left in it,
+				 * seconds its quarry has been out of sight, and its sight and aggro ranges (m).
+				 */
+				posted: {
+					kind: string;
+					mode: string;
+					left: number;
+					unseen: number;
+					sight: number;
+					aggro: number;
+				}[];
 			};
 	  }
 	/**

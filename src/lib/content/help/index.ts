@@ -186,6 +186,8 @@ The ways down are few, and each is a place of its own: the great stair round the
 
 Some passages are a squeeze, some low enough to crawl, some flooded to the waist. Some doors are barred: hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
 
+What lives down here keeps to its own rooms: rats in their warren, spiders in their webs, the dwellers among the bones, witches where they keep watch. The deeper it lives, the stronger it is and the harder it hits; a witch at the bottom is far worse than the one in the Parish Walk.
+
 Some rooms are only found on the deeper depths: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on your own rope.
 
 The deeper you go, the better the finds. Most of what lies on the first two depths is everyday, though the dead were buried with fine things wherever they lie; the rarest of all lies on the third, where the rite is done.`
@@ -545,6 +547,29 @@ A hatchet cuts webs in one blow, and can be thrown and picked up again. A trench
 The bolt-action rifle's round goes through everything in a line; it loads one round at a time. The derringer fires from the floor, crawling or downed, and takes revolver rounds. It is small enough to go in a quick-use slot, not a weapon slot: take it in your hand from the quick-use wheel ({action:quickUse}). The crossbow makes no sound at all, but its bolt takes its time and drops. A slingshot won't kill anything; it makes a noise a long way off, and fires pebbles or old coins.
 
 An oil bottle bursts into fire where it lands. Firecrackers go off a few seconds after they land, loudly, somewhere you are not. Throwing knives come three to a lot: go and get them back. Like the derringer they go in a quick-use slot and come to hand from the wheel.`
+	},
+	{
+		id: 'fighting',
+		title: 'Fighting',
+		category: 'Gear and loot',
+		body: `Most of what lives down here would rather you weren't there, and you can often choose not to fight it. When you do, use the shape of what you hold. A spear or a knife thrusts straight along your aim and reaches far; a spade or a club sweeps across in front of you, a little shorter; a hatchet, a pickaxe or your fists come down where you look. A blow from behind or round its side does more.
+
+Watch for the wind-up: a creature draws back before it strikes, and once it starts it's committed to where it was facing. Step out of the way, get round it or back off, and it misses. Two moves help, each on stamina:
+
+- Dodge: tap a direction twice quickly for a quick step that way (or bind a Dodge key in the settings, or D-pad down on a controller). A strike that comes while you dodge misses you.
+- {action:shove} both hands out: whatever is in front of you is pushed back and reels, and a strike it was winding up is lost.
+
+When your blow lands, a mark flashes on the crosshair (red for a kill). It and the moment's pause as a blow lands can be turned off under Accessibility in the settings.`
+	},
+	{
+		id: 'witch',
+		title: 'The witch',
+		category: 'Expeditions',
+		body: `A witch keeps the Parish Walk. She stands watch for a while, then walks the hall and the passages round it, and goes back to her place.
+
+Light and noise draw her. A low lamp, or a lit room like the Walk, she sees from a good way off if she is looking your way; a bright lamp, or a low one in a lit room, from further still. Walking she hears from a good way off, through walls; running, or searching something, from further. Creep, crouch or crawl and keep your lamp off in the dark, and she won't notice you. When she does, she catches her breath and comes to look: listen for it. Once she is looking for you, let her get close while she can still see or hear you and she runs at you. Dark and quiet, she can pass right by.
+
+You can lose her. Get out of her sight, and keep out of it: after half a minute she gives up and goes back to her rounds.`
 	},
 	{
 		id: 'gear',

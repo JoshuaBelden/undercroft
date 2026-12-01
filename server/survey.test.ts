@@ -73,7 +73,7 @@ describe('the map', () => {
 		const next = open(SEED + 1);
 		const again = diver(next, 'A', pack);
 		expect(drawn(next, again)).toEqual(kept);
-	});
+	}, 30_000); // two whole expeditions, one after the other
 
 	it('leaves what is drawn out of the tick: each player is sent their own', () => {
 		const session = open(SEED);

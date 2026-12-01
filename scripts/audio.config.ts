@@ -184,6 +184,10 @@ export const AUDIO_SOURCES: AudioSource[] = [
 	// Worn protection torn apart.
 	{ id: 'defense.torn', file: 'velcro.wav' },
 	{ id: 'creature.hurt', file: 'witch-growl.mp3' },
+	// The witch's own: alerted (she catches sight or sound of you), aggro (she comes at you), hurt.
+	{ id: 'witch.alert', file: 'sfx_witch_alert.mp3' },
+	{ id: 'witch.agro', file: 'sfx_witch_agro.mp3' },
+	{ id: 'witch.hurt', file: 'sfx_witch_hurt.mp3' },
 	// A rope taking a climber's weight (played as they go up or down it): one creak per variant.
 	{
 		id: 'rope.tension',

@@ -176,7 +176,24 @@ export type GameEvent =
 	| { kind: 'drop'; player: string; item: string; position: Vec3 }
 	/** Something dropped went into a drop box (docs/dev/lootables.md#drop-boxes). */
 	| { kind: 'boxed'; player: string; item: string; position: Vec3 }
-	| { kind: 'creatureHit'; id: string; position: Vec3 }
+	/**
+	 * A creature hurt: by how much, by whom (null: bleeding, a fire) and from where they stood,
+	 * for the hit's feedback (docs/dev/combat.md#hit-feedback).
+	 */
+	| {
+			kind: 'creatureHit';
+			id: string;
+			position: Vec3;
+			amount: number;
+			by: string | null;
+			from: Vec3 | null;
+	  }
+	/** A creature's strike landed on a player: what struck, how hard (after armour), from where. */
+	| { kind: 'playerHit'; player: string; creature: string; amount: number; from: Vec3 }
+	/** A shove (EVADE.shove): `hits` creatures pushed back. */
+	| { kind: 'shove'; player: string; hits: number; position: Vec3 }
+	/** A dodge (EVADE.dodge). */
+	| { kind: 'dodge'; player: string; position: Vec3 }
 	/** `by`: the player who finished it off, if one did. */
 	| { kind: 'creatureDie'; id: string; position: Vec3; by: string | null }
 	/** A loot crate was opened for the first time. */

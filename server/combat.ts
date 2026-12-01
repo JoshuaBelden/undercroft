@@ -1,4 +1,5 @@
-import { heldDef, ITEMS } from '../src/lib/content/items.ts';
+import { MELEE } from '../src/lib/content/combat.ts';
+import { heldDef, ITEMS, type MeleeSpec } from '../src/lib/content/items.ts';
 import { wearHeld } from '../src/lib/shared/items/inventory.ts';
 import { pelletDirections } from '../src/lib/shared/items/weapons.ts';
 import type { GameEvent } from '../src/lib/shared/items/types.ts';
@@ -36,6 +37,20 @@ export function resolve(ctx: CombatContext, player: Prey, events: SimEvent[]): v
 				break;
 			case 'swing':
 				swing(ctx, player, event);
+				break;
+			case 'shove': {
+				// Both hands out: what is in front is pushed back (docs/dev/combat.md#shove-and-dodge).
+				const hits = ctx.creatures.shove(event.origin, event.direction, player);
+				ctx.out.push({
+					kind: 'shove',
+					player: player.id,
+					hits,
+					position: [...player.state.position]
+				});
+				break;
+			}
+			case 'dodge':
+				ctx.out.push({ kind: 'dodge', player: player.id, position: [...player.state.position] });
 				break;
 			case 'throw':
 				ctx.items.launch(event.stack, event.origin, event.direction, player.id);
@@ -201,20 +216,12 @@ function swing(
 	// A sweep hits every creature in its arc; a swing, the nearest.
 	const swept: CreatureBody[] = [];
 	for (const body of bodies) {
-		// Nearest point on the body's axis to the eye.
+		const d = reaches(melee, event.origin, event.direction, body);
+		if (d === null) continue;
 		const cy = Math.max(
 			body.position[1] + body.radius,
 			Math.min(body.position[1] + body.height - body.radius, oy)
 		);
-		const to: Vec3 = [body.position[0] - ox, cy - oy, body.position[2] - oz];
-		const d = Math.hypot(to[0], to[1], to[2]);
-		if (d - body.radius > melee.range) continue;
-		const along =
-			(to[0] * event.direction[0] + to[1] * event.direction[1] + to[2] * event.direction[2]) /
-			Math.max(d, 1e-6);
-		// Up close the body fills more of the view: widen the arc by its angular size.
-		const arc = melee.arc + Math.atan2(body.radius, Math.max(d, 0.1));
-		if (Math.acos(Math.min(1, along)) > arc) continue;
 		if (segmentHit(ctx.world, event.origin, [body.position[0], cy, body.position[2]]) !== null)
 			continue;
 		swept.push(body);
@@ -226,7 +233,8 @@ function swing(
 	let hit: 'creature' | 'wall' | null = null;
 	if (target) {
 		for (const body of melee.sweep ? swept : [target]) {
-			hurt(ctx, body.id, melee.damage * player.state.mods.melee, player, bodies);
+			const damage = melee.damage * player.state.mods.melee * flanked(body, event.origin);
+			hurt(ctx, body.id, damage, player, bodies);
 			if (melee.stagger) ctx.creatures.stagger(body.id, melee.stagger);
 			// A wound that bleeds (a nail-studded club): it goes on hurting.
 			if (
@@ -268,6 +276,60 @@ function swing(
 	if (result === 'broke' || result === 'usedUp') broke(ctx, player, event.item);
 }
 
+/**
+ * Whether a swing of this shape (docs/dev/combat.md#reach-and-shape) from `origin` along
+ * `direction` reaches the body: how far it is if it does, null if not. A thrust hits only what is
+ * on its line, out to its full reach; a sweep swings across its arc a little short of it; a chop
+ * comes down within its arc.
+ */
+export function reaches(
+	melee: MeleeSpec,
+	origin: Vec3,
+	direction: Vec3,
+	body: CreatureBody
+): number | null {
+	const [ox, oy, oz] = origin;
+	const lo = body.position[1] + body.radius;
+	const hi = body.position[1] + body.height - body.radius;
+	if (melee.shape === 'thrust') {
+		// Along the line to the body's axis, at the height the line is there.
+		const [bx, bz] = [body.position[0] - ox, body.position[2] - oz];
+		const flat = Math.hypot(direction[0], direction[2]) || 1e-6;
+		const t = (bx * direction[0] + bz * direction[2]) / (flat * flat);
+		if (
+			t < 0 ||
+			t * Math.hypot(direction[0], direction[1], direction[2]) - body.radius > melee.range
+		)
+			return null;
+		const p: Vec3 = [ox + direction[0] * t, oy + direction[1] * t, oz + direction[2] * t];
+		const cy = Math.max(lo, Math.min(hi, p[1]));
+		const miss = Math.hypot(body.position[0] - p[0], cy - p[1], body.position[2] - p[2]);
+		return miss <= body.radius + MELEE.thrustWidth ? Math.hypot(bx, cy - oy, bz) : null;
+	}
+	// Nearest point on the body's axis to the eye.
+	const cy = Math.max(lo, Math.min(hi, oy));
+	const to: Vec3 = [body.position[0] - ox, cy - oy, body.position[2] - oz];
+	const d = Math.hypot(to[0], to[1], to[2]);
+	const range = melee.shape === 'sweep' ? melee.range * MELEE.sweepReach : melee.range;
+	if (d - body.radius > range) return null;
+	const along =
+		(to[0] * direction[0] + to[1] * direction[1] + to[2] * direction[2]) / Math.max(d, 1e-6);
+	// Up close the body fills more of the view: widen the arc by its angular size.
+	const arc = melee.arc + Math.atan2(body.radius, Math.max(d, 0.1));
+	return Math.acos(Math.min(1, along)) <= arc ? d : null;
+}
+
+/** How much more a hit does from round its flank or behind (MELEE.flank); 1 from in front. */
+export function flanked(body: CreatureBody, from: Vec3): number {
+	if (body.yaw === undefined) return 1;
+	const dx = from[0] - body.position[0];
+	const dz = from[2] - body.position[2];
+	const d = Math.hypot(dx, dz);
+	if (d < 1e-6) return 1;
+	const ahead = (-Math.sin(body.yaw) * dx - Math.cos(body.yaw) * dz) / d;
+	return Math.acos(Math.max(-1, Math.min(1, ahead))) > MELEE.flank.arc ? MELEE.flank.damage : 1;
+}
+
 /** Tell everyone something of a player's broke (or was used up): the sound of it giving way. */
 function broke(ctx: CombatContext, player: Prey, item: string): void {
 	ctx.out.push({ kind: 'break', item, position: [...player.state.position] });
@@ -292,7 +354,14 @@ export function hurt(
 	ctx.out.push(
 		killed
 			? { kind: 'creatureDie', id, position, by: from?.id ?? null }
-			: { kind: 'creatureHit', id, position }
+			: {
+					kind: 'creatureHit',
+					id,
+					position,
+					amount,
+					by: from?.id ?? null,
+					from: from ? [...from.state.position] : null
+				}
 	);
 }
 

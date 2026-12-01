@@ -21,6 +21,10 @@ export const RUMBLE = {
 	throwReady: { duration: 60, strong: 0, weak: 0.35 },
 	/** Taking a hit. */
 	hit: { duration: 220, strong: 0.7, weak: 0.4 },
+	/** Your blow landing on something. */
+	landed: { duration: 70, strong: 0.45, weak: 0.3 },
+	/** A shove meeting something. */
+	shoved: { duration: 110, strong: 0.6, weak: 0.2 },
 	/** Going down. */
 	downed: { duration: 650, strong: 1, weak: 0.6 }
 } as const satisfies Record<string, RumbleEffect>;

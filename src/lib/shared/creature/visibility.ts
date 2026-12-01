@@ -78,13 +78,25 @@ export function creatureLight(
 	world: CollisionWorld | null,
 	players: Iterable<PlayerState>,
 	position: Vec3,
-	height: number
+	height: number,
+	/** It stands in a lit room (a baked-lit room of the fixed map): ROOM_LIGHT on it besides. */
+	lit = false
 ): number {
 	const list = [...players];
-	return Math.max(...bodySamples(position, height).map((p) => illumination(world, list, p)));
+	const lamps = Math.max(...bodySamples(position, height).map((p) => illumination(world, list, p)));
+	return lamps + (lit ? ROOM_LIGHT : 0);
 }
 
-/** Visible: enough light on it, and (for a finite upper bound) not too much. */
-export function halfLightVisible(light: number, band: [number, number]): boolean {
-	return light >= band[0] && light <= band[1];
+/**
+ * The light a lit room (one with its lamps baked in: the Parish Walk) puts on a creature standing
+ * in it, in lamp units: enough to see one by without a lamp of your own.
+ */
+export const ROOM_LIGHT = 0.5;
+
+/**
+ * Visible: enough light on it, and (for a finite upper bound) not too much. One with no band
+ * (`visibleBand` left out: the witch) is always visible.
+ */
+export function halfLightVisible(light: number, band: [number, number] | undefined): boolean {
+	return !band || (light >= band[0] && light <= band[1]);
 }

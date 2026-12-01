@@ -190,6 +190,28 @@ export const SOUNDS = {
 		volume: 0.5,
 		caption: 'dying rattle'
 	},
+	// The witch's own (docs/dev/creatures.md#modes): something caught her attention (idle or on
+	// patrol, now alerted), the telegraph that she's coming to look; she's seen you close and
+	// comes at you; she's hurt.
+	'witch.alert': {
+		file: 'witch.alert',
+		category: 'sfx',
+		volume: 0.7,
+		caption: 'a hiss of breath, turning your way'
+	},
+	'witch.agro': {
+		file: 'witch.agro',
+		category: 'sfx',
+		volume: 0.8,
+		caption: 'a shriek, coming for you'
+	},
+	'witch.hurt': {
+		file: 'witch.hurt',
+		category: 'sfx',
+		volume: 0.7,
+		variation: 0.1,
+		caption: 'pained shriek'
+	},
 	// Rats (silent until there are recordings).
 	'rat.step': {
 		category: 'sfx',
@@ -329,6 +351,30 @@ export const SOUNDS = {
 		category: 'sfx',
 		volume: 0.5,
 		variation: 0.15
+	},
+	// Your swing finding nothing but air (docs/dev/combat.md#hit-feedback): not yet recorded.
+	'melee.miss': {
+		file: 'melee.miss',
+		category: 'sfx',
+		volume: 0.4,
+		variation: 0.15
+	},
+	// A quick step aside (EVADE.dodge): the swoosh of it, quieter and quicker than a swing.
+	'player.dodge': {
+		file: 'swoosh',
+		category: 'sfx',
+		volume: 0.3,
+		rate: 1.3,
+		variation: 0.15,
+		caption: 'feet scuff'
+	},
+	// Both hands out (EVADE.shove): a grunt of effort.
+	'player.shove': {
+		file: 'grunt',
+		category: 'sfx',
+		volume: 0.6,
+		variation: 0.15,
+		caption: 'a shove'
 	},
 	'melee.hit': {
 		file: 'melee.hit',

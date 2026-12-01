@@ -16,7 +16,8 @@ import type { NavReach } from '../shared/map/nav.ts';
 export type CreatureAnim = AnimSlot;
 
 /** A creature's sounds; each falls back to the shared `creature.*` one. */
-export type CreatureSound = 'step' | 'burst' | 'attack' | 'hurt' | 'die' | 'breath';
+export type CreatureSound =
+	'step' | 'burst' | 'attack' | 'hurt' | 'die' | 'breath' | 'alert' | 'agro';
 
 /**
  * How a kind comes to be in the catacombs.
@@ -63,8 +64,12 @@ export interface CreatureDef {
 	 * get a share. 0 for what must never pay (moths come to every bright beam).
 	 */
 	xp: number;
-	/** Its own sounds, by what it's doing; the rest are the shared creature ones. */
-	sounds?: Partial<Record<CreatureSound, SoundId>>;
+	/**
+	 * Its own sounds, by what it's doing (null: none for that); the rest are the shared creature
+	 * ones. `alert` and `agro` (a creature at a post, alerted, then coming at you) have no shared
+	 * one: only a kind that names its own makes them.
+	 */
+	sounds?: Partial<Record<CreatureSound, SoundId | null>>;
 	/** It makes no sound at all (not even the shared ones). */
 	silent?: boolean;
 	/** The model's animation map: its clip names by standard slot. */
@@ -152,10 +157,32 @@ export interface CreatureDef {
 	/**
 	 * Visible only when the light on it is within this band (lamp units). A finite upper bound hides
 	 * it in full light too (half-light); Infinity means any light above the lower bound shows it.
+	 * Left out, it is always drawn, and seen whatever the light (the witch).
 	 */
-	visibleBand: [number, number];
+	visibleBand?: [number, number];
 	/** Its breathing is heard within this distance (m), through walls (none if left out). */
 	breath?: { range: number };
+	/**
+	 * How one placed in the map at a post (`MapDef.lairs`) goes about it (docs/dev/creatures.md#modes):
+	 * **idle** at its post for `idle` seconds, then **patrol** for `patrolTime` seconds and walk
+	 * back to its post.
+	 *
+	 * It is **alerted**, and walks over to look, by light or noise: within `notice.loud` m of
+	 * bright light (a bright lamp, or two dim lights together: a low lamp in a lit room) or a loud
+	 * noise (running, or a noise the world makes: a lootable searched, a shot), within
+	 * `notice.quiet` m of dim light (a low lamp, or a lit room) or a quiet one (walking). Light
+	 * has to be in its line of sight and in front of it; noise doesn't.
+	 *
+	 * Within `aggroRange` m of a player in its line of sight, it goes **aggro** and runs at them;
+	 * out of its sight for `lose` seconds, it gives up and patrols. Ranges grow with boldness.
+	 */
+	modes?: {
+		idle: number;
+		patrolTime: number;
+		notice: { quiet: number; loud: number };
+		aggroRange: number;
+		lose: number;
+	};
 	/** How it comes to be in the catacombs. Nothing comes back once killed. */
 	spawn: SpawnRule;
 	/**
@@ -284,10 +311,20 @@ export const CREATURES: Record<string, CreatureDef> = {
 		stagger: { threshold: 20, seconds: 0.5 },
 		hitRadius: 0.35,
 		corpseTime: 4,
-		// Seen in any light but the faintest; a bright lamp doesn't hide it.
-		visibleBand: [0.04, Infinity],
+		// No visibility band: always drawn, whatever the light on her (the dark around her hides her).
 		breath: { range: 6 },
-		// Drawn by the party's noise and light (server/attraction.ts), and by omens.
+		// Her own: alerted (she comes to look), aggro (she comes at you; it stands for the burst
+		// a run used to start with), hurt.
+		sounds: { alert: 'witch.alert', agro: 'witch.agro', hurt: 'witch.hurt', burst: null },
+		// Placed at a post in the map (MapDef.lairs). The distances are a start, tuned in play.
+		modes: {
+			idle: 60,
+			patrolTime: 45,
+			notice: { quiet: 25, loud: 35 },
+			aggroRange: 10,
+			lose: 30
+		},
+		// On a generated map: drawn by the party's noise and light (server/attraction.ts), and by omens.
 		spawn: { kind: 'attracted' }
 	},
 	rat: {
@@ -652,10 +689,30 @@ export const CREATURES: Record<string, CreatureDef> = {
 /** A creature's sound for what it's doing: its own, or the shared one. */
 export function creatureSound(def: CreatureDef | undefined, which: CreatureSound): SoundId | null {
 	if (def?.silent) return null;
-	return def?.sounds?.[which] ?? `creature.${which}`;
+	const own = def?.sounds;
+	if (own && which in own) return own[which] ?? null;
+	// Alert and aggro have no shared sound: only a kind's own.
+	if (which === 'alert' || which === 'agro') return null;
+	return `creature.${which}`;
 }
 
 export const DEFAULT_CREATURE = CREATURES.witch;
+
+/**
+ * How strong a creature living on each depth of the fixed map is (docs/dev/creatures.md#lairs):
+ * its health and its blows times these, depth 1 first. The further down, the stronger, the witch
+ * as much as the rest. A creature not placed by depth (a generated map's) is at full strength.
+ */
+export const DEPTH_STRENGTH: { health: number; damage: number }[] = [
+	{ health: 0.5, damage: 0.5 },
+	{ health: 0.75, damage: 0.75 },
+	{ health: 1, damage: 1 }
+];
+
+/** How strong one on this depth (1-3) is; full strength off the table (or for none). */
+export function depthStrength(depth: number | null): { health: number; damage: number } {
+	return (depth !== null && DEPTH_STRENGTH[depth - 1]) || { health: 1, damage: 1 };
+}
 
 /** How much damage kills this creature, for a party of this size. */
 export function creatureHealth(def: CreatureDef, party: number): number {
