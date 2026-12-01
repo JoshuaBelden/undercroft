@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ROPE } from '../src/lib/content/rope.ts';
-import type { KeptRopes } from '../src/lib/shared/items/types.ts';
+import type { Kept } from '../src/lib/shared/items/types.ts';
 import type { Anchor } from '../src/lib/shared/map/collision.ts';
 import { HAND } from '../src/lib/shared/player/types.ts';
 import { Catacombs } from './catacombs.ts';
@@ -35,8 +35,8 @@ function roper(session: Session): Diver {
 
 describe('the catacombs remember pitons and tied ropes', () => {
 	it('keeps what is there each time a rope is tied or untied, and finds it next expedition', () => {
-		const kept = vi.fn<(ropes: KeptRopes) => void>();
-		const first = open(1, { onRopes: kept });
+		const kept = vi.fn<(part: Partial<Kept>) => void>();
+		const first = open(1, { onKeep: kept });
 		const diver = roper(first);
 		const piton = pitonHere(diver);
 		first.systems.ropes.remember({ pitons: [piton], tied: [] });
@@ -44,13 +44,13 @@ describe('the catacombs remember pitons and tied ropes', () => {
 		expect(kept).not.toHaveBeenCalled();
 		const pack = diver.state.inventory.quick.findIndex((s) => s?.item === 'rope-pack');
 		diver.hold({ select: HAND.quick + pack, interact: true }, ROPE.tieSeconds + 0.3);
-		const after = kept.mock.calls.at(-1)![0];
+		const after = kept.mock.calls.at(-1)![0].ropes!;
 		expect(after.pitons.map((p) => p.id)).toEqual(['piton-0']);
 		expect(after.tied).toEqual([{ anchor: 'piton-0', by: diver.id, name: 'A', item: 'rope-pack' }]);
 
 		// The host goes down again: the piton and the rope are where they were left.
 		const again = open(2);
-		again.rememberRopes(after);
+		again.remember({ ropes: after, doors: [], marks: [] });
 		const next = new Diver(again, 'B');
 		expect(next.socket.last('ropes')!.pitons.map((p) => p.id)).toEqual(['piton-0']);
 		expect(next.socket.last('ropes')!.tied).toHaveLength(1);
@@ -59,8 +59,8 @@ describe('the catacombs remember pitons and tied ropes', () => {
 	}, 30_000); // two whole expeditions, one after the other
 
 	it('forgets a rope untied, and one on a piton that is gone', () => {
-		const kept = vi.fn<(ropes: KeptRopes) => void>();
-		const session = open(1, { onRopes: kept });
+		const kept = vi.fn<(part: Partial<Kept>) => void>();
+		const session = open(1, { onKeep: kept });
 		const diver = roper(session);
 		const piton = pitonHere(diver);
 		session.systems.ropes.remember({
@@ -70,36 +70,42 @@ describe('the catacombs remember pitons and tied ropes', () => {
 		expect(diver.socket.last('ropes')!.tied).toEqual([]);
 		const pack = diver.state.inventory.quick.findIndex((s) => s?.item === 'rope-pack');
 		diver.hold({ select: HAND.quick + pack, interact: true }, ROPE.tieSeconds + 0.3);
-		expect(kept.mock.calls.at(-1)![0].tied).toHaveLength(1);
+		expect(kept.mock.calls.at(-1)![0].ropes!.tied).toHaveLength(1);
 		// Back on the ledge, off the rope, and untie it.
 		diver.state.climbing = null;
 		diver.put(piton.position);
 		diver.hold({ interact: true }, ROPE.tieSeconds + 0.3);
-		expect(kept.mock.calls.at(-1)![0].tied).toEqual([]);
-		expect(kept.mock.calls.at(-1)![0].pitons).toHaveLength(1);
+		expect(kept.mock.calls.at(-1)![0].ropes!.tied).toEqual([]);
+		expect(kept.mock.calls.at(-1)![0].ropes!.pitons).toHaveLength(1);
 	});
 
 	it('only once, before anyone is down there', () => {
 		const session = open(1);
 		const diver = roper(session);
-		session.rememberRopes({ pitons: [pitonHere(diver)], tied: [] });
+		session.remember({ ropes: { pitons: [pitonHere(diver)], tied: [] }, doors: [], marks: [] });
 		expect(diver.socket.last('ropes')!.pitons).toEqual([]);
 	});
 });
 
 describe('Catacombs (no database: kept in memory)', () => {
-	it('keeps each host’s map apart', async () => {
+	it('keeps each host’s map apart, each part on its own', async () => {
 		const catacombs = new Catacombs();
-		const ropes: KeptRopes = {
+		const none: Kept = { ropes: { pitons: [], tied: [] }, doors: [], marks: [] };
+		const ropes = {
 			pitons: [],
 			tied: [{ anchor: 'piton-0', by: 'a', name: 'A', item: 'rope-pack' }]
 		};
-		expect(await catacombs.ropes('host-1', 'under-parish')).toEqual({ pitons: [], tied: [] });
-		catacombs.keepRopes('host-1', 'under-parish', ropes);
-		expect(await catacombs.ropes('host-1', 'under-parish')).toEqual(ropes);
-		expect(await catacombs.ropes('host-2', 'under-parish')).toEqual({ pitons: [], tied: [] });
+		expect(await catacombs.kept('host-1', 'under-parish')).toEqual(none);
+		catacombs.keep('host-1', 'under-parish', { ropes });
+		catacombs.keep('host-1', 'under-parish', { doors: ['sewer:door-0'] });
+		expect(await catacombs.kept('host-1', 'under-parish')).toEqual({
+			...none,
+			ropes,
+			doors: ['sewer:door-0']
+		});
+		expect(await catacombs.kept('host-2', 'under-parish')).toEqual(none);
 		// A copy: what was kept doesn't change under it.
-		(await catacombs.ropes('host-1', 'under-parish')).tied.length = 0;
-		expect((await catacombs.ropes('host-1', 'under-parish')).tied).toHaveLength(1);
+		(await catacombs.kept('host-1', 'under-parish')).ropes.tied.length = 0;
+		expect((await catacombs.kept('host-1', 'under-parish')).ropes.tied).toHaveLength(1);
 	});
 });

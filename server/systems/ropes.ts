@@ -238,7 +238,7 @@ export class RopeSystem implements SessionSystem {
 		applyPitons(this.ctx.world, this.ropes.pitons);
 		applyTied(this.ctx.world, this.ropes.tiedList());
 		this.ctx.broadcast({ type: 'ropes', ...this.ropes.snapshot() });
-		if (keep && this.ctx.layout.map) this.ctx.hooks.onRopes?.(this.kept());
+		if (keep && this.ctx.layout.map) this.ctx.hooks.onKeep?.({ ropes: this.kept() });
 	}
 
 	/** The pitons and tied ropes, as the host's catacombs keep them. */

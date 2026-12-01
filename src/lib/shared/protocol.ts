@@ -149,6 +149,8 @@ export type AdminCommand =
 	| { kind: 'teleportTo'; position: Vec3 }
 	/** Open every door between levels. */
 	| { kind: 'openDoors' }
+	/** The host's catacombs forget the locked doors opened: locked again next expedition. */
+	| { kind: 'forgetDoors' }
 	/** Quests (docs/dev/quests.md): finish an open quest's objectives (all open ones, without `quest`). */
 	| { kind: 'questObjectives'; quest?: string }
 	/** Put down what the rite summoned and leave what it leaves (his lantern) by you. */

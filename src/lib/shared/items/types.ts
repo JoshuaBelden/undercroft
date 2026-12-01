@@ -53,6 +53,30 @@ export interface KeptRopes {
 }
 
 /**
+ * A chalk mark as the host's catacombs keep it (docs/dev/persistence.md): whose it is by explorer
+ * (`owner`), since a player id lasts one expedition. Its drawer can rub it out on a later one.
+ */
+export interface KeptMark {
+	symbol: string;
+	position: Vec3;
+	normal: Vec3;
+	up: Vec3;
+	/** The explorer who drew it. */
+	owner: string;
+	/** Their gamer tag, for the label. */
+	name: string;
+}
+
+/** Everything a host's expeditions have left in a fixed map (docs/dev/persistence.md). */
+export interface Kept {
+	ropes: KeptRopes;
+	/** The locked doors and gates opened, by `doorKey`: unlocked for good. */
+	doors: string[];
+	/** The newest chalk marks (`MARKS.kept`), oldest first. */
+	marks: KeptMark[];
+}
+
+/**
  * A chalk mark on a wall, floor or ceiling, as every client is told it. See docs/dev/marks.md.
  */
 export interface MarkSnapshot {

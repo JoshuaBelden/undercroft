@@ -329,8 +329,8 @@ export class Parties {
 		// Whatever anyone leaves in the catacombs is kept under the host (docs/dev/persistence.md).
 		const host = party.members.find((m) => m.id === party.leader)?.explorer ?? null;
 		const session = new Session(party.affliction, {
-			onRopes: (ropes) => {
-				if (host && session.mapId) this.catacombs.keepRopes(host, session.mapId, ropes);
+			onKeep: (part) => {
+				if (host && session.mapId) this.catacombs.keep(host, session.mapId, part);
 			},
 			onClues: (clues) => this.progress.record(descended(), session.afflictionId, { clues }),
 			onResolved: (owners) =>
@@ -383,7 +383,7 @@ export class Parties {
 			progressions(going.map((m) => m.explorer)),
 			questRecords(going.map((m) => m.explorer)),
 			looks(going.map((m) => m.explorer)),
-			session.host && map ? this.catacombs.ropes(session.host, map) : null
+			session.host && map ? this.catacombs.kept(session.host, map) : null
 		]);
 		// The rooms and objects of the party's open room tasks (docs/dev/quests.md#room-tasks).
 		session.questTasks(
@@ -393,8 +393,8 @@ export class Parties {
 			})
 		);
 		// A quest item someone already owns (kept on the surface, or brought down) isn't put in the map.
-		// The host's pitons and tied ropes from before, where they were left.
-		if (kept) session.rememberRopes(kept);
+		// What the host's expeditions left before: pitons and ropes, unlocked doors, chalk marks.
+		if (kept) session.remember(kept);
 		const quest =
 			AFFLICTIONS[session.afflictionId]?.rite.requirements
 				.map((r) => r.item)

@@ -617,7 +617,7 @@ You can't tell a false wall by looking. Take a crowbar in your hand and walk up 
 		category: 'Gear and loot',
 		body: `Some doors are locked. Look at one and the prompt says so. Its key is somewhere near: on the dead, in a crate, often on the far side of a squeeze or another way round.
 
-With the key in your pack (it doesn't need to be in your hand), look at the door and hold {action:interact}. It unlocks and swings open, and stays open. The key stays in the lock.
+With the key in your pack (it doesn't need to be in your hand), look at the door and hold {action:interact}. It unlocks and swings open, and stays open. The key stays in the lock. It stays unlocked, too: whenever your party's host goes down again, it is open.
 
 Some doors won't open at all, however you try. Not yet.`
 	},
@@ -701,7 +701,9 @@ You choose the eight marks on your wheel. On the surface, open the Loadout page 
 
 Marks are only chalk. In the dark you won't see them; a lamp on the wall brings them out. Come close to one and you can see who drew it.
 
-You can rub out your own marks: look at one and hold {action:interact}. Other people's marks are theirs to keep.`
+You can rub out your own marks: look at one and hold {action:interact}. Other people's marks are theirs to keep.
+
+Marks last. Whenever your party's host goes down again, the last thirty marks anyone left are still on the walls, and yours are still yours to rub out.`
 	},
 	{
 		id: 'rope',
