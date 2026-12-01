@@ -11,6 +11,11 @@
 	import ButtonHint from '#lib/ui/ButtonHint.svelte';
 	import { launch } from '#lib/ui/launch.svelte.ts';
 	import Outfit from '#lib/ui/Outfit.svelte';
+	import { devMode } from '#lib/dev.ts';
+	import { forgetRoom, wantedRoom } from '#lib/game/rooms/playRoom.ts';
+
+	/** Play mode (the room viewer, dev only): the room the next descent puts you in. */
+	let playRoom = $state(devMode ? wantedRoom() : null);
 
 	const explorer = $derived(session.account?.explorer ?? null);
 	const ready = $derived(me()?.ready ?? false);
@@ -92,6 +97,14 @@
 </script>
 
 <!-- A full-width page: no centred column. -->
+{#if playRoom}
+	<p class="play-room">
+		Room viewer: your next descent puts you in <strong>{playRoom}</strong>.
+		<button type="button" class="link" onclick={() => ((playRoom = null), forgetRoom())}
+			>Cancel</button
+		>
+	</p>
+{/if}
 {#if explorer}
 	<Outfit bind:this={outfit} {explorer} {ready} onchange={changed} />
 	{#if confirming}
@@ -130,6 +143,19 @@
 {/if}
 
 <style>
+	.play-room {
+		margin: 0 0 12px;
+		color: var(--text-muted, inherit);
+	}
+
+	.play-room .link {
+		border: 0;
+		background: none;
+		color: inherit;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
 	.muted {
 		margin: 32px 16px;
 		color: var(--muted);

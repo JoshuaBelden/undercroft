@@ -1,4 +1,5 @@
 import type { RoomMarkerKind } from '../../shared/map/room.ts';
+import type { Stance } from '../../shared/player/types.ts';
 
 /**
  * The room viewer (dev): how it flies and lights a room, and the budget each room is held to.
@@ -31,6 +32,14 @@ export const ROOM_BUDGET = {
 } as const;
 
 /** Each marker kind's colour in the viewer. */
+/** The nav grid's dots (the Nav grid toggle), by the tallest posture that fits there, or water. */
+export const NAV_COLOURS: Record<Stance | 'water', number> = {
+	stand: 0x66bb6a,
+	crouch: 0xffca28,
+	crawl: 0xff7043,
+	water: 0x42a5f5
+};
+
 export const MARKER_COLOURS: Record<RoomMarkerKind, number> = {
 	socket: 0xffffff,
 	spawn: 0x4caf50,

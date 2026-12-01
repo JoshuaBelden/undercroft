@@ -14,6 +14,9 @@
 	import type { RoomManifest, RoomMarker } from '#lib/shared/map/room.ts';
 	import { ROOM_VIEWER } from '#lib/content/map/roomViewer.ts';
 	import RoomViewerPanel from '#lib/ui/RoomViewerPanel.svelte';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { wantRoom } from '#lib/game/rooms/playRoom.ts';
 
 	/** The room viewer (dev): one room, flown or walked (docs/dev/room-viewer.md). */
 	const name = $derived(page.params.room ?? '');
@@ -30,6 +33,12 @@
 	let problem = $state<string | null>(null);
 	let reloadedAt = $state(0);
 	let captured = $state(false);
+
+	/** Play mode: descend into this room (your loadout first, then the descent). */
+	function play(): void {
+		wantRoom(name);
+		void goto(resolve('/(hub)/loadout'));
+	}
 
 	const VIEWS = 'undercroft.roomViewer.views';
 
@@ -160,6 +169,7 @@
 		ontoggle={toggle}
 		onmode={setMode}
 		ongoto={goTo}
+		onplay={play}
 	/>
 </div>
 

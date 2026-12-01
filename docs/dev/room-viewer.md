@@ -71,6 +71,7 @@ A room's sounds are registered in `sounds.ts` like any other, with the `file` id
 | Lightmap        | L   | The baked lightmap, when the room has one                   |
 | Even light      | B   | An ambient and sky light, for a room with nothing baked yet |
 | Headlamp        | –   | A light on the camera, about the game's headlamp at full    |
+| Nav grid        | –   | The nav grid creatures path on, a dot a point (below)       |
 
 A room with a lightmap opens with it and the headlamp on and the even light off, as a player would see it; one without, with the even light only.
 
@@ -90,17 +91,20 @@ A room with a lightmap opens with it and the headlamp on and the even light off,
 | `src/lib/content/map/roomViewer.ts` | `ROOM_VIEWER` (flying, lights), `ROOM_BUDGET`, the colours                                                            |
 | `src/lib/ui/RoomViewerPanel.svelte` | The side panel                                                                                                        |
 | `src/routes/dev/room/`              | The picker and the viewer page                                                                                        |
+| `src/lib/game/rooms/playRoom.ts`    | Play mode: the room the next descent puts you in                                                                      |
 | `scripts/blender/map/`              | Each room's build script, and `common.py`                                                                             |
 
 `readRoom` is pure (no Three.js, no glTF library), so the fixed map's build (Phase 1, [#142](https://github.com/JoshuaBelden/undercroft/issues/142)) can read rooms the same way. Tested in `room.test.ts`.
 
+**Nav grid.** The room's nav grid, built as the server builds the map's (`buildNav` over the room's bounds), the first time the toggle is on: a dot a point, green where a creature can stand, yellow crouched, orange crawling, blue in water (`NAV_COLOURS`). It is rooted at every marker, so a floor no marker stands on, and nothing joins to one, is left out, as the map would leave it out.
+
+## Play mode
+
+**Play this room** (the panel) remembers the room for the tab (`playRoom.ts`, `sessionStorage`) and goes to your loadout; the loadout page says where you will arrive (Cancel forgets it). Descend as usual: on arrival (`welcome`, not a reconnect) the play page sends the admin `teleport` with the room's id and you are in it, on the full map, so its doors, lootables, ropes and creatures are the real ones. Dev mode only. A room that isn't in the map yet (not in `MapDef.rooms`) has nowhere to put you: you stay where the descent put you.
+
 ## Not yet
 
-From the issue, waiting on Phase 1's fixed-map pipeline ([#142](https://github.com/JoshuaBelden/undercroft/issues/142)):
-
-- **Play mode**: a dev session on the real server with only this room, so doors, lootables, ropes and creatures work. The server only knows built pieces and the generator's layouts today.
-- **Nav grid**: built from the generator's cells, which a room off the grid doesn't have.
-- **Light probes** and the room's **acoustics** toggles: neither exists yet.
+- **Light probes** and the room's **acoustics** toggles: neither exists in the game yet (lighting by probes, sound by room), so there is nothing to show. They come with them.
 
 ## Extending it
 
