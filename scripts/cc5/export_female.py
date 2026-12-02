@@ -102,9 +102,11 @@ def put_on(relative):
 
 def export(path, textures):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # The Blender preset: with "Default", Blender's FBX importer gets a rest skeleton 10-15 cm off
+    # the mesh's joints and a pose on top; with this one the rest pose is the bind pose.
     done = cc5_api.export_fbx(
         path,
-        target_tool="Default",
+        target_tool="Blender",
         sub_d_level=0,
         export_motion=False,
         embed_textures=textures,

@@ -1,0 +1,537 @@
+"""Undercroft wardrobe, CC5: the female explorer built from Character Creator 5's exports.
+
+The female explorer is Reallusion's CC4 Camila, dressed from CC5's hair and clothes (issue #154;
+the male is still MakeHuman's, scripts/blender/wardrobe.py). scripts/cc5/export_female.py writes
+CC5's side as FBX files under art/cc5/export/female/; this turns them into what the asset build
+reads, the same files wardrobe.py writes for a body:
+
+- `art/export/player/body-female.glb`: the body, eyes, teeth, tongue and brows, skinned to the
+  skeleton (CC5's, its main bones renamed to the Mixamo names the game's clips use), a shape key
+  per face (`face-<n>`) and slider end (`<slider>-neg`, `<slider>-pos`), and `_HIDE`: per
+  vertex, a bit for each garment that covers it.
+- `art/export/player/female/<id>.glb`: each hair style and garment, skinned to the same
+  skeleton, with the same shape keys wherever they move it.
+
+Faces and sliders: each state CC5 exported is the body with that shape, vertex for vertex, so the
+difference is the shape key. The eyes, teeth and tongue don't change shape in CC5, their bones
+move instead (the game keeps one skeleton), so their keys are the movement of their bones. Hair
+and clothes follow the body's surface (Surface Deform) from each key.
+
+Run inside Blender, from the Text Editor or the Blender MCP. Each step is one short call that
+saves the work file (art/cc5/female-build.blend), so Blender stays usable between them and a
+build can stop and pick up again:
+
+    import sys, importlib
+    sys.path.insert(0, r"D:/Code/undercroft/scripts/blender")
+    import wardrobe_cc5 as w; importlib.reload(w)
+    w.start()                     # the base body, in a new work file
+    for s in w.states(): w.add_state(s)      # one call per state: its shape key
+    for p in w.WEAR: w.add_piece(p)          # one call per piece: fitted, with its keys
+    w.export()                    # fit the layers, mark _HIDE and alpha, rename bones, write
+    w.todo()                      # what's left to do in the work file
+
+then `pnpm asset:build`. See docs/dev/asset-pipeline.md#the-cc5-explorer.
+"""
+
+import json
+import os
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SOURCE = os.path.join(ROOT, "art", "cc5", "export", "female")
+EXPORT = os.path.join(ROOT, "art", "export", "player")
+WORK = os.path.join(ROOT, "art", "cc5", "female-build.blend")
+BODY = "female"
+RIG = f"rig-{BODY}"
+
+with open(os.path.join(ROOT, "scripts", "cc5", "female.json"), encoding="utf-8") as f:
+    DATA = json.load(f)
+WEAR = {w["id"]: w for w in DATA["wear"]}
+
+# The meshes of the base export that are the body file, and those of them CC5 moves by bone.
+PARTS = ("CC_Base_Body", "CC_Base_Eye", "CC_Base_Teeth", "CC_Base_Tongue", "Camila_Brow")
+RIGID = ("CC_Base_Eye", "CC_Base_Teeth", "CC_Base_Tongue")
+SKIN = "CC_Base_Body"
+
+# A shape that moves a mesh less than this (m) isn't kept on it.
+MOVED = 5e-4
+
+# Garments hide the body under them (hair doesn't). Bit 0 is left free: the game always hides it
+# (the MakeHuman bodies' boots, always worn).
+HIDE_SLOTS = ("shirt", "pants", "jacket", "boots")
+HIDE_BITS = {
+    wid: bit for bit, wid in enumerate((w["id"] for w in DATA["wear"] if w["slot"] in HIDE_SLOTS), start=1)
+}
+# Slots worn under others: tucked inside them (tuck_unders), the others pushed out over them.
+UNDER = {"pants": ("shirt", "jacket"), "shirt": ("jacket",)}
+CLEAR = 0.006
+TUCK = 0.008
+REACH = 0.05
+# Body vertices this close (m) under a garment's surface are covered by it.
+COVER = 0.03
+FOOT_BONES = {"LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase"}
+
+
+def states():
+    """The shape keys, in order: each face, then each slider's ends (as export_female.py)."""
+    out = [f["id"] for f in DATA["faces"]]
+    for slider in DATA["sliders"]:
+        out += [f"{slider['id']}-{end}" for end in ("neg", "pos") if slider.get(end)]
+    return out
+
+
+# --- Scene -----------------------------------------------------------------------------------
+
+
+def clear():
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    purge()
+
+
+def purge():
+    for coll in (bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.images, bpy.data.actions):
+        for block in list(coll):
+            if block.users == 0:
+                coll.remove(block)
+
+
+def remove(objects):
+    for obj in objects:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    purge()
+
+
+def base_name(obj):
+    """An imported object's name without Blender's `.001` suffix."""
+    name = obj.name
+    head, _, tail = name.rpartition(".")
+    return head if head and tail.isdigit() else name
+
+
+def open_work():
+    """The work file, opened if it isn't already."""
+    if os.path.normcase(bpy.data.filepath) != os.path.normcase(WORK):
+        if not os.path.exists(WORK):
+            raise RuntimeError("No work file yet: run start() first")
+        bpy.ops.wm.open_mainfile(filepath=WORK)
+
+
+def save():
+    purge()
+    bpy.ops.wm.save_as_mainfile(filepath=WORK)
+
+
+def todo():
+    """What the work file still lacks: states with no key yet, pieces not added."""
+    open_work()
+    keys = part(SKIN).data.shape_keys
+    have = {k.name for k in keys.key_blocks} if keys else set()
+    return {
+        "states": [s for s in states() if s not in have and s not in skipped_states()],
+        "wear": [w for w in WEAR if w not in bpy.data.objects],
+    }
+
+
+def skipped_states():
+    """States that moved nothing (kept on the rig, so todo() doesn't ask for them again)."""
+    return set(rig().get("skipped", "").split(",")) - {""}
+
+
+def load(path, images=True):
+    """Import a CC5 FBX, scaled to metres: (armature, meshes)."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path, use_image_search=images)
+    new = [o for o in bpy.data.objects if o not in before]
+    armature = next(o for o in new if o.type == "ARMATURE")
+    meshes = [o for o in new if o.type == "MESH"]
+    for obj in bpy.context.view_layer.objects:
+        obj.select_set(obj in new)
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    return armature, meshes
+
+
+def rig():
+    return bpy.data.objects[RIG]
+
+
+def part(name):
+    return bpy.data.objects[name]
+
+
+def piece(wid):
+    return bpy.data.objects[wid]
+
+
+def select_only(obj):
+    bpy.context.view_layer.objects.active = obj
+    for other in bpy.context.view_layer.objects:
+        other.select_set(other == obj)
+
+
+# --- The body --------------------------------------------------------------------------------
+
+
+def start():
+    """A new work file with the base body (its CC5 expression keys dropped). Clears the scene
+    (not read_homefile: from the MCP that leaves no context for the FBX importer)."""
+    clear()
+    armature, meshes = load(os.path.join(SOURCE, "base.fbx"))
+    armature.name = RIG
+    armature.data.name = RIG
+    for obj in meshes:
+        if base_name(obj) not in PARTS:
+            bpy.data.objects.remove(obj, do_unlink=True)
+            continue
+        obj.name = base_name(obj)
+        obj.shape_key_clear()
+        obj.shape_key_add(name="Basis")
+    save()
+    return [o.name for o in bpy.data.objects]
+
+
+def bone_moves(base_rig, state_rig):
+    """Per bone, the move from where it rests on the base to where it rests in the state."""
+    return {
+        b.name: state_rig.data.bones[b.name].matrix_local @ b.matrix_local.inverted()
+        for b in base_rig.data.bones
+        if b.name in state_rig.data.bones
+    }
+
+
+def add_state(state):
+    """Import one state's export and keep it as shape key `state` on every part it moves."""
+    open_work()
+    for name in PARTS:
+        keys = part(name).data.shape_keys
+        if keys and state in keys.key_blocks:
+            part(name).shape_key_remove(keys.key_blocks[state])
+    state_rig, meshes = load(os.path.join(SOURCE, "states", state + ".fbx"), images=False)
+    found = {base_name(o): o for o in meshes}
+    moves = bone_moves(rig(), state_rig)
+    moved = {}
+    for name in PARTS:
+        obj = part(name)
+        if name in RIGID:
+            coords = [bone_moved(obj, v, moves) for v in obj.data.vertices]
+        else:
+            other = found[name]
+            if len(other.data.vertices) != len(obj.data.vertices):
+                raise RuntimeError(f"{state}: {name} has {len(other.data.vertices)} vertices, not {len(obj.data.vertices)}")
+            coords = [v.co.copy() for v in other.data.vertices]
+        far = max((a - v.co).length for a, v in zip(coords, obj.data.vertices))
+        if far <= MOVED:
+            continue
+        key = obj.shape_key_add(name=state, from_mix=False)
+        key.value = 0.0
+        for i, co in enumerate(coords):
+            key.data[i].co = co
+        moved[name] = round(far * 100, 2)
+    remove([state_rig] + meshes)
+    skipped = skipped_states() - {state}
+    if not moved:
+        skipped.add(state)
+    rig()["skipped"] = ",".join(sorted(skipped))
+    save()
+    return moved
+
+
+def bone_moved(obj, vertex, moves):
+    """A vertex carried along by its bones' moves, weighted."""
+    total = 0.0
+    out = Vector()
+    for g in vertex.groups:
+        move = moves.get(obj.vertex_groups[g.group].name)
+        if move is None or g.weight <= 0:
+            continue
+        out += (move @ vertex.co) * g.weight
+        total += g.weight
+    return out / total if total else vertex.co.copy()
+
+
+# --- Hair and clothes ------------------------------------------------------------------------
+
+
+def add_piece(wid):
+    """One piece: its meshes from its export, joined, skinned to the body's rig, keys fitted."""
+    open_work()
+    if wid in bpy.data.objects:
+        remove([piece(wid)])
+    other_rig, meshes = load(os.path.join(SOURCE, "wear", wid + ".fbx"))
+    worn = [o for o in meshes if base_name(o) not in PARTS]
+    remove([o for o in meshes if o not in worn])
+    if not worn:
+        raise RuntimeError(f"{wid}: nothing worn in its export")
+    select_only(worn[0])
+    for o in worn[1:]:
+        o.select_set(True)
+    if len(worn) > 1:
+        bpy.ops.object.join()
+    obj = bpy.context.view_layer.objects.active
+    obj.name = wid
+    obj.data.name = wid
+    obj.shape_key_clear()
+    matrix = obj.matrix_world.copy()
+    obj.parent = rig()
+    obj.matrix_world = matrix
+    for mod in obj.modifiers:
+        if mod.type == "ARMATURE":
+            mod.object = rig()
+    remove([other_rig])
+    keys = fit_keys(obj)
+    save()
+    return {"vertices": len(obj.data.vertices), "keys": keys}
+
+
+def fit_keys(obj):
+    """Each of the body's shape keys onto the piece, by following the body's surface."""
+    body = part(SKIN)
+    keys = body.data.shape_keys.key_blocks
+    for k in keys:
+        k.value = 0.0
+    fit = obj.modifiers.new("fit", "SURFACE_DEFORM")
+    fit.target = body
+    # First, so it works on the mesh at rest, before the armature.
+    with bpy.context.temp_override(object=obj, active_object=obj):
+        bpy.ops.object.modifier_move_to_index(modifier=fit.name, index=0)
+        bpy.ops.object.surfacedeform_bind(modifier=fit.name)
+    if not fit.is_bound:
+        raise RuntimeError(f"{obj.name}: Surface Deform couldn't bind to the body")
+    armature = [m for m in obj.modifiers if m.type == "ARMATURE"]
+    for m in armature:
+        m.show_viewport = False
+    rest = [v.co.copy() for v in obj.data.vertices]
+    shapes = {}
+    for k in keys[1:]:
+        k.value = 1.0
+        deps = bpy.context.evaluated_depsgraph_get()
+        ev = obj.evaluated_get(deps)
+        mesh = ev.to_mesh()
+        coords = [v.co.copy() for v in mesh.vertices]
+        ev.to_mesh_clear()
+        k.value = 0.0
+        if max((a - b).length for a, b in zip(coords, rest)) > MOVED:
+            shapes[k.name] = coords
+    obj.modifiers.remove(fit)
+    for m in armature:
+        m.show_viewport = True
+    if shapes:
+        obj.shape_key_add(name="Basis")
+        for name, coords in shapes.items():
+            key = obj.shape_key_add(name=name, from_mix=False)
+            for i, co in enumerate(coords):
+                key.data[i].co = co
+    return list(shapes)
+
+
+# --- Layers, hiding, materials ---------------------------------------------------------------
+
+
+def in_slot(slot):
+    return [piece(w["id"]) for w in DATA["wear"] if w["slot"] == slot and w["id"] in bpy.data.objects]
+
+
+def tree_of(obj):
+    deps = bpy.context.evaluated_depsgraph_get()
+    ev = obj.evaluated_get(deps)
+    mesh = ev.to_mesh()
+    tree = BVHTree.FromPolygons([ev.matrix_world @ v.co for v in mesh.vertices], [p.vertices[:] for p in mesh.polygons])
+    ev.to_mesh_clear()
+    return tree
+
+
+def shift(obj, moves):
+    """Move vertices (world offsets) in the basis and every shape key alike."""
+    inverse = obj.matrix_world.inverted().to_3x3()
+    keys = obj.data.shape_keys.key_blocks if obj.data.shape_keys else []
+    for i, d in moves.items():
+        local = inverse @ d
+        obj.data.vertices[i].co += local
+        for key in keys:
+            key.data[i].co += local
+
+
+def tuck_unders():
+    """
+    Each piece worn under others (`UNDER`) pulled TUCK inside every piece that can be worn over
+    it, where it's within REACH of one (or half the room to the skin if that's less), so it never
+    shows through: pants inside tops and coats, shirts inside jackets.
+    """
+    flesh = tree_of(part(SKIN))
+    overs = {slot: [(o, tree_of(o)) for s in on_top for o in in_slot(s)] for slot, on_top in UNDER.items()}
+    for slot, tops in overs.items():
+        for under in in_slot(slot):
+            moves = {}
+            for _, tree in tops:
+                for v in under.data.vertices:
+                    co = under.matrix_world @ v.co
+                    hit, normal, _, dist = tree.find_nearest(co)
+                    if hit is None or dist > REACH:
+                        continue
+                    inside = TUCK
+                    skin_hit = flesh.ray_cast(hit, -normal, 0.1)[0]
+                    if skin_hit is not None:
+                        inside = min(inside, (hit - skin_hit).length * 0.5)
+                    outside = (co - hit).dot(normal)
+                    if outside > -inside:
+                        pull = normal * -(outside + inside)
+                        if v.index not in moves or pull.length > moves[v.index].length:
+                            moves[v.index] = pull
+            shift(under, moves)
+
+
+def clear_tops():
+    """Each piece worn over others pushed out to CLEAR outside any it is still within (sleeves)."""
+    for slot, on_top in UNDER.items():
+        trees = [tree_of(o) for o in in_slot(slot)]
+        for top in (o for s in on_top for o in in_slot(s)):
+            moves = {}
+            for v in top.data.vertices:
+                co = top.matrix_world @ v.co
+                normal = (top.matrix_world.to_3x3() @ v.normal).normalized()
+                push = 0.0
+                for tree in trees:
+                    hit, _, _, dist = tree.find_nearest(co)
+                    if hit is None or dist > CLEAR * 3:
+                        continue
+                    push = max(push, (hit - co).dot(normal) + CLEAR)
+                if push > 0:
+                    moves[v.index] = normal * push
+            shift(top, moves)
+
+
+def covered(body, garment):
+    """Indices of the body's vertices under the garment's surface, less a ring at its edges."""
+    tree = tree_of(garment)
+    under = set()
+    for v in body.data.vertices:
+        co = body.matrix_world @ v.co
+        hit, normal, _, dist = tree.find_nearest(co)
+        if hit is None or dist > COVER:
+            continue
+        if (co - hit).dot(normal) < 0 or dist < 0.005:
+            under.add(v.index)
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table()
+    edge = {i for i in under if any(e.other_vert(bm.verts[i]).index not in under for e in bm.verts[i].link_edges)}
+    bm.free()
+    return under - edge
+
+
+def feet(body):
+    """The body's vertices that move mostly with a foot or toe bone: inside any boot."""
+    groups = {g.index for g in body.vertex_groups if g.name.split(":")[-1] in FOOT_BONES}
+    return {v.index for v in body.data.vertices if sum(g.weight for g in v.groups if g.group in groups) > 0.5}
+
+
+def mark_hidden():
+    """`_HIDE` on the body: per vertex, the bits of every garment covering it."""
+    body = part(SKIN)
+    bits = [0] * len(body.data.vertices)
+    for wid, bit in HIDE_BITS.items():
+        if wid not in bpy.data.objects:
+            continue
+        hidden = covered(body, piece(wid))
+        if WEAR[wid]["slot"] == "boots":
+            hidden |= feet(body)
+        for i in hidden:
+            bits[i] |= 1 << bit
+    attr = body.data.attributes.get("_HIDE") or body.data.attributes.new("_HIDE", "FLOAT", "POINT")
+    attr.data.foreach_set("value", [float(b) for b in bits])
+
+
+def drop_cornea():
+    """The eyes' see-through cornea shells: the game draws the eyes without them."""
+    eye = part("CC_Base_Eye")
+    slots = {i for i, s in enumerate(eye.material_slots) if s.material and "Cornea" in s.material.name}
+    bm = bmesh.new()
+    bm.from_mesh(eye.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in slots], context="FACES")
+    bm.to_mesh(eye.data)
+    bm.free()
+
+
+def mark_materials():
+    """
+    Tag each material for the asset build (`alpha`, `double_sided` extras) and name the skin's
+    `<name>.body`, which is how the game finds what it tints with the skin colour. Hair, brows,
+    lashes and anything CC5 marks see-through (`_Transparency`) are cut out; the rest opaque.
+    """
+    for obj in bpy.data.objects:
+        if obj.type != "MESH":
+            continue
+        wear = WEAR.get(obj.name)
+        for slot in obj.material_slots:
+            m = slot.material
+            if not m:
+                continue
+            if obj.name == SKIN and m.name.startswith("Std_Skin_") and not m.name.endswith(".body"):
+                m.name = m.name + ".body"
+            cut = "Transparency" in m.name or "Eyelash" in m.name or obj.name == "Camila_Brow" or (wear and wear["slot"] == "hair")
+            m["alpha"] = "MASK" if cut else "OPAQUE"
+            m["double_sided"] = wear is not None or cut
+
+
+def rename_bones():
+    """CC5's main bones to the Mixamo names the clips use (female.json `bones`, `fingers`)."""
+    names = dict(DATA["bones"])
+    for side_cc, side in (("L", "Left"), ("R", "Right")):
+        for cc, mixamo in DATA["fingers"].items():
+            for n in (1, 2, 3):
+                names[f"CC_Base_{side_cc}_{cc}{n}"] = f"{side}Hand{mixamo}{n}"
+    bones = rig().data.bones
+    for cc, mixamo in names.items():
+        if cc in bones:
+            bones[cc].name = f"mixamorig:{mixamo}"
+
+
+# --- Export ----------------------------------------------------------------------------------
+
+
+def export_objects(path, objects):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    armature = rig()
+    for obj in bpy.context.view_layer.objects:
+        obj.select_set(obj in objects or obj == armature)
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.export_scene.gltf(
+        filepath=path,
+        use_selection=True,
+        export_format="GLB",
+        export_yup=True,
+        export_apply=False,
+        export_skins=True,
+        export_morph=True,
+        export_morph_normal=False,
+        export_attributes=True,
+        export_animations=False,
+        export_def_bones=False,
+        export_image_format="AUTO",
+        export_extras=True,
+    )
+
+
+def export():
+    """Fit the layers, mark what's hidden and how materials draw, rename the bones, write it all.
+    Works on a copy: the work file keeps CC5's bone names, so pieces can still be added."""
+    open_work()
+    tuck_unders()
+    clear_tops()
+    mark_hidden()
+    drop_cornea()
+    mark_materials()
+    rename_bones()
+    export_objects(os.path.join(EXPORT, f"body-{BODY}.glb"), [part(n) for n in PARTS])
+    written = [f"body-{BODY}.glb"]
+    for wid in WEAR:
+        if wid in bpy.data.objects:
+            export_objects(os.path.join(EXPORT, BODY, f"{wid}.glb"), [piece(wid)])
+            written.append(f"{BODY}/{wid}.glb")
+    bpy.ops.wm.revert_mainfile()
+    return written
