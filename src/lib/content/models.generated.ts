@@ -153,48 +153,112 @@ export const MODELS = {
 	},
 	'shared/items/whistle.glb': { url: '/assets/shared/items/whistle.ba599fdf.glb', bytes: 217736 },
 	'shared/player/female/anims.glb': {
-		url: '/assets/shared/player/female/anims.877a29f8.glb',
-		bytes: 1135848
+		url: '/assets/shared/player/female/anims.d3be926d.glb',
+		bytes: 1146188
 	},
 	'shared/player/female/body.glb': {
-		url: '/assets/shared/player/female/body.ce88c2ee.glb',
-		bytes: 778484
+		url: '/assets/shared/player/female/body.cea0b545.glb',
+		bytes: 2226836
 	},
-	'shared/player/female/hair-afro.glb': {
-		url: '/assets/shared/player/female/hair-afro.587146bd.glb',
-		bytes: 522692
+	'shared/player/female/boots-black.glb': {
+		url: '/assets/shared/player/female/boots-black.75f7680c.glb',
+		bytes: 519492
+	},
+	'shared/player/female/boots-hiking.glb': {
+		url: '/assets/shared/player/female/boots-hiking.296809cf.glb',
+		bytes: 752456
+	},
+	'shared/player/female/boots-laced.glb': {
+		url: '/assets/shared/player/female/boots-laced.41cbcb14.glb',
+		bytes: 376580
+	},
+	'shared/player/female/boots-work.glb': {
+		url: '/assets/shared/player/female/boots-work.5e6a2f57.glb',
+		bytes: 320084
 	},
 	'shared/player/female/hair-bob.glb': {
-		url: '/assets/shared/player/female/hair-bob.20da0806.glb',
-		bytes: 238588
+		url: '/assets/shared/player/female/hair-bob.ab528543.glb',
+		bytes: 1002796
 	},
-	'shared/player/female/hair-long.glb': {
-		url: '/assets/shared/player/female/hair-long.cf6b961b.glb',
-		bytes: 214468
+	'shared/player/female/hair-braid.glb': {
+		url: '/assets/shared/player/female/hair-braid.acae505f.glb',
+		bytes: 1620188
+	},
+	'shared/player/female/hair-bun.glb': {
+		url: '/assets/shared/player/female/hair-bun.730c1a5c.glb',
+		bytes: 1155540
+	},
+	'shared/player/female/hair-chic-bun.glb': {
+		url: '/assets/shared/player/female/hair-chic-bun.fef99ff2.glb',
+		bytes: 2871900
+	},
+	'shared/player/female/hair-curtains.glb': {
+		url: '/assets/shared/player/female/hair-curtains.85f30953.glb',
+		bytes: 1006084
 	},
 	'shared/player/female/hair-ponytail.glb': {
-		url: '/assets/shared/player/female/hair-ponytail.e081f853.glb',
-		bytes: 382944
+		url: '/assets/shared/player/female/hair-ponytail.76cae04f.glb',
+		bytes: 1697268
 	},
-	'shared/player/female/hair-short.glb': {
-		url: '/assets/shared/player/female/hair-short.80fb5698.glb',
-		bytes: 201780
+	'shared/player/female/hair-shoulder.glb': {
+		url: '/assets/shared/player/female/hair-shoulder.a4425ea2.glb',
+		bytes: 2095688
 	},
-	'shared/player/female/jacket-sweater.glb': {
-		url: '/assets/shared/player/female/jacket-sweater.426f90b7.glb',
-		bytes: 468460
+	'shared/player/female/hair-side-part.glb': {
+		url: '/assets/shared/player/female/hair-side-part.fae7fe8c.glb',
+		bytes: 992064
 	},
-	'shared/player/female/pants-cargo.glb': {
-		url: '/assets/shared/player/female/pants-cargo.e43774ef.glb',
-		bytes: 154868
+	'shared/player/female/hair-wavy-bob.glb': {
+		url: '/assets/shared/player/female/hair-wavy-bob.fc937186.glb',
+		bytes: 1438736
 	},
-	'shared/player/female/pants-wool.glb': {
-		url: '/assets/shared/player/female/pants-wool.06048d79.glb',
-		bytes: 115568
+	'shared/player/female/hair-wavy.glb': {
+		url: '/assets/shared/player/female/hair-wavy.9f1f21fd.glb',
+		bytes: 1863272
 	},
-	'shared/player/female/shirt.glb': {
-		url: '/assets/shared/player/female/shirt.cac8d000.glb',
-		bytes: 89948
+	'shared/player/female/jacket-coat.glb': {
+		url: '/assets/shared/player/female/jacket-coat.09680846.glb',
+		bytes: 428484
+	},
+	'shared/player/female/jacket-leather.glb': {
+		url: '/assets/shared/player/female/jacket-leather.555d1629.glb',
+		bytes: 367156
+	},
+	'shared/player/female/jacket-trench.glb': {
+		url: '/assets/shared/player/female/jacket-trench.1159add0.glb',
+		bytes: 449748
+	},
+	'shared/player/female/pants-biker.glb': {
+		url: '/assets/shared/player/female/pants-biker.81cb6dd0.glb',
+		bytes: 390356
+	},
+	'shared/player/female/pants-jeans.glb': {
+		url: '/assets/shared/player/female/pants-jeans.2cbb6d60.glb',
+		bytes: 497476
+	},
+	'shared/player/female/pants-slim.glb': {
+		url: '/assets/shared/player/female/pants-slim.129bc151.glb',
+		bytes: 469956
+	},
+	'shared/player/female/pants-work.glb': {
+		url: '/assets/shared/player/female/pants-work.185adcea.glb',
+		bytes: 482820
+	},
+	'shared/player/female/shirt-fitted.glb': {
+		url: '/assets/shared/player/female/shirt-fitted.ebd549ef.glb',
+		bytes: 460548
+	},
+	'shared/player/female/shirt-sweater.glb': {
+		url: '/assets/shared/player/female/shirt-sweater.7917d20e.glb',
+		bytes: 559208
+	},
+	'shared/player/female/shirt-tee.glb': {
+		url: '/assets/shared/player/female/shirt-tee.7dd4e73e.glb',
+		bytes: 291812
+	},
+	'shared/player/female/shirt-turtleneck.glb': {
+		url: '/assets/shared/player/female/shirt-turtleneck.032143be.glb',
+		bytes: 384304
 	},
 	'shared/player/male/anims.glb': {
 		url: '/assets/shared/player/male/anims.63968162.glb',

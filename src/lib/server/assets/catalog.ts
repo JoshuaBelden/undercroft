@@ -9,7 +9,7 @@ import { ITEMS, type ItemDef } from '../../content/items.ts';
 import { MODELS } from '../../content/models.generated.ts';
 import { PLANNED_ASSETS, type PlannedAsset } from '../../content/planned.ts';
 import { bodyPaths, PLAYER_MODEL, wearPath } from '../../content/player/model.ts';
-import { BODIES, WEAR, type BodyId, type WearId } from '../../content/player/wardrobe.ts';
+import { BODIES, wearIds, type BodyId } from '../../content/player/wardrobe.ts';
 import { ROOMS } from '../../shared/map/rooms.generated.ts';
 import {
 	ASSET_KINDS,
@@ -78,7 +78,7 @@ export const GAME_CONTENT: CatalogContent = {
 		bodies: (Object.keys(BODIES) as BodyId[]).map((id) => ({
 			id,
 			anims: bodyPaths(id).anims,
-			files: [bodyPaths(id).body, ...(Object.keys(WEAR) as WearId[]).map((w) => wearPath(id, w))]
+			files: [bodyPaths(id).body, ...wearIds(id).map((w) => wearPath(id, w))]
 		}))
 	},
 	planned: PLANNED_ASSETS

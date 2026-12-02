@@ -20,7 +20,7 @@ import {
 	resetLook,
 	cleanLook,
 	BODIES,
-	WEAR,
+	wearOf,
 	resetExplorer,
 	EXPLORER_ERRORS,
 	listFeedback,
@@ -399,6 +399,6 @@ export const actions: Actions = {
 /** A look in words, for the member page: "Masculine, face 2 · Short, Polo shirt, Cargo pants". */
 function describeLook(saved: unknown): string {
 	const look = cleanLook(saved);
-	const wear = Object.values(look.wear).map((id) => WEAR[id].label);
+	const wear = Object.values(look.wear).map((id) => wearOf(look.body, id)?.label ?? id);
 	return `${BODIES[look.body].label}, face ${look.face + 1} · ${wear.join(', ')}`;
 }

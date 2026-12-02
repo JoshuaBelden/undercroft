@@ -8,8 +8,15 @@ const open = useSessions();
 const DRESSED: Look = {
 	body: 'female',
 	face: 2,
-	wear: { hair: 'hair-afro', shirt: 'shirt', pants: 'pants-wool', jacket: 'jacket-sweater' },
-	tints: { skin: 'deep', hair: 'black', jacket: 'oxblood' }
+	shape: { build: -0.25, lips: 0.4 },
+	wear: {
+		hair: 'hair-braid',
+		shirt: 'shirt-sweater',
+		pants: 'pants-work',
+		jacket: 'jacket-leather',
+		boots: 'boots-hiking'
+	},
+	tints: { skin: '#4e3022', hair: '#1b1716', jacket: '#6e1f22' }
 };
 
 /** How each player looks goes out with their state, so everyone draws them the same. */

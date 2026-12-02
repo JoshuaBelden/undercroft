@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_LOOK } from '../src/lib/shared/player/look.ts';
+import { DEFAULT_LOOK, defaultWear } from '../src/lib/shared/player/look.ts';
 import { addItem, emptyInventory, newStack } from '../src/lib/shared/items/inventory.ts';
 import { identify, currentProfile } from './accounts.ts';
 import { giveBack, lockKit, owned, releaseAll, takeKit } from './belongings.ts';
@@ -115,7 +115,7 @@ describe('with a database', () => {
 	});
 
 	it('identifies a ticket and reads a gamer tag, avatar and look', async () => {
-		const look = { ...DEFAULT_LOOK, body: 'female' as const };
+		const look = { ...DEFAULT_LOOK, body: 'female' as const, wear: defaultWear('female') };
 		const identity = {
 			account: 'a',
 			explorer: 'e',

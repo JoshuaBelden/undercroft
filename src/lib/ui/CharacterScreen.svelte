@@ -2,21 +2,32 @@
 	import {
 		BODIES,
 		OPTIONAL_SLOTS,
-		TINTS,
-		WEAR,
+		piecesFor,
+		PRESETS,
+		slotsOf,
+		wearOf,
 		type BodyId,
+		type SliderDef,
 		type TintPart,
 		type WearId,
 		type WearSlot
 	} from '#lib/content/player/wardrobe.ts';
-	import type { Look } from '#lib/shared/player/look.ts';
+	import {
+		defaultWear,
+		SLIDER_STEP,
+		sliderMin,
+		tintOf,
+		type Look
+	} from '#lib/shared/player/look.ts';
 	import CharacterPreview from './CharacterPreview.svelte';
+	import ColorPicker from './ColorPicker.svelte';
 
 	/**
 	 * The Character screen (docs/dev/player.md#the-look): the explorer turning on the left, and on
-	 * the right a row per choice (body, face, what is worn in each slot) and a row of colours per
-	 * part that can be tinted. A change goes to `onchange` at once (tried on, shown in the preview);
-	 * Apply keeps it.
+	 * the right a row per choice (body, face, what is worn in each slot), a slider per part of the
+	 * face and body that can be shaped, and a colour per part that can be tinted (opening a picker
+	 * of any colour). A change goes to `onchange` at once (tried on, shown in the preview); Apply
+	 * keeps it.
 	 */
 	interface Props {
 		look: Look;
@@ -44,24 +55,33 @@
 	}: Props = $props();
 
 	const BODY_IDS = Object.keys(BODIES) as BodyId[];
-	/** The rows of things worn, in order, and what each is called. */
-	const SLOTS: { slot: WearSlot; label: string }[] = [
-		{ slot: 'hair', label: 'Hair' },
-		{ slot: 'shirt', label: 'Shirt' },
-		{ slot: 'pants', label: 'Pants' },
-		{ slot: 'jacket', label: 'Outer layer' }
-	];
+	/** What each slot's row is called. */
+	const SLOT_LABELS: Record<WearSlot, string> = {
+		hair: 'Hair',
+		shirt: 'Shirt',
+		pants: 'Pants',
+		jacket: 'Outer layer',
+		boots: 'Boots'
+	};
 	const PART_LABELS: Record<TintPart, string> = {
 		skin: 'Skin',
 		hair: 'Hair colour',
 		shirt: 'Shirt colour',
 		pants: 'Pants colour',
-		jacket: 'Outer layer colour'
+		jacket: 'Outer layer colour',
+		boots: 'Boots colour'
 	};
+	/** The colour a chip shows for a part left as made (the texture's own isn't known here). */
+	const AS_MADE = '#8a7a66';
+
+	const slots = $derived(slotsOf(look.body));
+	const sliders = $derived(BODIES[look.body].sliders as readonly SliderDef[]);
+	const faceSliders = $derived(sliders.filter((s) => s.part === 'face'));
+	const bodySliders = $derived(sliders.filter((s) => s.part === 'body'));
 
 	/** The choices for a slot: its pieces, and nothing if it may be left empty. */
 	function choices(slot: WearSlot): (WearId | null)[] {
-		const pieces = (Object.keys(WEAR) as WearId[]).filter((id) => WEAR[id].slot === slot);
+		const pieces = piecesFor(look.body, slot);
 		return OPTIONAL_SLOTS.has(slot) ? [null, ...pieces] : pieces;
 	}
 
@@ -75,8 +95,10 @@
 		onchange({ ...look, ...next });
 	}
 
+	/** Another body has its own face, sliders and pieces: it starts as made, in its first pieces. */
 	function stepBody(by: number): void {
-		change({ body: stepped(BODY_IDS, look.body, by), face: 0 });
+		const body = stepped(BODY_IDS, look.body, by);
+		change({ body, face: 0, shape: {}, wear: defaultWear(body) });
 	}
 
 	function stepFace(by: number): void {
@@ -92,20 +114,39 @@
 		change({ wear });
 	}
 
-	function tint(part: TintPart, id: string): void {
-		change({ tints: { ...look.tints, [part]: id } });
+	function slide(id: string, value: number): void {
+		const shape = { ...look.shape };
+		if (value === 0) delete shape[id];
+		else shape[id] = value;
+		change({ shape });
+	}
+
+	function resetShape(): void {
+		change({ shape: {} });
+	}
+
+	function tint(part: TintPart, color: string | null): void {
+		const tints = { ...look.tints };
+		if (color) tints[part] = color;
+		else delete tints[part];
+		change({ tints });
 	}
 
 	/** The parts that can be coloured now: the skin, and each slot with something in it. */
 	const parts = $derived(
-		(['skin', 'hair', 'shirt', 'pants', 'jacket'] as const).filter(
-			(part) => part === 'skin' || look.wear[part]
-		)
+		(['skin', ...slots] as TintPart[]).filter((part) => part === 'skin' || look.wear[part])
 	);
 
-	/** A part's colour: its chosen swatch, or its palette's first. */
-	function chosen(part: TintPart): string {
-		return look.tints[part] ?? TINTS[part][0].id;
+	/** The part whose picker is open, if any: one at a time. */
+	let open = $state<TintPart | null>(null);
+	$effect(() => {
+		if (open && !parts.includes(open)) open = null;
+	});
+
+	/** A slider's value as words: how far from the middle, as a percentage. */
+	function sliderText(value: number): string {
+		const percent = Math.round(value * 100);
+		return percent > 0 ? `+${percent}` : String(percent);
 	}
 </script>
 
@@ -142,8 +183,42 @@
 					<button type="button" aria-label="Next face" onclick={() => stepFace(1)}>▶</button>
 				</div>
 			</div>
-			{#each SLOTS as { slot, label } (slot)}
+			{#each [{ title: 'Face shape', list: faceSliders }, { title: 'Body shape', list: bodySliders }] as group (group.title)}
+				{#if group.list.length}
+					<h3 class="group">
+						{group.title}
+						{#if group.title === 'Face shape'}
+							<button
+								type="button"
+								class="reset"
+								disabled={Object.keys(look.shape).length === 0}
+								onclick={resetShape}>Reset shape</button
+							>
+						{/if}
+					</h3>
+					{#each group.list as slider (slider.id)}
+						{@const value = look.shape[slider.id] ?? 0}
+						<label class="row">
+							<span class="label">{slider.label}</span>
+							<span class="slide">
+								<input
+									type="range"
+									min={sliderMin(slider)}
+									max="1"
+									step={SLIDER_STEP}
+									{value}
+									oninput={(e) => slide(slider.id, Number(e.currentTarget.value))}
+								/>
+								<span class="amount">{sliderText(value)}</span>
+							</span>
+						</label>
+					{/each}
+				{/if}
+			{/each}
+			<h3 class="group">Clothes</h3>
+			{#each slots as slot (slot)}
 				{@const id = look.wear[slot]}
+				{@const label = SLOT_LABELS[slot]}
 				<div class="row">
 					<span class="label">{label}</span>
 					<div class="stepper" data-pad-stepper>
@@ -152,7 +227,7 @@
 							aria-label="Previous {label.toLowerCase()}"
 							onclick={() => stepWear(slot, -1)}>◀</button
 						>
-						<span class="value">{id ? WEAR[id].label : 'None'}</span>
+						<span class="value">{id ? (wearOf(look.body, id)?.label ?? id) : 'None'}</span>
 						<button
 							type="button"
 							aria-label="Next {label.toLowerCase()}"
@@ -161,24 +236,32 @@
 					</div>
 				</div>
 			{/each}
+			<h3 class="group">Colours</h3>
 			{#each parts as part (part)}
-				<div class="row">
+				{@const color = part === 'skin' ? tintOf(look, part) : (look.tints[part] ?? null)}
+				<div class="row colour" class:open={open === part}>
 					<span class="label">{PART_LABELS[part]}</span>
-					<div class="swatches" role="radiogroup" aria-label={PART_LABELS[part]}>
-						{#each TINTS[part] as swatch (swatch.id)}
-							<button
-								type="button"
-								role="radio"
-								aria-checked={chosen(part) === swatch.id}
-								aria-label={swatch.label}
-								title={swatch.label}
-								class="swatch"
-								class:own={!swatch.color}
-								style:--swatch={swatch.color ?? 'transparent'}
-								onclick={() => tint(part, swatch.id)}
-							></button>
-						{/each}
-					</div>
+					<button
+						type="button"
+						class="pick"
+						aria-expanded={open === part}
+						onclick={() => (open = open === part ? null : part)}
+					>
+						<span class="chip" class:own={!color} style:--chip={color ?? AS_MADE}></span>
+						<span>{color ?? 'As made'}</span>
+					</button>
+					{#if open === part}
+						<div class="picker">
+							<ColorPicker
+								label={PART_LABELS[part]}
+								value={color}
+								shown={color ?? AS_MADE}
+								presets={PRESETS[part]}
+								asMade={part !== 'skin'}
+								onset={(c) => tint(part, c)}
+							/>
+						</div>
+					{/if}
 				</div>
 			{/each}
 		</div>
@@ -287,29 +370,74 @@
 		text-align: center;
 	}
 
-	.swatches {
+	.group {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
+		align-items: center;
+		justify-content: space-between;
+		margin: 10px 0 0;
+		font-size: 0.85em;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
 
-	.swatch {
-		width: 28px;
-		height: 28px;
-		padding: 0;
+	.reset {
+		padding: 2px 12px;
+		border-radius: 999px;
+		font-size: 0.9em;
+		letter-spacing: normal;
+		text-transform: none;
+	}
+
+	.reset:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+
+	.slide {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 3em;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.slide input {
+		width: 100%;
+		margin: 0;
+	}
+
+	.amount {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		color: var(--muted);
+	}
+
+	.pick {
+		justify-self: start;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 4px 14px 4px 6px;
+		border-radius: 999px;
+		font-family: var(--font-mono, monospace);
+	}
+
+	.chip {
+		width: 22px;
+		height: 22px;
 		border-radius: 50%;
-		border: 2px solid var(--border);
-		background: var(--swatch);
+		border: 1px solid var(--border);
+		background: var(--chip);
 	}
 
-	/* The texture's own colour: a split disc rather than one colour. */
-	.swatch.own {
+	/* As made: the texture's own colour, which isn't one colour. */
+	.chip.own {
 		background: linear-gradient(135deg, #8a7a66 50%, #3b332b 50%);
 	}
 
-	.swatch[aria-checked='true'] {
-		border-color: var(--accent, #e8c37a);
-		box-shadow: 0 0 0 2px rgb(232 195 122 / 0.35);
+	.colour .picker {
+		grid-column: 1 / -1;
 	}
 
 	@media (max-width: 800px) {

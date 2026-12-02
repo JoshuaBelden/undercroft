@@ -1,6 +1,6 @@
 import type { AnimationMap, UpperMap } from '../animations.ts';
 import { modelUrl, type ModelPath } from '../models.ts';
-import { BODIES, WEAR, type BodyId, type WearId } from './wardrobe.ts';
+import { BODIES, wearIds, type BodyId, type WearId } from './wardrobe.ts';
 
 /**
  * The explorer: the body every player is drawn with. See docs/dev/player.md (Player model).
@@ -78,9 +78,9 @@ export const PLAYER_MODEL: PlayerModelDef = {
 };
 
 /**
- * The built files of a body (scripts/blender/wardrobe.py, built by `pnpm asset:build`): its mesh,
+ * The built files of a body (its Blender script, built by `pnpm asset:build`): its mesh,
  * its clips (the explorer's, retargeted onto its skeleton) and each wardrobe piece fitted to it.
- * Every combination is checked to exist by model.test.ts.
+ * Every one is checked to exist by wardrobe.test.ts.
  */
 export function bodyPaths(body: BodyId): { body: ModelPath; anims: ModelPath } {
 	return {
@@ -106,10 +106,7 @@ export function wearFile(body: BodyId, wear: WearId): string {
 export function explorerFiles(): { models: string[]; clips: string[] } {
 	const bodies = Object.keys(BODIES) as BodyId[];
 	return {
-		models: bodies.flatMap((b) => [
-			bodyFiles(b).body,
-			...(Object.keys(WEAR) as WearId[]).map((w) => wearFile(b, w))
-		]),
+		models: bodies.flatMap((b) => [bodyFiles(b).body, ...wearIds(b).map((w) => wearFile(b, w))]),
 		clips: bodies.map((b) => bodyFiles(b).anims)
 	};
 }

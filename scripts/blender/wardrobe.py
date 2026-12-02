@@ -1,8 +1,10 @@
-"""Undercroft wardrobe: the explorer's bodies, faces, hair and clothes, built with MPFB.
+"""Undercroft wardrobe: the male explorer's body, faces, hair and clothes, built with MPFB.
 
-Every player is drawn as one explorer they dress (see docs/dev/player.md#the-look): a body (male
-or female) with one of its faces, a hair style and clothes. This script builds all of it from the
-MakeHuman assets in MPFB (Blender's MakeHuman add-on), so the art can be rebuilt from scratch:
+Every player is drawn as one explorer they dress (see docs/dev/player.md#the-look): a body with
+one of its faces, a hair style and clothes. This script builds the male body from the MakeHuman
+assets in MPFB (Blender's MakeHuman add-on), so the art can be rebuilt from scratch. The female
+is Character Creator 5's, built by scripts/blender/wardrobe_cc5.py (issue #154); her MakeHuman
+settings stay in BODIES for reference, but build_all() no longer builds her.
 
 - `art/export/player/body-<body>.glb`: the body, skinned to MPFB's Mixamo rig (the bone names the
   game's clips use), with its eyes, eyebrows, eyelashes and boots, a shape key per face, and a
@@ -21,7 +23,7 @@ Run inside Blender (an empty scene; it clears it), from the Text Editor or the B
     import wardrobe; importlib.reload(wardrobe)
     wardrobe.build("male")      # make the body, its faces and its wardrobe in the scene
     wardrobe.export("male")     # write art/export/player/body-male.glb and male/*.glb
-    wardrobe.build_all()        # both bodies, built and exported; then `pnpm asset:build`
+    wardrobe.build_all()        # every MakeHuman body, built and exported; then `pnpm asset:build`
 
 The clips are not here: the build retargets the explorer's clips onto each body's rig.
 """
@@ -497,7 +499,11 @@ def export(body):
         export_objects(os.path.join(EXPORT, body, f"{wid}.glb"), [piece(body, name)], armature)
 
 
+# The bodies built from MakeHuman: the female comes from CC5 now (wardrobe_cc5.py).
+BUILT = ("male",)
+
+
 def build_all():
-    for body in BODIES:
+    for body in BUILT:
         build(body)
         export(body)
