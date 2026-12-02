@@ -2,7 +2,6 @@
 	import { AFFLICTIONS } from '#lib/content/afflictions.ts';
 	import { imageUrl } from '#lib/content/images.ts';
 	import { ITEMS } from '#lib/content/items.ts';
-	import { roomTitle } from '#lib/content/map/under-parish.ts';
 	import type { ExplorerView } from '#lib/shared/account/types.ts';
 	import { riteSnapshot } from '#lib/shared/affliction/rite.ts';
 	import Slot from './Slot.svelte';
@@ -39,7 +38,7 @@
 
 	const def = $derived(id === null ? null : (AFFLICTIONS[id] ?? null));
 	const known = $derived(progress.find((entry) => entry.id === id));
-	const rite = $derived(def ? riteSnapshot(def.rite, known?.clues ?? 0) : null);
+	const rite = $derived(def ? riteSnapshot(def.rite, new Set(known?.taught ?? [])) : null);
 	/**
 	 * One slot per thing the rite needs, never stacked: five candles are five slots, each in full
 	 * colour once the explorer owns that many. Null where no hint has revealed it (one slot: how
@@ -62,7 +61,6 @@
 				})
 			: []
 	);
-	const room = $derived(rite?.room ? roomTitle(rite.room) : null);
 	const resolved = $derived(known?.resolved ?? false);
 
 	/** What a requirement's slot says on hover. */
@@ -96,7 +94,7 @@
 		{#if !def}
 			<!-- Not yet discovered: nothing more to say about it. -->
 		{:else}
-			<h3>Banishment</h3>
+			<h3>The rite</h3>
 			{#if rite?.hints.length}
 				<ol class="hints">
 					{#each rite.hints as hint, index (index)}
@@ -112,8 +110,8 @@
 				{/each}
 			</ul>
 
-			<h3>Location</h3>
-			<p class="room" class:hidden={!room}>{room ?? 'Unknown'}</p>
+			<h3>Where</h3>
+			<p class="room">At any rite site: a chapel, a crypt, the Vestry.</p>
 		{/if}
 
 		{#if onjoin && def}
@@ -250,11 +248,6 @@
 
 	.room {
 		margin: 0;
-	}
-
-	.room.hidden {
-		color: var(--muted);
-		font-style: italic;
 	}
 
 	/* At the foot of the pane: on to the Expedition page with this Affliction chosen. */

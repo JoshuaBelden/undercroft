@@ -8,7 +8,7 @@ import type { Session } from '../session.ts';
 import { useSessions, Diver } from '../testing/harness.ts';
 
 const SEED = 1;
-// The Gloaming awake: the map calms him until #148 lays Afflictions on maps.
+// Absalom awake: the map calms him until #148 lays Afflictions on maps.
 const open = useSessions({ awake: true });
 
 describe('the manifestation', () => {
@@ -29,7 +29,7 @@ describe('the manifestation', () => {
 	it('a landed blow goes through what is worn first, and nothing else wears sanity down', () => {
 		const session = open(SEED);
 		const diver = new Diver(session);
-		const blow = AFFLICTIONS.gloaming.manifestation!.strikeDamage[0];
+		const blow = AFFLICTIONS.absalom.manifestation!.strikeDamage[0];
 		// A coat with one blow's worth of shield left.
 		diver.state.inventory.equipment.defense = {
 			...newStack('coat'),
@@ -37,7 +37,7 @@ describe('the manifestation', () => {
 		};
 		const m = face(session, diver);
 		// The first blow is all taken by the coat, which breaks: still worn, but it takes nothing now.
-		diver.hold({}, AFFLICTIONS.gloaming.manifestation!.strikeAt + 0.2);
+		diver.hold({}, AFFLICTIONS.absalom.manifestation!.strikeAt + 0.2);
 		expect(m.strikes).toBe(1);
 		expect(diver.state.sanity).toBe(SANITY.max);
 		expect(isBroken(diver.state.inventory.equipment.defense)).toBe(true);
@@ -45,7 +45,7 @@ describe('the manifestation', () => {
 		expect(events.some((e) => e.kind === 'break' && e.item === 'coat')).toBe(true);
 		// The next lands in full, and only that.
 		while (m.strikes < 2) diver.hold({}, 0.05);
-		diver.hold({}, AFFLICTIONS.gloaming.manifestation!.strikeAt + 0.1);
+		diver.hold({}, AFFLICTIONS.absalom.manifestation!.strikeAt + 0.1);
 		expect(diver.state.sanity).toBe(SANITY.max - blow);
 	});
 
@@ -70,7 +70,7 @@ describe('the manifestation', () => {
 		const session = open(SEED);
 		const diver = new Diver(session);
 		const m = face(session, diver);
-		const spec = AFFLICTIONS.gloaming.manifestation!;
+		const spec = AFFLICTIONS.absalom.manifestation!;
 		// 2 m ahead, down the room: out of reach, a clear line.
 		const [x, y, z] = diver.state.position;
 		const yaw = diver.state.yaw;

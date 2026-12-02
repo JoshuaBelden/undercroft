@@ -197,7 +197,7 @@ describe('the item list', () => {
 				'gun-oil'
 			].sort()
 		);
-		expect(tier('gloaming')).toEqual(
+		expect(tier('absalom')).toEqual(
 			['derringer', 'kneepads', 'overshoes', 'gloves', 'pitons', 'laudanum'].sort()
 		);
 		expect(tier('valued')).toEqual(

@@ -237,18 +237,18 @@ describe('with a database', () => {
 
 	it('rite progress is kept in memory and in the database, and never goes down', async () => {
 		const progress = new Progress();
-		db.docs.set('exp:gloaming', { clues: 2, resolved: false });
-		expect(await progress.of('exp', 'gloaming')).toEqual({ clues: 2, resolved: false });
-		progress.record(['exp'], 'gloaming', { clues: 3 });
-		progress.record(['exp'], 'gloaming', { clues: 1, resolved: true });
-		expect(await progress.of('exp', 'gloaming')).toEqual({ clues: 3, resolved: true });
-		progress.record([], 'gloaming', { clues: 9 });
-		await progress.reset(['exp'], 'gloaming');
-		expect(await progress.of('exp', 'gloaming')).toEqual({ clues: 0, resolved: false });
+		db.docs.set('exp:absalom', { clues: 2, resolved: false });
+		expect(await progress.of('exp', 'absalom')).toEqual({ clues: 2, resolved: false });
+		progress.record(['exp'], 'absalom', { clues: 3 });
+		progress.record(['exp'], 'absalom', { clues: 1, resolved: true });
+		expect(await progress.of('exp', 'absalom')).toEqual({ clues: 3, resolved: true });
+		progress.record([], 'absalom', { clues: 9 });
+		await progress.reset(['exp'], 'absalom');
+		expect(await progress.of('exp', 'absalom')).toEqual({ clues: 0, resolved: false });
 		db.fail = true;
-		expect(await progress.of('exp', 'gloaming')).toEqual({ clues: 0, resolved: false });
-		progress.record(['exp'], 'gloaming', { clues: 1 });
-		await progress.reset(['exp'], 'gloaming');
+		expect(await progress.of('exp', 'absalom')).toEqual({ clues: 0, resolved: false });
+		progress.record(['exp'], 'absalom', { clues: 1 });
+		await progress.reset(['exp'], 'absalom');
 	});
 });
 

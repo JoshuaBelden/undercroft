@@ -55,6 +55,7 @@ export const MARKER_COLOURS: Record<RoomMarkerKind, number> = {
 	lootable: 0x1e88e5,
 	door: 0xff7043,
 	gate: 0xbf360c,
+	wall: 0x8d6e63,
 	spot: 0x9e9e9e,
 	sound: 0xf06292
 };

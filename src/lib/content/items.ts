@@ -950,7 +950,7 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		value: 800,
 		rarity: 'legendary'
 	},
-	// Once the Gloaming's rite needed it (docs/dev/rite.md); now it is only worth something.
+	// Once Absalom's rite needed it (docs/dev/rite.md); now it is only worth something.
 	pendant: {
 		id: 'pendant',
 		name: 'The Pendant',

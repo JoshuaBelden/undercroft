@@ -55,7 +55,7 @@ describe('quest order', () => {
 		);
 		const record = doneWith('fontaine');
 		expect(openQuests(record, undefined, together).map((q) => q.id)).toEqual(MIDDLE);
-		const event: QuestEvent = { kind: 'reach', affliction: 'gloaming', level: 3 };
+		const event: QuestEvent = { kind: 'reach', affliction: 'absalom', level: 3 };
 		const moved = advance(record, event, undefined, together)!;
 		expect(moved.quests['carters-road'].counts).toEqual([1, 0]);
 		expect(moved.quests['what-they-took'].counts).toEqual([0, 1, 0]);
@@ -70,18 +70,18 @@ describe('quest order', () => {
 describe('advancing', () => {
 	it('counts matching events for open quests only, up to the count', () => {
 		let record = upTo('moved-dead');
-		for (let i = 0; i < 10; i++) record = apply(record, { kind: 'loot', affliction: 'gloaming' });
+		for (let i = 0; i < 10; i++) record = apply(record, { kind: 'loot', affliction: 'absalom' });
 		expect(record.quests['moved-dead'].counts).toEqual([8]);
-		// Loot elsewhere counts for nothing that asks for the Gloaming's.
+		// Loot elsewhere counts for nothing that asks for Absalom's.
 		expect(advance(upTo('moved-dead'), { kind: 'loot', affliction: 'elsewhere' })).toBeNull();
 		// A locked quest doesn't count.
 		expect(
-			advance(emptyRecord(), { kind: 'kill', creature: 'witch', affliction: 'gloaming' })
+			advance(emptyRecord(), { kind: 'kill', creature: 'witch', affliction: 'absalom' })
 		).toBeNull();
 	});
 
 	it('reaching a level counts any objective at or above it', () => {
-		const deep: QuestEvent = { kind: 'reach', affliction: 'gloaming', level: 3 };
+		const deep: QuestEvent = { kind: 'reach', affliction: 'absalom', level: 3 };
 		expect(apply(upTo('carters-road'), deep).quests['carters-road'].counts).toEqual([1, 0]);
 		expect(apply(upTo('what-they-took'), deep).quests['what-they-took'].counts).toEqual([0, 1, 0]);
 	});
@@ -95,10 +95,10 @@ describe('advancing', () => {
 	});
 
 	it('a flag event sets its flag once', () => {
-		const once = advance(emptyRecord(), { kind: 'flag', flag: 'gloaming.level-3-open' })!;
-		expect(once.flags).toEqual(['gloaming.level-3-open']);
-		expect(advance(once, { kind: 'flag', flag: 'gloaming.level-3-open' })).toBeNull();
-		expect(holds({ kind: 'flag', flag: 'gloaming.level-3-open' }, once)).toBe(true);
+		const once = advance(emptyRecord(), { kind: 'flag', flag: 'absalom.level-3-open' })!;
+		expect(once.flags).toEqual(['absalom.level-3-open']);
+		expect(advance(once, { kind: 'flag', flag: 'absalom.level-3-open' })).toBeNull();
+		expect(holds({ kind: 'flag', flag: 'absalom.level-3-open' }, once)).toBe(true);
 	});
 });
 
@@ -107,7 +107,7 @@ describe('complete but for committing', () => {
 		const def = QUESTS['moved-dead'];
 		const searched = apply(
 			upTo('moved-dead'),
-			...Array.from({ length: 8 }, (): QuestEvent => ({ kind: 'loot', affliction: 'gloaming' }))
+			...Array.from({ length: 8 }, (): QuestEvent => ({ kind: 'loot', affliction: 'absalom' }))
 		);
 		const rosaries = (n: number) => (item: string) => (item === 'rosary' ? n : 0);
 		expect(canComplete(upTo('moved-dead'), def, rosaries(1))).toBe(false);

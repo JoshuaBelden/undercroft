@@ -164,9 +164,9 @@ describe('starting again (the admin reset)', () => {
 		await discover(db, explorer._id, [{ item: 'rags', source: 'crate' }]);
 		await setTrust(db, explorer._id, 2000);
 		await db.collection('progress').insertOne({
-			_id: `${explorer._id}:gloaming` as never,
+			_id: `${explorer._id}:absalom` as never,
 			player: explorer._id,
-			affliction: 'gloaming',
+			affliction: 'absalom',
 			resolved: true
 		});
 		const { resetExplorer } = await import('./shop.ts');

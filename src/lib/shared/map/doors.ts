@@ -33,7 +33,8 @@ export function placeDoors(layout: MapLayout, pieces: Record<string, PieceDef>):
 				...(marker.key ? { key: marker.key } : {}),
 				...(marker.size ? { size: marker.size } : {}),
 				...(marker.marker ? { marker: marker.marker } : {}),
-				...(marker.type ? { type: marker.type } : {})
+				...(marker.type ? { type: marker.type } : {}),
+				...('quest' in marker && marker.quest ? { quest: marker.quest } : {})
 			});
 		}
 	}

@@ -28,6 +28,8 @@ export const ROOM_MARKER_KINDS = [
 	'door',
 	'gate',
 	'spot',
+	// wall-<kind>-<n>: a wall standing in an opening (rubble, false, web), `width` and `height`.
+	'wall',
 	// sound-<id>-<n>: a sound from sounds.ts playing there (sound-sewer.drip-0).
 	'sound'
 ] as const;
@@ -153,6 +155,12 @@ export function readRoom(name: string, nodes: readonly RoomNode[]): RoomManifest
 		if (kind === 'sound' && !Object.hasOwn(SOUNDS, soundOf(marker))) {
 			manifest.warnings.push(`${label} names no sound in sounds.ts ("${soundOf(marker)}")`);
 		}
+		if (kind === 'wall' && !['rubble', 'false', 'web'].includes(label.split('-')[1] ?? '')) {
+			manifest.warnings.push(`${label} names no kind of wall (rubble, false, web)`);
+		}
+		if (kind === 'wall' && !(marker.extras.width > 0 && marker.extras.height > 0)) {
+			manifest.warnings.push(`${label} needs width and height properties (m)`);
+		}
 		if (kind === 'door' && marker.text.type && !Object.hasOwn(DOOR_TYPES, marker.text.type)) {
 			manifest.warnings.push(`${label} names no door type (${Object.keys(DOOR_TYPES).join(', ')})`);
 		}
@@ -183,6 +191,8 @@ export function soundOf(marker: RoomMarker): string {
 
 /** A door's depth (m) when its marker gives its width and height (`width`, `height` extras). */
 const DOOR_DEPTH = 0.2;
+/** How deep (m) a wall marker's wall is, when it doesn't say (`depth`). */
+const WALL_DEPTH = 0.6;
 
 /** The box round a room's colliders (each box's corners, turned): where its nav grid is sampled. */
 export function boundsOf(colliders: readonly ColliderBox[]): [Vec3, Vec3] | undefined {
@@ -243,7 +253,28 @@ export function roomPiece(manifest: RoomManifest): PieceDef {
 		spawnYaws: of('spawn').map((m) => m.yaw),
 		bounds: boundsOf(manifest.colliders),
 		creatures: points('creature'),
-		extracts: points('extract'),
+		extracts: of('extract')
+			.filter((m) => !m.text.quest)
+			.map((m) => m.position),
+		questExtracts: of('extract')
+			.filter((m) => m.text.quest)
+			.map((m) => ({ position: m.position, quest: m.text.quest })),
+		walls: of('wall')
+			.filter((m) => m.extras.width > 0 && m.extras.height > 0)
+			.map((m) => {
+				const kind = m.label.split('-')[1];
+				return {
+					position: m.position,
+					yaw: m.yaw,
+					size: [
+						m.extras.width,
+						m.extras.height,
+						m.extras.depth > 0 ? m.extras.depth : WALL_DEPTH
+					] as Vec3,
+					marker: m.label,
+					...((kind === 'rubble' || kind === 'web') && { kind })
+				};
+			}),
 		rites: points('rite'),
 		altars: points('altar'),
 		crates: placed('crate'),
@@ -261,6 +292,7 @@ export function roomPiece(manifest: RoomManifest): PieceDef {
 			marker: m.label,
 			...(m.text.key && { key: m.text.key }),
 			...(m.text.type && { type: m.text.type as DoorTypeId }),
+			...(m.text.quest && { quest: m.text.quest }),
 			...(m.extras.width > 0 &&
 				m.extras.height > 0 && {
 					size: [m.extras.width, m.extras.height, DOOR_DEPTH] as Vec3
@@ -279,7 +311,8 @@ export function roomPiece(manifest: RoomManifest): PieceDef {
 				top: m.position,
 				length: m.extras.length,
 				...(m.extras.exit > 0 && m.extras.exit < m.extras.length && { exit: m.extras.exit }),
-				...(m.extras.ladder > 0 && { ladder: true })
+				...(m.extras.ladder > 0 && { ladder: true }),
+				...(m.text.quest && { quest: m.text.quest })
 			})),
 		anchors: of('anchor').map((m) => ({
 			position: m.position,

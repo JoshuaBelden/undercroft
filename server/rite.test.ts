@@ -1,33 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { newStack } from '../src/lib/shared/items/inventory.ts';
+import { addItem, newStack } from '../src/lib/shared/items/inventory.ts';
+import { createPlayerState } from '../src/lib/shared/player/simulate.ts';
 import { MAP_PIECES } from '../src/lib/shared/map/fixed.ts';
 import { Crates } from './crates.ts';
 import { RiteDirector } from './rite.ts';
+import { standTestRiteSite } from '../src/lib/shared/testing/maps.ts';
 import { mapFixture } from './testing/harness.ts';
-import { HINTED_RITE } from './testing/rites.ts';
+import { TEST_RITE } from './testing/rites.ts';
 
-// The machinery of hints and carried things, on a rite that has them.
-const SPEC = HINTED_RITE;
+// What the quests teach of a rite, and where it is performed.
+const SPEC = TEST_RITE;
 const map = mapFixture(1);
 
 describe('RiteDirector', () => {
-	it('each hint found reveals what the next one names, and the last reveals everything', () => {
+	it('knows what the quests done have taught: each its line and what it names, then everything', () => {
 		const rite = new RiteDirector(SPEC, map.layout, MAP_PIECES);
-		expect(rite.snapshot().requirements.every((r) => r === null)).toBe(true);
-		const first = rite.find()!;
-		expect(first.text).toBe(SPEC.clues[0].text);
-		expect(first.requirements).toEqual([SPEC.clues[0].reveals]);
-		for (let i = 1; i < SPEC.clues.length; i++) rite.find();
-		expect(rite.complete).toBe(true);
-		expect(rite.roomKnown).toBe(true);
-		expect(rite.find()).toBeNull();
-		expect(rite.snapshot().room).toBe(SPEC.room);
-		rite.reset();
-		expect(rite.clues).toBe(0);
-		rite.reveal(2.7);
-		expect(rite.clues).toBe(2);
-		rite.reveal(99);
-		expect(rite.clues).toBe(SPEC.clues.length);
+		expect(rite.snapshot().requirements).toEqual([null, null]);
+		expect(rite.snapshot().hints).toEqual([]);
+		rite.taught = new Set([SPEC.clues[0].quest]);
+		expect(rite.snapshot().hints).toEqual([SPEC.clues[0].text]);
+		expect(rite.snapshot().requirements).toEqual([{ item: 'candle', count: 5 }, null]);
+		rite.taught = new Set(SPEC.clues.map((clue) => clue.quest));
+		expect(rite.snapshot().requirements.every((r) => r !== null)).toBe(true);
+	});
+
+	it('is performed at any rite site, carrying everything; nowhere else', () => {
+		const pieces = { ...MAP_PIECES };
+		standTestRiteSite(map.layout, pieces);
+		const rite = new RiteDirector(SPEC, map.layout, pieces);
+		expect(rite.sites.length).toBeGreaterThan(0);
+		const [site] = rite.sites;
+		const state = createPlayerState([site[0] + 1, site[1], site[2]], 0);
+		expect(rite.canPerform(state)).toBe(false);
+		for (const { item, count } of SPEC.requirements)
+			addItem(state.inventory, newStack(item, count, 99));
+		expect(rite.canPerform(state)).toBe(true);
+		state.position = [site[0] + SPEC.reach + 1, site[1], site[2]];
+		expect(rite.canPerform(state)).toBe(false);
+		state.position = [site[0], site[1] + 4, site[2]];
+		expect(rite.canPerform(state)).toBe(false);
 	});
 });
 

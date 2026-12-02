@@ -83,7 +83,7 @@ export class QuestSystem implements SessionSystem {
 		return tasks;
 	}
 
-	/** Whether anyone down here has a flag (`gloaming.level-3-open`). */
+	/** Whether anyone down here has a flag (`absalom.level-3-open`). */
 	anyoneHas(flag: string): boolean {
 		return this.present().some((p) => this.records.get(p.id)?.record.flags.includes(flag));
 	}
@@ -186,7 +186,7 @@ export class QuestSystem implements SessionSystem {
 			this.ctx.hooks.onQuests?.(player.owner, quests.record);
 			this.tell(player);
 		},
-		/** Set a flag on every player down here (`gloaming.level-3-open`). */
+		/** Set a flag on every player down here (`absalom.level-3-open`). */
 		questFlag: (_player: Player, command: { flag: string }) => {
 			if (typeof command.flag !== 'string' || !command.flag) return false;
 			this.happened({ kind: 'flag', flag: command.flag });

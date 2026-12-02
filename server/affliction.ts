@@ -164,9 +164,9 @@ export class AfflictionDirector {
 		private nav: NavGrid,
 		private creatures: CreatureDirector,
 		seed: number,
-		id = 'gloaming'
+		id = 'absalom'
 	) {
-		this.def = AFFLICTIONS[id] ?? AFFLICTIONS.gloaming;
+		this.def = AFFLICTIONS[id] ?? AFFLICTIONS.absalom;
 		this.rng = new Rng(seed ^ 0xaff1c7);
 		// Nothing to summon: no meter, no omens, from the start.
 		if (!this.def.manifestation) this.calmed = true;

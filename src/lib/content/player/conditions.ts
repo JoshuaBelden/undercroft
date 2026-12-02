@@ -35,7 +35,7 @@ export const CONDITIONS = {
 		description: 'A bad fall: no faster than a crawl, and no running, until it wears off.',
 		slow: 'crawl'
 	},
-	// The Gloaming's ray: how long it lasts is the manifestation's (`ray.snuffSeconds`).
+	// Absalom's ray: how long it lasts is the manifestation's (`ray.snuffSeconds`).
 	snuffed: {
 		id: 'snuffed',
 		name: 'Snuffed',

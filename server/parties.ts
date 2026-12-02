@@ -332,7 +332,6 @@ export class Parties {
 			onKeep: (part) => {
 				if (host && session.mapId) this.catacombs.keep(host, session.mapId, part);
 			},
-			onClues: (clues) => this.progress.record(descended(), session.afflictionId, { clues }),
 			onResolved: (owners) =>
 				this.progress.record(owners, session.afflictionId, { resolved: true }),
 			onRiteReset: () => void this.progress.reset(descended(), session.afflictionId),
@@ -365,14 +364,14 @@ export class Parties {
 			m.wantReady = false;
 		}
 		this.changed(party);
-		void this.begin(party, session, descended);
+		void this.begin(party, session);
 	}
 
 	/**
 	 * Everyone's loadout leaves the surface with them, then they appear underground. Fetching the
 	 * loadouts takes a moment, so someone can have left by the time they arrive.
 	 */
-	private async begin(party: Party, session: Session, descended: () => string[]): Promise<void> {
+	private async begin(party: Party, session: Session): Promise<void> {
 		const going = [...party.members];
 		const map = session.mapId;
 		const [kits, onSurface, wheels, known, levels, quests, dressed, kept] = await Promise.all([
@@ -385,12 +384,14 @@ export class Parties {
 			looks(going.map((m) => m.explorer)),
 			session.host && map ? this.catacombs.kept(session.host, map) : null
 		]);
-		// The rooms and objects of the party's open room tasks (docs/dev/quests.md#room-tasks).
+		// The rooms and objects of the party's open room tasks (docs/dev/quests.md#room-tasks), and
+		// what its quests have opened (docs/dev/quests.md#what-quests-open): anyone's flags.
 		session.questTasks(
 			going.flatMap((m) => {
 				const q = quests.get(m.explorer);
 				return q ? openTasks(q.record, contextOf(q.resolved)) : [];
-			})
+			}),
+			going.flatMap((m) => quests.get(m.explorer)?.record.flags ?? [])
 		);
 		// A quest item someone already owns (kept on the surface, or brought down) isn't put in the map.
 		// What the host's expeditions left before: pitons and ropes, unlocked doors, chalk marks.
@@ -425,16 +426,6 @@ export class Parties {
 			party.session = null;
 			this.changed(party);
 			return;
-		}
-		// The expedition starts from what the host learned on earlier runs, not the most anyone has:
-		// a friend who has done it already doesn't give it away. Everyone who went down knows it now.
-		const host = party.members.find((m) => m.id === party.leader);
-		if (host) {
-			void this.progress.of(host.explorer, session.afflictionId).then(({ clues }) => {
-				if (party.session !== session || clues <= 0) return;
-				session.revealClues(clues);
-				this.progress.record(descended(), session.afflictionId, { clues });
-			});
 		}
 		this.changed(party);
 	}

@@ -22,9 +22,9 @@ export interface ShopEntry {
 
 /**
  * The store's tiers, in the order they open: the start, the merchant's trust (coin sold, in all)
- * and resolving the Gloaming open the rest.
+ * and resolving Absalom open the rest.
  */
-export type StoreTier = 'start' | 'trusted' | 'gloaming' | 'valued';
+export type StoreTier = 'start' | 'trusted' | 'absalom' | 'valued';
 
 /**
  * What opens each tier past the start: the merchant's trust (coin sold to him, in all, per
@@ -35,7 +35,7 @@ export const STORE_TIERS: Record<
 	{ sold?: number; resolved?: string }
 > = {
 	trusted: { sold: 1000 },
-	gloaming: { resolved: 'gloaming' },
+	absalom: { resolved: 'absalom' },
 	valued: { sold: 5000 }
 };
 
@@ -116,12 +116,12 @@ export const SHOP: ShopEntry[] = [
 	ware('trusted', 'trench-spade'),
 	ware('trusted', 'shotgun'),
 	ware('trusted', 'ammo.shotgun', 4),
-	ware('gloaming', 'laudanum'),
-	ware('gloaming', 'pitons', 3),
-	ware('gloaming', 'kneepads'),
-	ware('gloaming', 'overshoes'),
-	ware('gloaming', 'gloves'),
-	ware('gloaming', 'derringer'),
+	ware('absalom', 'laudanum'),
+	ware('absalom', 'pitons', 3),
+	ware('absalom', 'kneepads'),
+	ware('absalom', 'overshoes'),
+	ware('absalom', 'gloves'),
+	ware('absalom', 'derringer'),
 	ware('valued', 'censer'),
 	ware('valued', 'jerkin'),
 	ware('valued', 'pickaxe'),

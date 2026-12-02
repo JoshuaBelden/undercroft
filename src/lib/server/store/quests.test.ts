@@ -114,9 +114,9 @@ describe('admin', () => {
 		expect('explorer' in (await reportQuest(db, explorer._id, 'by-candle'))).toBe(true);
 		await adminSetQuest(db, explorer._id, 'by-candle', 'open');
 		expect((await doc()).quests?.quests['by-candle']).toBeUndefined();
-		await adminSetFlag(db, explorer._id, 'gloaming.level-3-open', true);
-		expect((await doc()).quests?.flags).toEqual(['gloaming.level-3-open']);
-		await adminSetFlag(db, explorer._id, 'gloaming.level-3-open', false);
+		await adminSetFlag(db, explorer._id, 'absalom.level-3-open', true);
+		expect((await doc()).quests?.flags).toEqual(['absalom.level-3-open']);
+		await adminSetFlag(db, explorer._id, 'absalom.level-3-open', false);
 		expect((await doc()).quests?.flags).toEqual([]);
 		expect(await adminSetQuest(db, explorer._id, 'nope', 'done')).toBe(false);
 	});

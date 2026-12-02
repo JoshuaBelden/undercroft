@@ -213,7 +213,7 @@ The diagnostics benchmark walks the fixed map too (`benchmarkRoute`: from where 
 
 Tests run on the fixed map (the real built `ROOMS`): `src/lib/shared/map/fixed.test.ts` (the layout, the key, the doors, the ladder, the nav grid; every passage joined to both its ends with no lip a player can't step up, no rope hung but the ladder, and a way out of every pool) and `server/fixed.test.ts`, which plays the way in end to end: the key from its crate, the door opened with it and the key used up, the stair's door opened onto the tunnel, out by the ladder. `Diver.climbOut()` (`server/testing/harness.ts`) climbs the map's way out.
 
-Every test runs on the fixed map. What no room has yet (walls, a gate, the barred stair) a test stands in the map itself, with `SessionOptions.edit` and the fixtures in `src/lib/shared/testing/maps.ts`; the Gloaming, calmed on the map until #148, is woken with `SessionOptions.awake` ([testing.md](testing.md#fixed-map-fixtures)).
+Every test runs on the fixed map. What no room has yet (walls, a gate, the barred stair) a test stands in the map itself, with `SessionOptions.edit` and the fixtures in `src/lib/shared/testing/maps.ts`; Absalom, calmed on the map until #148, is woken with `SessionOptions.awake` ([testing.md](testing.md#fixed-map-fixtures)).
 
 ## Adding a room
 

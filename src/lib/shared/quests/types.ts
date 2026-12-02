@@ -17,7 +17,7 @@ export type Condition =
 	| { kind: 'done'; quest: string }
 	/** A quest is open: offered, and not yet done. */
 	| { kind: 'open'; quest: string }
-	/** A flag is set on the explorer (`gloaming.level-3-open`). */
+	/** A flag is set on the explorer (`absalom.level-3-open`). */
 	| { kind: 'flag'; flag: string }
 	/** An Affliction is resolved for the explorer. */
 	| { kind: 'resolved'; affliction: string }

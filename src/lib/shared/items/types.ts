@@ -74,6 +74,8 @@ export interface Kept {
 	doors: string[];
 	/** The newest chalk marks (`MARKS.kept`), oldest first. */
 	marks: KeptMark[];
+	/** The rooms' walls brought down (rubble broken, a false wall pried, a web cut), by id. */
+	walls: string[];
 }
 
 /**
@@ -227,7 +229,7 @@ export type GameEvent =
 	/** A barred door tried by hand: it rattles, and stays shut (docs/dev/quests.md). */
 	| { kind: 'doorRattle'; id: string; player: string; position: Vec3 }
 	/** A charge went off: heard all over the level; `door` if it blew a barred one open. */
-	| { kind: 'blast'; item: string; position: Vec3; door: string | null }
+	| { kind: 'blast'; item: string; position: Vec3; wall: string | null }
 	/** A room task is being worked: heard as it goes (each noise pulse). */
 	| { kind: 'taskWork'; id: string; position: Vec3 }
 	/** A room task was finished (docs/dev/quests.md#room-tasks). */

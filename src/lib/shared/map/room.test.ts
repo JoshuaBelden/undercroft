@@ -37,7 +37,8 @@ describe('room markers', () => {
 	it('knows a marker by its prefix', () => {
 		expect(markerKind('lootable-niche-2')).toBe('lootable');
 		expect(markerKind('spawn-0')).toBe('spawn');
-		expect(markerKind('wall-north')).toBeNull();
+		expect(markerKind('wall-rubble-0')).toBe('wall');
+		expect(markerKind('pillar-north')).toBeNull();
 	});
 
 	it('reads which way a marker faces', () => {

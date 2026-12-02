@@ -1,6 +1,6 @@
 /**
  * Fontaine's quests (docs/dev/quests.md): the basics, rummaging, crafting and combat, and one by
- * one the story of the Gloaming. One at a time, in order: each opens when the one
+ * one the story of Absalom. One at a time, in order: each opens when the one
  * before it is done. (The engine allows several open at once: give them the same `requires`.) Read by the engine
  * (src/lib/shared/quests/engine.ts); checked by quests.test.ts.
  *
@@ -67,15 +67,15 @@ const LIST: QuestDef[] = [
 		requires: done('fontaine'),
 		offer: say(
 			'moved-dead.offer',
-			'The Gloaming is what the quarrymen call the old galleries now. They say the light goes wrong down there at dusk.',
+			'Absalom is what the quarrymen call the old galleries now. They say the light goes wrong down there at dusk.',
 			'Search it. Every niche, every coffer, every pile of rags. And bring me a rosary: the bone kind. I want to know whose dead these are.'
 		),
 		objectives: [
 			{
 				kind: 'loot',
-				affliction: 'gloaming',
+				affliction: 'absalom',
 				count: 8,
-				text: line('moved-dead.obj.1', 'Search lootables in the Gloaming')
+				text: line('moved-dead.obj.1', 'Search lootables in Absalom')
 			}
 		],
 		commit: [{ item: 'rosary', count: 1 }],
@@ -153,9 +153,9 @@ const LIST: QuestDef[] = [
 		objectives: [
 			{
 				kind: 'reach',
-				affliction: 'gloaming',
+				affliction: 'absalom',
 				level: 2,
-				text: line('carters-road.obj.1', 'Go down to the second level of the Gloaming')
+				text: line('carters-road.obj.1', 'Go down to the second level of Absalom')
 			},
 			{
 				kind: 'task',
@@ -245,7 +245,7 @@ const LIST: QuestDef[] = [
 			},
 			{
 				kind: 'reach',
-				affliction: 'gloaming',
+				affliction: 'absalom',
 				level: 3,
 				text: line('what-they-took.obj.2', 'Blow the barred stair and go down to the lowest level')
 			},
@@ -272,7 +272,7 @@ const LIST: QuestDef[] = [
 		requires: done('what-they-took'),
 		offer: say(
 			'carriers.offer',
-			"Something hunts in the Gloaming. The ones who've seen it close won't say what.",
+			"Something hunts in Absalom. The ones who've seen it close won't say what.",
 			'Put one down. Then tell me what it was.'
 		),
 		objectives: [
@@ -306,7 +306,7 @@ const LIST: QuestDef[] = [
 		objectives: [
 			{
 				kind: 'resolve',
-				affliction: 'gloaming',
+				affliction: 'absalom',
 				text: line('last-procession.obj.1', 'Put Lenoir down and lay his lantern in his tomb')
 			}
 		],
@@ -326,4 +326,4 @@ export const QUESTS: Record<string, QuestDef> = Object.fromEntries(LIST.map((q) 
 export const QUEST_ORDER: string[] = LIST.map((q) => q.id);
 
 /** The quest whose rite it is: open, the rite can be begun; its `resolve` objective finishes it. */
-export const RITE_QUEST: Record<string, string> = { gloaming: 'last-procession' };
+export const RITE_QUEST: Record<string, string> = { absalom: 'last-procession' };

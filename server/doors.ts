@@ -7,7 +7,7 @@ import type { DoorPlacement, Vec3 } from '../src/lib/shared/map/types.ts';
  * The doors between levels in the current map. Each starts shut: solid in the collision world and
  * closing its doorway in the nav grid, so neither players nor creatures get through. Opening one
  * is for everyone, and for good, but for the final room's: the rite slams that shut and seals it
- * until what it summoned is banished. A barred door (the stair to the Gloaming's lowest level,
+ * until what it summoned is banished. A barred door (the stair to Absalom's lowest level,
  * docs/dev/quests.md#the-barred-stair) won't open by hand at all: only a charge blows it open.
  * See docs/dev/fixed-map.md#doors.
  */

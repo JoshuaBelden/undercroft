@@ -8,6 +8,7 @@ import { ACCOUNT, cleanEmail, cleanTag } from '../../content/account.ts';
 import type { AccountView, ExplorerView } from '../../shared/account/types.ts';
 import type { QuestRecord } from '../../shared/quests/types.ts';
 import { questsOf } from './quests.ts';
+import { AFFLICTIONS } from '../../content/afflictions.ts';
 import { SLOTS } from '../../content/items.ts';
 import { markWheel } from '../../content/marks.ts';
 import { cleanLook, type Look } from '../../shared/player/look.ts';
@@ -582,11 +583,14 @@ export async function accountView(db: Db, account: AccountDoc): Promise<AccountV
 		underground: explorer.underground !== null,
 		markWheel: [...markWheel(explorer.markWheel)],
 		look: cleanLook(explorer.look),
-		afflictions: progress.map((doc) => ({
-			id: doc.affliction,
-			clues: doc.clues ?? 0,
-			resolved: doc.resolved === true
-		})),
+		afflictions: Object.values(AFFLICTIONS).map((def) => {
+			const done = questsOf(explorer).quests;
+			return {
+				id: def.id,
+				taught: def.rite.clues.map((clue) => clue.quest).filter((quest) => !!done[quest]?.done),
+				resolved: progress.some((doc) => doc.affliction === def.id && doc.resolved === true)
+			};
+		}),
 		discovered: discoveriesOf(explorer),
 		fresh: explorer.fresh ?? [],
 		sold: explorer.sold ?? 0,

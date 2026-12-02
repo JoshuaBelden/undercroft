@@ -100,8 +100,6 @@ export interface SessionHooks {
 	onPlayerLeft?: (owner: string, carried: Inventory | null) => void;
 	/** The last player left: the expedition is over. */
 	onEnded?: () => void;
-	/** A clue was found (or revealed by an admin): this many are now known. */
-	onClues?: (clues: number) => void;
 	/** The rite was performed: the Affliction is resolved for everyone in the expedition. */
 	onResolved?: (owners: string[]) => void;
 	/** An admin wiped what is known about the rite. */
@@ -208,6 +206,7 @@ export class Session implements SessionContext {
 			this.startRoom ? { ...UNDER_PARISH, start: this.startRoom } : UNDER_PARISH,
 			this.pieces
 		);
+		if (this.flags.length) this.layout.flags = [...this.flags];
 		this.edit?.(this.layout, this.pieces);
 		// The key to a door the host's catacombs keep unlocked isn't needed: what holds it (the
 		// Storeroom's body) isn't there at all.
@@ -380,6 +379,7 @@ export class Session implements SessionContext {
 		this.systems.ropes.remember(kept.ropes);
 		this.systems.doors.remember(kept.doors);
 		this.systems.marks.remember(kept.marks);
+		this.systems.walls.remember(kept.walls);
 	}
 
 	/** The locked doors the host's catacombs keep unlocked (`doorKey`), from `remember`. */
@@ -413,19 +413,19 @@ export class Session implements SessionContext {
 	}
 
 	/**
-	 * Before anyone comes down: the room tasks the party's quests need (docs/dev/quests.md). The
-	 * map is made again, from the same seed, with their rooms and their objects in it.
+	 * Before anyone comes down: the room tasks the party's quests need (docs/dev/quests.md), and the
+	 * quest flags anyone in it has (what the quests opened: quest doors, ladders, ways out). The
+	 * map is made again, from the same seed, with them.
 	 */
-	questTasks(tasks: string[]): void {
-		if (tasks.length === 0 || this.players.size > 0) return;
+	questTasks(tasks: string[], flags: string[] = []): void {
+		if ((tasks.length === 0 && flags.length === 0) || this.players.size > 0) return;
 		this.systems.tasks.want(tasks);
+		this.flags = [...new Set(flags)].sort();
 		this.build(this.seed);
 	}
 
-	/** Start from the clues the party already found on earlier runs. */
-	revealClues(clues: number): void {
-		this.systems.rite.reveal(clues);
-	}
+	/** The party's quest flags (`questTasks`), put in the layout as it is made. */
+	private flags: string[] = [];
 
 	get playerCount(): number {
 		return this.players.size;

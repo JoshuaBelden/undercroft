@@ -47,7 +47,7 @@ afflictions/<id>/  creatures: only runs against that Affliction
 dev/               the placeholder cube (dev only)
 ```
 
-A creature belongs to one when its raw export sits in `art/export/afflictions/<id>/creatures/` (the Gloaming's boss). The build scripts clear their output folders first, so a moved or removed file doesn't linger.
+A creature belongs to one when its raw export sits in `art/export/afflictions/<id>/creatures/` (Absalom's boss). The build scripts clear their output folders first, so a moved or removed file doesn't linger.
 
 **Content-hashed names.** Every built file is named `<name>.<hash>.<ext>` (`scripts/hashed.ts`): its name changes whenever its contents do, so the production proxy serves `/assets/*` as `immutable` with a one-year max-age (see [deployment.md](deployment.md)). Code finds files through the generated manifests: `ROOMS` (the map's rooms, see [fixed-map.md](fixed-map.md#shipping-a-room)), `modelUrl()` (other models), `AUDIO_FILES` (sounds) and `imageUrl()` (pictures). Builds must be deterministic, so a file that didn't change keeps its name and stays cached: the Opus encoder runs with `-fflags +bitexact` (WebM otherwise writes a random segment id and the date into every file). Check after changing a build script: run it twice, and `git status` should show nothing new.
 
@@ -177,7 +177,7 @@ Blender adds `.001` suffixes when names repeat across collections (`col-floor.00
 
 ### Creature models
 
-`art/export/creatures/*.glb` (skinned, with animations) are built on their own. Each one keeps its skin and animation clips, is deduplicated and pruned, has its textures re-encoded to WebP at 1024 px, and is meshopt-compressed and written to `static/assets/shared/creatures/<name>.<hash>.glb`. The witch drops from 53 MB to about 1.3 MB. Creatures in `art/export/afflictions/<id>/creatures/` go to `static/assets/afflictions/<id>/creatures/` (the Gloaming's boss, about 1 MB).
+`art/export/creatures/*.glb` (skinned, with animations) are built on their own. Each one keeps its skin and animation clips, is deduplicated and pruned, has its textures re-encoded to WebP at 1024 px, and is meshopt-compressed and written to `static/assets/shared/creatures/<name>.<hash>.glb`. The witch drops from 53 MB to about 1.3 MB. Creatures in `art/export/afflictions/<id>/creatures/` go to `static/assets/afflictions/<id>/creatures/` (Absalom's boss, about 1 MB).
 
 The explorer (every player's body) has its own pass: see [The explorer](#the-explorer).
 
@@ -248,7 +248,7 @@ A rigged model can borrow clips from another with the same bone names but its ow
 - Linear and step clips; a cubic-spline one stops the build, as does a donor without a listed clip.
 - Options (the explorer uses both): `align` lines chosen bones up with the donor's rest first, so rests further apart than turning alone can bear still read; `keyedOnly` writes only the bones each donor clip moves. See [The explorer](#the-explorer).
 
-The Gloaming's manifestation (`gloaming_boss`) walks, charges, idles and casts with the witch's clips, as `Borrowed_Walking`, `Borrowed_Charge`, `Borrowed_Idle` and `Borrowed_Cast`: its own walk is a mincing strut. Check a new borrowing by eye: write the retargeted model out unoptimised and play the clips in Blender.
+Absalom's manifestation (`gloaming_boss`) walks, charges, idles and casts with the witch's clips, as `Borrowed_Walking`, `Borrowed_Charge`, `Borrowed_Idle` and `Borrowed_Cast`: its own walk is a mincing strut. Check a new borrowing by eye: write the retargeted model out unoptimised and play the clips in Blender.
 
 ### Item models
 
@@ -321,7 +321,7 @@ It then writes `src/lib/content/images.generated.ts`, the URL of every picture. 
 
 `login-bg` is the picture behind sign-in, the dashboard and the party screen. It is applied by the global `.backdrop-art` class in `src/app.css`, which darkens it so text stays readable; the element also sets `style:--backdrop-image={BACKDROP_IMAGE}` (the hashed URL). Adding `use:parallax` (`src/lib/ui/parallax.ts`) to the same element makes the picture drift away from the cursor; it is skipped for people who ask for reduced motion. To change the picture, replace `art/images/login-bg.png` and run `pnpm asset:images`. To put it behind another screen, add the class, `style:--backdrop-image={BACKDROP_IMAGE}` and `use:parallax` to that screen's outer element. The expedition results screen uses it too.
 
-Each pane on the Afflictions page has a picture, named by `AfflictionDef.image` in `src/lib/content/afflictions.ts`: `affliction-gloaming-banner` for the Gloaming, and `affliction-unknown-banner` for the panes of Afflictions nobody has met. A pane is 400px wide; the picture is fitted to that width and aligned to the top, the name sits over its first 250px, and below that it fades out behind the text. So make it portrait, at least 800px wide (for sharp screens), with the subject in the top part. Until a picture exists the pane shows a plain dark fade.
+Each pane on the Afflictions page has a picture, named by `AfflictionDef.image` in `src/lib/content/afflictions.ts`: `affliction-gloaming-banner` for Absalom, and `affliction-unknown-banner` for the panes of Afflictions nobody has met. A pane is 400px wide; the picture is fitted to that width and aligned to the top, the name sits over its first 250px, and below that it fades out behind the text. So make it portrait, at least 800px wide (for sharp screens), with the subject in the top part. Until a picture exists the pane shows a plain dark fade.
 
 ### Logo and site icon
 

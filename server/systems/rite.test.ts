@@ -7,11 +7,11 @@ import type { Session } from '../session.ts';
 import { useSessions, Diver } from '../testing/harness.ts';
 
 const SEED = 1;
-// The Gloaming's rite as quests gate it. Its room, the sealing and his tomb wait on #148's rite sites.
+// Absalom's rite as quests gate it. Its room, the sealing and his tomb wait on #148's rite sites.
 const open = useSessions();
 
-describe("the Gloaming's rite (docs/dev/quests.md#the-rite)", () => {
-	const GLOAMING = AFFLICTIONS.gloaming.rite;
+describe("Absalom's rite (docs/dev/quests.md#the-rite)", () => {
+	const ABSALOM = AFFLICTIONS.absalom.rite;
 
 	/** Every quest before the last done: the last is open, and they may begin the rite. */
 	function ready(): QuestRecord {
@@ -41,7 +41,7 @@ describe("the Gloaming's rite (docs/dev/quests.md#the-rite)", () => {
 		const session = open(SEED);
 		const a = diver(session, 'A', emptyRecord());
 		inChapel(session, a);
-		a.hold({ interact: true }, GLOAMING.seconds + 0.5);
+		a.hold({ interact: true }, ABSALOM.seconds + 0.5);
 		expect(session['rite'].performed).toBe(false);
 		expect(a.socket.last('tick')!.affliction.rite.gated).toBe(true);
 	});
@@ -51,7 +51,7 @@ describe("the Gloaming's rite (docs/dev/quests.md#the-rite)", () => {
 		const session = open(SEED, { onResolved: resolved });
 		const a = diver(session, 'A', ready());
 		inChapel(session, a);
-		a.hold({ interact: true }, GLOAMING.seconds + 0.5);
+		a.hold({ interact: true }, ABSALOM.seconds + 0.5);
 		session.admin(a.id, { kind: 'banish' });
 		a.hold({}, 0.2);
 		a.state.extracted = true;
@@ -62,9 +62,9 @@ describe("the Gloaming's rite (docs/dev/quests.md#the-rite)", () => {
 	it('resolved once, he never rises for them again', () => {
 		const session = open(SEED);
 		const d = new Diver(session, 'A');
-		session.systems.quests.set(d.player, { record: ready(), resolved: ['gloaming'] });
+		session.systems.quests.set(d.player, { record: ready(), resolved: ['absalom'] });
 		inChapel(session, d);
-		d.hold({ interact: true }, GLOAMING.seconds + 0.5);
+		d.hold({ interact: true }, ABSALOM.seconds + 0.5);
 		expect(session['rite'].performed).toBe(false);
 	});
 });

@@ -54,7 +54,7 @@ export function createFeatures(ctx: PlayContext) {
 		ropes: new Ropes(ctx),
 		survey: new Survey(ctx),
 		rite,
-		bearings: new Bearings(ctx, () => rite.known?.room ?? null),
+		bearings: new Bearings(ctx, () => rite.sitesWanted(ctx.player.state)),
 		affliction
 	} satisfies Record<string, PlayFeature>;
 }

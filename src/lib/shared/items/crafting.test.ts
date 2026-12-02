@@ -130,13 +130,13 @@ describe('the Workshop rules', () => {
 });
 
 describe('store tiers', () => {
-	it('open with the merchant’s trust and resolving the Gloaming', () => {
+	it('open with the merchant’s trust and resolving Absalom', () => {
 		expect(openTiers(0, [])).toEqual(['start']);
 		expect(openTiers(1000, [])).toEqual(['start', 'trusted']);
-		expect(openTiers(5000, ['gloaming']).sort()).toEqual(
-			['start', 'trusted', 'gloaming', 'valued'].sort()
+		expect(openTiers(5000, ['absalom']).sort()).toEqual(
+			['start', 'trusted', 'absalom', 'valued'].sort()
 		);
-		expect(openTiers(0, ['gloaming'])).toEqual(['start', 'gloaming']);
+		expect(openTiers(0, ['absalom'])).toEqual(['start', 'absalom']);
 	});
 });
 

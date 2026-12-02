@@ -62,8 +62,8 @@ describe('a connection', () => {
 	it('after hello, gets a party and routes party messages', async () => {
 		const socket = await hello('ok-a');
 		expect(socket.last('party')!.party.members[0].name).toBe('ok-a');
-		socket.receive({ type: 'affliction', id: 'gloaming' });
-		expect(socket.last('party')!.party.affliction).toBe('gloaming');
+		socket.receive({ type: 'affliction', id: 'absalom' });
+		expect(socket.last('party')!.party.affliction).toBe('absalom');
 		socket.receive({ type: 'ready', ready: true });
 		await vi.advanceTimersByTimeAsync(0);
 		expect(socket.last('party')!.party.members[0].ready).toBe(true);
@@ -74,7 +74,7 @@ describe('a connection', () => {
 		await vi.advanceTimersByTimeAsync(0);
 		expect(socket.last('party')!.party.members[0].name).toBe('Renamed');
 		expect(socket.last('party')!.party.members[0].avatar).toBe('/avatars/x?v=2');
-		socket.receive({ type: 'resetAffliction', id: 'gloaming' });
+		socket.receive({ type: 'resetAffliction', id: 'absalom' });
 		await vi.advanceTimersByTimeAsync(0);
 		expect(socket.last('afflictionReset')).toBeDefined();
 		socket.receive({ type: 'leaveParty' });
@@ -87,7 +87,7 @@ describe('a connection', () => {
 
 	it('readies with the free loadout when asked, and forgets it on unready', async () => {
 		const socket = await hello('ok-a');
-		socket.receive({ type: 'affliction', id: 'gloaming' });
+		socket.receive({ type: 'affliction', id: 'absalom' });
 		socket.receive({ type: 'ready', ready: true, free: true });
 		await vi.advanceTimersByTimeAsync(0);
 		const member = parties.find('acc-ok-a')!;
@@ -99,7 +99,7 @@ describe('a connection', () => {
 
 	it('routes expedition messages once underground', async () => {
 		const socket = await hello('ok-a');
-		socket.receive({ type: 'affliction', id: 'gloaming' });
+		socket.receive({ type: 'affliction', id: 'absalom' });
 		socket.receive({ type: 'ready', ready: true });
 		await vi.advanceTimersByTimeAsync(PARTY.countdownSeconds * 1000 + 100);
 		expect(socket.last('welcome')).toBeDefined();

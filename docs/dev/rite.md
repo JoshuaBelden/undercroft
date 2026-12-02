@@ -3,7 +3,7 @@
 The rite is how an Affliction is resolved ([affliction.md](affliction.md)). The engine supports two kinds, and an Affliction's `RiteSpec` can use either or both:
 
 - **Carried things and hints:** players learn what it needs and where it is held from written hints, bring the items to that room, and one of them performs it. No Affliction uses this today (the tests keep it working on a fixture, `HINTED_RITE` in `server/testing/rites.ts`).
-- **A quest's rite** (`begin` and `laid`): the Gloaming's. It is Fontaine's last quest ([quests.md](quests.md)): what it needed was committed on the surface, so nothing is carried and nothing is hinted. Those whose last quest is open begin it at the chapel's altar (the chapel itself waits on rite sites, [#148](https://github.com/JoshuaBelden/undercroft/issues/148)); put down, he leaves his lantern, and laying it in his tomb under the altar resolves it. See [A quest's rite](#a-quests-rite).
+- **A quest's rite** (`begin` and `laid`): Absalom's. It is Fontaine's last quest ([quests.md](quests.md)): what it needed was committed on the surface, so nothing is carried and nothing is hinted. Those whose last quest is open begin it at the chapel's altar (the chapel itself waits on rite sites, [#148](https://github.com/JoshuaBelden/undercroft/issues/148)); put down, he leaves his lantern, and laying it in his tomb under the altar resolves it. See [A quest's rite](#a-quests-rite).
 
 ## Files
 
@@ -25,19 +25,19 @@ The rite is how an Affliction is resolved ([affliction.md](affliction.md)). The 
 `AfflictionDef.rite` is a `RiteSpec`:
 
 - `requirements`: `{ item, count, place? }[]`, what the holder must carry. `place` says where the map holds it: `'crate'` in a loot crate, `'room'` on the floor of a major room, `'altar'` on the altar of the rite's own room (the Pendant, in the fixture). Without `place` it isn't put in the map at all: players buy it or find it as loot (candles, chalk).
-- `room`: the room it is performed in (`gloaming-chapel`, which the fixed map doesn't have: see [In the map](#in-the-map)).
+- `room`: the room it is performed in (`absalom-chapel`, which the fixed map doesn't have: see [In the map](#in-the-map)).
 - `seconds`: how long the holder holds interact.
 - `clues`: the hints, in the order they are learned: `{ text, reveals }[]`. `reveals` is a requirement's item id, or `'room'`. Any number of hints and requirements works; once every hint is found everything is known, even a requirement no hint names (`revealed` in `rite.ts`).
 - `clueCopies`: hint items placed in the map per hint. They are all alike: whichever is read reveals the next hint (`RiteDirector.find`), so 4 hints × 3 copies puts 12 in the map and any 4 of them tell everything.
-- `atStart`: testing aid. When true, the hints go in the crate nearest the start and every placed requirement is laid out a few steps from it. Off for the Gloaming.
-- `begin` (optional): a quest `Condition` ([quests.md](quests.md#the-vocabulary)) saying who may begin it. The Gloaming's: The Last Procession open, and the Gloaming not yet resolved.
-- `laid` (optional): `{ item, seconds, reach }`, what the manifestation leaves when it is put down, to be laid where the rite is performed. The Gloaming's: the Lamplighter's Lantern, 3 s, within 3 m of the chapel's `rite-0` marker.
+- `atStart`: testing aid. When true, the hints go in the crate nearest the start and every placed requirement is laid out a few steps from it. Off for Absalom.
+- `begin` (optional): a quest `Condition` ([quests.md](quests.md#the-vocabulary)) saying who may begin it. Absalom's: The Last Procession open, and Absalom not yet resolved.
+- `laid` (optional): `{ item, seconds, reach }`, what the manifestation leaves when it is put down, to be laid where the rite is performed. Absalom's: the Lamplighter's Lantern, 3 s, within 3 m of the chapel's `rite-0` marker.
 
-Changing what a rite needs is a change to this data. A new requirement needs an `ItemDef`. One there is only one of is also a quest item (`quest: true`, see [items.md](items.md#quest-items)). The Pendant, which the Gloaming's rite once needed, is plain treasure now.
+Changing what a rite needs is a change to this data. A new requirement needs an `ItemDef`. One there is only one of is also a quest item (`quest: true`, see [items.md](items.md#quest-items)). The Pendant, which Absalom's rite once needed, is plain treasure now.
 
 ## In the map
 
-Nothing puts a rite's items or hints in the map now. What did (`scatterRite`) went with the map generator, and so did the rite's room, the Gloaming Chapel: where a rite is performed in the fixed map waits on rite sites ([#148](https://github.com/JoshuaBelden/undercroft/issues/148)). Until then the map calms the Affliction, so the rite isn't reached in play; tests wake it with `SessionOptions.awake` ([testing.md](testing.md#fixed-map-fixtures)). What still holds:
+Nothing puts a rite's items or hints in the map now. What did (`scatterRite`) went with the map generator, and so did the rite's room, Absalom Chapel: where a rite is performed in the fixed map waits on rite sites ([#148](https://github.com/JoshuaBelden/undercroft/issues/148)). Until then the map calms the Affliction, so the rite isn't reached in play; tests wake it with `SessionOptions.awake` ([testing.md](testing.md#fixed-map-fixtures)). What still holds:
 
 - **Withheld items:** a requirement in `Session.withhold` is left out. `Parties.begin` withholds every quest requirement that anyone in the party owns: in their stash or loadout on the surface (`owned` in `belongings.ts`, `itemsOwned` in the explorer store) or in the kit they are taking down. That is checked before anyone arrives, and whatever was already placed is taken out again.
 - **Hints:** `clues.length × clueCopies` hint items, **never on a floor**. `server/hints.ts` keeps the rules for where they go, for rite sites to use: it gathers every spot outside the rite's room, of four kinds:
@@ -120,7 +120,7 @@ The client shows "[E] to perform the rite" under the same conditions, with its p
 
 ## A quest's rite
 
-With `begin` and `laid` (the Gloaming's), the steps above change:
+With `begin` and `laid` (Absalom's), the steps above change:
 
 - **Who may begin it:** only a player `begin` holds for (`RiteSystem.mayBegin`, tested against their quest record). Nobody else's hold does anything, so a party with none of them in it never raises him: once resolved, it is done for good for that player, though the map can still be run. The client prompts "to begin the rite" only when the player's last quest is open (from the `quests` message), and the rite panel says "Whoever was sent for it begins it here" (`RiteSnapshot.gated`). On the HUD, a player none of whose open quests resolves it (`Quests.resolves`) sees only its name until it is performed, with their quests under it: the overlay is for what they were sent to do. The menu's Rite tab still shows it all.
 - **Put down:** at 0 health he falls (`AfflictionSystem.fall`): the Affliction calms, his lantern lies where he fell (a `fallen` event and an "It falls" banner), and **the chapel stays sealed**. The snapshot's `laid` gives the item and where it is to be laid. Killing him and getting out resolves nothing, and the lantern doesn't keep (`spoils`): it is gone when you come up.

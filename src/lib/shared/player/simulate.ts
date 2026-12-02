@@ -246,7 +246,7 @@ export function stepPlayer(
 ): PlayerState {
 	s.yaw = input.yaw;
 	s.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, input.pitch));
-	// Snuffed (the Gloaming's bolt): the lamp stays out whatever the input says.
+	// Snuffed (Absalom's bolt): the lamp stays out whatever the input says.
 	s.headlamp = lampBlocked(s) ? 0 : input.headlamp;
 	s.sneaking = input.sneak && !s.swimming;
 

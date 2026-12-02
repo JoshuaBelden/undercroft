@@ -11,7 +11,7 @@ import { Diver, kit, useSessions } from '../testing/harness.ts';
 
 const open = useSessions();
 
-function quiet(hooks = {}, affliction = 'gloaming'): Session {
+function quiet(hooks = {}, affliction = 'absalom'): Session {
 	const session = open(1, hooks, affliction);
 	session.admin('x', { kind: 'clearCreatures' });
 	return session;

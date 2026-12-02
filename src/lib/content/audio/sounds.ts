@@ -1222,10 +1222,10 @@ export const SOUNDS = {
 	'expedition.intro': { file: 'expedition.intro', category: 'music', volume: 0.8 },
 	'expedition.outro': { file: 'expedition.outro', category: 'music', volume: 0.5 },
 	/**
-	 * Music while the Gloaming's manifestation is in the world, from the rite to its banishing
+	 * Music while Absalom's manifestation is in the world, from the rite to its banishing
 	 * (AfflictionDef.manifestation.music), looped under the fight.
 	 */
-	'music.gloaming.fight': { file: 'music.gloaming.fight', category: 'music', volume: 0.35 },
+	'music.absalom.fight': { file: 'music.gloaming.fight', category: 'music', volume: 0.35 },
 	/** Finding something epic, legendary or a quest item (revealed in a crate, or picked up). */
 	'loot.found': { file: 'loot.found', category: 'music', volume: 0.65 },
 	'shop.buy': { file: 'shop.buy', category: 'sfx', volume: 0.6 },

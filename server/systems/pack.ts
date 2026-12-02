@@ -1,4 +1,3 @@
-import { ITEMS } from '../../src/lib/content/items.ts';
 import { applyAction, held, sanitizeAction } from '../../src/lib/shared/items/inventory.ts';
 import { aimRay, reequip } from '../../src/lib/shared/items/weapons.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
@@ -64,10 +63,6 @@ export class PackSystem implements SessionSystem {
 			return;
 		}
 		const position: Vec3 = [...item.position];
-		if (ITEMS[item.stack.item]?.kind === 'clue') {
-			if (this.ctx.systems.rite.readClue(player, position)) this.ctx.items.remove(item.id);
-			return;
-		}
 		const taken = this.ctx.items.pickUp(s, item);
 		if (taken) this.ctx.events.push({ kind: 'pickup', player: player.id, ...taken, position });
 	}

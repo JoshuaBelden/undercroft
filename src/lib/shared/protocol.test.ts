@@ -51,7 +51,7 @@ describe('allReady', () => {
 	});
 	const party = (over: Partial<PartyState>): PartyState => ({
 		leader: 'm',
-		affliction: 'gloaming',
+		affliction: 'absalom',
 		progress: null,
 		launchIn: null,
 		members: [member(true)],

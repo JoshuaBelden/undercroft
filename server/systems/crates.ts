@@ -357,12 +357,6 @@ export class CrateSystem implements SessionSystem {
 				this.ctx.crates.clear(crate, from.index);
 				return;
 			}
-			if (stack && ITEMS[stack.item]?.kind === 'clue') {
-				if (this.ctx.systems.rite.readClue(player, crate.position)) {
-					this.ctx.crates.clear(crate, from.index);
-				}
-				return;
-			}
 		}
 		const inv = player.state.inventory;
 		const inHand = held(inv);

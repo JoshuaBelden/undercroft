@@ -80,10 +80,6 @@ export class Experience {
 				if (player && crate) this.looted(player, crate);
 			} else if (event.kind === 'creatureDie') {
 				this.killed(event.id, event.by, event.position);
-			} else if (event.kind === 'clue') {
-				const hint = `hint:${ctx.affliction.def.id}:${ctx.rite.clues}`;
-				// Everyone on the expedition learns it; it pays the first time each explorer does.
-				for (const player of ctx.players.values()) this.award(player, 'clue', 0, hint, XP.clue);
 			} else if (event.kind === 'rite') {
 				for (const player of this.present()) {
 					this.award(player, 'rite', XP.rite, `rite:${ctx.affliction.def.id}`, XP.firstRite);

@@ -48,11 +48,6 @@ export class Doors implements PlayFeature {
 			sounds.playAt('door.rattle', event.position, 1, 8);
 			return;
 		}
-		if (event.kind === 'blast') {
-			// The barred door blown in: it swings open (the blast itself is the hazards').
-			if (event.door) sounds.playAt('door.open', event.position, 1, 10);
-			return;
-		}
 		if (event.kind !== 'doorOpen' && event.kind !== 'doorRelease') return;
 		// A locked gate (the Family Mausoleum's) has its own iron swing.
 		const gate = this.models.placements.find((door) => door.id === event.id)?.kind === 'gate';
@@ -87,7 +82,7 @@ export class Doors implements PlayFeature {
 		if (this.barred.has(this.aimedAt)) {
 			return {
 				...keyPrompt('interact', 'to try the door'),
-				// A fixed map's seam (a room not built yet) just won't; the Gloaming's is barred.
+				// A fixed map's seam (a room not built yet) just won't; Absalom's is barred.
 				after: door?.marker ? "(it won't open)" : '(barred from the far side)',
 				blocked: true
 			};

@@ -1,17 +1,18 @@
 import { achievementsForBanishing } from '../../src/lib/content/achievements.ts';
-import { absorbBlow, newStack } from '../../src/lib/shared/items/inventory.ts';
-import { unsealExtracts } from '../../src/lib/shared/map/collision.ts';
-import { doorBox } from '../../src/lib/shared/map/doors.ts';
+import { absorbBlow } from '../../src/lib/shared/items/inventory.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import { applyCondition } from '../../src/lib/shared/player/conditions.ts';
 import { headlampOutput } from '../../src/lib/shared/player/headlamp.ts';
 import { log } from '../log.ts';
 import type { Player, SessionContext, SessionSystem, SimulatedFrame } from './system.ts';
 
+/** The rite summons it within this far (m) of the rite site, a little way off from the party. */
+const SUMMON_RADIUS = 14;
+
 /**
  * The meter, omens and the manifestation (docs/dev/affliction.md). Its blows and its ray land on
- * what is worn first, like a creature's; the ray also snuffs the lamp it hits. Banishing what the
- * rite summoned resolves the Affliction: the final room's door opens and its ladder comes down.
+ * what is worn first, like a creature's; the ray also snuffs the lamp it hits. Putting down what
+ * the rite summoned resolves the Affliction, for those who could begin the rite.
  */
 export class AfflictionSystem implements SessionSystem {
 	/** The omen stage clients were last told of (an `omen` event goes out when it changes). */
@@ -40,12 +41,8 @@ export class AfflictionSystem implements SessionSystem {
 			ctx.events.push({ kind: 'ray', from: [...shot.from], to: [...shot.to], player: shot.player });
 		}
 		ctx.affliction.shots = [];
-		// Banished by a weapon or an admin earlier this tick: resolved, or (with something to lay
-		// to rest) fallen, leaving it.
-		if (ctx.affliction.defeated) {
-			if (ctx.affliction.def.rite.laid) this.fall();
-			else this.resolve(null);
-		}
+		// Put down by a weapon or an admin earlier this tick: resolved.
+		if (ctx.affliction.defeated) this.resolve(ctx.systems.rite.eligible());
 		if (ctx.affliction.stage !== this.omen) {
 			this.omen = ctx.affliction.stage;
 			ctx.events.push({ kind: 'omen', stage: this.omen });
@@ -61,37 +58,22 @@ export class AfflictionSystem implements SessionSystem {
 		this.ctx.events.push({ kind: 'strobe', player: player.id, position: [...s.position], stunned });
 	}
 
-	/** The rite was performed (or an admin forces it): the manifestation appears in its room. */
+	/**
+	 * The rite was performed (or an admin forces it): the manifestation appears near where it was,
+	 * a little way off from the site (`SUMMON_RADIUS`).
+	 */
 	summon(from: Vec3): void {
 		const ctx = this.ctx;
 		if (ctx.affliction.manifested || ctx.affliction.calmed) return;
 		ctx.affliction.party = Math.max(1, ctx.joined);
 		const prey = [...ctx.players.values()].map((p) => ({ id: p.id, state: p.state }));
-		ctx.affliction.summon((p) => ctx.rite.inRoom(p), from, prey);
+		const near = (p: Vec3): boolean =>
+			Math.hypot(p[0] - from[0], p[2] - from[2]) <= SUMMON_RADIUS && Math.abs(p[1] - from[1]) < 3;
+		ctx.affliction.summon(near, from, prey);
 		if (!ctx.affliction.manifested) return;
 		this.manifestedAt ??= Date.now();
 		ctx.events.push({ kind: 'manifest' });
-		this.seal();
 		log.info(`Session ${ctx.id.slice(0, 8)}: the Affliction manifests`);
-	}
-
-	/**
-	 * The rite's room is shut in with what was summoned: its doors slam and are barred until it is
-	 * banished (`resolve` lets them go). Whoever is outside stays out.
-	 */
-	private seal(): void {
-		const ctx = this.ctx;
-		const room = ctx.affliction.def.rite.room;
-		const open = new Set(ctx.doors.seal(room).map((door) => door.id));
-		for (const door of ctx.doors.placements) {
-			if (door.piece !== room) continue;
-			ctx.events.push({
-				kind: 'doorSeal',
-				id: door.id,
-				position: doorBox(door).center,
-				open: open.has(door.id)
-			});
-		}
 	}
 
 	private prey() {
@@ -99,24 +81,8 @@ export class AfflictionSystem implements SessionSystem {
 	}
 
 	/**
-	 * Put down, with something to be laid to rest (RiteSpec.laid): it lies where it fell, and the
-	 * room stays sealed until it is laid where the rite was performed (RiteSystem).
-	 */
-	private fall(): void {
-		const ctx = this.ctx;
-		if (ctx.rite.fallen || ctx.rite.resolved) return;
-		ctx.rite.fallen = true;
-		const laid = ctx.affliction.def.rite.laid!;
-		const at = ctx.affliction.snapshot().manifestation?.position ?? ctx.rite.tomb ?? [0, 0, 0];
-		const floor = ctx.freeSpot([at[0], at[1], at[2]]);
-		ctx.items.place(newStack(laid.item), [floor[0], floor[1] + 0.05, floor[2]], 0);
-		ctx.events.push({ kind: 'fallen', item: laid.item, position: [...floor] });
-		log.info(`The Affliction fell in ${ctx.id.slice(0, 8)}, leaving ${laid.item}`);
-	}
-
-	/**
-	 * The rite is done: the Affliction is resolved, for `eligible` (those who could begin it;
-	 * null: everyone who went down), and calmed (omens lift). They still have to get out past the
+	 * Put down: the Affliction is resolved, for `eligible` (those who could begin the rite; null:
+	 * everyone who went down), and calmed (omens lift). They still have to get out past the
 	 * creatures.
 	 */
 	resolve(eligible: Player[] | null): void {
@@ -125,11 +91,6 @@ export class AfflictionSystem implements SessionSystem {
 		ctx.rite.resolved = true;
 		const at = ctx.affliction.snapshot().manifestation?.position ?? [0, 0, 0];
 		ctx.events.push({ kind: 'resolved', position: [...at] });
-		// The doors it was shut in behind open, and the way out comes down.
-		for (const door of ctx.doors.release()) {
-			ctx.events.push({ kind: 'doorRelease', id: door.id, position: doorBox(door).center });
-		}
-		unsealExtracts(ctx.world);
 		const owners = (eligible ?? [...ctx.players.values()]).map((p) => p.owner);
 		ctx.hooks.onResolved?.(owners);
 		for (const player of eligible ?? []) {
@@ -147,7 +108,6 @@ export class AfflictionSystem implements SessionSystem {
 		manifest: (player) => this.summon(player.state.position),
 		banish: () => this.ctx.affliction.banish(),
 		fell: (player) => {
-			if (!this.ctx.affliction.def.rite.laid) return false;
 			this.summon(player.state.position);
 			this.ctx.affliction.banish();
 		},

@@ -17,7 +17,7 @@ export const HELP_CATEGORIES = [
 	'Moving',
 	'Surviving',
 	'Gear and loot',
-	'The Gloaming',
+	'Absalom',
 	'Settings'
 ] as const;
 export type HelpCategory = (typeof HELP_CATEGORIES)[number];
@@ -36,7 +36,7 @@ export const HELP_TOPICS: HelpTopic[] = [
 		category: 'Getting started',
 		body: `Undercroft is about going down into the catacombs, taking what you can, and getting back out alive. Here is how a first descent goes.
 
-You land on the dashboard's Expedition page. Your party is only you for now; friends can join you from the Social page. First choose the Affliction you go against: the Gloaming, for now. Then press Launch Expedition, confirm your loadout, and the descent begins.
+You land on the dashboard's Expedition page. Your party is only you for now; friends can join you from the Social page. First choose the Affliction you go against: Absalom, for now. Then press Launch Expedition, confirm your loadout, and the descent begins.
 
 You start with nothing but a headlamp and your hands, in an old sewer under the parish, at the foot of the ladder you came down. Click the screen to take control, and press {action:headlamp} to switch the lamp on. The time at the top of your view is how long you have.
 
@@ -266,7 +266,7 @@ A first descent with nothing is a short one. Bring out what a crate or two holds
 
 The store doesn't sell everything. Some things are only found below or made: the knife, the hatchet, the crossbow, snares and more.
 
-At first the store sells only the basics. The more you sell to the merchant, the more he trusts you, and the more he offers: a second tier once you have sold him a thousand coin's worth, a third at five thousand. Resolving the Gloaming opens another.`
+At first the store sells only the basics. The more you sell to the merchant, the more he trusts you, and the more he offers: a second tier once you have sold him a thousand coin's worth, a third at five thousand. Resolving Absalom opens another.`
 	},
 	{
 		id: 'discovery',
@@ -744,7 +744,7 @@ Captions tell you what a sound is like, not what made it.`
 	{
 		id: 'omens',
 		title: 'Omens',
-		category: 'The Gloaming',
+		category: 'Absalom',
 		body: `The longer you stay down here, the worse it gets.
 
 Listen. Knocking that comes more often. Whispers where no one is. A low hum under everything. Lamps that won't hold steady, that dim and fail for no reason.
@@ -752,10 +752,10 @@ Listen. Knocking that comes more often. Whispers where no one is. A low hum unde
 These are warnings. When they come thick and close together, it is time to think about the way out.`
 	},
 	{
-		id: 'the-gloaming',
-		title: 'The Gloaming',
-		category: 'The Gloaming',
-		body: `Perform the rite and the Gloaming answers it. Something vast breathes out through the stone, and it is there in the room with you, in the corner you were told not to look at. The rite alone doesn't end it: you have to banish what it brings.
+		id: 'the-absalom',
+		title: 'Absalom',
+		category: 'Absalom',
+		body: `Perform the rite and Absalom answers it. Something vast breathes out through the stone, and it is there in the room with you, in the corner you were told not to look at. The rite alone doesn't end it: you have to banish what it brings.
 
 It comes at whoever is nearest, slower while a lamp is on it and quick when none is. It doesn't just follow you: it heads where you are going, and circles round to come at you from the side, so running round a table won't keep it off. When it reaches you it rears back to strike. That is your moment to get out of reach. A blow that lands is hard: what you wear takes some of it, and two will put you down. It hits harder, and takes more to banish, the more of you there are.
 
@@ -769,14 +769,14 @@ Steel and shot wear it down, every hit.
 
 Turn your lamp off and back on ({action:headlamp}) with it in the beam, and the flash stuns it: it stands frozen for a moment, and a strike it was winding up is lost. It won't fall for that again for a while.
 
-Banish it and the Gloaming is resolved: the omens lift and the dark lets go. The other things down here don't, and you still have to get out before time runs out.
+Banish it and Absalom is resolved: the omens lift and the dark lets go. The other things down here don't, and you still have to get out before time runs out.
 
 Why it walks is what Fontaine wants to know. Her quests, and the pages of her research, tell it a piece at a time.`
 	},
 	{
 		id: 'room-tasks',
 		title: 'Room tasks',
-		category: 'The Gloaming',
+		category: 'Absalom',
 		body: `Some of Fontaine's quests want something done in a particular room: a bell rung, a winch hauled, a wall broken open, a rubbing taken. While you have that quest, the room is always in the map, and the thing is there.
 
 Look at it and hold {action:interact}. It takes a while, and the whole time it is loud: everything that hears it comes. Let go and it starts over. One of you works while the others hold the door.
@@ -786,8 +786,8 @@ When it's done it stays done, for everyone with you. If it leaves something behi
 	{
 		id: 'barred-stair',
 		title: 'The barred stair',
-		category: 'The Gloaming',
-		body: `The stair down to the Gloaming's third level is barred from the far side. Hold {action:interact} on the door and it only rattles.
+		category: 'Absalom',
+		body: `The stair down to Absalom's third level is barred from the far side. Hold {action:interact} on the door and it only rattles.
 
 Fontaine knows the quarrymen's way through: a quarryman's charge, made below with the field crafting kit from her powder flask, firecrackers, lamp oil and twine. You won't find it in the Library: her quest What They Took teaches it, and the Craft tab shows it from then on.
 
@@ -798,18 +798,18 @@ The door stays open for good, for everyone who was there: on later descents it i
 	{
 		id: 'the-rite',
 		title: 'The rite',
-		category: 'The Gloaming',
+		category: 'Absalom',
 		body: `The rite is what ends it, and it is Fontaine's last quest, The Last Procession. It opens once you have done the eight before it: everything she asked you to bring back is committed already, so there is nothing to carry down for it.
 
 What is known about it is always at the left of your view down here, and on the Rite tab of the menu: press {action:inventory} and choose Rite ({button:PadRB} with a controller). Your open quests are under it. If it covers too much of your screen, press {action:toggleRitePanel} to hide it. Only the Affliction's name stays at the left edge, with the button that brings the rest back, and the menu still shows all of it. It stays hidden on your next descent until you press it again, or turn Show rite and quest panel back on under Interface in the settings.
 
-The Gloaming Chapel is the last room of all, on the third level, past the barred stair and behind a great double door: hold {action:interact} on the door to open it. It is vast, with a hall either side and stairs up to a balcony over the door.
+Absalom Chapel is the last room of all, on the third level, past the barred stair and behind a great double door: hold {action:interact} on the door to open it. It is vast, with a hall either side and stairs up to a balcony over the door.
 
 Whoever has The Last Procession open goes to the altar and holds {action:interact} to begin it. When it's done, he comes, and the door slams shut behind you: nobody gets in or out until it is over. Be ready before you begin, and bring everyone in first.
 
 Put him down and he falls, but it isn't over. He leaves his lantern, still burning, where he fell. Carry it to his tomb under the altar and hold {action:interact} to lay it there. Then it is resolved, the door opens, and a ladder comes down from a hatch over the dais: your way out. Killing him and getting out without laying the lantern resolves nothing, and the lantern doesn't come up with you.
 
-It is resolved only for those of you who could begin it. Once it is, it's done for good: you can still go down into the Gloaming, but he won't rise for you again. In a party where nobody can still begin it, the altar does nothing.`
+It is resolved only for those of you who could begin it. Once it is, it's done for good: you can still go down into Absalom, but he won't rise for you again. In a party where nobody can still begin it, the altar does nothing.`
 	},
 	{
 		id: 'look',

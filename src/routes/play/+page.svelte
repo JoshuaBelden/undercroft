@@ -629,8 +629,7 @@
 					...testPoints(layout),
 					// Only the server knows these (server/systems/cheats.ts).
 					{ name: 'stuck-crate' },
-					{ name: 'tomb' },
-					{ name: 'lantern' }
+					{ name: 'rite-site' }
 				],
 				tierOf
 			);

@@ -32,11 +32,11 @@ export interface ManifestationSnapshot {
  */
 export interface RiteSnapshot {
 	requirements: ({ item: string; count: number } | null)[];
-	/** Piece id of the room the rite is performed in. */
-	room: string | null;
 	/** Seconds the holder holds interact. */
 	seconds: number;
-	/** The hints found so far, in the order they are learned. */
+	/** How near (m) a rite site it is performed. */
+	reach: number;
+	/** What the party's quests have taught of it, in the rite's order. */
 	hints: string[];
 	/** The rite has been performed in this expedition: it summoned the manifestation. */
 	performed: boolean;
@@ -44,11 +44,6 @@ export interface RiteSnapshot {
 	resolved: boolean;
 	/** Who may begin it is a matter of quests (RiteSpec.begin): only some of the party can. */
 	gated: boolean;
-	/**
-	 * What it summoned left something to be laid where the rite was performed (RiteSpec.laid),
-	 * and it lies there now: the item, how long to lay it, and where (null until it falls).
-	 */
-	laid: { item: string; seconds: number; reach: number; at: Vec3 } | null;
 }
 
 /**

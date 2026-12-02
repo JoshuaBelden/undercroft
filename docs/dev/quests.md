@@ -1,6 +1,6 @@
-# Quests, people on the surface, and the Gloaming's story
+# Quests, people on the surface, and Absalom's story
 
-Quests are what the people on the surface ask of the explorers. The first person is **Fontaine** (Dr. Margaux Fontaine), an archaeologist of history and the occult who hired them. Her ten quests teach the game (the basics, rummaging, crafting, room tasks, going deeper, combat) and, one research page at a time, tell why the Gloaming is there. The tenth is the Gloaming's rite. The design is in [#17](https://github.com/JoshuaBelden/undercroft/issues/17).
+Quests are what the people on the surface ask of the explorers. The first person is **Fontaine** (Dr. Margaux Fontaine), an archaeologist of history and the occult who hired them. Her ten quests teach the game (the basics, rummaging, crafting, room tasks, going deeper, combat) and, one research page at a time, tell why Absalom is there. The tenth is Absalom's rite. The design is in [#17](https://github.com/JoshuaBelden/undercroft/issues/17).
 
 Everything is data, read by one engine. A new quest is data only; a new kind of objective, condition or effect is added to the engine once, and every quest can use it.
 
@@ -60,7 +60,7 @@ Everything is data, read by one engine. A new quest is data only; a new kind of 
 
 Fontaine's order: one at a time, in `QUEST_ORDER`: each `requires` the one before it done (`MIDDLE` is the eight between the first and the last). The engine still allows several open at once: give them the same `requires` (or an `all`/`any`), and the list shows them together.
 
-**Older explorers** (`questsOf`): one with no quest record starts at the first quest. Having resolved the Gloaming before skips nothing.
+**Older explorers** (`questsOf`): one with no quest record starts at the first quest. Having resolved Absalom before skips nothing.
 
 ## Room tasks
 
@@ -73,7 +73,7 @@ A `task` objective names a room task (`TASKS`): something in a named room to hol
 
 ## The barred stair
 
-`AfflictionDef.barred` (`{ level, flag }`) bars the long stair down to a level: the Gloaming's to level 3, the deepest. Its door (a door with `piece: 'stairs-deep'` and `tier === level - 1`) is in `Doors.barred`, separate from sealing, so the rite letting its doors go never opens it. No room of the fixed map has that door yet, so nothing is barred in play; the tests stand one in the Parish Walk (`standTestBarredStair`, [testing.md](testing.md#fixed-map-fixtures)).
+`AfflictionDef.barred` (`{ level, flag }`) bars the long stair down to a level: Absalom's to level 3, the deepest. Its door (a door with `piece: 'stairs-deep'` and `tier === level - 1`) is in `Doors.barred`, separate from sealing, so the rite letting its doors go never opens it. No room of the fixed map has that door yet, so nothing is barred in play; the tests stand one in the Parish Walk (`standTestBarredStair`, [testing.md](testing.md#fixed-map-fixtures)).
 
 - **By hand:** holding interact on it only rattles it (`doorRattle`, once per hold). The prompt reads "(barred from the far side)".
 - **The quarryman's charge** (`quarrymans-charge`): powder flask, firecrackers, lamp oil and twine, made below with the field kit. It is a `learned` recipe, taught by quest 8 (`teachesRecipes`): never in the Library or the Workshop, and field crafting accepts it only from those taught (`recipeStatus(..., learned)`; the `quests` message tells the client). Set down from the quick-use slot (`place.blast`), its fuse burns 8 s (shown as a placed thing, `hazards.charges`), then it goes off: heard all over the level (`noise`), a `blast` event, and a barred door within `radius` is blown open (`DoorSystem.blast` → `Doors.blowOpen`).
@@ -82,14 +82,14 @@ A `task` objective names a room task (`TASKS`): something in a named room to hol
 
 ## The rite
 
-The last quest's objective is `resolve gloaming`. The Gloaming's rite (`RiteSpec.begin`, `RiteSpec.laid`) is begun at the altar only by those whose last quest is open and who haven't resolved it; put down, he leaves his lantern, and laying it in his tomb under the altar resolves it, only for them. See [rite.md](rite.md#a-quests-rite).
+The last quest's objective is `resolve absalom`. Absalom's rite (`RiteSpec.begin`, `RiteSpec.laid`) is begun at the altar only by those whose last quest is open and who haven't resolved it; put down, he leaves his lantern, and laying it in his tomb under the altar resolves it, only for them. See [rite.md](rite.md#a-quests-rite).
 
 ## The story, quest by quest
 
 | #   | Quest                  | Teaches                | Objectives                                                            | Commit              | What Fontaine learns                  |
 | --- | ---------------------- | ---------------------- | --------------------------------------------------------------------- | ------------------- | ------------------------------------- |
 | 1   | Get into the Parish    | Basics                 | Find the storeroom key and get into the Parish Walk                   |                     | Reward: the powder flask              |
-| 2   | The Moved Dead         | Rummaging              | Search 8 lootables in the Gloaming                                    | Bone rosary         | These dead were brought here          |
+| 2   | The Moved Dead         | Rummaging              | Search 8 lootables in Absalom                                         | Bone rosary         | These dead were brought here          |
 | 3   | By Candle, Never Torch | Crafting               | Make 5 candles below                                                  | 5 candles           | The Lamplighter led the processions   |
 | 4   | The Walls of Bone      | Room tasks             | Rubbing of the oath (Ossuary Hall)                                    | The rubbing         | His oath, sworn on a hand             |
 | 5   | The Carters' Road      | Going deeper           | Reach level 2; ring the carters' bell (Quarry Gallery)                | Signet ring         | The Night Carters                     |
@@ -97,7 +97,7 @@ The last quest's objective is `resolve gloaming`. The Gloaming's rite (`RiteSpec
 | 7   | The Sunken Box         | Room tasks             | Haul up the strongbox (The Cistern)                                   | The Carters' ledger | They robbed his tomb                  |
 | 8   | What They Took         | Crafting, going deeper | Make a charge; reach level 3; break the bricked niche (Saints' Crypt) | Hand of Glory       | His hand, made a thieves' candle      |
 | 9   | The Carriers           | Combat                 | Put down one of the things that hunt                                  |                     | They are the procession               |
-| 10  | The Last Procession    | Everything             | Resolve the Gloaming's rite                                           |                     | He rests                              |
+| 10  | The Last Procession    | Everything             | Resolve Absalom's rite                                                |                     | He rests                              |
 
 The setting has the feel of Paris's catacombs without naming them: limestone quarries, the dead of the city's cemeteries carried down by night under black cloth, by candlelight. Two centuries ago Father Lenoir, the Lamplighter, walked at the front of every procession with a lantern, and swore on his hand that none of the dead would lie in the dark. The Night Carters who drove the carts turned smugglers, robbed his tomb and made his hand a Hand of Glory; the parish barred the stair. With his oath torn from him he rose: every dusk the procession walks again. The omens are its approach, what hunts is its carriers, the dwellers are the Carters who never got out; he takes your light because the dead need it.
 
@@ -131,6 +131,6 @@ The server sends each player a `quests` message (their open quests as `QuestBrie
 
 ## Admin
 
-In-game (dev mode): **Finish quest objectives** (`questObjectives`: every open quest's, or one `quest`), **Set flag** (`questFlag`, for everyone down there; `gloaming.level-3-open` unbars the stair from the next descent), **Put him down** (`fell`: summon and banish, so the lantern lies by you), and teleports to each `task-<id>`, the `tomb` and the `lantern`.
+In-game (dev mode): **Finish quest objectives** (`questObjectives`: every open quest's, or one `quest`), **Set flag** (`questFlag`, for everyone down there; `absalom.level-3-open` unbars the stair from the next descent), **Put him down** (`fell`: summon and banish, so the lantern lies by you), and teleports to each `task-<id>`, the `tomb` and the `lantern`.
 
 On the admin site, a member's page can set a quest done or open again, set and clear flags, and reset their quests.
