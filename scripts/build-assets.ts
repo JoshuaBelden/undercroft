@@ -36,6 +36,9 @@ const URL_ROOT = '/assets';
 /** Rigged, animated creature models: art/export/creatures -> static/assets/shared/creatures. */
 const CREATURE_SOURCE = path.join(SOURCE_DIR, 'creatures');
 const CREATURE_TEXTURE = 1024;
+/** The explorer's face and eye textures (by name), and how big they are kept. */
+const EXPLORER_FACE = /^(Std_Skin_Head|Std_Eye_[LR])_/;
+const EXPLORER_FACE_TEXTURE = 2048;
 /** The explorer (every player's body), rigged and animated: art/export/player. */
 const PLAYER_SOURCE = path.join(SOURCE_DIR, 'player');
 /** Clips made apart from a rigged model, merged into it: `<name>-clips.glb` beside `<name>.glb`. */
@@ -458,11 +461,22 @@ async function writeExplorerModel(
 	}
 	await model.transform(
 		dedup(),
+		// The face and eyes, seen close on the Explorer tab, keep more detail (the CC5 explorer's;
+		// the head's texture covers the whole head).
+		textureCompress({
+			encoder: sharp,
+			targetFormat: 'webp',
+			resize: [EXPLORER_FACE_TEXTURE, EXPLORER_FACE_TEXTURE],
+			quality: 90,
+			pattern: EXPLORER_FACE
+		}),
 		textureCompress({
 			encoder: sharp,
 			targetFormat: 'webp',
 			resize: [CREATURE_TEXTURE, CREATURE_TEXTURE],
-			quality: 85
+			quality: 85,
+			// The rest: what the pass above didn't already make WebP.
+			formats: /^image\/(png|jpeg)$/
 		}),
 		prune(),
 		// _HIDE (bit values over 1) is out of quantize's range and is left as floats.

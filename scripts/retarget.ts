@@ -41,10 +41,14 @@ export const CLIP_DONORS: Record<string, ClipDonor> = {
 
 /**
  * Bones lined up with the donor's before its turns are copied: bone -> the child it points at
- * and, optionally, two bones across it that fix its twist (a palm's width). Each named by its end
- * (`LeftArm` matches `mixamorig:LeftArm`).
+ * and, optionally, two bones across it that fix its twist (a palm's width); or `like`, another
+ * bone lined up earlier whose turn it takes (a fingertip, with no child to point at, turns with
+ * the joint before it). Each named by its end (`LeftArm` matches `mixamorig:LeftArm`).
  */
-export type BoneAlignment = Record<string, { to: string; across?: [string, string] }>;
+export type BoneAlignment = Record<
+	string,
+	{ to: string; across?: [string, string] } | { like: string }
+>;
 
 /**
  * The explorer's limbs, for a body whose rest pose differs from the clips' rig (the explorer's
@@ -62,7 +66,10 @@ export const LIMB_ALIGNMENT: BoneAlignment = Object.fromEntries(
 		[`${s}Foot`, { to: `${s}ToeBase` }],
 		...['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].flatMap((f) => [
 			[`${s}Hand${f}1`, { to: `${s}Hand${f}2` }],
-			[`${s}Hand${f}2`, { to: `${s}Hand${f}3` }]
+			[`${s}Hand${f}2`, { to: `${s}Hand${f}3` }],
+			// The tip turns with the joint before it: left alone, it bent back by as much as the
+			// joint before it was turned to the donor's (more curled) rest.
+			[`${s}Hand${f}3`, { like: `${s}Hand${f}2` }]
 		])
 	])
 );
@@ -242,6 +249,13 @@ function alignments(target: Rig, source: Rig, align: BoneAlignment): Map<Node, Q
 	const find = (r: Rig, end: string) =>
 		[...r.byName.values()].find((b) => b.getName().endsWith(end));
 	for (const [end, spec] of Object.entries(align)) {
+		if ('like' in spec) {
+			const bone = find(target, end);
+			const like = find(target, spec.like);
+			const q = like && out.get(like);
+			if (bone && q) out.set(bone, q);
+			continue;
+		}
 		const t = [end, spec.to, ...(spec.across ?? [])].map((e) => find(target, e));
 		const s = [end, spec.to, ...(spec.across ?? [])].map((e) => find(source, e));
 		if (t.some((b) => !b) || s.some((b) => !b)) continue;

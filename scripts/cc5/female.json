@@ -94,6 +94,13 @@
 			"label": "Hips",
 			"neg": "2018-09-14-22-09-23_pelvis width",
 			"pos": "2018-09-14-22-09-23_pelvis width"
+		},
+		{
+			"id": "chest",
+			"part": "body",
+			"label": "Chest",
+			"neg": "cc embed morphs/embed_torso102",
+			"pos": "cc embed morphs/embed_torso102"
 		}
 	],
 	"wear": [

@@ -41,14 +41,25 @@ describe('cleanLook', () => {
 		expect(cleanLook({ body: 'male', face: -1 }).face).toBe(0);
 	});
 
-	it('drops a piece the body lacks or in the wrong slot, and fills a slot it must', () => {
-		const look = cleanLook({
-			body: 'male',
-			wear: { hair: 'pants-wool', shirt: 'shirt-tee', pants: 'pants-wool' }
+	it('dresses a look naming a piece the body lacks, or one in the wrong slot, as the body is', () => {
+		expect(
+			cleanLook({ body: 'male', wear: { hair: 'pants-wool', pants: 'pants-wool' } }).wear
+		).toEqual(DEFAULT_LOOK.wear);
+		expect(
+			cleanLook({ body: 'male', wear: { shirt: 'shirt-tee', pants: 'pants-wool' } }).wear
+		).toEqual(DEFAULT_LOOK.wear);
+	});
+
+	it('leaves any slot left out empty: none of anything is a choice', () => {
+		expect(cleanLook({ body: 'female', wear: {} }).wear).toEqual({});
+		expect(cleanLook({ body: 'female', wear: { pants: 'pants-work' } }).wear).toEqual({
+			pants: 'pants-work'
 		});
-		expect(look.wear.hair).toBe(DEFAULT_LOOK.wear.hair);
-		expect(look.wear.shirt).toBe(DEFAULT_LOOK.wear.shirt);
-		expect(look.wear.pants).toBe('pants-wool');
+		expect(cleanLook({ body: 'male', wear: { hair: null } }).wear).toEqual({});
+	});
+
+	it('dresses a look with no clothes at all given in the body’s own', () => {
+		expect(cleanLook({ body: 'female' }).wear).toEqual(defaultWear('female'));
 	});
 
 	it('dresses a female look saved in the MakeHuman pieces in her own', () => {
@@ -78,6 +89,7 @@ describe('cleanLook', () => {
 			body: 'female',
 			shape: { jaw: -3, chin: 0.333, muscle: -0.5, lips: 0.01, horns: 1, hips: 'wide', nose: NaN }
 		});
+		expect(cleanLook({ body: 'female', shape: { chest: 2 } }).shape).toEqual({ chest: 1 });
 		expect(look.shape).toEqual({ jaw: -1, chin: 0.35 });
 		expect(cleanLook({ body: 'male', shape: { jaw: 0.5 } }).shape).toEqual({});
 	});

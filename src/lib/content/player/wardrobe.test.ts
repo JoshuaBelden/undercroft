@@ -6,7 +6,7 @@ import {
 	BODIES,
 	BOOTS_HIDE_BIT,
 	OLD_SWATCHES,
-	OPTIONAL_SLOTS,
+	DRESSED_SLOTS,
 	piecesFor,
 	PRESETS,
 	slotsOf,
@@ -51,7 +51,7 @@ describe('the wardrobe', () => {
 		for (const body of bodies) {
 			for (const slot of ['hair', 'shirt', 'pants'] as const) {
 				expect(piecesFor(body, slot).length, `${body} ${slot}`).toBeGreaterThan(0);
-				expect(OPTIONAL_SLOTS.has(slot)).toBe(false);
+				expect(DRESSED_SLOTS.has(slot)).toBe(true);
 			}
 		}
 		expect(slotsOf('female')).toContain('boots');

@@ -10,10 +10,10 @@ export const WEAR_SLOTS = ['hair', 'shirt', 'pants', 'jacket', 'boots'] as const
 export type WearSlot = (typeof WEAR_SLOTS)[number];
 
 /**
- * Slots that may be left empty (no jacket). Every other slot the body has pieces for is always
- * worn: hair, a shirt, pants, and (the female's) boots. The male's boots are part of his body.
+ * The slots an explorer is dressed in until told otherwise: hair, a shirt, pants and boots (if the
+ * body has them: the male's are part of his body), not an outer layer. Any slot can be left empty.
  */
-export const OPTIONAL_SLOTS: ReadonlySet<WearSlot> = new Set(['jacket']);
+export const DRESSED_SLOTS: ReadonlySet<WearSlot> = new Set(['hair', 'shirt', 'pants', 'boots']);
 
 export interface WearDef {
 	label: string;
@@ -105,7 +105,9 @@ const FEMALE_SLIDERS: readonly SliderDef[] = [
 	{ id: 'build', label: 'Build', part: 'body', neg: 1, pos: 0.6 },
 	{ id: 'muscle', label: 'Muscle', part: 'body', pos: 1 },
 	{ id: 'shoulders', label: 'Shoulders', part: 'body', neg: 1, pos: 1 },
-	{ id: 'hips', label: 'Hips', part: 'body', neg: 1, pos: 1 }
+	{ id: 'hips', label: 'Hips', part: 'body', neg: 1, pos: 1 },
+	// Breast scale: its top end (9 cm) is more than the clothes can follow.
+	{ id: 'chest', label: 'Chest', part: 'body', neg: 1, pos: 0.5 }
 ];
 
 export const BODIES = {

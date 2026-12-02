@@ -1,7 +1,6 @@
 <script lang="ts">
 	import {
 		BODIES,
-		OPTIONAL_SLOTS,
 		piecesFor,
 		PRESETS,
 		slotsOf,
@@ -79,10 +78,9 @@
 	const faceSliders = $derived(sliders.filter((s) => s.part === 'face'));
 	const bodySliders = $derived(sliders.filter((s) => s.part === 'body'));
 
-	/** The choices for a slot: its pieces, and nothing if it may be left empty. */
+	/** The choices for a slot: its pieces, then nothing. */
 	function choices(slot: WearSlot): (WearId | null)[] {
-		const pieces = piecesFor(look.body, slot);
-		return OPTIONAL_SLOTS.has(slot) ? [null, ...pieces] : pieces;
+		return [...piecesFor(look.body, slot), null];
 	}
 
 	/** One step along a list, round from the end to the start. */

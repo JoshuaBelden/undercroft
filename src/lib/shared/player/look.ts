@@ -2,7 +2,7 @@ import {
 	BODIES,
 	DEFAULT_SKIN,
 	OLD_SWATCHES,
-	OPTIONAL_SLOTS,
+	DRESSED_SLOTS,
 	piecesFor,
 	sliderOf,
 	slotsOf,
@@ -47,12 +47,12 @@ export const DEFAULT_LOOK: Look = {
 	tints: { skin: '#d6a587' }
 };
 
-/** What a body wears until it is dressed otherwise: the first piece of each slot it must fill. */
+/** What a body wears until it is dressed otherwise: the first piece of each of DRESSED_SLOTS. */
 export function defaultWear(body: BodyId): Look['wear'] {
 	if (body === DEFAULT_LOOK.body) return { ...DEFAULT_LOOK.wear };
 	const wear: Look['wear'] = {};
 	for (const slot of slotsOf(body)) {
-		if (!OPTIONAL_SLOTS.has(slot)) wear[slot] = piecesFor(body, slot)[0];
+		if (DRESSED_SLOTS.has(slot)) wear[slot] = piecesFor(body, slot)[0];
 	}
 	return wear;
 }
@@ -74,8 +74,8 @@ export function cleanColor(raw: unknown): string | null {
 
 /**
  * A look from anything (a request, a saved document, a snapshot): nothing at all is the default
- * look; within one, an unknown body or face falls back to the default, a piece the body lacks or
- * in the wrong slot is dropped, and a slot it must fill left empty gets its first piece. Sliders
+ * look; within one, an unknown body or face falls back to the default, a slot left out is empty,
+ * and a look naming a piece the body lacks (or in the wrong slot) is dressed in `defaultWear`. Sliders
  * the body lacks are dropped, the rest kept in range on a step. A colour is `#rrggbb`; a swatch
  * id saved before colours could be picked becomes its colour.
  */
@@ -101,13 +101,20 @@ export function cleanLook(raw: unknown): Look {
 		if (kept !== 0) shape[id] = kept;
 	}
 
-	const rawWear = record(r.wear);
-	const fallback = defaultWear(body);
-	const wear: Look['wear'] = {};
-	for (const slot of slotsOf(body)) {
-		const id = rawWear[slot];
-		if (typeof id === 'string' && wearOf(body, id)?.slot === slot) wear[slot] = id as WearId;
-		else if (!OPTIONAL_SLOTS.has(slot)) wear[slot] = fallback[slot];
+	// A slot left out is empty. A look naming pieces the body lacks is from before its wardrobe
+	// changed (the female's MakeHuman pieces, before boots): it gets the body's own clothes.
+	const rawWear = r.wear && typeof r.wear === 'object' ? record(r.wear) : null;
+	const known = (slot: WearSlot, id: unknown): id is WearId =>
+		typeof id === 'string' && wearOf(body, id)?.slot === slot;
+	const stale =
+		!rawWear ||
+		Object.entries(rawWear).some(([slot, id]) => id != null && !known(slot as WearSlot, id));
+	const wear: Look['wear'] = stale ? defaultWear(body) : {};
+	if (!stale) {
+		for (const slot of slotsOf(body)) {
+			const id = rawWear[slot];
+			if (known(slot, id)) wear[slot] = id;
+		}
 	}
 
 	const rawTints = record(r.tints);
@@ -148,7 +155,9 @@ export function randomLook(random: () => number): Look {
 	const wear: Look['wear'] = {};
 	for (const slot of slotsOf(body)) {
 		const pieces = piecesFor(body, slot);
-		const choice = pick(OPTIONAL_SLOTS.has(slot) ? [null, ...pieces] : pieces);
+		// Mostly dressed as a body usually is: an outer layer half the time, the rest now and then bare.
+		const bare = DRESSED_SLOTS.has(slot) ? random() < 0.1 : random() < 0.5;
+		const choice = bare ? null : pick(pieces);
 		if (choice) wear[slot] = choice;
 	}
 	const tints: Look['tints'] = {};

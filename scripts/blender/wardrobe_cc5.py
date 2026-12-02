@@ -28,6 +28,7 @@ build can stop and pick up again:
     for s in w.states(): w.add_state(s)      # one call per state: its shape key
     for p in w.WEAR: w.add_piece(p)          # one call per piece: fitted, with its keys
     w.export()                    # fit the layers, mark _HIDE and alpha, rename bones, write
+    w.export(["shirt-tee"])       # the body and only these pieces (to try a few)
     w.todo()                      # what's left to do in the work file
 
 then `pnpm asset:build`. See docs/dev/asset-pipeline.md#the-cc5-explorer.
@@ -68,11 +69,18 @@ HIDE_BITS = {
 }
 # Slots worn under others: tucked inside them (tuck_unders), the others pushed out over them.
 UNDER = {"pants": ("shirt", "jacket"), "shirt": ("jacket",)}
+# How far (m) a top is kept outside what's under it, and an under piece pulled inside a top.
 CLEAR = 0.006
 TUCK = 0.008
-REACH = 0.05
-# Body vertices this close (m) under a garment's surface are covered by it.
+# How far (m) along a vertex's normal another layer is looked for.
+REACH = 0.03
+# A layer found along a normal counts only if it faces the same way (not the far side of a
+# sleeve or leg).
+FACING = 0.3
+# The body under a garment: its surface up to COVER (m) out along the skin's normal, or up to
+# POKE in (CC5's clothes let the body poke through by up to a centimetre; it hides it itself).
 COVER = 0.03
+POKE = 0.015
 FOOT_BONES = {"LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase"}
 
 
@@ -324,6 +332,7 @@ def fit_keys(obj):
         obj.shape_key_add(name="Basis")
         for name, coords in shapes.items():
             key = obj.shape_key_add(name=name, from_mix=False)
+            key.value = 0.0
             for i, co in enumerate(coords):
                 key.data[i].co = co
     return list(shapes)
@@ -356,32 +365,59 @@ def shift(obj, moves):
             key.data[i].co += local
 
 
+def world_vertex(obj, v):
+    return obj.matrix_world @ v.co, (obj.matrix_world.to_3x3() @ v.normal).normalized()
+
+
+def cast(tree, co, direction, reach):
+    """How far along `direction` the layer in `tree` is, facing the same way: None if not within reach."""
+    hit, normal, _, dist = tree.ray_cast(co + direction * 1e-4, direction, reach)
+    if hit is None:
+        return None
+    return dist
+
+
+def facing_cast(tree, co, normal, direction, reach):
+    """As cast(), but only a surface facing like `normal` counts."""
+    hit, hit_normal, _, dist = tree.ray_cast(co + direction * 1e-4, direction, reach)
+    if hit is None or hit_normal.dot(normal) < FACING:
+        return None
+    return dist
+
+
 def tuck_unders():
     """
     Each piece worn under others (`UNDER`) pulled TUCK inside every piece that can be worn over
-    it, where it's within REACH of one (or half the room to the skin if that's less), so it never
-    shows through: pants inside tops and coats, shirts inside jackets.
+    it, where one is over it (found along its normal, outward or inward, within REACH), so it never
+    shows through: pants inside tops and coats, shirts inside jackets. Never more than half the
+    room to the skin. An open jacket's front isn't over the shirt there, so the shirt stays put.
     """
     flesh = tree_of(part(SKIN))
-    overs = {slot: [(o, tree_of(o)) for s in on_top for o in in_slot(s)] for slot, on_top in UNDER.items()}
-    for slot, tops in overs.items():
+    for slot, on_top in UNDER.items():
+        tops = [tree_of(o) for s in on_top for o in in_slot(s)]
         for under in in_slot(slot):
             moves = {}
-            for _, tree in tops:
-                for v in under.data.vertices:
-                    co = under.matrix_world @ v.co
-                    hit, normal, _, dist = tree.find_nearest(co)
-                    if hit is None or dist > REACH:
+            for v in under.data.vertices:
+                co, n = world_vertex(under, v)
+                # Distances inward along the normal: the skin's, and each top's (negative if the
+                # top is outside this vertex, as it should be).
+                skin = cast(flesh, co, -n, 0.1)
+                pull = 0.0
+                for tree in tops:
+                    out = facing_cast(tree, co, n, n, REACH)
+                    inward = facing_cast(tree, co, n, -n, REACH)
+                    if out is not None:
+                        top = -out
+                    elif inward is not None:
+                        top = inward
+                    else:
                         continue
-                    inside = TUCK
-                    skin_hit = flesh.ray_cast(hit, -normal, 0.1)[0]
-                    if skin_hit is not None:
-                        inside = min(inside, (hit - skin_hit).length * 0.5)
-                    outside = (co - hit).dot(normal)
-                    if outside > -inside:
-                        pull = normal * -(outside + inside)
-                        if v.index not in moves or pull.length > moves[v.index].length:
-                            moves[v.index] = pull
+                    depth = top + TUCK
+                    if skin is not None:
+                        depth = min(depth, (top + skin) / 2)
+                    pull = max(pull, depth)
+                if pull > 0:
+                    moves[v.index] = n * -pull
             shift(under, moves)
 
 
@@ -392,29 +428,31 @@ def clear_tops():
         for top in (o for s in on_top for o in in_slot(s)):
             moves = {}
             for v in top.data.vertices:
-                co = top.matrix_world @ v.co
-                normal = (top.matrix_world.to_3x3() @ v.normal).normalized()
+                co, n = world_vertex(top, v)
                 push = 0.0
                 for tree in trees:
-                    hit, _, _, dist = tree.find_nearest(co)
-                    if hit is None or dist > CLEAR * 3:
-                        continue
-                    push = max(push, (hit - co).dot(normal) + CLEAR)
+                    inward = facing_cast(tree, co, n, -n, CLEAR)
+                    out = facing_cast(tree, co, n, n, REACH)
+                    if inward is not None:
+                        push = max(push, CLEAR - inward)
+                    elif out is not None:
+                        push = max(push, out + CLEAR)
                 if push > 0:
-                    moves[v.index] = normal * push
+                    moves[v.index] = n * push
             shift(top, moves)
 
 
 def covered(body, garment):
-    """Indices of the body's vertices under the garment's surface, less a ring at its edges."""
+    """
+    Indices of the body's vertices under the garment: it is over them along the skin's normal
+    (within COVER), or they poke through it by up to POKE. Less a ring at its edges, so a hem
+    never opens a gap.
+    """
     tree = tree_of(garment)
     under = set()
     for v in body.data.vertices:
-        co = body.matrix_world @ v.co
-        hit, normal, _, dist = tree.find_nearest(co)
-        if hit is None or dist > COVER:
-            continue
-        if (co - hit).dot(normal) < 0 or dist < 0.005:
+        co, n = world_vertex(body, v)
+        if cast(tree, co, n, COVER) is not None or cast(tree, co, -n, POKE) is not None:
             under.add(v.index)
     bm = bmesh.new()
     bm.from_mesh(body.data)
@@ -517,9 +555,10 @@ def export_objects(path, objects):
     )
 
 
-def export():
-    """Fit the layers, mark what's hidden and how materials draw, rename the bones, write it all.
-    Works on a copy: the work file keeps CC5's bone names, so pieces can still be added."""
+def export(only=None):
+    """Fit the layers, mark what's hidden and how materials draw, rename the bones, write it all
+    (the body, and every piece or just those in `only`, to try a few). Works on a copy: the work
+    file keeps CC5's bone names, so pieces can still be added."""
     open_work()
     tuck_unders()
     clear_tops()
@@ -530,7 +569,7 @@ def export():
     export_objects(os.path.join(EXPORT, f"body-{BODY}.glb"), [part(n) for n in PARTS])
     written = [f"body-{BODY}.glb"]
     for wid in WEAR:
-        if wid in bpy.data.objects:
+        if wid in bpy.data.objects and (only is None or wid in only):
             export_objects(os.path.join(EXPORT, BODY, f"{wid}.glb"), [piece(wid)])
             written.append(f"{BODY}/{wid}.glb")
     bpy.ops.wm.revert_mainfile()

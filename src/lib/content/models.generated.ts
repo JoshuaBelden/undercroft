@@ -153,12 +153,12 @@ export const MODELS = {
 	},
 	'shared/items/whistle.glb': { url: '/assets/shared/items/whistle.ba599fdf.glb', bytes: 217736 },
 	'shared/player/female/anims.glb': {
-		url: '/assets/shared/player/female/anims.d3be926d.glb',
-		bytes: 1146188
+		url: '/assets/shared/player/female/anims.b2c1be50.glb',
+		bytes: 1149264
 	},
 	'shared/player/female/body.glb': {
-		url: '/assets/shared/player/female/body.cea0b545.glb',
-		bytes: 2226836
+		url: '/assets/shared/player/female/body.09458d7e.glb',
+		bytes: 3259664
 	},
 	'shared/player/female/boots-black.glb': {
 		url: '/assets/shared/player/female/boots-black.75f7680c.glb',
@@ -201,8 +201,8 @@ export const MODELS = {
 		bytes: 1697268
 	},
 	'shared/player/female/hair-shoulder.glb': {
-		url: '/assets/shared/player/female/hair-shoulder.a4425ea2.glb',
-		bytes: 2095688
+		url: '/assets/shared/player/female/hair-shoulder.b1dbf161.glb',
+		bytes: 2118532
 	},
 	'shared/player/female/hair-side-part.glb': {
 		url: '/assets/shared/player/female/hair-side-part.fae7fe8c.glb',
@@ -217,12 +217,12 @@ export const MODELS = {
 		bytes: 1863272
 	},
 	'shared/player/female/jacket-coat.glb': {
-		url: '/assets/shared/player/female/jacket-coat.09680846.glb',
-		bytes: 428484
+		url: '/assets/shared/player/female/jacket-coat.6c4c6226.glb',
+		bytes: 440648
 	},
 	'shared/player/female/jacket-leather.glb': {
-		url: '/assets/shared/player/female/jacket-leather.555d1629.glb',
-		bytes: 367156
+		url: '/assets/shared/player/female/jacket-leather.dcf87585.glb',
+		bytes: 373508
 	},
 	'shared/player/female/jacket-trench.glb': {
 		url: '/assets/shared/player/female/jacket-trench.1159add0.glb',
@@ -233,8 +233,8 @@ export const MODELS = {
 		bytes: 390356
 	},
 	'shared/player/female/pants-jeans.glb': {
-		url: '/assets/shared/player/female/pants-jeans.2cbb6d60.glb',
-		bytes: 497476
+		url: '/assets/shared/player/female/pants-jeans.3a5de611.glb',
+		bytes: 496488
 	},
 	'shared/player/female/pants-slim.glb': {
 		url: '/assets/shared/player/female/pants-slim.129bc151.glb',
@@ -249,20 +249,20 @@ export const MODELS = {
 		bytes: 460548
 	},
 	'shared/player/female/shirt-sweater.glb': {
-		url: '/assets/shared/player/female/shirt-sweater.7917d20e.glb',
-		bytes: 559208
+		url: '/assets/shared/player/female/shirt-sweater.7c4cfacd.glb',
+		bytes: 567460
 	},
 	'shared/player/female/shirt-tee.glb': {
-		url: '/assets/shared/player/female/shirt-tee.7dd4e73e.glb',
-		bytes: 291812
+		url: '/assets/shared/player/female/shirt-tee.24373455.glb',
+		bytes: 298164
 	},
 	'shared/player/female/shirt-turtleneck.glb': {
 		url: '/assets/shared/player/female/shirt-turtleneck.032143be.glb',
 		bytes: 384304
 	},
 	'shared/player/male/anims.glb': {
-		url: '/assets/shared/player/male/anims.63968162.glb',
-		bytes: 1135712
+		url: '/assets/shared/player/male/anims.aba19165.glb',
+		bytes: 1132284
 	},
 	'shared/player/male/body.glb': {
 		url: '/assets/shared/player/male/body.59a21f75.glb',
