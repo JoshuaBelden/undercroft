@@ -172,10 +172,10 @@ export function readRoom(name: string, nodes: readonly RoomNode[]): RoomManifest
 		}
 		manifest.markers.push(marker);
 	}
-	// A locked door's key has to be somewhere in the room (for now: one room is the whole map).
+	// A locked door's key has to be somewhere in the room, unless a quest gives it (the Mausoleum key).
 	const held = new Set(manifest.markers.map((m) => m.text.holds).filter(Boolean));
 	for (const door of manifest.markers.filter((m) => m.text.key)) {
-		if (!held.has(door.text.key)) {
+		if (!held.has(door.text.key) && !ITEMS[door.text.key]?.quest) {
 			manifest.warnings.push(
 				`${door.label} is locked with "${door.text.key}", which nothing holds`
 			);

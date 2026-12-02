@@ -19,7 +19,11 @@ describe('walls in an opening', () => {
 	it('only a false wall is somewhere to try a crowbar; rubble and webs have their own ways', () => {
 		const { layout } = walled();
 		expect(prySpots(layout).map((s) => s.wall)).toEqual(['false-1']);
-		expect(wallSpots(layout, 'rubble').map((s) => s.wall)).toEqual(['rubble-1']);
+		// The test's, and the Saints' Crypt's rockfall (the room's own).
+		expect(wallSpots(layout, 'rubble').map((s) => s.wall)).toEqual([
+			'saints-crypt:wall-rubble-0',
+			'rubble-1'
+		]);
 		expect(wallSpots(layout, 'web').map((s) => s.wall)).toEqual(['web-1', 'web-2']);
 	});
 
