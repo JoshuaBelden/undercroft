@@ -1,6 +1,7 @@
 /**
  * Deterministic seeded PRNG (mulberry32). Server and clients produce identical sequences
- * from the same seed, which is what keeps generated maps in sync.
+ * from the same seed, which is what keeps what a map rolls (its loot, its creatures' spots)
+ * the same for everyone.
  */
 export class Rng {
 	private state: number;

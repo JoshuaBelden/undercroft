@@ -28,6 +28,7 @@ import {
 } from './belongings.ts';
 import { forgetGuest } from './guests.ts';
 import { log } from './log.ts';
+import { Catacombs } from './catacombs.ts';
 import { Progress } from './progress.ts';
 import { Session } from './session.ts';
 
@@ -78,7 +79,7 @@ interface Party {
 	launchAt: number | null;
 	launchTimer: NodeJS.Timeout | null;
 	/** The host's progress on the chosen Affliction, and whose and which it is (see `hostProgress`). */
-	progress: { key: string; clues: number; resolved: boolean } | null;
+	progress: { key: string; resolved: boolean } | null;
 }
 
 /**
@@ -103,6 +104,8 @@ export class Parties {
 	private byAccount = new Map<string, Member>();
 	/** What players have learned about the rite on earlier expeditions. */
 	private progress = new Progress();
+	/** What each host's expeditions have left in the catacombs: pitons and tied ropes. */
+	private catacombs = new Catacombs();
 
 	/**
 	 * A new connection from a signed-in player. If their account is already here (a dropped
@@ -250,18 +253,6 @@ export class Parties {
 		log.info(`${member.name} reset their progress on ${id}`);
 	}
 
-	/**
-	 * Why a member can't go against an Affliction yet: one it `requires` they haven't done (the
-	 * Gloaming until they have got out of Rumors). Null if they can.
-	 */
-	async locked(member: Member, id: string): Promise<string | null> {
-		const requires = AFFLICTIONS[id]?.requires;
-		if (!requires) return null;
-		const done = await this.progress.of(member.explorer, requires);
-		if (done.resolved) return null;
-		return `Go on a ${AFFLICTIONS[requires]?.name ?? requires} expedition first`;
-	}
-
 	/** The host chooses what the expedition is against. Everyone confirms again after a change. */
 	async setAffliction(member: Member, id: unknown): Promise<void> {
 		const party = member.party;
@@ -270,8 +261,7 @@ export class Parties {
 		else if (party.session) problem = 'An expedition is already under way';
 		else if (typeof id !== 'string' || !Object.hasOwn(AFFLICTIONS, id)) {
 			problem = 'No such Affliction';
-		} else if (AFFLICTIONS[id].requires) problem = await this.locked(member, id);
-		else problem = null;
+		} else problem = null;
 		if (problem !== null || typeof id !== 'string') {
 			this.send(member, { type: 'partyError', reason: problem ?? 'No such Affliction' });
 			return;
@@ -299,9 +289,7 @@ export class Parties {
 		let problem: string | null;
 		if (party.session) problem = 'An expedition is already under way';
 		else if (!party.affliction) problem = 'No Affliction has been chosen yet';
-		else if (AFFLICTIONS[party.affliction]?.requires) {
-			problem = await this.locked(member, party.affliction);
-		} else problem = null;
+		else problem = null;
 		if (problem) {
 			this.send(member, { type: 'partyError', reason: problem });
 			return;
@@ -338,17 +326,18 @@ export class Parties {
 		/** Everyone who went down, whether or not they are still alive. */
 		const descended = (): string[] =>
 			party.members.filter((m) => m.playerId).map((m) => m.explorer);
+		// Whatever anyone leaves in the catacombs is kept under the host (docs/dev/persistence.md).
+		const host = party.members.find((m) => m.id === party.leader)?.explorer ?? null;
 		const session = new Session(party.affliction, {
-			onClues: (clues) => this.progress.record(descended(), session.afflictionId, { clues }),
+			onKeep: (part) => {
+				if (host && session.mapId) this.catacombs.keep(host, session.mapId, part);
+			},
 			onResolved: (owners) =>
 				this.progress.record(owners, session.afflictionId, { resolved: true }),
 			onRiteReset: () => void this.progress.reset(descended(), session.afflictionId),
 			onDiscovered: (explorer, item, source) => recordFind(explorer, item, source),
 			onExperience: (explorer, earned, firsts) => keepExperience(explorer, earned, firsts),
 			onQuests: (explorer, record) => keepQuests(explorer, record),
-			// Out of a training ground (Rumors): done, which opens what it unlocks.
-			onTrained: (explorer) =>
-				this.progress.record([explorer], session.afflictionId, { resolved: true }),
 			onPlayerLeft: (explorer, carried) => {
 				giveBack(explorer, session.id, carried);
 				this.sweep(party);
@@ -365,6 +354,7 @@ export class Parties {
 			}
 		});
 		party.session = session;
+		session.host = host;
 		log.info(
 			`Party ${tag(party)}: expedition ${session.id.slice(0, 8)} against ${party.affliction} started with seed ${session.seed} (${party.members.length} players)`
 		);
@@ -374,35 +364,38 @@ export class Parties {
 			m.wantReady = false;
 		}
 		this.changed(party);
-		void this.begin(party, session, descended);
+		void this.begin(party, session);
 	}
 
 	/**
 	 * Everyone's loadout leaves the surface with them, then they appear underground. Fetching the
 	 * loadouts takes a moment, so someone can have left by the time they arrive.
 	 */
-	private async begin(party: Party, session: Session, descended: () => string[]): Promise<void> {
+	private async begin(party: Party, session: Session): Promise<void> {
 		const going = [...party.members];
-		const [kits, onSurface, wheels, known, done, levels, quests, dressed] = await Promise.all([
+		const map = session.mapId;
+		const [kits, onSurface, wheels, known, levels, quests, dressed, kept] = await Promise.all([
 			Promise.all(going.map((m) => takeKit(m.explorer, session.id, m.free))),
 			owned(going.map((m) => m.explorer)),
 			markWheels(going.map((m) => m.explorer)),
 			discoveries(going.map((m) => m.explorer)),
-			Promise.all(going.map((m) => this.progress.of(m.explorer, session.afflictionId))),
 			progressions(going.map((m) => m.explorer)),
 			questRecords(going.map((m) => m.explorer)),
-			looks(going.map((m) => m.explorer))
+			looks(going.map((m) => m.explorer)),
+			session.host && map ? this.catacombs.kept(session.host, map) : null
 		]);
-		// A training ground's tutorial holds its lessons for anyone's first time through.
-		session.tutorial(done.some((d) => !d.resolved));
-		// The rooms and objects of the party's open room tasks (docs/dev/quests.md#room-tasks).
+		// The rooms and objects of the party's open room tasks (docs/dev/quests.md#room-tasks), and
+		// what its quests have opened (docs/dev/quests.md#what-quests-open): anyone's flags.
 		session.questTasks(
 			going.flatMap((m) => {
 				const q = quests.get(m.explorer);
 				return q ? openTasks(q.record, contextOf(q.resolved)) : [];
-			})
+			}),
+			going.flatMap((m) => quests.get(m.explorer)?.record.flags ?? [])
 		);
 		// A quest item someone already owns (kept on the surface, or brought down) isn't put in the map.
+		// What the host's expeditions left before: pitons and ropes, unlocked doors, chalk marks.
+		if (kept) session.remember(kept);
 		const quest =
 			AFFLICTIONS[session.afflictionId]?.rite.requirements
 				.map((r) => r.item)
@@ -433,16 +426,6 @@ export class Parties {
 			party.session = null;
 			this.changed(party);
 			return;
-		}
-		// The expedition starts from what the host learned on earlier runs, not the most anyone has:
-		// a friend who has done it already doesn't give it away. Everyone who went down knows it now.
-		const host = party.members.find((m) => m.id === party.leader);
-		if (host) {
-			void this.progress.of(host.explorer, session.afflictionId).then(({ clues }) => {
-				if (party.session !== session || clues <= 0) return;
-				session.revealClues(clues);
-				this.progress.record(descended(), session.afflictionId, { clues });
-			});
 		}
 		this.changed(party);
 	}
@@ -636,7 +619,7 @@ export class Parties {
 		}
 		const key = `${host.explorer}:${party.affliction}`;
 		if (party.progress?.key === key) return;
-		party.progress = { key, clues: 0, resolved: false };
+		party.progress = { key, resolved: false };
 		const affliction = party.affliction;
 		void this.progress.of(host.explorer, affliction).then((known) => {
 			if (party.progress?.key !== key || !this.parties.has(party.id)) return;
@@ -649,9 +632,7 @@ export class Parties {
 		return {
 			leader: party.leader,
 			affliction: party.affliction,
-			progress: party.progress
-				? { clues: party.progress.clues, resolved: party.progress.resolved }
-				: null,
+			progress: party.progress ? { resolved: party.progress.resolved } : null,
 			launchIn: party.launchAt === null ? null : Math.max(0, party.launchAt - Date.now()),
 			members: party.members.map((m) => ({
 				id: m.id,

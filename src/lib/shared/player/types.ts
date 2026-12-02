@@ -100,6 +100,17 @@ export interface PlayerState {
 	interactKey: boolean;
 	/** Climb was held last step: a jump takes a fresh press. */
 	climbKey: boolean;
+	/** Dodge and shove were held last step: each takes a fresh press (EVADE). */
+	dodgeKey: boolean;
+	shoveKey: boolean;
+	/** Seconds a creature's strike still misses you (a dodge just made). */
+	dodging: number;
+	/** Seconds left of the dodge's quick step, and its way (world x and z, a unit vector). */
+	dodgeLeft: number;
+	dodgeX: number;
+	dodgeZ: number;
+	/** Seconds before you can dodge or shove again. */
+	evadeCooldown: number;
 	/** Hobbled and the like (CONDITIONS), each with the seconds it has left. */
 	conditions: ActiveCondition[];
 	/** Seconds spent holding interact at an extraction point (resets if interrupted). */
@@ -188,6 +199,11 @@ export interface ItemStack {
 	 * reaches the most it takes. See src/lib/shared/items/durability.ts.
 	 */
 	worn?: number;
+	/**
+	 * What is drawn in a sketchbook (docs/dev/map.md#the-sketchbook): the map it is of and its
+	 * drawn blocks, a bit each in base64 (src/lib/shared/map/sketch.ts). Left out of the tick.
+	 */
+	sketch?: { map: string; drawn: string };
 }
 
 /** The gear slot holds three things: one equipment slot each. */
@@ -289,7 +305,11 @@ export type SimEvent =
 	/** What was in the hand just broke (a gun's last shot): it stays there, and does nothing. */
 	| { kind: 'broke'; item: string }
 	/** Used the item in the hand on a teammate (one of it is spent): the server applies it to them. */
-	| { kind: 'tend'; patient: string; item: string };
+	| { kind: 'tend'; patient: string; item: string }
+	/** A shove (EVADE.shove): the server pushes back what is in front of `origin`, along `direction`. */
+	| { kind: 'shove'; origin: Vec3; direction: Vec3 }
+	/** A dodge (EVADE.dodge), for its sound. */
+	| { kind: 'dodge' };
 
 /** One fixed simulation step of player input (1 / SIM_RATE seconds). */
 export interface InputFrame {
@@ -308,6 +328,10 @@ export interface InputFrame {
 	swimDown: boolean;
 	/** Let go of the rope you are on (stance, pressed while climbing). */
 	letGo: boolean;
+	/** A quick step aside (a fresh press): a creature's strike misses you (EVADE.dodge). */
+	dodge: boolean;
+	/** A shove with both hands (a fresh press): pushes back what is in front (EVADE.shove). */
+	shove: boolean;
 	/** Interact (held): extraction, reviving a teammate, taking hold of a rope (pressed). */
 	interact: boolean;
 	/**

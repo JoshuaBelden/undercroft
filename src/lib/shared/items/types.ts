@@ -1,4 +1,5 @@
 import type { Vec3 } from '../map/types.ts';
+import type { Anchor } from '../map/collision.ts';
 import type { EquipmentSlot, ItemStack } from '../player/types.ts';
 
 /** An item lying in the map, as broadcast in each tick. See docs/dev/items.md. */
@@ -9,8 +10,6 @@ export interface WorldItemSnapshot {
 	count: number;
 	position: Vec3;
 	yaw: number;
-	/** Hung on a wall facing out along this (a hint), instead of lying on a floor or a top. */
-	normal?: Vec3;
 }
 
 /**
@@ -40,6 +39,41 @@ export interface TiedRopeSnapshot {
 	name: string;
 	/** The rope item tied there: untying it gives that back. */
 	item: string;
+}
+
+/**
+ * The pitons hammered in and the ropes tied to them, as a host's catacombs keep them from one
+ * expedition to the next (server/catacombs.ts, docs/dev/persistence.md).
+ */
+export interface KeptRopes {
+	pitons: Anchor[];
+	tied: TiedRopeSnapshot[];
+}
+
+/**
+ * A chalk mark as the host's catacombs keep it (docs/dev/persistence.md): whose it is by explorer
+ * (`owner`), since a player id lasts one expedition. Its drawer can rub it out on a later one.
+ */
+export interface KeptMark {
+	symbol: string;
+	position: Vec3;
+	normal: Vec3;
+	up: Vec3;
+	/** The explorer who drew it. */
+	owner: string;
+	/** Their gamer tag, for the label. */
+	name: string;
+}
+
+/** Everything a host's expeditions have left in a fixed map (docs/dev/persistence.md). */
+export interface Kept {
+	ropes: KeptRopes;
+	/** The locked doors and gates opened, by `doorKey`: unlocked for good. */
+	doors: string[];
+	/** The newest chalk marks (`MARKS.kept`), oldest first. */
+	marks: KeptMark[];
+	/** The rooms' walls brought down (rubble broken, a false wall pried, a web cut), by id. */
+	walls: string[];
 }
 
 /**
@@ -97,8 +131,6 @@ export interface HazardsSnapshot {
 	fires: { id: string; position: Vec3; radius: number }[];
 	snares: { id: string; item: string; position: Vec3; yaw: number }[];
 	wards: { id: string; item: string; a: Vec3; b: Vec3 }[];
-	/** Glow sticks lying lit: `left` of `seconds` (they fade at the end). */
-	glows: { id: string; item: string; position: Vec3; left: number; seconds: number }[];
 	/** Bait lying where it landed. */
 	baits: { id: string; item: string; position: Vec3 }[];
 	/** Tripwire bells set across the way. */
@@ -168,7 +200,24 @@ export type GameEvent =
 	| { kind: 'drop'; player: string; item: string; position: Vec3 }
 	/** Something dropped went into a drop box (docs/dev/lootables.md#drop-boxes). */
 	| { kind: 'boxed'; player: string; item: string; position: Vec3 }
-	| { kind: 'creatureHit'; id: string; position: Vec3 }
+	/**
+	 * A creature hurt: by how much, by whom (null: bleeding, a fire) and from where they stood,
+	 * for the hit's feedback (docs/dev/combat.md#hit-feedback).
+	 */
+	| {
+			kind: 'creatureHit';
+			id: string;
+			position: Vec3;
+			amount: number;
+			by: string | null;
+			from: Vec3 | null;
+	  }
+	/** A creature's strike landed on a player: what struck, how hard (after armour), from where. */
+	| { kind: 'playerHit'; player: string; creature: string; amount: number; from: Vec3 }
+	/** A shove (EVADE.shove): `hits` creatures pushed back. */
+	| { kind: 'shove'; player: string; hits: number; position: Vec3 }
+	/** A dodge (EVADE.dodge). */
+	| { kind: 'dodge'; player: string; position: Vec3 }
 	/** `by`: the player who finished it off, if one did. */
 	| { kind: 'creatureDie'; id: string; position: Vec3; by: string | null }
 	/** A loot crate was opened for the first time. */
@@ -178,15 +227,11 @@ export type GameEvent =
 	/** A barred door tried by hand: it rattles, and stays shut (docs/dev/quests.md). */
 	| { kind: 'doorRattle'; id: string; player: string; position: Vec3 }
 	/** A charge went off: heard all over the level; `door` if it blew a barred one open. */
-	| { kind: 'blast'; item: string; position: Vec3; door: string | null }
+	| { kind: 'blast'; item: string; position: Vec3; wall: string | null }
 	/** A room task is being worked: heard as it goes (each noise pulse). */
 	| { kind: 'taskWork'; id: string; position: Vec3 }
 	/** A room task was finished (docs/dev/quests.md#room-tasks). */
 	| { kind: 'taskDone'; id: string; player: string; position: Vec3 }
-	/** The rite slammed the final room's door shut and sealed it (`open`: it had stood open). */
-	| { kind: 'doorSeal'; id: string; position: Vec3; open: boolean }
-	/** What the rite summoned was banished: the sealed door opens by itself. */
-	| { kind: 'doorRelease'; id: string; position: Vec3 }
 	/** Someone going through a crate started on the next thing in it. */
 	| { kind: 'rummage'; player: string; position: Vec3 }
 	/** Someone tried a crate and found it jammed, or tried a locked trunk with no key. */
@@ -199,23 +244,12 @@ export type GameEvent =
 	| { kind: 'dig'; id: string; player: string; position: Vec3 }
 	/** A web took a blow (`down`: it is torn through), or burned away. */
 	| { kind: 'webHit'; id: string; position: Vec3; down: boolean; burned: boolean }
-	/** A false wall came down under the crowbar (see map-generation.md#false-walls). */
+	/** A false wall came down under the crowbar (see world.md#walls). */
 	| { kind: 'wallDown'; id: string; player: string; position: Vec3 }
-	/** A hint was found: what it says, and the requirements (item ids) and room (piece id) it revealed. */
-	| {
-			kind: 'clue';
-			player: string;
-			position: Vec3;
-			text: string;
-			requirements: string[];
-			room: string | null;
-	  }
 	/** The rite was performed: it summons the manifestation. */
 	| { kind: 'rite'; player: string; position: Vec3 }
 	/** The manifestation the rite summoned was banished: the Affliction is resolved and calmed. */
 	| { kind: 'resolved'; position: Vec3 }
-	/** Put down, what the rite summoned left `item` where it fell, to be laid to rest. */
-	| { kind: 'fallen'; item: string; position: Vec3 }
 	/** A player tried to swing with too little stamina: a gasp. */
 	| { kind: 'winded'; player: string; position: Vec3 }
 	/** A hit set a creature bleeding. */
@@ -228,9 +262,6 @@ export type GameEvent =
 	| { kind: 'tarot'; player: string; card: string }
 	/** A tripwire bell rang: something crossed it. Everyone is told (the party hears where). */
 	| { kind: 'tripwire'; id: string; item: string; position: Vec3 }
-	/** A training dummy took a hit (its damage, for the numbers), or came whole again. */
-	| { kind: 'dummyHit'; id: string; amount: number; position: Vec3 }
-	| { kind: 'dummyReset'; id: string; position: Vec3 }
 	/** A player knelt to make or mend something below. */
 	| { kind: 'crafting'; player: string; position: Vec3 }
 	/** A player took something (laudanum, grave dirt). */
@@ -279,7 +310,7 @@ export type GameEvent =
 	 * The surveyor (`creature`) shared his map with a player: `cells` new ones drawn into theirs
 	 * (none if they'd already seen everywhere he has).
 	 */
-	| { kind: 'surveyorMap'; player: string; creature: string; cells: number; position: Vec3 }
+	| { kind: 'surveyorMap'; player: string; creature: string; blocks: number; position: Vec3 }
 	/** A player used what was in their hand on a teammate (`patient`): a bandage, a battery. */
 	| { kind: 'tend'; player: string; patient: string; item: string; position: Vec3 }
 	/** The Affliction reached a new omen stage. */

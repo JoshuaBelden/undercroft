@@ -6,8 +6,8 @@ import {
 	type CollisionWorld
 } from './collision.ts';
 import { doorBox } from './doors.ts';
-import { CELL, LEVEL_HEIGHT, occupiedCells } from './grid.ts';
-import type { MapLayout, PieceDef, Vec3 } from './types.ts';
+import { CELL, LEVEL_HEIGHT, occupiedCells, toWorld } from './grid.ts';
+import type { MapLayout, PieceDef, Placement, Vec3 } from './types.ts';
 import type { Stance } from '../player/types.ts';
 
 /**
@@ -86,8 +86,12 @@ export function buildNav(
 	world: CollisionWorld,
 	layout: MapLayout,
 	pieces: Record<string, PieceDef>,
-	/** A point known to be reachable (the start spawn); everything not connected to it is dropped. */
-	root: Vec3
+	/**
+	 * A point known to be reachable (the start spawn), or several (every room's spawns, for the
+	 * map's floor plan: rooms reached only by rope or by swimming too); everything not connected
+	 * to one is dropped.
+	 */
+	root: Vec3 | Vec3[]
 ): NavGrid {
 	// Built with every door open, so the levels below are in it. Then the doorways are marked, and
 	// the doors still shut in `world` close them (NavGrid.closed).
@@ -98,6 +102,14 @@ export function buildNav(
 	for (const placement of layout.placements) {
 		const piece = pieces[placement.piece];
 		if (!piece) continue;
+		// A fixed room has no cells: the same lattice over its bounds, every floor in each column
+		// (the walkway, the Storeroom, the foot of a stair below them). Each room samples its own
+		// height: rooms stack (a depth over another), so a column isn't done when one room has been
+		// through it; a floor two rooms both find is kept once (addColumn).
+		if (piece.bounds) {
+			sampleBounds(grid, world, placement, piece.bounds);
+			continue;
+		}
 		for (const [cx, cz, level] of occupiedCells(piece, placement)) {
 			const cellKey = `${cx},${cz},${level}`;
 			if (seen.has(cellKey)) continue;
@@ -141,10 +153,41 @@ export function buildNav(
 			}
 		}
 	});
-	const nav = reachableFrom(grid, nearestPoint(grid, root));
+	const roots = typeof root[0] === 'number' ? [root as Vec3] : (root as Vec3[]);
+	const nav = reachableFrom(
+		grid,
+		roots.map((p) => nearestPoint(grid, p))
+	);
 	markDoorways(nav, layout);
 	for (const door of layout.doors) if (!shut.openDoors.has(door.id)) nav.closed.add(door.id);
 	return nav;
+}
+
+/** Every lattice column over a fixed room's bounds (in the map), from its top down to its floor. */
+function sampleBounds(
+	grid: NavGrid,
+	world: CollisionWorld,
+	placement: Placement,
+	[lo, hi]: [Vec3, Vec3]
+): void {
+	const a = toWorld(placement, lo);
+	const b = toWorld(placement, hi);
+	const x0 = lattice(Math.min(a[0], b[0]));
+	const x1 = lattice(Math.max(a[0], b[0]));
+	const z0 = lattice(Math.min(a[2], b[2]));
+	const z1 = lattice(Math.max(a[2], b[2]));
+	for (let ix = x0; ix <= x1; ix++) {
+		for (let iz = z0; iz <= z1; iz++) {
+			addColumn(
+				grid,
+				world,
+				ix * SPACING,
+				iz * SPACING,
+				Math.max(a[1], b[1]),
+				Math.min(a[1], b[1]) - 0.5
+			);
+		}
+	}
 }
 
 /** Tag the points in each doorway (within a body's reach of the shut door) with its id. */
@@ -229,10 +272,14 @@ function addColumn(
  * Keeps only the points reachable from `start`. Floors sampled on the roofs of lower pieces
  * (and other pockets nothing can walk into) form islands, which this drops.
  */
-function reachableFrom(grid: NavGrid, start: number): NavGrid {
-	if (start < 0) return { points: [], columns: new Map(), closed: new Set() };
-	const remap = new Map<number, number>([[start, 0]]);
-	const order = [start];
+function reachableFrom(grid: NavGrid, starts: number[]): NavGrid {
+	const remap = new Map<number, number>();
+	const order: number[] = [];
+	for (const start of starts) {
+		if (start < 0 || remap.has(start)) continue;
+		remap.set(start, order.length);
+		order.push(start);
+	}
 	for (let i = 0; i < order.length; i++) {
 		for (const n of grid.points[order[i]].neighbours) {
 			if (remap.has(n)) continue;

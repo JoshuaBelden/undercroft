@@ -1,15 +1,8 @@
 import { TASKS } from '../../src/lib/content/tasks.ts';
 import { newStack } from '../../src/lib/shared/items/inventory.ts';
 import { aimRay } from '../../src/lib/shared/items/weapons.ts';
-import {
-	CELL,
-	LEVEL_HEIGHT,
-	cellKey,
-	occupiedCells,
-	toWorld,
-	worldCell
-} from '../../src/lib/shared/map/grid.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
+import { placementLookup } from '../../src/lib/shared/map/doors.ts';
+import { toWorld } from '../../src/lib/shared/map/grid.ts';
 import type { TaskPlacement, Vec3 } from '../../src/lib/shared/map/types.ts';
 import { eyeHeight } from '../../src/lib/shared/player/simulate.ts';
 import { lookedAtTask, taskCentre } from '../../src/lib/shared/quests/tasks.ts';
@@ -52,8 +45,10 @@ export class TaskSystem implements SessionSystem {
 	/** At its spot marker in its room; without one, the dry floor nearest the room's middle. */
 	private place(id: string): TaskPlacement | null {
 		const task = TASKS[id];
-		const placement = this.ctx.layout.placements.find((p) => p.piece === task.room);
-		const piece = placement ? PIECES[placement.piece] : undefined;
+		const { layout, pieces, nav } = this.ctx;
+		const index = layout.placements.findIndex((p) => p.piece === task.room);
+		const placement = layout.placements[index];
+		const piece = placement ? pieces[placement.piece] : undefined;
 		if (!placement || !piece) return null;
 		const spot = piece.spots?.find((s) => s.name === task.spot);
 		if (spot) {
@@ -63,25 +58,19 @@ export class TaskSystem implements SessionSystem {
 				yaw: spot.yaw + (placement.rotation * Math.PI) / 2
 			};
 		}
-		const cells = occupiedCells(piece, placement);
-		const middle: Vec3 = [
-			(cells.reduce((sum, [x]) => sum + x, 0) / cells.length + 0.5) * CELL,
-			cells[0][2] * LEVEL_HEIGHT,
-			(cells.reduce((sum, [, z]) => sum + z, 0) / cells.length + 0.5) * CELL
-		];
-		const keys = new Set(cells.map(([x, z, level]) => cellKey(x, z, level)));
+		if (!piece.bounds) return null;
+		const [lo, hi] = piece.bounds;
+		const middle = toWorld(placement, [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]);
+		const placementAt = placementLookup(layout, pieces);
 		let best: Vec3 | null = null;
 		let bestD = Infinity;
-		for (const point of this.ctx.nav.points) {
+		for (const point of nav.points) {
 			if (point.water || point.clearance !== 'stand') continue;
 			const [x, y, z] = point.position;
-			const [cx, cz] = worldCell(x, z);
-			if (!keys.has(cellKey(cx, cz, Math.floor((y + 0.5) / LEVEL_HEIGHT)))) continue;
 			const d = Math.hypot(x - middle[0], y - middle[1], z - middle[2]);
-			if (d < bestD) {
-				best = point.position;
-				bestD = d;
-			}
+			if (d >= bestD || placementAt(point.position) !== index) continue;
+			best = point.position;
+			bestD = d;
 		}
 		if (!best) return null;
 		return { id, position: [...best], yaw: (placement.rotation * Math.PI) / 2 };

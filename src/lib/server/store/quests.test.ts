@@ -3,14 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { newStack } from '../../shared/items/inventory.ts';
 import { LocalDb } from '../localdb/LocalDb.ts';
 import { upTo } from '../../shared/testing/quests.ts';
-import {
-	accountView,
-	createAccount,
-	ensureIndexes,
-	explorerFor,
-	getAccount,
-	type ExplorerDoc
-} from './accounts.ts';
+import { createAccount, ensureIndexes, explorerFor, type ExplorerDoc } from './accounts.ts';
 import {
 	adminSetFlag,
 	adminSetQuest,
@@ -48,40 +41,22 @@ async function stash(...stacks: ReturnType<typeof newStack>[]): Promise<void> {
 		.updateOne({ _id: explorer._id }, { $set: { stash: slots } });
 }
 
-const resolve = (affliction: string) =>
-	db
-		.collection<{ _id: string; player: string; affliction: string; resolved: boolean }>('progress')
-		.insertOne({
-			_id: `${explorer._id}:${affliction}`,
-			player: explorer._id,
-			affliction,
-			resolved: true
-		});
-
 const STASH = (index: number) => ({ area: 'stash' as const, index });
 
 describe('quests on the surface', () => {
-	it('the first is reported for its flask and coin once Rumors is got out of', async () => {
+	it('the first is reported for its chalk and coin once they have got into the Parish', async () => {
 		expect(await reportQuest(db, explorer._id, 'fontaine')).toEqual({ error: 'notReady' });
-		await advanceQuests(db, explorer._id, [{ kind: 'extract', affliction: 'rumors' }]);
+		await advanceQuests(db, explorer._id, [{ kind: 'room', room: 'parish-walk' }]);
 		const before = (await doc()).money;
 		const result = await reportQuest(db, explorer._id, 'fontaine');
 		expect('explorer' in result).toBe(true);
 		const after = await doc();
 		expect(after.money).toBe(before + 50);
-		expect(after.stash.some((s) => s?.item === 'powder-flask')).toBe(true);
+		expect(after.stash.some((s) => s?.item === 'chalk')).toBe(true);
 		expect(after.quests?.quests.fontaine.done).toBeDefined();
 		expect(after.progression?.firsts).toContain('quest:fontaine');
 		// Done is done.
 		expect(await reportQuest(db, explorer._id, 'fontaine')).toEqual({ error: 'notReady' });
-	});
-
-	it('an explorer from before quests starts with the first met, if they have been through Rumors', async () => {
-		await resolve('rumors');
-		const account = (await getAccount(db, explorer.account))!;
-		const view = await accountView(db, account);
-		expect(view.explorer.quests.quests.fontaine.counts).toEqual([1]);
-		expect('explorer' in (await reportQuest(db, explorer._id, 'fontaine'))).toBe(true);
 	});
 
 	it('commits only what is wanted, uses it up, and never what was lent', async () => {
@@ -103,23 +78,27 @@ describe('quests on the surface', () => {
 	});
 
 	it("won't commit to a locked quest, or while underground", async () => {
-		await stash(newStack('rosary', 1));
-		expect(await commitQuest(db, explorer._id, 'moved-dead', STASH(0))).toEqual({
+		await stash(newStack('candle', 1));
+		expect(await commitQuest(db, explorer._id, 'by-candle', STASH(0))).toEqual({
 			error: 'unwanted'
 		});
-		await setQuests(db, explorer._id, upTo('moved-dead'));
+		await setQuests(db, explorer._id, upTo('by-candle'));
 		await db
 			.collection<ExplorerDoc>('explorers')
 			.updateOne({ _id: explorer._id }, { $set: { underground: 'run' } });
-		expect(await commitQuest(db, explorer._id, 'moved-dead', STASH(0))).toEqual({
+		expect(await commitQuest(db, explorer._id, 'by-candle', STASH(0))).toEqual({
 			error: 'underground'
 		});
 	});
 
-	it('Fontaine sells powder only once she has asked for the stair to be blown', async () => {
+	it("Fontaine sells powder only once the Carters' Road is done", async () => {
 		await db
 			.collection<ExplorerDoc>('explorers')
 			.updateOne({ _id: explorer._id }, { $set: { money: 500 } });
+		expect(await buyFromNpc(db, explorer._id, 'fontaine', 'powder-flask')).toEqual({
+			error: 'unsold'
+		});
+		await setQuests(db, explorer._id, upTo('carters-road'));
 		expect(await buyFromNpc(db, explorer._id, 'fontaine', 'powder-flask')).toEqual({
 			error: 'unsold'
 		});
@@ -134,14 +113,14 @@ describe('quests on the surface', () => {
 describe('admin', () => {
 	it('sets a quest done, met or open, and flags on and off', async () => {
 		await adminSetQuest(db, explorer._id, 'fontaine', 'done');
-		await adminSetQuest(db, explorer._id, 'moved-dead', 'done');
+		await adminSetQuest(db, explorer._id, 'lenoirs-tomb', 'done');
 		await adminSetQuest(db, explorer._id, 'by-candle', 'met');
 		expect('explorer' in (await reportQuest(db, explorer._id, 'by-candle'))).toBe(true);
 		await adminSetQuest(db, explorer._id, 'by-candle', 'open');
 		expect((await doc()).quests?.quests['by-candle']).toBeUndefined();
-		await adminSetFlag(db, explorer._id, 'gloaming.level-3-open', true);
-		expect((await doc()).quests?.flags).toEqual(['gloaming.level-3-open']);
-		await adminSetFlag(db, explorer._id, 'gloaming.level-3-open', false);
+		await adminSetFlag(db, explorer._id, 'quest.bone-chute', true);
+		expect((await doc()).quests?.flags).toEqual(['quest.bone-chute']);
+		await adminSetFlag(db, explorer._id, 'quest.bone-chute', false);
 		expect((await doc()).quests?.flags).toEqual([]);
 		expect(await adminSetQuest(db, explorer._id, 'nope', 'done')).toBe(false);
 	});

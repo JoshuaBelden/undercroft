@@ -276,7 +276,7 @@
 				</select>
 			</Action>
 			<Action action="setQuestFlag" label="Set flag">
-				<input name="flag" placeholder="gloaming.level-3-open" aria-label="Flag" />
+				<input name="flag" placeholder="absalom.level-3-open" aria-label="Flag" />
 				<label><input name="on" type="checkbox" checked /> on</label>
 			</Action>
 			<Action
@@ -311,9 +311,8 @@
 		<h3>Start again</h3>
 		<p>
 			Back to how a new player starts: no money, nothing in the stash or loadout, nothing
-			discovered, no trust with the merchant, and no progress against any Affliction (Rumors to do
-			again). The account, its friends and its settings stay. Not while they are underground or
-			ready to descend.
+			discovered, no trust with the merchant, and no progress against any Affliction. The account,
+			its friends and its settings stay. Not while they are underground or ready to descend.
 		</p>
 		<Action
 			action="resetExplorer"

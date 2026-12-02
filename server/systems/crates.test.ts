@@ -3,7 +3,6 @@ import { ITEMS, rarityOf } from '../../src/lib/content/items.ts';
 import { CRATES } from '../../src/lib/content/loot.ts';
 import { LOOTABLES } from '../../src/lib/content/lootables.ts';
 import { crateCentre } from '../../src/lib/shared/map/crates.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
 import { spawnPoint } from '../../src/lib/shared/map/points.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import type { Crate } from '../crates.ts';
@@ -69,13 +68,16 @@ describe('crates', () => {
 		diver.hold(look, CRATES.revealSeconds * 9);
 		const view = diver.socket.last('crate')!;
 		expect(view.slots.every((s) => s !== 'hidden')).toBe(true);
-		const index = view.slots.findIndex((s) => s !== null && s !== 'hidden' && s.item !== 'clue');
-		// Taking it is heard: the party's noise goes up.
-		const quiet = session['creatures'].attraction;
-		const heard = vi.spyOn(quiet, 'heard');
+		const index = view.slots.findIndex((s) => s !== null && s !== 'hidden');
+		// Taking it is heard: creatures about come to look.
+		const heard = vi.spyOn(session['creatures'], 'hear');
 		session.inventory(diver.id, { kind: 'quick', from: { area: 'stash', index } });
 		expect(crate.slots[index]).toBeNull();
-		expect(heard).toHaveBeenCalledWith(LOOTABLES.crate.lootNoise, crate.position, diver.id);
+		expect(heard).toHaveBeenCalledWith(
+			crate.position,
+			LOOTABLES.crate.lootNoise,
+			expect.objectContaining({ id: diver.id })
+		);
 		expect(diver.player.stats.crates).toBe(1);
 		expect(diver.socket.last('tick')!.crates.open).toContain(crate.id);
 		session.closeCrate(diver.id);
@@ -93,7 +95,7 @@ describe('crates', () => {
 		const { look } = atCrate(session, diver);
 		diver.hold({ ...look, interact: true }, OPEN_SECONDS + 0.2);
 		expect(diver.player.crate).not.toBeNull();
-		diver.put(spawnPoint(session.layout, PIECES).position);
+		diver.put(spawnPoint(session.layout, session.pieces).position);
 		diver.hold({}, 0.2);
 		expect(diver.player.crate).toBeNull();
 	});
@@ -113,8 +115,8 @@ describe('crates', () => {
 				if (!tierOf.has(crate.id)) continue;
 				for (const stack of crate.slots) {
 					const kind = stack && ITEMS[stack.item]?.kind;
-					// Hints, the rite's own items and the trunks' keys are put in on top of the roll, anywhere.
-					if (!stack || kind === 'clue' || kind === 'rite' || ITEMS[stack.item]?.unlocks) continue;
+					// The rite's own items and the trunks' keys are put in on top of the roll, anywhere.
+					if (!stack || kind === 'rite' || ITEMS[stack.item]?.unlocks) continue;
 					found[tierOf.get(crate.id) === 2 ? 'deepest' : 'upper'].add(rarityOf(stack.item));
 				}
 			}
@@ -202,14 +204,16 @@ describe('crates', () => {
 		expect(diver.socket.last('tick')!.crates.locked).toContain(crate.id);
 	});
 
-	it('every trunk and gate has its key in a crate that is neither locked nor jammed', () => {
+	it('every trunk, gate and locked door has its key in a crate that is neither locked nor jammed', () => {
 		for (const seed of [1, 2, 3]) {
 			const session = open(seed);
 			const crates = session['crates'].list().map(({ crate }) => crate);
 			const trunks = crates.filter((c) => c.kind === 'trunk');
 			const keys = crates.flatMap((c) => c.slots.filter((s) => s?.item === 'key').map(() => c));
 			const gates = session.layout.doors.filter((d) => d.kind === 'gate').length;
-			expect(keys.length, `seed ${seed}`).toBe(trunks.length + gates);
+			// And the key a locked door's own room always holds (the Storeroom's, for the Sewer door).
+			const doors = session.layout.doors.filter((d) => d.key === 'key').length;
+			expect(keys.length, `seed ${seed}`).toBe(trunks.length + gates + doors);
 			for (const c of keys) expect(c.lock).toBeNull();
 		}
 	});

@@ -1,10 +1,10 @@
 import { Candles as CandleModels } from '#lib/game/map/Candles.ts';
-import { PIECES } from '#lib/shared/map/pieces.generated.ts';
+import { MAP_PIECES } from '#lib/shared/map/fixed.ts';
 import type { MapLayout } from '#lib/shared/map/types.ts';
 import type { PlayContext, PlayFeature } from './feature.ts';
 
 /**
- * Candles standing in the map (docs/dev/map-generation.md#candles): the start room's, lit for
+ * Candles standing in the map (docs/dev/fixed-map.md#what-a-rooms-markers-do): the start room's, lit for
  * the party as they gather, fading out once they have gone on down.
  */
 export class Candles implements PlayFeature {
@@ -15,7 +15,7 @@ export class Candles implements PlayFeature {
 	}
 
 	mapLoaded(layout: MapLayout): void {
-		this.models.build(layout, PIECES);
+		this.models.build(layout, MAP_PIECES);
 	}
 
 	update(delta: number): void {

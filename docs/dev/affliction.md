@@ -1,6 +1,6 @@
 # The Affliction: meter, omens, manifestation, banishing
 
-An Affliction is the force behind an expedition. The rite that resolves it is in [rite.md](rite.md). In code it is the hidden **meter**, the **omen stages** players read it by, and the **manifestation** the rite summons. Banishing the manifestation resolves the Affliction. The first Affliction is the Gloaming: its manifestation is a figure that hunts the players.
+An Affliction is the force behind an expedition. The rite that resolves it is in [rite.md](rite.md). In code it is the hidden **meter**, the **omen stages** players read it by, and the **manifestation** the rite summons. Banishing the manifestation resolves the Affliction. The first Affliction is Absalom: its manifestation is a figure that hunts the players.
 
 ## Files
 
@@ -18,7 +18,7 @@ An Affliction is the force behind an expedition. The rite that resolves it is in
 
 `meter` runs from 0 to 1 and is never shown to players. Each server tick:
 
-- time adds `1 / meter.seconds` per second (1800 s for the Gloaming), while anyone is underground;
+- time adds `1 / meter.seconds` per second (1800 s for Absalom), while anyone is underground;
 - each creature killed adds `meter.perKill` (0.04);
 - loot carried adds `meter.perLoot` per second for each unit of value the players carry between them (see [economy.md](economy.md#loot)).
 
@@ -26,16 +26,16 @@ It stops at 1, at the last omen stage. **Nothing manifests when it fills:** only
 
 ## Omen stages
 
-`stages` are ascending thresholds (Gloaming: 25%, 50%, 75%, 90%). Entering a stage:
+`stages` are ascending thresholds (Absalom: 25%, 50%, 75%, 90%). Entering a stage:
 
 - sets the **gloom** baseline for every lamp;
-- sets creature **boldness** (`CreatureDirector.boldness`): perception and hearing radii scale by it, creep time between bursts shrinks, and the party's noise and light meters fill faster (so witches are drawn in sooner; see [creatures.md](creatures.md#attraction));
+- sets creature **boldness** (`CreatureDirector.boldness`): perception and hearing radii scale by it, and creep time between bursts shrinks;
 - **spawns** `spawn` extra witches far from players (`spawnFar`, the manifestation's spawn distance), on top of those the party draws in;
-- sends an `omen` event, and the snapshot's `omen` changes. Clients apply the stage's `ambience`: distant knocks and swells come `knocks`/`swells` times as often, and `whispers` per minute play close by. A stage with a `sting` plays it once, for everyone, as it begins (a one-shot on the `omen` event, from the Affliction feature, so a late joiner hears none of the past ones): the Gloaming's 75% stage stings with `omen.drone`, a low drone rolling through.
+- sends an `omen` event, and the snapshot's `omen` changes. Clients apply the stage's `ambience`: distant knocks and swells come `knocks`/`swells` times as often, and `whispers` per minute play close by. A stage with a `sting` plays it once, for everyone, as it begins (a one-shot on the `omen` event, from the Affliction feature, so a late joiner hears none of the past ones): Absalom's 75% stage stings with `omen.drone`, a low drone rolling through.
 
 ## Gloom (lamp failure)
 
-`PlayerState.gloom` (0..1) is set by the server every tick to the current omen stage's `gloom` (0 before the first stage; 0.45 at the last, for the Gloaming). Nothing else adds to it, so the map is never darker than the last omen stage makes it. (The manifestation's ray puts one lamp out for a while, but by a condition, not gloom: see The ray.)
+`PlayerState.gloom` (0..1) is set by the server every tick to the current omen stage's `gloom` (0 before the first stage; 0.45 at the last, for Absalom). Nothing else adds to it, so the map is never darker than the last omen stage makes it. (The manifestation's ray puts one lamp out for a while, but by a condition, not gloom: see The ray.)
 
 `headlampOutput` applies it:
 
@@ -49,7 +49,7 @@ Because it's in the shared lamp code, it is deterministic: prediction, half-ligh
 
 It appears only when the rite is performed (`RiteSystem.step` calls `AfflictionSystem.summon`, which calls `AfflictionDirector.summon`). Nobody sees it before that.
 
-1. **Summoned:** on the nav point in the rite's room (`RiteDirector.inRoom`) farthest from where the rite was performed: the room's far corner. If the room has no nav point, it appears 30 to 60 m along the grid from every player instead (`manifestFar`, `spawnDistance`). It is summoned once per expedition. A `manifest` event goes to everyone; the fight music starting is how players hear it (see Client).
+1. **Summoned:** on the nav point within `SUMMON_RADIUS` (14 m, on the same floor) of the rite site farthest from where the rite was performed. If there is none, it appears 30 to 60 m along the grid from every player instead (`manifestFar`, `spawnDistance`). It is summoned once per expedition. A `manifest` event goes to everyone; the fight music starting is how players hear it (see Client).
 2. **Gathering** (`gatherSeconds`, 2 s): it stands where it appeared.
 3. **Hunting** (below): it closes in on the nearest player who isn't down, swings at whoever it reaches, runs them down now and then, fires its ray from a distance, and now and then vanishes. The server simulates it as a point, not a body: no collision, and water, crawls and squeezes don't slow it. Downed players are ignored.
 
@@ -70,7 +70,7 @@ A telegraphed melee strike. **There is no touch, aura or other ongoing damage**:
 - Within `reach` (1.6 m along the floor, on its level) of the player it hunts, it stops and begins a swing. The snapshot's `strikes` counts swings begun, so clients play the wind-up (`melee_attack`, stretched to `body.strikeSeconds`) and `manifest.windup` (`sfx_gloaming_boss_attack.mp3`, which builds to its peak about as the blow lands) before the blow.
 - At `strikeAt` (0.8 s) into the swing the blow lands on every able player still within reach (plus 0.4 m of slack). Stepping out of reach before then dodges it.
 - After the swing it stands for `strikeRecover` seconds, then hunts again (or backs off, above).
-- **How hard:** `strikeDamage`, by party size: the explorers who went down (`Session.joined`, set on `AfflictionDirector.party`). The Gloaming's is `[40, 50, 60]`: 40 solo, 50 for two, 60 for three or more (the last entry covers any larger party, `byParty`). It doesn't drop as players die or leave.
+- **How hard:** `strikeDamage`, by party size: the explorers who went down (`Session.joined`, set on `AfflictionDirector.party`). Absalom's is `[40, 50, 60]`: 40 solo, 50 for two, 60 for three or more (the last entry covers any larger party, `byParty`). It doesn't drop as players die or leave.
 - **Armor:** the session puts each blow through `absorbBlow`, like a creature's (see [items.md](items.md)): what is worn takes what it can (a `break` event if it tears), and the rest comes off sanity, once.
 
 ### Running its prey down
@@ -97,11 +97,11 @@ Keeping your distance isn't safe either.
 ### Banishing (weapons)
 
 - **Damage:** every weapon hit comes off its health: `health` by party size (`[500, 650, 800]`), set when it appears. There is no light condition: lamps on it only slow it (`speed`). It's a combat target with id `manifestation` (`server/combat.ts` `targets()` and `hurt()`), so shots, swings and thrown items all work.
-- **Banished:** at 0 health it fades away (`state: 'banished'`), and `AfflictionDirector.defeated` is set, and the director calms itself (below). Without `RiteSpec.laid` that **resolves the Affliction**: in its next step `AfflictionSystem` marks the rite `resolved`, raises a `resolved` event (`rite.resolve` and a banner) and calls `SessionHooks.onResolved`. With it (the Gloaming), it only **falls**: what it leaves (his lantern) lies where it fell, the room stays sealed, and laying it where the rite was performed resolves it ([rite.md](rite.md#a-quests-rite)). Nobody is carried out: everyone still has to extract past the creatures, before the deadline.
+- **Banished:** at 0 health it fades away (`state: 'banished'`), and `AfflictionDirector.defeated` is set, and the director calms itself (below). That **resolves the Affliction**, for those who could begin the rite: in its next step `AfflictionSystem` marks the rite `resolved`, raises a `resolved` event (`rite.resolve` and a banner) and calls `SessionHooks.onResolved` ([rite.md](rite.md#performing-it)). Nobody is carried out: everyone still has to extract past the creatures, before the deadline.
 
 ### Stunned (the strobe)
 
-The Gloaming is vulnerable to the strobe (`vulnerable: ['strobe']`): a headlamp turned on from off, at any level, by a player whose lamp lights its core (`lampIllumination` at least `STROBE.light`). It is `stunned` by its own reaction, `statuses.stunned`: 2 s stunned, then 20 s immune. What stunned does is the boss's own code: it stands where it is, and a swing or cast not yet loosed is lost. Weapons work as usual while it's stunned. It can't be stunned while vanished. The snapshot's `stunned` drives the client. See [status.md](status.md) for the status system.
+Absalom is vulnerable to the strobe (`vulnerable: ['strobe']`): a headlamp turned on from off, at any level, by a player whose lamp lights its core (`lampIllumination` at least `STROBE.light`). It is `stunned` by its own reaction, `statuses.stunned`: 2 s stunned, then 20 s immune. What stunned does is the boss's own code: it stands where it is, and a swing or cast not yet loosed is lost. Weapons work as usual while it's stunned. It can't be stunned while vanished. The snapshot's `stunned` drives the client. See [status.md](status.md) for the status system.
 
 ### Calmed
 
@@ -109,7 +109,7 @@ The Gloaming is vulnerable to the strobe (`vulnerable: ['strobe']`): a headlamp 
 
 ## Client
 
-The fight has music: the Affliction's `manifestation.music` (a sound id, the Gloaming's `music.gloaming.fight`) loops on the music bus while the snapshot has a manifestation that isn't banished, and fades out with the figure when it is. The `Affliction` play feature runs it (see [player.md](player.md#fading-loops)). Leave `music` out and the fight has none. Banishing it plays `rite.resolve`, the fight won.
+The fight has music: the Affliction's `manifestation.music` (a sound id, Absalom's `music.absalom.fight`) loops on the music bus while the snapshot has a manifestation that isn't banished, and fades out with the figure when it is. The `Affliction` play feature runs it (see [player.md](player.md#fading-loops)). Leave `music` out and the fight has none. Banishing it plays `rite.resolve`, the fight won.
 
 `Manifestation` draws the figure at the snapshot position, shrieks (`manifest.stun`, `sfx_gloaming_boss_stun.mp3`) when a strobe stuns it, and fades it away over 3 s when banished. The fight music carries its arrival, its presence and its end, so it has no sound of its own for those (no summoning signal, presence rumble or banishing howl). There is no darkness around it and no glow on it.
 
@@ -148,7 +148,7 @@ If the manifestation has a `body` (`ManifestationBody` in `afflictions.ts`), tha
 - **Strikes:** the snapshot's `strikes` counts swings begun, so the wind-up plays (with `manifest.windup`) before the blow lands at `strikeAt`.
 - **Fading:** the figure fades in over 3 s when it manifests and fades out when banished; it fades out over 0.6 s when it vanishes, and in again where it comes back.
 
-The Gloaming's body is `gloaming_boss.glb`, scaled 1.3 (about 2.2 m, its hit capsule's height):
+Absalom's body is `gloaming_boss.glb`, scaled 1.3 (about 2.2 m, its hit capsule's height):
 
 | Slot           | Clip                                                              |
 | -------------- | ----------------------------------------------------------------- |
@@ -162,7 +162,7 @@ The Gloaming's body is `gloaming_boss.glb`, scaled 1.3 (about 2.2 m, its hit cap
 
 ## Adding an Affliction
 
-1. Add an `AfflictionDef` to `AFFLICTIONS` (meter, stages, manifestation spec, rite). Give the manifestation `music` for its fight: add the recording to `scripts/audio.config.ts` (cropped and looped, like `music.gloaming.fight`), run `pnpm asset:audio`, and register it in `src/lib/content/audio/sounds.ts` on the music bus.
+1. Add an `AfflictionDef` to `AFFLICTIONS` (meter, stages, manifestation spec, rite). Give the manifestation `music` for its fight: add the recording to `scripts/audio.config.ts` (cropped and looped, like `music.absalom.fight`), run `pnpm asset:audio`, and register it in `src/lib/content/audio/sounds.ts` on the music bus.
 2. The meter, stages, gloom and omen sounds work from data.
 3. Give the manifestation a `body`, the figure players see: export it to `art/export/creatures/`, run `pnpm asset:build`, and map its clips.
 4. A manifestation that behaves differently (not a figure that hunts) needs its own behaviour in `AfflictionDirector` and its own client renderer, chosen by the Affliction id. An expedition is against the Affliction its party's host chose on the Expedition page (`PartyState.affliction`, passed to `Session`); every entry in `AFFLICTIONS` appears in the picker.
@@ -173,11 +173,11 @@ These need `DEV_MODE`:
 
 - a meter readout and omen stage;
 - **Set meter %**;
-- **Summon manifestation** (`manifest`): as the rite does, into the rite's room, from where you stand;
+- **Summon manifestation** (`manifest`): as the rite does, near where you stand;
 - **Stun it** (`stun`): immunity still applies;
 - **Make it swing** (`bossStrike`): a swing now, in reach or not;
 - **Make it fire its ray** (`bossRay`): at the nearest player, whatever the range, line or cooldown;
 - **Make it charge** (`bossRush`): at the nearest player, whatever the range or wait;
 - **Make it vanish** (`bossVanish`): it comes back as it would;
-- **Banish** (`banish`): as a weapon would, so the Affliction is resolved (or, for a quest's rite, falls and leaves its lantern);
-- **Put him down** (`fell`): summon and banish at once, for a quest's rite, so the lantern lies by you.
+- **Banish** (`banish`): as a weapon would, so the Affliction is resolved;
+- **Put him down** (`fell`): summon and banish at once.

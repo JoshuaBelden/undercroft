@@ -226,7 +226,7 @@ export async function questRecords(explorers: string[]): Promise<Map<string, Pla
 			.toArray();
 		for (const doc of docs) {
 			const resolved = await resolvedBy(db, doc._id);
-			found.set(doc._id, { record: questsOf(doc, resolved), resolved });
+			found.set(doc._id, { record: questsOf(doc), resolved });
 		}
 	} catch (error) {
 		log.warn(`Could not read quests: ${(error as Error).message}`);

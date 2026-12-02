@@ -1,4 +1,3 @@
-import { MAP_KIT } from '../../src/lib/content/map/kit.ts';
 import { ITEMS } from '../../src/lib/content/items.ts';
 import { MOVEMENT } from '../../src/lib/content/player/movement.ts';
 import { addWear, lasting, mend, wreck } from '../../src/lib/shared/items/durability.ts';
@@ -13,7 +12,6 @@ import {
 	sanitizeRef,
 	takeStack
 } from '../../src/lib/shared/items/inventory.ts';
-import { PIECES } from '../../src/lib/shared/map/pieces.generated.ts';
 import { dropSpot, inFront, roomPoints, testPoints } from '../../src/lib/shared/map/points.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import type { ItemStack } from '../../src/lib/shared/player/types.ts';
@@ -104,11 +102,10 @@ export class CheatSystem implements SessionSystem {
 			player.state.conditions = [];
 		},
 		teleport: (player, command) => {
-			const { layout } = this.ctx;
+			const { layout, pieces } = this.ctx;
 			const at =
-				[...roomPoints(layout, PIECES, MAP_KIT), ...testPoints(layout, PIECES)].find(
-					(r) => r.name === command.room
-				)?.position ?? this.secretPoint(command.room);
+				[...roomPoints(layout, pieces), ...testPoints(layout)].find((r) => r.name === command.room)
+					?.position ?? this.secretPoint(command.room);
 			if (!at) return false;
 			player.state.position = this.ctx.freeSpot(at);
 			player.state.velocity = [0, 0, 0];
@@ -138,25 +135,21 @@ export class CheatSystem implements SessionSystem {
 
 	/**
 	 * Teleports only the server can work out: `stuck-crate`, in front of the first jammed crate
-	 * (found or not); `tomb`, where the rite is performed and what it leaves is laid to rest;
-	 * `lantern`, beside his lantern wherever it lies (docs/dev/quests.md#the-rite).
+	 * (found or not); `rite-site` (or `rite-site-<n>`, from 1), at a rite site (docs/dev/rite.md).
 	 */
 	private secretPoint(name: string): Vec3 | null {
-		const { crates, items, layout } = this.ctx;
+		const { crates, layout } = this.ctx;
 		const placement = (id: string) => layout.crates.find((c) => c.id === id);
 		if (name === 'stuck-crate') {
 			const jammed = crates.list().find(({ crate }) => crate.lock === 'jammed')?.crate;
 			const at = jammed && placement(jammed.id);
 			return at ? inFront(at) : null;
 		}
-		if (name === 'tomb') {
-			const tomb = this.ctx.rite.tomb;
-			return tomb ? [tomb[0], tomb[1] + 0.05, tomb[2]] : null;
-		}
-		const laid = this.ctx.affliction.def.rite.laid;
-		if (name === 'lantern' && laid) {
-			const lying = items.snapshots().find((i) => i.item === laid.item);
-			return lying ? [lying.position[0], lying.position[1] + 0.05, lying.position[2]] : null;
+		// A rite site (`rite-site`, or `rite-site-<n>`, from 1): where the rite is performed.
+		const site = /^rite-site(?:-(d+))?$/.exec(name);
+		if (site) {
+			const at = this.ctx.rite.sites[Number(site[1] ?? 1) - 1];
+			return at ? [at[0], at[1] + 0.05, at[2]] : null;
 		}
 		return null;
 	}

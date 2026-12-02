@@ -80,6 +80,12 @@ export const RECIPES: Recipe[] = [
 			10
 		),
 		learned: true
+	},
+	// The rite's oath candle: taught by What They Took, the one thing the rite needs that only a
+	// hand can make (docs/dev/rite.md).
+	{
+		...recipe('oath-candle', { wax: 3, 'holy-water': 1, 'grave-dirt': 1 }, true, 1, 20),
+		learned: true
 	}
 ];
 

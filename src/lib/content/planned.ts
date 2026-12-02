@@ -77,7 +77,6 @@ export const PLANNED_ASSETS: PlannedAsset[] = [
 		[prop('piton-anchor'), 'Piton anchor in rock, with rope tied'],
 		[prop('chalk-sign'), "Smuggler's chalk sign (decal)"]
 	]),
-	...group('model', 'World', 8, [[prop('dummy-track'), 'Dummy track, with a moving dummy']]),
 
 	// Map pieces, each with its crate and lootable markers (the new rooms are built: rooms.py).
 

@@ -45,8 +45,11 @@ export interface ExplorerView {
 	markWheel: string[];
 	/** How their explorer looks (docs/dev/player.md#the-look). */
 	look: Look;
-	/** Rite progress per Affliction (only those with any). */
-	afflictions: { id: string; clues: number; resolved: boolean }[];
+	/**
+	 * Each Affliction's rite as far as they know it: the quests done that teach it (`RiteSpec.clues`)
+	 * and whether they have resolved it.
+	 */
+	afflictions: { id: string; taught: string[]; resolved: boolean }[];
 	/** Discovered items, each with the lootable kinds it has been seen in. */
 	discovered: Record<string, string[]>;
 	/** Discovered and not yet looked at (their slots shimmer). */

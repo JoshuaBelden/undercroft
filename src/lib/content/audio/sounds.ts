@@ -190,6 +190,28 @@ export const SOUNDS = {
 		volume: 0.5,
 		caption: 'dying rattle'
 	},
+	// The witch's own (docs/dev/creatures.md#modes): something caught her attention (idle or on
+	// patrol, now alerted), the telegraph that she's coming to look; she's seen you close and
+	// comes at you; she's hurt.
+	'witch.alert': {
+		file: 'witch.alert',
+		category: 'sfx',
+		volume: 0.7,
+		caption: 'a hiss of breath, turning your way'
+	},
+	'witch.agro': {
+		file: 'witch.agro',
+		category: 'sfx',
+		volume: 0.8,
+		caption: 'a shriek, coming for you'
+	},
+	'witch.hurt': {
+		file: 'witch.hurt',
+		category: 'sfx',
+		volume: 0.7,
+		variation: 0.1,
+		caption: 'pained shriek'
+	},
 	// Rats (silent until there are recordings).
 	'rat.step': {
 		category: 'sfx',
@@ -228,6 +250,14 @@ export const SOUNDS = {
 		volume: 0.6,
 		variation: 0.2,
 		caption: 'a hiss'
+	},
+	// A spider letting go of the ceiling and landing (docs/dev/creatures.md#critters).
+	'spider.drop': {
+		file: 'spider.drop',
+		category: 'sfx',
+		volume: 0.6,
+		variation: 0.2,
+		caption: 'something drops'
 	},
 	'spider.die': {
 		file: 'spider.die',
@@ -329,6 +359,30 @@ export const SOUNDS = {
 		category: 'sfx',
 		volume: 0.5,
 		variation: 0.15
+	},
+	// Your swing finding nothing but air (docs/dev/combat.md#hit-feedback): not yet recorded.
+	'melee.miss': {
+		file: 'melee.miss',
+		category: 'sfx',
+		volume: 0.4,
+		variation: 0.15
+	},
+	// A quick step aside (EVADE.dodge): the swoosh of it, quieter and quicker than a swing.
+	'player.dodge': {
+		file: 'swoosh',
+		category: 'sfx',
+		volume: 0.3,
+		rate: 1.3,
+		variation: 0.15,
+		caption: 'feet scuff'
+	},
+	// Both hands out (EVADE.shove): a grunt of effort.
+	'player.shove': {
+		file: 'grunt',
+		category: 'sfx',
+		volume: 0.6,
+		variation: 0.15,
+		caption: 'a shove'
 	},
 	'melee.hit': {
 		file: 'melee.hit',
@@ -578,12 +632,6 @@ export const SOUNDS = {
 		variation: 0.1,
 		caption: 'salt pours'
 	},
-	'glowstick.crack': {
-		file: 'glowstick.crack',
-		category: 'sfx',
-		volume: 0.35,
-		variation: 0.1
-	},
 	'oilbottle.shatter': {
 		file: 'oilbottle.shatter',
 		category: 'sfx',
@@ -707,27 +755,6 @@ export const SOUNDS = {
 		rate: 0.9,
 		variation: 0.15,
 		caption: 'tinkering'
-	},
-	// Rumors' training dummies (docs/dev/rumors.md), to be recorded.
-	'dummy.hit': {
-		file: 'dummy.hit',
-		category: 'sfx',
-		volume: 0.7,
-		variation: 0.12,
-		caption: 'a dummy is hit'
-	},
-	'dummy.reset': {
-		file: 'dummy.reset',
-		category: 'sfx',
-		volume: 0.4,
-		rate: 1.6,
-		variation: 0.1
-	},
-	'dummy.track': {
-		file: 'dummy.track',
-		category: 'ambience',
-		volume: 0.25,
-		rate: 0.6
 	},
 	// A climbing piton hammered into the rock (docs/dev/rope.md#pitons).
 	'piton.hammer': {
@@ -900,32 +927,6 @@ export const SOUNDS = {
 		volume: 0.9,
 		variation: 0.05,
 		caption: 'an iron gate swings open',
-		captionOthers: true
-	},
-	// The rite slams the final room's door shut and bars it, until what it summoned is banished.
-	'door.slam': {
-		file: 'door.open',
-		category: 'sfx',
-		volume: 1,
-		rate: 1.6,
-		variation: 0.05,
-		caption: 'the door slams shut',
-		captionOthers: true
-	},
-	'door.seal': {
-		category: 'sfx',
-		volume: 1,
-		variation: 0.05,
-		caption: 'a bar drops across the door',
-		captionOthers: true
-	},
-	// The final room's way out, let down once the Affliction is resolved.
-	'ladder.lower': {
-		category: 'sfx',
-		volume: 0.9,
-		rate: 1.3,
-		variation: 0.05,
-		caption: 'a ladder rattles down',
 		captionOthers: true
 	},
 	// Turning over a corpse to search it, the first time.
@@ -1131,7 +1132,7 @@ export const SOUNDS = {
 		rate: 0.85,
 		variation: 0.06
 	},
-	// The map (docs/dev/map.md): the notebook opened and shut, the pencil, and a map shown.
+	// The map (docs/dev/map.md): the sketchbook opened and shut, the pencil, and a map shown.
 	'map.open': {
 		file: 'map.open',
 		category: 'sfx',
@@ -1178,7 +1179,7 @@ export const SOUNDS = {
 	'ui.hold': { file: 'ui.button', category: 'sfx', volume: 0.6 },
 	/**
 	 * Hiding or showing the rite panel underground (docs/dev/rite.md), and the admin free camera
-	 * (docs/dev/map-generation.md#debug-grid): a quiet tick.
+	 * (docs/dev/admin.md): a quiet tick.
 	 */
 	'ui.toggle': {
 		file: 'ui.click',
@@ -1195,10 +1196,10 @@ export const SOUNDS = {
 	'expedition.intro': { file: 'expedition.intro', category: 'music', volume: 0.8 },
 	'expedition.outro': { file: 'expedition.outro', category: 'music', volume: 0.5 },
 	/**
-	 * Music while the Gloaming's manifestation is in the world, from the rite to its banishing
+	 * Music while Absalom's manifestation is in the world, from the rite to its banishing
 	 * (AfflictionDef.manifestation.music), looped under the fight.
 	 */
-	'music.gloaming.fight': { file: 'music.gloaming.fight', category: 'music', volume: 0.35 },
+	'music.absalom.fight': { file: 'music.gloaming.fight', category: 'music', volume: 0.35 },
 	/** Finding something epic, legendary or a quest item (revealed in a crate, or picked up). */
 	'loot.found': { file: 'loot.found', category: 'music', volume: 0.65 },
 	'shop.buy': { file: 'shop.buy', category: 'sfx', volume: 0.6 },
@@ -1285,12 +1286,6 @@ export const SOUNDS = {
 		volume: 0.5
 	},
 	// The rite.
-	'clue.sting': {
-		file: 'clue.sting',
-		category: 'sfx',
-		volume: 0.5,
-		caption: 'a clear, small chime'
-	},
 	'rite.begin': {
 		category: 'sfx',
 		volume: 0.6,
@@ -1439,7 +1434,14 @@ export const SOUNDS = {
 		caption: 'whispering'
 	},
 	'headlamp.on': { file: 'headlamp.on', category: 'sfx', volume: 0.9 },
-	'headlamp.off': { file: 'headlamp.off', category: 'sfx', volume: 0.9 }
+	'headlamp.off': { file: 'headlamp.off', category: 'sfx', volume: 0.9 },
+
+	// The way in (#150): placed in the room by its sound-<id>-<n> markers (docs/dev/room-viewer.md#sounds).
+	// Not recorded yet, so silent; played in place once sound travels the tunnels (Phase 3).
+	/** Water running through the grate at the sewer's west end, and on beyond it: a loop. */
+	'sewer.flow': { file: 'sewer.flow', category: 'ambience', volume: 0.5 },
+	/** A drip from the vault into the channel. One sound, placed at each sound-sewer.drip-<n>. */
+	'sewer.drip': { file: 'sewer.drip', category: 'ambience', volume: 0.3, variation: 0.15 }
 } satisfies Record<string, SoundDef>;
 
 export type SoundId = keyof typeof SOUNDS;

@@ -35,8 +35,17 @@ interface Entry {
 	stepTimer: number;
 	/** 0..1, set to 1 on a hit and eased out: a jolt backwards. */
 	flinch: number;
+	/** The way a hit jolts it (in its own frame: x across, z back), a unit vector. */
+	flinchX: number;
+	flinchZ: number;
+	/** Held still until then (ms, performance.now): a hit-stop. */
+	stopUntil: number;
+	/** When its attack began (ms), for drawing out the wind-up. */
+	attackAt: number;
 	/** performance.now() when its burst (jump scare) sound last played. */
 	burstSoundAt: number;
+	/** On the ceiling, upside down (`CreatureSnapshot.hanging`). */
+	hanging: boolean;
 }
 
 /**
@@ -61,8 +70,19 @@ const FADE_IN = 10;
 const FADE_OUT = 5;
 /** Seconds a dead creature takes to fade out before the server removes it. */
 const CORPSE_FADE = 1.5;
-/** Admin marker colour by AI state: patrolling, looking into something, chasing. */
+/**
+ * How a hit and a wind-up look (docs/dev/combat.md): a hit's flinch, `base` plus its damage over
+ * `full` (1 at most); a hit-stop's length; a wind-up played at `slow` speed for its first `coil`
+ * share, then quickly into the strike.
+ */
+const HIT_FEEL = {
+	flinch: { base: 0.35, full: 40 },
+	stopMs: 60,
+	windup: { coil: 0.7, slow: 0.45 }
+};
+/** Admin marker colour by AI state: at its post, patrolling, looking into something, chasing. */
 const MARKER_COLOURS: Record<CreatureState, number> = {
+	idle: 0x5a8a5a,
 	patrol: 0x9a9a9a,
 	alert: 0xffb020,
 	investigate: 0xffb020,
@@ -122,7 +142,17 @@ export class Creatures {
 			if (snap.anim !== entry.anim) this.onAnim(entry, snap.anim);
 			entry.anim = snap.anim;
 			entry.animTime = snap.animTime;
+			// Let go of the ceiling: it drops, and is heard.
+			if (entry.hanging && !snap.hanging) this.voice(def, 'drop', snap.position, 5);
+			entry.hanging = !!snap.hanging;
 			if (snap.state !== entry.state) {
+				// Its alert (from idle or patrol) and its aggro (from anything but a chase): the telegraphs
+				// that it is coming to look, and coming at you. Only a kind with its own makes them.
+				const at: Vec3 = [snap.position[0], snap.position[1] + 1, snap.position[2]];
+				const calm = entry.state === 'idle' || entry.state === 'patrol';
+				const chasing = entry.state === 'agro' || entry.state === 'attack';
+				if (snap.state === 'alert' && calm) this.voice(def, 'alert', at, 6);
+				if (snap.state === 'agro' && !chasing) this.voice(def, 'agro', at, 8);
 				entry.state = snap.state;
 				entry.marker.material = this.markerMaterial(snap.state);
 			}
@@ -149,19 +179,23 @@ export class Creatures {
 			let dyaw = entry.yaw - root.rotation.y;
 			dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
 			root.rotation.y += dyaw * t;
-			// A hit jolts it back for a moment.
+			// On the ceiling it hangs upside down, its feet to the stone.
+			root.rotation.z = entry.hanging ? Math.PI : 0;
+			// A hit jolts it away from the blow for a moment, harder the harder it was.
 			entry.flinch = Math.max(0, entry.flinch - delta * 5);
 			if (entry.model) {
-				entry.model.position.z = -entry.flinch * 0.12;
-				entry.model.rotation.x = -entry.flinch * 0.2;
+				entry.model.position.x = entry.flinchX * entry.flinch * 0.18;
+				entry.model.position.z = entry.flinchZ * entry.flinch * 0.18;
+				entry.model.rotation.x = -entry.flinch * entry.flinchZ * -0.25;
 			}
+			entry.animator?.setTimeScale(this.timeScale(entry));
 
 			const position: [number, number, number] = [
 				root.position.x,
 				root.position.y,
 				root.position.z
 			];
-			const light = creatureLight(world, lamps, position, entry.def.height);
+			const light = creatureLight(world, lamps, position, entry.def.height, this.litAt(position));
 			// The dead fade away before they're removed.
 			const fading = entry.anim === 'die' && entry.animTime > entry.def.corpseTime - CORPSE_FADE;
 			const visible = !fading && halfLightVisible(light, entry.def.visibleBand);
@@ -253,7 +287,12 @@ export class Creatures {
 			marker,
 			stepTimer: 0,
 			flinch: 0,
-			burstSoundAt: -Infinity
+			flinchX: 0,
+			flinchZ: -1,
+			stopUntil: 0,
+			attackAt: 0,
+			burstSoundAt: -Infinity,
+			hanging: !!snap.hanging
 		};
 		void loadCharacter(def.model).then(({ scene, clips }) => {
 			if (!root.parent) return;
@@ -307,6 +346,12 @@ export class Creatures {
 		}
 	}
 
+	/**
+	 * Whether a place is in a lit room (one with its lamps baked in): a creature there is seen by
+	 * the room's light as well as by lamps. Set by the play page for the map it builds.
+	 */
+	litAt: (position: Vec3) => boolean = () => false;
+
 	/** Play a creature's sound for what it's doing (its own, or the shared one; none if silent). */
 	soundAt(id: string, which: CreatureSound, at: Vec3, refDistance: number): void {
 		this.voice(this.entries.get(id)?.def, which, at, refDistance);
@@ -322,10 +367,43 @@ export class Creatures {
 		if (sound) this.sounds.playAt(sound, at, 1, refDistance);
 	}
 
-	/** A creature was hit: flinch. */
-	hit(id: string): void {
+	/**
+	 * A creature was hit (docs/dev/combat.md#hit-feedback): it flinches away from where the blow
+	 * came from, harder for a harder one, and holds still a moment (hit-stop, if it's on).
+	 */
+	hit(id: string, amount: number, from: Vec3 | null, hitStop: boolean): void {
 		const entry = this.entries.get(id);
-		if (entry) entry.flinch = 1;
+		if (!entry) return;
+		entry.flinch = Math.min(1, HIT_FEEL.flinch.base + amount / HIT_FEEL.flinch.full);
+		// Away from the blow, in its own frame (the model is turned with its root).
+		const r = entry.root;
+		const [dx, dz] = from ? [r.position.x - from[0], r.position.z - from[2]] : [0, 0];
+		const length = Math.hypot(dx, dz);
+		if (length > 1e-3) {
+			const yaw = r.rotation.y;
+			entry.flinchX = (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / length;
+			entry.flinchZ = (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / length;
+		} else {
+			[entry.flinchX, entry.flinchZ] = [0, -1];
+		}
+		if (hitStop) entry.stopUntil = performance.now() + HIT_FEEL.stopMs;
+	}
+
+	/**
+	 * How fast its animation runs now: held still for a hit-stop; in an attack's wind-up, slow as
+	 * it draws back, then quick into the strike, so the blow still lands when the server's does.
+	 */
+	private timeScale(entry: Entry): number {
+		const now = performance.now();
+		if (now < entry.stopUntil) return 0;
+		if (!ATTACKS.has(entry.anim)) return 1;
+		const windup = entry.def.attack.windup;
+		const t = (now - entry.attackAt) / 1000;
+		const { coil, slow } = HIT_FEEL.windup;
+		if (t < windup * coil) return slow;
+		// Catch up by the strike: what the slow part didn't play, in what is left of the wind-up.
+		if (t < windup) return (1 - coil * slow) / (1 - coil);
+		return 1;
 	}
 
 	private onAnim(entry: Entry, anim: CreatureAnim): void {
@@ -335,7 +413,10 @@ export class Creatures {
 			this.voice(entry.def, 'burst', at, 3);
 			entry.burstSoundAt = now;
 		}
-		if (ATTACKS.has(anim)) this.voice(entry.def, 'attack', at, 3);
+		if (ATTACKS.has(anim)) {
+			this.voice(entry.def, 'attack', at, 3);
+			entry.attackAt = now;
+		}
 		entry.stepTimer = 0;
 	}
 

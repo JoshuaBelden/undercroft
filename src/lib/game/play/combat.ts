@@ -3,6 +3,7 @@ import { DISTANT_SHOT } from '#lib/content/audio/sounds.ts';
 import type { SoundId } from '#lib/content/audio/sounds.ts';
 import { HANDS, heldDef, ITEMS, type MeleeSpec } from '#lib/content/items.ts';
 import { rumble } from '#lib/game/input/gamepad.ts';
+import { settings } from '#lib/settings/settings.svelte.ts';
 import { Effects } from '#lib/game/items/Effects.ts';
 import { held } from '#lib/shared/items/inventory.ts';
 import type { GameEvent } from '#lib/shared/items/types.ts';
@@ -52,6 +53,13 @@ export class Combat implements PlayFeature {
 			} else if (event.kind === 'throw') {
 				const spec = ITEMS[event.item]?.throwable;
 				if (spec) sounds.play(spec.sound);
+			} else if (event.kind === 'dodge') {
+				// A quick step aside: the feet, and a dip of the view the way you went.
+				sounds.play('player.dodge');
+				player.kick(-0.015, 0);
+			} else if (event.kind === 'shove') {
+				sounds.play('player.shove');
+				player.kick(0.02, 0);
 			}
 		}
 		const action = state.weapon.action;
@@ -121,6 +129,7 @@ export class Combat implements PlayFeature {
 				// A weapon's own swing and hit (a hatchet, a sledgehammer), none for bare hands, else
 				// the usual ones.
 				const melee = heldDef(event.item)?.melee;
+				// Your own swing into nothing: the whiff of a miss (its whoosh already played).
 				const sound =
 					event.hit === 'creature'
 						? swingSound(melee, 'hit', 'melee.hit.creature')
@@ -128,8 +137,30 @@ export class Combat implements PlayFeature {
 							? swingSound(melee, 'hit', 'melee.hit')
 							: event.player !== self
 								? swingSound(melee, 'swing', 'melee.swing')
-								: null;
-				if (sound) sounds.playAt(sound, event.origin, 1, 3);
+								: 'melee.miss';
+				// Yours landing is in your hands, full; anyone else's where they swung.
+				if (sound && event.player === self && event.hit === 'creature') sounds.play(sound);
+				else if (sound) sounds.playAt(sound, event.origin, 1, 3);
+				// Yours landing: a jolt in the hands.
+				if (event.player === self && event.hit === 'creature') rumble('landed');
+				break;
+			}
+			case 'shove':
+				if (event.player !== self) sounds.playAt('player.shove', event.position, 1, 3);
+				else if (event.hits > 0) rumble('shoved');
+				break;
+			case 'dodge':
+				if (event.player !== self) sounds.playAt('player.dodge', event.position, 1, 3);
+				break;
+			case 'playerHit': {
+				if (event.player !== self) break;
+				// Struck: the view knocked away from the blow (the flash and shake are the vitals').
+				const { yaw } = this.ctx.player.look();
+				const dx = this.ctx.head.position.x - event.from[0];
+				const dz = this.ctx.head.position.z - event.from[2];
+				const across = Math.cos(yaw) * dx - Math.sin(yaw) * dz;
+				const scale = Math.min(1, event.amount / 40) * settings.graphics.cameraShake;
+				this.ctx.player.kick(0.04 * scale, Math.sign(across) * 0.05 * scale);
 				break;
 			}
 			case 'throw': {
@@ -160,11 +191,16 @@ export class Combat implements PlayFeature {
 				break;
 			// The manifestation's are the Affliction's (affliction.svelte.ts).
 			case 'creatureHit':
+				// Yours: the mark on the crosshair.
+				if (event.by === self) this.ctx.ui.hitMarker(false);
 				if (event.id === 'manifestation') break;
-				creatures.hit(event.id);
+				creatures.hit(event.id, event.amount, event.from, settings.accessibility.hitStop);
 				creatures.soundAt(event.id, 'hurt', event.position, 4);
+				// Bone dust or blood where it was struck.
+				this.effects.impact(event.position, true);
 				break;
 			case 'creatureDie':
+				if (event.by === self) this.ctx.ui.hitMarker(true);
 				if (event.id !== 'manifestation') creatures.soundAt(event.id, 'die', event.position, 5);
 				break;
 		}

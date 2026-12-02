@@ -7,8 +7,6 @@ interface ProgressDoc {
 	_id: string;
 	player: string;
 	affliction: string;
-	/** Clues found so far. */
-	clues?: number;
 	/** The rite has been performed: the Affliction is resolved for this player. */
 	resolved?: boolean;
 }
@@ -21,41 +19,31 @@ const COLLECTION = 'progress';
  * sends in `hello` until accounts exist (Phase 5). See docs/dev/rite.md.
  */
 export class Progress {
-	private memory = new Map<string, { clues: number; resolved: boolean }>();
+	private memory = new Map<string, { resolved: boolean }>();
 
-	/** What one player knows: clues found and whether they have resolved it. */
-	async of(player: string, affliction: string): Promise<{ clues: number; resolved: boolean }> {
+	/** What one player knows: whether they have resolved it. */
+	async of(player: string, affliction: string): Promise<{ resolved: boolean }> {
 		const k = key(player, affliction);
-		const memory = this.memory.get(k);
-		let clues = memory?.clues ?? 0;
-		let resolved = memory?.resolved ?? false;
+		let resolved = this.memory.get(k)?.resolved ?? false;
 		const db = getDb();
 		if (db) {
 			try {
 				const doc = await db.collection<ProgressDoc>(COLLECTION).findOne({ _id: k });
-				clues = Math.max(clues, doc?.clues ?? 0);
 				resolved ||= doc?.resolved === true;
 			} catch (error) {
 				log.warn(`Could not read rite progress: ${(error as Error).message}`);
 			}
 		}
-		return { clues, resolved };
+		return { resolved };
 	}
 
-	/** Record clues found (never lowers a count) and, once performed, the resolution. */
-	record(
-		players: string[],
-		affliction: string,
-		progress: { clues?: number; resolved?: boolean }
-	): void {
+	/** Record the resolution, once performed. */
+	record(players: string[], affliction: string, progress: { resolved?: boolean }): void {
 		if (players.length === 0) return;
 		for (const player of players) {
 			const k = key(player, affliction);
-			const now = this.memory.get(k) ?? { clues: 0, resolved: false };
-			this.memory.set(k, {
-				clues: Math.max(now.clues, progress.clues ?? 0),
-				resolved: now.resolved || progress.resolved === true
-			});
+			const now = this.memory.get(k) ?? { resolved: false };
+			this.memory.set(k, { resolved: now.resolved || progress.resolved === true });
 		}
 		const db = getDb();
 		if (!db) return;
@@ -64,7 +52,6 @@ export class Progress {
 				filter: { _id: key(player, affliction) },
 				update: {
 					$setOnInsert: { player, affliction },
-					...(progress.clues !== undefined ? { $max: { clues: progress.clues } } : {}),
 					...(progress.resolved ? { $set: { resolved: true } } : {})
 				},
 				upsert: true
@@ -75,7 +62,7 @@ export class Progress {
 			.catch((error: Error) => log.warn(`Could not save rite progress: ${error.message}`));
 	}
 
-	/** Forget what these players know: no hints, unresolved (a player's reset, or an admin's). */
+	/** Forget what these players know: unresolved (a player's reset, or an admin's). */
 	async reset(players: string[], affliction: string): Promise<void> {
 		const keys = players.map((player) => key(player, affliction));
 		for (const k of keys) this.memory.delete(k);

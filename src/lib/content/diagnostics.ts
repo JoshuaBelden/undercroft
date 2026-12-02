@@ -1,5 +1,4 @@
 import type { GraphicsQuality } from '../settings/settings.svelte.ts';
-import { DEFAULT_AFFLICTION } from './afflictions.ts';
 
 /**
  * Run Diagnostics (the account menu): a benchmark that walks a camera through the same map on
@@ -16,9 +15,8 @@ export interface BenchmarkStageDef {
 }
 
 export interface BenchmarkDef {
-	/** The map every run measures. Changing it makes results incomparable with older ones. */
+	/** The fixed map's seed every run measures (what it rolls). Changing it makes results incomparable. */
 	seed: number;
-	affliction: string;
 	/** Seconds each stage settles (shaders compiling, shadow maps resizing) before it is measured. */
 	warmup: number;
 	/** Seconds each stage is measured for. */
@@ -34,7 +32,6 @@ export interface BenchmarkDef {
 
 export const BENCHMARK: BenchmarkDef = {
 	seed: 1337,
-	affliction: DEFAULT_AFFLICTION.id,
 	warmup: 1.5,
 	seconds: 8,
 	speed: 3,

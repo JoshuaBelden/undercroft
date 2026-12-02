@@ -6,6 +6,9 @@ import type { SessionContext, SessionSystem } from './system.ts';
  * Creatures hunt and strike (docs/dev/creatures.md). What is worn takes the blow first; a bite
  * that carries a condition (a spider's poison) gives it whatever the coat stops.
  */
+/** How far (m) the admin's Stir critters reaches. */
+const STIR_RANGE = 30;
+
 export class CreatureSystem implements SessionSystem {
 	constructor(private ctx: SessionContext) {}
 
@@ -20,14 +23,16 @@ export class CreatureSystem implements SessionSystem {
 			const { through, broke } = absorbBlow(s.inventory, hit.damage * s.mods.blowSanity);
 			if (broke) ctx.events.push({ kind: 'break', item: broke, position: [...s.position] });
 			ctx.hurt(player, through);
+			// For the one hit to feel it, and the rest to see it (docs/dev/combat.md#hit-feedback).
+			ctx.events.push({
+				kind: 'playerHit',
+				player: player.id,
+				creature: hit.creature,
+				amount: through,
+				from: hit.from
+			});
 			if (hit.condition && !s.dead) applyCondition(s, hit.condition.id, hit.condition.seconds);
 		}
-		// A training dummy hit (its damage shown), or whole again.
-		const { struck, reset } = ctx.creatures.takeStruck();
-		for (const { id, amount, position } of struck) {
-			ctx.events.push({ kind: 'dummyHit', id, amount: Math.round(amount * 10) / 10, position });
-		}
-		for (const { id, position } of reset) ctx.events.push({ kind: 'dummyReset', id, position });
 		// Bled to death: told like any other kill, to whoever opened the wound.
 		for (const { id, by, position } of ctx.creatures.takeBled()) {
 			ctx.events.push({ kind: 'creatureDie', id, position, by });
@@ -43,11 +48,8 @@ export class CreatureSystem implements SessionSystem {
 				player.id
 			),
 		clearCreatures: () => this.ctx.creatures.clear(),
-		fillAttraction: (_player, command) => this.ctx.creatures.attraction.fill(command.meter),
-		resetAttraction: () => {
-			this.ctx.creatures.attraction.reset('noise');
-			this.ctx.creatures.attraction.reset('light');
-		},
-		killCreatures: () => this.ctx.creatures.killAll()
+		killCreatures: () => this.ctx.creatures.killAll(),
+		stirCritters: (player) =>
+			this.ctx.creatures.stirCritters({ id: player.id, state: player.state }, STIR_RANGE)
 	} satisfies SessionSystem['admin'];
 }

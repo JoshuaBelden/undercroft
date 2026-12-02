@@ -18,6 +18,7 @@ import {
 	ropeLength
 } from '../../src/lib/shared/items/rope.ts';
 import { reequip } from '../../src/lib/shared/items/weapons.ts';
+import type { KeptRopes } from '../../src/lib/shared/items/types.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import { HAND } from '../../src/lib/shared/player/types.ts';
 import { Ropes } from '../ropes.ts';
@@ -170,6 +171,8 @@ export class RopeSystem implements SessionSystem {
 		s.roping = 0;
 		this.targets.delete(player.id);
 		const position: Vec3 = [...s.position];
+		/** A rope tied or untied: the host's catacombs keep it (a laid rope they don't). */
+		let keep = false;
 		if (action.kind === 'tie') {
 			const stack = ropeInHand(s);
 			if (!stack) return;
@@ -181,11 +184,13 @@ export class RopeSystem implements SessionSystem {
 				name: player.name,
 				item: stack.item
 			});
+			keep = true;
 			ctx.events.push({ kind: 'ropeTie', player: player.id, position });
 			ctx.creatures.hear(position, ROPE.noise, player);
 		} else if (action.kind === 'untie') {
 			const tied = this.ropes.untie(action.anchor.id);
 			if (tied) this.give(player, tied.item);
+			keep = true;
 			ctx.events.push({ kind: 'ropeUntie', player: player.id, position });
 			ctx.creatures.hear(position, ROPE.noise, player);
 		} else if (action.kind === 'gather') {
@@ -193,7 +198,7 @@ export class RopeSystem implements SessionSystem {
 			if (rope) this.give(player, rope.item);
 			ctx.events.push({ kind: 'ropeGather', player: player.id, position });
 		}
-		this.changed();
+		this.changed(keep);
 	}
 
 	/**
@@ -225,11 +230,39 @@ export class RopeSystem implements SessionSystem {
 		}
 	}
 
-	/** Ropes changed: the tied ones are climbable (or not) from now, and everyone is told. */
-	private changed(): void {
+	/**
+	 * Ropes changed: the tied ones are climbable (or not) from now, and everyone is told. A piton
+	 * or a tied rope changed on a fixed map (`keep`): the host's catacombs keep it.
+	 */
+	private changed(keep = false): void {
 		applyPitons(this.ctx.world, this.ropes.pitons);
 		applyTied(this.ctx.world, this.ropes.tiedList());
 		this.ctx.broadcast({ type: 'ropes', ...this.ropes.snapshot() });
+		if (keep && this.ctx.layout.map) this.ctx.hooks.onKeep?.({ ropes: this.kept() });
+	}
+
+	/** The pitons and tied ropes, as the host's catacombs keep them. */
+	kept(): KeptRopes {
+		const { pitons, tied } = this.ropes.snapshot();
+		return { pitons, tied };
+	}
+
+	/**
+	 * Before anyone comes down: the pitons and tied ropes the host's earlier expeditions left in
+	 * this map (docs/dev/persistence.md). Each where it was; a rope on a piton that isn't there
+	 * any more is left out.
+	 */
+	remember(kept: KeptRopes): void {
+		if (!this.ctx.layout.map) return;
+		for (const piton of kept.pitons) {
+			if (!this.ropes.pitons.some((p) => p.id === piton.id)) this.ropes.pitons.push(piton);
+		}
+		const anchors = new Set([
+			...this.ropes.pitons.map((p) => p.id),
+			...this.ctx.world.anchors.map((a) => a.id)
+		]);
+		for (const tied of kept.tied) if (anchors.has(tied.anchor)) this.ropes.tie(tied);
+		this.changed();
 	}
 
 	/**
@@ -239,12 +272,9 @@ export class RopeSystem implements SessionSystem {
 	private hammer(player: Player, item: string, direction: Vec3): void {
 		const ctx = this.ctx;
 		const s = player.state;
-		const anchor = pitonAnchor(
-			ctx.world,
-			s.position,
-			direction,
-			`piton-${this.ropes.pitons.length}`
-		);
+		// A new id, after any kept from earlier expeditions (a tied rope names its piton by it).
+		const next = Math.max(-1, ...this.ropes.pitons.map((p) => Number(p.id.split('-')[1]) || 0)) + 1;
+		const anchor = pitonAnchor(ctx.world, s.position, direction, `piton-${next}`);
 		if (!anchor) {
 			const left = addItem(s.inventory, newStack(item));
 			if (left > 0) ctx.items.dropAll([newStack(item, left)], s.position);
@@ -254,7 +284,7 @@ export class RopeSystem implements SessionSystem {
 		this.ropes.pitons.push(anchor);
 		ctx.events.push({ kind: 'piton', player: player.id, position: anchor.knot });
 		ctx.creatures.hear(anchor.position, PITONS.noise, { id: player.id, state: s });
-		this.changed();
+		this.changed(true);
 	}
 
 	joined(player: Player): void {
@@ -274,8 +304,9 @@ export class RopeSystem implements SessionSystem {
 
 	admin = {
 		clearRopes: () => {
+			// Gone from the host's catacombs too.
 			this.ropes.clear();
-			this.changed();
+			this.changed(true);
 		}
 	} satisfies SessionSystem['admin'];
 }

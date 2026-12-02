@@ -1,7 +1,7 @@
 import { modelUrl } from '../models.ts';
 
 /**
- * False walls (docs/dev/map-generation.md#false-walls): a few openings in each map are walled up
+ * False walls (docs/dev/world.md#walls): a few openings in each map are walled up
  * to look like any capped dead end, with a side passage hidden behind. A crowbar in the hand
  * brings one down; prying at an ordinary dead end does nothing.
  */

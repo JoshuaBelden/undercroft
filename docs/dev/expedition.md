@@ -4,22 +4,22 @@ A **party** is the group that descends together (one to `PARTY.maxSize` players;
 
 ## Files
 
-| What                                             | Where                                                                                 |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Parties (ready, countdown, starting expeditions) | `server/parties.ts`                                                                   |
-| Session (map, players, simulation, extraction)   | `server/session.ts`; each feature in `server/systems/` ([session.md](session.md))     |
-| Connection routing                               | `server/connection.ts`                                                                |
-| Party rules (size, countdown, reconnect times)   | `src/lib/content/party.ts`                                                            |
-| Party state sent to clients                      | `src/lib/shared/party/types.ts`                                                       |
-| Lobby: the Expedition page                       | `src/routes/(hub)/+page.svelte`, `PartyLineup`, `AfflictionPicker`, `LaunchCountdown` |
-| Spectating bar                                   | `src/lib/ui/SpectateBar.svelte`                                                       |
-| Rules (extract time and radius)                  | `src/lib/content/expedition.ts`                                                       |
-| Extraction in the simulation                     | `src/lib/shared/player/simulate.ts` (`updateExtraction`, `nearExtract`)               |
-| Extract points                                   | `CollisionWorld.extracts` (`src/lib/shared/map/collision.ts`)                         |
-| Arriving: dark, then a fade into the start room  | `src/lib/ui/descent.svelte.ts`, `DescentVeil`, `EXPEDITION.arriveFadeSeconds`         |
-| Leaving fade ("Extracting")                      | `src/lib/ui/ExtractFade.svelte`, `EXPEDITION.leaveFadeSeconds`                        |
-| Results screen                                   | `src/lib/ui/ExpeditionResult.svelte`                                                  |
-| Room banner                                      | `src/lib/ui/RoomBanner.svelte`, titles in `MAP_KIT` (`src/lib/content/map/kit.ts`)    |
+| What                                             | Where                                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Parties (ready, countdown, starting expeditions) | `server/parties.ts`                                                                               |
+| Session (map, players, simulation, extraction)   | `server/session.ts`; each feature in `server/systems/` ([session.md](session.md))                 |
+| Connection routing                               | `server/connection.ts`                                                                            |
+| Party rules (size, countdown, reconnect times)   | `src/lib/content/party.ts`                                                                        |
+| Party state sent to clients                      | `src/lib/shared/party/types.ts`                                                                   |
+| Lobby: the Expedition page                       | `src/routes/(hub)/+page.svelte`, `PartyLineup`, `AfflictionPicker`, `LaunchCountdown`             |
+| Spectating bar                                   | `src/lib/ui/SpectateBar.svelte`                                                                   |
+| Rules (extract time and radius)                  | `src/lib/content/expedition.ts`                                                                   |
+| Extraction in the simulation                     | `src/lib/shared/player/simulate.ts` (`updateExtraction`, `nearExtract`)                           |
+| Extract points                                   | `CollisionWorld.extracts` (`src/lib/shared/map/collision.ts`)                                     |
+| Arriving: dark, then a fade into the start room  | `src/lib/ui/descent.svelte.ts`, `DescentVeil`, `EXPEDITION.arriveFadeSeconds`                     |
+| Leaving fade ("Extracting")                      | `src/lib/ui/ExtractFade.svelte`, `EXPEDITION.leaveFadeSeconds`                                    |
+| Results screen                                   | `src/lib/ui/ExpeditionResult.svelte`                                                              |
+| Room banner                                      | `src/lib/ui/RoomBanner.svelte`, titles in `MapDef.titles` (`src/lib/content/map/under-parish.ts`) |
 
 ## Parties
 
@@ -62,7 +62,7 @@ The moment the countdown runs out, the screen goes black (`darken` in `src/lib/u
 
 ## Deadline
 
-An expedition lasts `AfflictionDef.expeditionSeconds` (2400 s, 40 minutes, for the Gloaming), counted from when the first player arrives (`DeadlineSystem.startedAt`, `server/systems/deadline.ts`). Each tick's `affliction.deadline` is the seconds left. At zero (`DeadlineSystem.step`) a `deadline` event is raised and everyone still underground, downed or not, dies: the normal death path drops what they carried where they stand and sends `died` with `lost: true`.
+An expedition lasts `AfflictionDef.expeditionSeconds` (2400 s, 40 minutes, for Absalom), counted from when the first player arrives (`DeadlineSystem.startedAt`, `server/systems/deadline.ts`). Each tick's `affliction.deadline` is the seconds left. At zero (`DeadlineSystem.step`) a `deadline` event is raised and everyone still underground, downed or not, dies: the normal death path drops what they carried where they stand and sends `died` with `lost: true`.
 
 The client shows it at the top centre (`ExpeditionClock.svelte`): the time as m:ss, red from five minutes. Nothing else: the Affliction's meter is never shown (see [affliction.md](affliction.md#the-meter)).
 
@@ -102,14 +102,7 @@ Only the dead spectate. Players who left alive see the leaving fade, then the re
 
 ## Extraction
 
-**Where:** a way out is a door, an `extract-*` marker (the manifest's `extracts`, into `world.extracts`), or a rope, a `rope-*` marker with an `exit` (the manifest's `ropes`, into `world.ropes` with an `exitY`). `buildCollisionWorld` puts both into world space. Every map has three:
-
-1. and 2. the extraction rooms (`extraction-gate`, role `extraction`) at the end of levels 1 and 2, beside the double door down to the next level (see [map-generation.md](map-generation.md#levels));
-2. the final room (`gloaming-chapel`) on level 3, at the foot of a ladder on its dais.
-
-There is none at the start: the rope down from the start room (the Angel's Well, see [map-generation.md](map-generation.md#the-start-room)) ends out of reach of the floor, so getting out means going on to the end of the first level at least.
-
-The extraction rooms' way out is a rope going up into the dark (`rope_anchor` in `scripts/blender/kit.py`), hanging down a round shaft through the ceiling (their ladders were taken out: `remove_extraction_ladders`). It is a `rope-0` marker with an `exit`: climb 5.4 m up it, most of the way up the shaft, and you are out (see [rope.md](rope.md)). The chapel's is an `extract-0` marker, the hold below: the chapel's at the foot of a timber ladder (`extraction_ladder`) up to a hatch high in the west wall of the nave, on the dais.
+**Where:** a way out is a door, an `extract-*` marker (the manifest's `extracts`, into `world.extracts`), or a rope, a `rope-*` marker with an `exit` (the manifest's `ropes`, into `world.ropes` with an `exitY`). `buildCollisionWorld` puts both into world space. The fixed map's ways out are its rooms' own: the Sewer's ladder, the Charnel House's church stair and the Smugglers' Cellar's tunnel on depth 1, the Family Mausoleum's stair on depth 2, none on depth 3 (see [fixed-map.md](fixed-map.md#depths)). A ladder is a `rope-*` marker with `ladder = 1` and an `exit`: climbed as a rope is, and out once you are up it (see [rope.md](rope.md)). The others are `extract-*` markers, a hold.
 
 **How:** it runs in the shared simulation, so the client predicts the progress bar and the server decides.
 
@@ -122,7 +115,7 @@ The extraction rooms' way out is a rope going up into the dark (`rope_anchor` in
 
 **Keyboard shortcuts on screen:** draw a key with `KeyCap` (`src/lib/ui/KeyCap.svelte`): a white rounded cap with the label in bold black, `small` (14 px, beside HUD bars) or `large` (in a prompt). Always pass the player's current binding through `bindingLabel` (`src/lib/game/input/actions.ts`), never a hard-coded letter, so it follows remapping; show nothing when the action is unbound. The headlamp key sits to the left of the battery cells (`Hud`'s `lampKey`).
 
-**Adding an extraction point:** put an `extract-<n>` empty in a piece at the foot of a ladder (`kit.extraction_ladder`), or a door you hold interact at. A rope can be a way out too: a `rope-<n>` empty (`kit.rope_anchor`, with `exit`) where a rope goes up out of the piece, as in `extraction-gate` (see [rope.md](rope.md)). Export, then run `pnpm asset:build`. To add another kind of extraction room, build it with a way out and a `gate` socket, and give it `role: 'extraction'` in `MAP_KIT`. One ends every level but the deepest, picked by `weight`.
+**Adding an extraction point:** put an `extract-<n>` empty in the room where you hold interact to get out, or make its ladder a way out: a `rope-<n>` with `ladder = 1` and an `exit` (see [rope.md](rope.md)). Export the room, then run `pnpm asset:rooms`.
 
 ## Leaving and results
 
@@ -138,10 +131,9 @@ The extraction rooms' way out is a rope going up into the dark (`rope_anchor` in
 
 ## Room banners
 
-Start, major and extraction rooms with a `title` in `MAP_KIT` show a banner every time a player walks into them from outside.
+Every room with a title in the map's `titles` (`MapDef.titles`, `src/lib/content/map/under-parish.ts`) shows a banner every time a player walks into it: its `title`, its `line` under it, and its depth.
 
-- On map load, the client builds a lookup from each titled room's occupied cells (`occupiedCells`) to its title and its placement index (`roomIds`), so the two extraction rooms are told apart.
-- A few times a second, it finds the cell and level the player is in. When that is a different room from last time (`inRoom`, null in the passages), the banner shows.
-- The start room's banner shows at spawn.
+- A few times a second, the client finds the room the player is in (`whereaboutsLookup`, `src/lib/shared/map/fixed.ts`). When that is a different room from last time, the banner shows. Passages keep the last banner, and a `minor` place (a junction) is named but shows none.
+- The first time a player reaches a new depth, that depth's banner ("Depth 2") shows instead.
 
-To give another room a banner, add `title` to its kit entry.
+To give a room a banner, give it a title in `titles`.

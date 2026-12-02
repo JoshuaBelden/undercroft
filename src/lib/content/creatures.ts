@@ -15,32 +15,21 @@ import type { NavReach } from '../shared/map/nav.ts';
 /** The animation slot a creature is in, as the server sends it. See content/animations.ts. */
 export type CreatureAnim = AnimSlot;
 
+/** How someone is moving, for the noise it makes (server/creatures.ts, `movementNoise`). */
+export type Movement =
+	'still' | 'creep' | 'crouch' | 'crawl' | 'walk' | 'sprint' | 'swim' | 'climb';
+
 /** A creature's sounds; each falls back to the shared `creature.*` one. */
-export type CreatureSound = 'step' | 'burst' | 'attack' | 'hurt' | 'die' | 'breath';
+export type CreatureSound =
+	'step' | 'burst' | 'attack' | 'hurt' | 'die' | 'breath' | 'alert' | 'agro' | 'drop';
 
 /**
  * How a kind comes to be in the catacombs.
- * - `attracted`: none at the start; the party's noise and light bring them (server/attraction.ts).
- * - `scatter`: placed when the map is made, in `groups` of `size`, each group within `spread` m
- *   of its first member, at least `minDistance` (along the grid) from the start. `chance` that
- *   any appear at all (default 1). `where`: anywhere it can stand, or only in corners and dead
- *   ends. `tiers`: only on these levels of the map (0 the first, at the top), and it keeps to
- *   them when it patrols; any level if left out.
+ * - `lair`: where the map places it (`MapDef.lairs`, docs/dev/creatures.md#lairs); an omen or a
+ *   dweller turning can bring more (the witch).
+ * - `lamp`: none at the start: they come to lamps (`flight`).
  */
-export type SpawnRule =
-	| { kind: 'attracted' }
-	/** None at the start: they come to lamps (`flight`). */
-	| { kind: 'lamp' }
-	| {
-			kind: 'scatter';
-			groups: [number, number];
-			size: [number, number];
-			spread: number;
-			minDistance: number;
-			chance?: number;
-			where: 'anywhere' | 'corner';
-			tiers?: number[];
-	  };
+export type SpawnRule = { kind: 'lair' } | { kind: 'lamp' };
 
 export interface CreatureDef {
 	id: string;
@@ -63,8 +52,12 @@ export interface CreatureDef {
 	 * get a share. 0 for what must never pay (moths come to every bright beam).
 	 */
 	xp: number;
-	/** Its own sounds, by what it's doing; the rest are the shared creature ones. */
-	sounds?: Partial<Record<CreatureSound, SoundId>>;
+	/**
+	 * Its own sounds, by what it's doing (null: none for that); the rest are the shared creature
+	 * ones. `alert` and `agro` (a creature at a post, alerted, then coming at you) have no shared
+	 * one: only a kind that names its own makes them.
+	 */
+	sounds?: Partial<Record<CreatureSound, SoundId | null>>;
 	/** It makes no sound at all (not even the shared ones). */
 	silent?: boolean;
 	/** The model's animation map: its clip names by standard slot. */
@@ -152,10 +145,48 @@ export interface CreatureDef {
 	/**
 	 * Visible only when the light on it is within this band (lamp units). A finite upper bound hides
 	 * it in full light too (half-light); Infinity means any light above the lower bound shows it.
+	 * Left out, it is always drawn, and seen whatever the light (the witch).
 	 */
-	visibleBand: [number, number];
+	visibleBand?: [number, number];
 	/** Its breathing is heard within this distance (m), through walls (none if left out). */
 	breath?: { range: number };
+	/**
+	 * How one placed in the map at a post (`MapDef.lairs`) goes about it (docs/dev/creatures.md#modes):
+	 * **idle** at its post for `idle` seconds, then **patrol** for `patrolTime` seconds and walk
+	 * back to its post.
+	 *
+	 * It is **alerted**, and walks over to look, by light or noise: within `notice.loud` m of
+	 * bright light (a bright lamp, or two dim lights together: a low lamp in a lit room) or a loud
+	 * noise (running, or a noise the world makes: a lootable searched, a shot), within
+	 * `notice.quiet` m of dim light (a low lamp, or a lit room) or a quiet one (walking). Light
+	 * has to be in its line of sight and in front of it; noise doesn't.
+	 *
+	 * Within `aggroRange` m of a player in its line of sight, it goes **aggro** and runs at them;
+	 * out of its sight for `lose` seconds, it gives up and patrols. Ranges grow with boldness.
+	 */
+	modes?: {
+		idle: number;
+		patrolTime: number;
+		notice: { quiet: number; loud: number };
+		aggroRange: number;
+		lose: number;
+	};
+	/**
+	 * Vermin that keep to a nest (docs/dev/creatures.md#critters), where the map places them: it
+	 * sits there until the nest is disturbed, by a noise within `disturb` m of it (a lid opened, a
+	 * shot) or someone within `near` m. Then it comes out (every one of the nest the noise reaches)
+	 * and goes for whoever it was, but no further than `leash` m from the nest. A lamp on it,
+	 * within `lightRange` m and facing it, sends it scurrying home, deaf to everything for
+	 * `scatter` seconds.
+	 */
+	nest?: { disturb: number; near: number; leash: number; lightRange: number; scatter: number };
+	/**
+	 * It waits on the ceiling (docs/dev/creatures.md#critters), where the map places it, over a
+	 * doorway if its room has one, up to `height` m above the floor: someone passing under it,
+	 * within `drop` m across, and it drops on them and bites. Once down it goes no further than
+	 * `leash` m from where it landed.
+	 */
+	hang?: { height: number; drop: number; leash: number };
 	/** How it comes to be in the catacombs. Nothing comes back once killed. */
 	spawn: SpawnRule;
 	/**
@@ -174,12 +205,6 @@ export interface CreatureDef {
 	 */
 	/** Can't be hurt: hits pass through it (it has no hit capsule). */
 	invulnerable?: boolean;
-	/**
-	 * A training dummy (Rumors, docs/dev/rumors.md): it stands (or runs its track), never notices
-	 * or attacks anyone, and never dies: taking its health, it is whole again. Every hit tells
-	 * its damage (and staggers and bleeding, as anything's do).
-	 */
-	dummy?: boolean;
 	/**
 	 * Patrols from corner to corner (dead ends and room corners within `patrol.radius`), starting
 	 * each walk from where the last ended, and pauses there.
@@ -290,11 +315,21 @@ export const CREATURES: Record<string, CreatureDef> = {
 		stagger: { threshold: 20, seconds: 0.5 },
 		hitRadius: 0.35,
 		corpseTime: 4,
-		// Seen in any light but the faintest; a bright lamp doesn't hide it.
-		visibleBand: [0.04, Infinity],
+		// No visibility band: always drawn, whatever the light on her (the dark around her hides her).
 		breath: { range: 6 },
-		// Drawn by the party's noise and light (server/attraction.ts), and by omens.
-		spawn: { kind: 'attracted' }
+		// Her own: alerted (she comes to look), aggro (she comes at you; it stands for the burst
+		// a run used to start with), hurt.
+		sounds: { alert: 'witch.alert', agro: 'witch.agro', hurt: 'witch.hurt', burst: null },
+		// Placed at a post in the map (MapDef.lairs). The distances are a start, tuned in play.
+		modes: {
+			idle: 60,
+			patrolTime: 45,
+			notice: { quiet: 25, loud: 35 },
+			aggroRange: 10,
+			lose: 30
+		},
+		// Where the map puts her (MapDef.lairs); an omen, or a dweller turning, brings another.
+		spawn: { kind: 'lair' }
 	},
 	rat: {
 		id: 'rat',
@@ -340,6 +375,8 @@ export const CREATURES: Record<string, CreatureDef> = {
 		hitRadius: 0.2,
 		corpseTime: 4,
 		visibleBand: [0.04, Infinity],
+		// A nest stirred boils out, but not far, and a lamp sends them home.
+		nest: { disturb: 6, near: 2.5, leash: 10, lightRange: 5, scatter: 4 },
 		sounds: {
 			step: 'rat.step',
 			burst: 'rat.squeak',
@@ -347,52 +384,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 			hurt: 'rat.squeak',
 			die: 'rat.die'
 		},
-		// 4-7 nests of 1-4 about the catacombs.
-		spawn: {
-			kind: 'scatter',
-			groups: [4, 7],
-			size: [1, 4],
-			spread: 3,
-			minDistance: 20,
-			where: 'anywhere'
-		}
-	},
-	// Rumors' training dummies (docs/dev/rumors.md): placed by the training ground, never spawned.
-	dummy: {
-		id: 'dummy',
-		model: modelUrl('shared/creatures/dummy.glb'),
-		yawOffset: 0,
-		height: 1.8,
-		reach: ANYWHERE,
-		dread: false,
-		killWeight: 0,
-		xp: 0,
-		dummy: true,
-		animations: {},
-		gait: { patrol: 'idle', alert: 'idle', stalk: 'idle', burst: 'idle' },
-		movement: small(1.5, 1.5),
-		creepSpeed: 1.5,
-		burstSpeed: 1.5,
-		creepTime: [1, 1],
-		burstTime: [1, 1],
-		patrol: { radius: 0, pause: [1, 1] },
-		alert: { wait: [1, 1], maxWait: 1, linger: 1 },
-		attack: { range: 0, windup: 1, duration: 1, damage: 0, cooldown: 1 },
-		perception: {
-			hear: { sprint: 0, walk: 0, crouch: 0, crawl: 0, creep: 0, swim: 0 },
-			alertRange: 0,
-			agro: { litRange: 0, darkRange: 0 },
-			touch: 0,
-			evadeTime: 1,
-			passive: true
-		},
-		health: [100],
-		stagger: { threshold: 20, seconds: 0.5 },
-		hitRadius: 0.35,
-		corpseTime: 0,
-		visibleBand: [0, Infinity],
-		sounds: { hurt: 'dummy.hit' },
-		spawn: { kind: 'attracted' }
+		spawn: { kind: 'lair' }
 	},
 	spider: {
 		id: 'spider',
@@ -438,21 +430,17 @@ export const CREATURES: Record<string, CreatureDef> = {
 		hitRadius: 0.2,
 		corpseTime: 4,
 		visibleBand: [0.04, Infinity],
+		// Over a doorway, it drops on whoever walks under it.
+		hang: { height: 4, drop: 0.9, leash: 6 },
 		sounds: {
 			step: 'spider.step',
+			drop: 'spider.drop',
 			burst: 'spider.hiss',
 			attack: 'spider.hiss',
 			hurt: 'spider.hiss',
 			die: 'spider.die'
 		},
-		spawn: {
-			kind: 'scatter',
-			groups: [6, 10],
-			size: [2, 5],
-			spread: 3,
-			minDistance: 15,
-			where: 'anywhere'
-		}
+		spawn: { kind: 'lair' }
 	},
 	dweller: {
 		id: 'dweller',
@@ -499,14 +487,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 		corpseTime: 4,
 		visibleBand: [0.04, Infinity],
 		sounds: { step: 'dweller.step', hurt: 'dweller.murmur', die: 'creature.die' },
-		spawn: {
-			kind: 'scatter',
-			groups: [3, 6],
-			size: [1, 1],
-			spread: 0,
-			minDistance: 15,
-			where: 'corner'
-		},
+		spawn: { kind: 'lair' },
 		// One in five is a witch.
 		shy: { seenRange: 2.5, fleeDistance: 25, turnChance: 0.2, turnInto: 'witch' }
 	},
@@ -615,17 +596,7 @@ export const CREATURES: Record<string, CreatureDef> = {
 		corpseTime: 4,
 		visibleBand: [0.04, Infinity],
 		sounds: { step: 'dweller.step' },
-		// Always one, somewhere off from the start.
-		spawn: {
-			kind: 'scatter',
-			groups: [1, 1],
-			size: [1, 1],
-			spread: 0,
-			minDistance: 30,
-			where: 'corner',
-			// Never on the first level: he's further down.
-			tiers: [1, 2]
-		},
+		spawn: { kind: 'lair' },
 		invulnerable: true,
 		wanders: true,
 		friendly: { notice: 4, range: 2.5, seconds: 1.5, legs: 5 }
@@ -679,26 +650,37 @@ export const CREATURES: Record<string, CreatureDef> = {
 			hurt: 'spider.giant.hiss',
 			die: 'spider.giant.die'
 		},
-		// Only sometimes, and only ever one, somewhere far off.
-		spawn: {
-			kind: 'scatter',
-			groups: [1, 1],
-			size: [1, 1],
-			spread: 0,
-			minDistance: 30,
-			chance: 0.6,
-			where: 'corner'
-		}
+		spawn: { kind: 'lair' }
 	}
 };
 
 /** A creature's sound for what it's doing: its own, or the shared one. */
 export function creatureSound(def: CreatureDef | undefined, which: CreatureSound): SoundId | null {
 	if (def?.silent) return null;
-	return def?.sounds?.[which] ?? `creature.${which}`;
+	const own = def?.sounds;
+	if (own && which in own) return own[which] ?? null;
+	// Alert, aggro and a drop from the ceiling have no shared sound: only a kind's own.
+	if (which === 'alert' || which === 'agro' || which === 'drop') return null;
+	return `creature.${which}`;
 }
 
 export const DEFAULT_CREATURE = CREATURES.witch;
+
+/**
+ * How strong a creature living on each depth of the fixed map is (docs/dev/creatures.md#lairs):
+ * its health and its blows times these, depth 1 first. The further down, the stronger, the witch
+ * as much as the rest. A creature not placed by depth (one an omen brings) is at full strength.
+ */
+export const DEPTH_STRENGTH: { health: number; damage: number }[] = [
+	{ health: 0.5, damage: 0.5 },
+	{ health: 0.75, damage: 0.75 },
+	{ health: 1, damage: 1 }
+];
+
+/** How strong one on this depth (1-3) is; full strength off the table (or for none). */
+export function depthStrength(depth: number | null): { health: number; damage: number } {
+	return (depth !== null && DEPTH_STRENGTH[depth - 1]) || { health: 1, damage: 1 };
+}
 
 /** How much damage kills this creature, for a party of this size. */
 export function creatureHealth(def: CreatureDef, party: number): number {

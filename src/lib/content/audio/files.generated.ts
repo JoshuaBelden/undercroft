@@ -85,6 +85,14 @@ export const AUDIO_FILES: Record<string, string[]> = {
 		'/assets/shared/audio/ambience.creak-5.d93ea7c5.webm'
 	],
 	'ambience.lap': ['/assets/shared/audio/ambience.lap.271ecddf.webm'],
+	'sewer.flow': ['/assets/shared/audio/sewer.flow.9d114b32.webm'],
+	'sewer.drip': [
+		'/assets/shared/audio/sewer.drip-1.aaaef646.webm',
+		'/assets/shared/audio/sewer.drip-2.3bc55c9b.webm',
+		'/assets/shared/audio/sewer.drip-3.e37e40d9.webm',
+		'/assets/shared/audio/sewer.drip-4.21df63dc.webm',
+		'/assets/shared/audio/sewer.drip-5.29765416.webm'
+	],
 	'ambience.creepy': [
 		'/assets/shared/audio/ambience.creepy-1.6f7b8ec6.webm',
 		'/assets/shared/audio/ambience.creepy-2.a7277e45.webm'
@@ -109,6 +117,9 @@ export const AUDIO_FILES: Record<string, string[]> = {
 	chalk: ['/assets/shared/audio/chalk.abbadf00.webm'],
 	'defense.torn': ['/assets/shared/audio/defense.torn.f49422b0.webm'],
 	'creature.hurt': ['/assets/shared/audio/creature.hurt.7f823348.webm'],
+	'witch.alert': ['/assets/shared/audio/witch.alert.26cf2abc.webm'],
+	'witch.agro': ['/assets/shared/audio/witch.agro.0a7b5067.webm'],
+	'witch.hurt': ['/assets/shared/audio/witch.hurt.431f029f.webm'],
 	'rope.tension': [
 		'/assets/shared/audio/rope.tension-1.b247916b.webm',
 		'/assets/shared/audio/rope.tension-2.caa71b7b.webm',
@@ -314,6 +325,12 @@ export const AUDIO_BYTES: Record<string, number> = {
 	'/assets/shared/audio/ambience.creak-4.ed3909b7.webm': 23096,
 	'/assets/shared/audio/ambience.creak-5.d93ea7c5.webm': 13602,
 	'/assets/shared/audio/ambience.lap.271ecddf.webm': 72263,
+	'/assets/shared/audio/sewer.flow.9d114b32.webm': 219283,
+	'/assets/shared/audio/sewer.drip-1.aaaef646.webm': 5699,
+	'/assets/shared/audio/sewer.drip-2.3bc55c9b.webm': 5345,
+	'/assets/shared/audio/sewer.drip-3.e37e40d9.webm': 5662,
+	'/assets/shared/audio/sewer.drip-4.21df63dc.webm': 5256,
+	'/assets/shared/audio/sewer.drip-5.29765416.webm': 5872,
 	'/assets/shared/audio/ambience.creepy-1.6f7b8ec6.webm': 13821,
 	'/assets/shared/audio/ambience.creepy-2.a7277e45.webm': 68410,
 	'/assets/shared/audio/ambience.dashboard.ae54e4b6.webm': 801049,
@@ -334,6 +351,9 @@ export const AUDIO_BYTES: Record<string, number> = {
 	'/assets/shared/audio/chalk.abbadf00.webm': 12936,
 	'/assets/shared/audio/defense.torn.f49422b0.webm': 5780,
 	'/assets/shared/audio/creature.hurt.7f823348.webm': 13471,
+	'/assets/shared/audio/witch.alert.26cf2abc.webm': 12252,
+	'/assets/shared/audio/witch.agro.0a7b5067.webm': 26927,
+	'/assets/shared/audio/witch.hurt.431f029f.webm': 3522,
 	'/assets/shared/audio/rope.tension-1.b247916b.webm': 2925,
 	'/assets/shared/audio/rope.tension-2.caa71b7b.webm': 7760,
 	'/assets/shared/audio/rope.tension-3.c6e7899e.webm': 7581,

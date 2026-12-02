@@ -40,7 +40,7 @@ afterAll(() => {
 const open = useSessions();
 const FILL = LOOTABLES.font.fill!;
 
-/** A map with a font (the gloaming chapel has one, the vestry and drowned chapel too). */
+/** A map with a font (the absalom chapel has one, the vestry and drowned chapel too). */
 function withFont(): {
 	session: Session;
 	font: ReturnType<Session['crates']['list']>[number]['crate'];

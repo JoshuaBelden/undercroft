@@ -5,7 +5,8 @@
  * Distances are metres. The grid is CELL x CELL horizontally and LEVEL_HEIGHT vertically.
  */
 
-import type { LootableId } from '../../content/lootables.ts';
+import type { DoorTypeId } from '../../content/doors.ts';
+import type { LootableId, RoomKind } from '../../content/lootables.ts';
 
 export type Vec3 = [number, number, number];
 export type Quat = [number, number, number, number];
@@ -50,6 +51,38 @@ export interface CrateMarker {
 /** A lootable-<type>-<n> marker: a crate marker for one kind of lootable (docs/dev/lootables.md). */
 export interface LootableMarker extends CrateMarker {
 	type: LootableId;
+	/** An item it always holds, whatever else it rolls (the Storeroom's crate and its key). */
+	holds?: string;
+}
+
+/** A door-* marker: a doorway, and what a door of its own needs (docs/dev/fixed-map.md#doors). */
+export interface DoorMarker extends CrateMarker {
+	/** Locked: opened only with this item, which it uses up. */
+	key?: string;
+	/** Its collision box (across, high, deep, m), when not the double door's (DOORS.size). */
+	size?: Vec3;
+	/** Its marker's name in its room (door-0), for map data to refer to it by. */
+	marker?: string;
+	/** Its kind (DOOR_TYPES): its model and size. None: the double door. */
+	type?: DoorTypeId;
+	/**
+	 * A quest door (docs/dev/quests.md#what-quests-open): barred until someone down there has this
+	 * quest flag (`QuestDef.sets`).
+	 */
+	quest?: string;
+}
+
+/**
+ * A wall standing in an opening (wall-<kind>-<n> markers: docs/dev/world.md#walls): its foot, which
+ * way its face looks (the side it is met from), and its size (across, high, deep, m).
+ */
+export interface WallMarker {
+	position: Vec3;
+	yaw: number;
+	size: Vec3;
+	/** Its marker's name in its room: the wall's id is `<room>:<marker>`. */
+	marker: string;
+	kind?: 'rubble' | 'web';
 }
 
 /** A rope hanging straight down from `top` (rope-* markers), in piece space. See docs/dev/rope.md. */
@@ -59,6 +92,10 @@ export interface RopeMarker {
 	length: number;
 	/** An extraction rope: climbing this far up from its foot gets you out of the catacomb. */
 	exit?: number;
+	/** A ladder, climbed like a rope: the room's model draws it, so no rope is drawn. */
+	ladder?: boolean;
+	/** Only there when someone down there has this quest flag (`MapLayout.flags`). */
+	quest?: string;
 }
 
 /**
@@ -89,13 +126,21 @@ export interface PieceDef {
 	levels: number;
 	sockets: PieceSocket[];
 	spawns: Vec3[];
+	/** Which way each spawn faces (radians about +Y), when its marker says (a fixed room's do). */
+	spawnYaws?: number[];
+	/** A fixed room's extent, from its colliders: where its nav grid is sampled (no cells). */
+	bounds?: [Vec3, Vec3];
 	/** Where creatures may start (creature-* markers). */
 	creatures: Vec3[];
 	extracts: Vec3[];
+	/** Ways out (extract-* markers with a `quest`) only there with that quest flag (`MapLayout.flags`). */
+	questExtracts?: { position: Vec3; quest: string }[];
+	/** Walls standing in its openings (wall-<kind>-<n> markers). */
+	walls?: WallMarker[];
 	/** Where the rite can be initiated (rite-* markers). */
 	rites: Vec3[];
 	/**
-	 * Where a rite's item is laid on the altar (altar-* markers: the Gloaming Chapel's, for the
+	 * Where a rite's item is laid on the altar (altar-* markers: Absalom Chapel's, for the
 	 * Pendant). Left out in hand-built test pieces.
 	 */
 	altars?: Vec3[];
@@ -110,7 +155,7 @@ export interface PieceDef {
 	 * Doors (door-* markers): floor centre of the doorway. At yaw 0 the room side is north (-Z);
 	 * the leaves swing away from it. Every one is a door between levels (see DOORS).
 	 */
-	doors: CrateMarker[];
+	doors: DoorMarker[];
 	/** Locked iron gates (gate-* markers), placed like doors (see GATES). */
 	gates?: CrateMarker[];
 	/** Named places (spot-<name> markers): where Rumors puts things and tells its steps. */
@@ -129,79 +174,10 @@ export interface PieceDef {
 	triangles: number;
 }
 
-/**
- * start: the expedition start room. major: one of the static major rooms, all placed on the
- * main route. extraction: a room with a way up to the surface, placed on the main route
- * at the end of every level but the deepest. connector: passages and minor rooms. descent: the long
- * stair from an extraction room's `gate` down to the next level. end: dead ends that close branches. cap: seals an unused opening without occupying a cell.
- */
-export type PieceRole = 'start' | 'major' | 'extraction' | 'connector' | 'descent' | 'end' | 'cap';
-
-/** Gameplay data for a piece (hand-authored, in `src/lib/content/map/kit.ts`). */
-export interface KitEntry {
-	role: PieceRole;
-	/** Relative chance when picking among pieces of the same role. */
-	weight?: number;
-	/** Caps: the socket type this piece seals. */
-	seals?: string;
-	/** Start rooms: piece always attached to the start room's opening. */
-	exit?: string;
-	/** Changes level: only ever attached by its highest socket, so it always leads down. */
-	descends?: boolean;
-	/**
-	 * Connectors: a drop that takes a rope to get down (and back up). Never on the main route,
-	 * only off it, so a party without rope can't be stuck; see docs/dev/map-generation.md.
-	 */
-	needsRope?: boolean;
-	/**
-	 * Connectors: never on the main route, only on side branches (a ledge the nav grid can't climb,
-	 * so creatures and the rite's things never need to get past it; map-generation.md).
-	 */
-	offRoute?: boolean;
-	/** Major rooms: placed last on the main route, after a descent, so it is the deepest. */
-	final?: boolean;
-	/**
-	 * Connectors: a minor room rather than a passage. Start, major and extraction pieces are rooms
-	 * already. Only the map debug view uses it (docs/dev/map-generation.md#debug-grid).
-	 */
-	room?: boolean;
-	/**
-	 * What the explorer's map draws on the piece's cells (docs/dev/map.md). Stairs (`descends`
-	 * or the `descent` role) and extraction rooms get theirs from those.
-	 */
-	sketch?: SketchSymbol;
-	/** Name shown in the room banner when a player first enters it. */
-	title?: string;
-	/** A line under the title in its banner ("Where the priests made ready"). */
-	banner?: string;
-	/**
-	 * The levels of a map it may appear on, counted from 1 as players see them (`[2, 3]`). Left
-	 * out: any level. A level a map doesn't have (a map of one level) doesn't count.
-	 */
-	levels?: number[];
-	/** How the space sounds (reverb, damping); default 'tunnel'. See src/lib/content/audio/ambience.ts. */
-	acoustics?: Acoustics;
-	/**
-	 * Until its piece has lootable-* markers: what its crate markers hold, by relative weight
-	 * (`crate` among them keeps some crates). A type nothing can open yet is left out. See
-	 * docs/dev/lootables.md#rooms.
-	 */
-	lootables?: Partial<Record<LootableId, number>>;
-	/** Opening a lootable here takes this much sanity off whoever opens it (the plague pit). */
-	searchSanity?: number;
-	/**
-	 * Owned by one Affliction (key into AFFLICTIONS): only generated in its maps, and its model
-	 * lives in static/assets/afflictions/<id>/. Unset: shared by every map.
-	 */
-	affliction?: string;
-}
-
 export type Acoustics = 'tight' | 'tunnel' | 'hall' | 'vast';
 
 /** A passage the explorer's map marks with a symbol: wet, low or tight. */
 export type SketchSymbol = 'water' | 'crawl' | 'squeeze' | 'ledge';
-
-export type MapKit = Record<string, KitEntry>;
 
 /** One piece placed in the world. */
 export interface Placement {
@@ -231,8 +207,15 @@ export interface CratePlacement {
 	kind?: Exclude<LootableId, 'crate'>;
 	/** The piece it stands in (what its room makes searching it cost). */
 	piece?: string;
+	/**
+	 * The kinds of room it is in, on a fixed map (`MapDef.kinds`; none in a passage): loot tagged
+	 * for other kinds of room isn't rolled in it. Left out: anything is.
+	 */
+	rooms?: RoomKind[];
 	/** The level of the map it is on (its piece's tier): what it can hold depends on it. */
 	tier: number;
+	/** An item it always holds (LootableMarker.holds): never jammed, never pushed out. */
+	holds?: string;
 }
 
 /**
@@ -241,7 +224,7 @@ export interface CratePlacement {
  */
 export interface DoorPlacement {
 	id: string;
-	/** The piece it stands in (stairs-deep, gloaming-chapel). */
+	/** The piece it stands in (stairs-deep, absalom-chapel). */
 	piece: string;
 	/** Floor centre of the doorway, world space. */
 	position: Vec3;
@@ -251,20 +234,35 @@ export interface DoorPlacement {
 	tier: number;
 	/** A locked iron gate (a gate-* marker): a key or lockpicks open it (see GATES). */
 	kind?: 'gate';
+	/** A locked door: opened only with this item, which it uses up (DoorMarker.key). */
+	key?: string;
+	/** Its collision box, when not DOORS.size (DoorMarker.size). */
+	size?: Vec3;
+	/** Its marker's name in its room (door-0): map data names doors by it. */
+	marker?: string;
+	/** Its kind (DOOR_TYPES): its model and size. None: the double door. */
+	type?: DoorTypeId;
+	/** A quest door: barred unless the party has this quest flag (`MapLayout.flags`). */
+	quest?: string;
 }
 
 /**
- * A false wall (docs/dev/map-generation.md#false-walls): a cap piece standing in an opening that
- * does lead on, to a side passage nothing else reaches. Solid until pried down.
+ * A wall standing in an opening (docs/dev/world.md#walls), solid until it is brought down. A
+ * room's (a wall-* marker) is a box of its `size`, facing `yaw`; one a test stands with a piece
+ * (`TEST_WALL`) is that piece's colliders.
  */
 export interface WallPlacement extends Placement {
 	/** Its id: its collision boxes carry it, like a door's (openDoor takes them away). */
 	id: string;
 	/**
 	 * What it is: left out, a false wall (hidden, a crowbar brings it down); `rubble` (seen, a
-	 * pickaxe breaks it); `web` (seen, torn by blows, cut by a blade, burned by fire).
+	 * pickaxe or a charge breaks it); `web` (seen, torn by blows, cut by a blade, burned by fire).
 	 */
 	kind?: 'rubble' | 'web';
+	/** A room's wall: its box (across, high, deep, m), its foot at `position`. */
+	size?: Vec3;
+	/** A room's wall: which way its face looks (radians about +Y; at 0, north, -Z). */
+	yaw?: number;
 }
 
 /** A named place in a piece (a spot-<name> marker). */
@@ -274,17 +272,24 @@ export interface SpotMarker extends CrateMarker {
 
 export interface MapLayout {
 	seed: number;
+	/** The fixed map it lays out (`MAPS`, by id); none for a generated one. */
+	map?: string;
 	/** The Affliction this map was generated for (its own pieces are in it); null for none. */
 	affliction: string | null;
 	placements: Placement[];
 	/** Loot crates (see docs/dev/items.md). Solid: they are part of the collision world. */
 	crates: CratePlacement[];
-	/** Doors between levels (see docs/dev/map-generation.md#doors). Solid while shut. */
+	/** Doors between levels (see docs/dev/fixed-map.md#doors). Solid while shut. */
 	doors: DoorPlacement[];
-	/** False walls (map-generation.md#false-walls); none in a layout made before them. */
+	/** False walls (world.md#walls); none in a layout made before them. */
 	walls?: WallPlacement[];
 	/** Room tasks' objects the party's quests need (docs/dev/quests.md#room-tasks). */
 	tasks?: TaskPlacement[];
+	/**
+	 * The quest flags someone in the party has (docs/dev/quests.md#what-quests-open): the quest
+	 * doors open, and the quest ladders and ways out there, for this expedition.
+	 */
+	flags?: string[];
 }
 
 /** Where a room task's object stands (on the floor), and which way it faces. */
@@ -293,4 +298,34 @@ export interface TaskPlacement {
 	id: string;
 	position: Vec3;
 	yaw: number;
+}
+
+/**
+ * A fixed map's room, built from art/export/rooms by `pnpm asset:rooms` (rooms.generated.ts): a
+ * piece the collision, doors, crates and ropes read, with its baked
+ * lightmap and its sounds. See docs/dev/fixed-map.md.
+ */
+export interface RoomDef extends PieceDef {
+	/** Its baked light (on the model's second UV), and its download size. */
+	lightmap: { url: string; bytes: number } | null;
+	/** Its light probes (shared/map/probes.ts): what lights anything that moves in it. */
+	probes: { url: string; bytes: number } | null;
+	/** Where its sound-<id>-<n> markers place each sound, in room space. */
+	sounds: { id: string; position: Vec3 }[];
+}
+
+/** A room of a fixed map, where it stands: from the map's assembly (maps.generated.ts). */
+export interface MapRoom {
+	/** A room in ROOMS. */
+	room: string;
+	/** Where its origin stands in the map (m). */
+	position: Vec3;
+	/** Quarter turns about +Y (counter-clockwise seen from above), 0-3. */
+	rotation: number;
+	/**
+	 * Its depth, one of the map's three: the Parish (1, the Sewer's too), the Ossuary (2), the
+	 * Quarries and the water (3). The depth a player is on is the room's they are in, never their
+	 * height (`tierLookup`); a placement's tier is its depth less one.
+	 */
+	depth: number;
 }

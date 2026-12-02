@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { DOORS, GATES } from '#lib/content/doors.ts';
-import { modelUrl } from '#lib/content/models.ts';
+import { DOOR_TYPES, DOORS, GATES } from '#lib/content/doors.ts';
 import { loadModel } from '#lib/game/assets.ts';
 import { closeDoor, openDoor, type CollisionWorld } from '#lib/shared/map/collision.ts';
 import type { DoorPlacement } from '#lib/shared/map/types.ts';
@@ -17,7 +16,6 @@ interface Shown {
 	open: number;
 }
 
-const MODEL = modelUrl('shared/props/door-double.glb');
 /** Share of the opening spent lifting the bar before the leaves move. */
 const BAR_SHARE = 0.2;
 /** How far (m) the bar is lifted in that time. */
@@ -28,16 +26,14 @@ const SLAM = 5;
 /**
  * The double doors between levels. Where they stand comes with the map layout; each tick says
  * which are open. An opened door swings open (bar up, then the leaves), and the local collision
- * world lets the player through. One the tick no longer lists (the final room's, at the rite)
- * slams shut and is solid again. See docs/dev/map-generation.md#doors.
+ * world lets the player through. One the tick no longer lists
+ * slams shut and is solid again. See docs/dev/fixed-map.md#doors.
  */
 export class Doors {
 	readonly root = new THREE.Group();
 	placements: DoorPlacement[] = [];
 	private shown = new Map<string, Shown>();
 	private opened = new Set<string>();
-	/** Sealed shut: not to be opened (from the tick). */
-	private sealed = new Set<string>();
 	private world: CollisionWorld | null = null;
 	private buildId = 0;
 
@@ -68,10 +64,17 @@ export class Doors {
 				this.pose(this.shown.get(placement.id)!);
 				continue;
 			}
-			void loadModel(MODEL).then((model) => {
+			// Its kind of door (DOOR_TYPES), the double door if it names none.
+			const type = DOOR_TYPES[placement.type ?? 'double'];
+			void loadModel(type.model).then((model) => {
 				if (id !== this.buildId) return;
 				model.position.set(...placement.position);
 				model.rotation.y = placement.yaw;
+				// The double door in a doorway of its own size: fitted to it. A door of a type is
+				// made for its doorway.
+				if (placement.size && !placement.type) {
+					model.scale.set(placement.size[0] / DOORS.size[0], placement.size[1] / DOORS.size[1], 1);
+				}
 				model.traverse((node) => {
 					if (node instanceof THREE.Mesh) {
 						node.castShadow = true;
@@ -95,10 +98,10 @@ export class Doors {
 	}
 
 	/**
-	 * The doors open now, and sealed (from the tick). Newly opened ones stop being solid at once;
-	 * ones shut again are solid at once.
+	 * The doors open now (from the tick). Newly opened ones stop being solid at once; ones shut
+	 * again are solid at once.
 	 */
-	apply(open: string[], sealed: string[]): void {
+	apply(open: string[]): void {
 		const now = new Set(open);
 		for (const id of now) {
 			if (this.opened.has(id)) continue;
@@ -110,15 +113,10 @@ export class Doors {
 			this.opened.delete(id);
 			if (this.world) closeDoor(this.world, id);
 		}
-		this.sealed = new Set(sealed);
 	}
 
 	isOpen(id: string): boolean {
 		return this.opened.has(id);
-	}
-
-	isSealed(id: string): boolean {
-		return this.sealed.has(id);
 	}
 
 	update(delta: number): void {
@@ -134,6 +132,8 @@ export class Doors {
 	}
 
 	private pose(shown: Shown): void {
+		// A door with no bar swings from the start; one with a bar lifts it off first.
+		const share = shown.bar ? BAR_SHARE : 0;
 		const bar = Math.min(1, shown.open / BAR_SHARE);
 		if (shown.bar) {
 			// Lifted up and off: gone before the leaves move, so it never hangs across the doorway
@@ -141,7 +141,7 @@ export class Doors {
 			shown.bar.position.y = shown.barY + bar * BAR_LIFT;
 			shown.bar.visible = shown.open < BAR_SHARE;
 		}
-		const t = Math.max(0, (shown.open - BAR_SHARE) / (1 - BAR_SHARE));
+		const t = Math.max(0, (shown.open - share) / (1 - share));
 		// Heavy: slow to start, then swinging to rest.
 		const swing = t * t * (3 - 2 * t) * DOORS.swing;
 		// The room side is -Z in the model; the leaves swing away from it, toward +Z. The left leaf
@@ -156,7 +156,6 @@ export class Doors {
 		this.shown.clear();
 		this.placements = [];
 		this.opened.clear();
-		this.sealed.clear();
 		this.world = null;
 	}
 

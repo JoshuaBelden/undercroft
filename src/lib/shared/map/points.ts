@@ -5,8 +5,8 @@ import {
 	type CollisionWorld,
 	type RopeLine
 } from './collision.ts';
-import { EDGE_DIR, LEVEL_HEIGHT, rotateEdge, rotateXZ, toWorld } from './grid.ts';
-import type { MapKit, MapLayout, PieceDef, Vec3 } from './types.ts';
+import { EDGE_DIR, rotateEdge, rotateXZ, toWorld } from './grid.ts';
+import type { MapLayout, PieceDef, Vec3 } from './types.ts';
 
 /**
  * Where a player appears: the start room's spawn marker `index` (the order players join, so a
@@ -19,9 +19,18 @@ export function spawnPoint(
 	index = 0
 ): { position: Vec3; yaw: number } {
 	const start = layout.placements[0];
-	const spawns = pieces[start.piece]?.spawns ?? [];
+	const piece = pieces[start.piece];
+	const spawns = piece?.spawns ?? [];
 	const local: Vec3 = spawns.length ? spawns[index % spawns.length] : [0, 0, 0];
 	const position = toWorld(start, local);
+	// A fixed room's spawn says which way it faces.
+	const facing = piece?.spawnYaws?.[index % spawns.length];
+	if (facing !== undefined) {
+		return {
+			position: [position[0], position[1] + 0.05, position[2]],
+			yaw: facing + (start.rotation * Math.PI) / 2
+		};
+	}
 	let [dx, dz] = [start.position[0] - position[0], start.position[2] - position[2]];
 	if (Math.hypot(dx, dz) < 0.1) [dx, dz] = rotateXZ([1, 0], start.rotation);
 	return { position: [position[0], position[1] + 0.05, position[2]], yaw: Math.atan2(-dx, -dz) };
@@ -58,49 +67,44 @@ export function entryPoint(
 const ENTRY_REACH = 8;
 
 /**
- * Floor-level centre of each major and extraction room, for admin teleports. A piece used more
- * than once (extraction rooms) is numbered from the second on: `extraction-gate-2`. The start
- * room is its first spawn, and a start room over a pit also has `<name>-foot`, the floor under
- * the pit (its origin), to skip the climb down. Then the room side of each door.
+ * Where admin teleports go: each room with a spawn, at its first one, then the room side of each
+ * door (by its marker: `sewer-door-1`). Every name is used once (the admin screen lists them by
+ * name): a repeat gets a number.
  */
 export function roomPoints(
 	layout: MapLayout,
-	pieces: Record<string, PieceDef>,
-	kit: MapKit
+	pieces: Record<string, PieceDef>
 ): { name: string; position: Vec3 }[] {
-	const rooms = new Set(['start', 'major', 'extraction']);
-	const seen = new Map<string, number>();
-	const points: { name: string; position: Vec3 }[] = layout.placements
-		.filter((p) => rooms.has(kit[p.piece]?.role ?? ''))
-		.flatMap((p) => {
-			const floor = pieces[p.piece]?.sockets[0]?.level ?? 0;
-			const n = (seen.get(p.piece) ?? 0) + 1;
-			seen.set(p.piece, n);
-			const name = n > 1 ? `${p.piece}-${n}` : p.piece;
-			if (kit[p.piece]?.role !== 'start') {
-				const centre: Vec3 = [
-					p.position[0],
-					p.position[1] + floor * LEVEL_HEIGHT + 0.05,
-					p.position[2]
-				];
-				return [{ name, position: centre }];
-			}
-			// The start room's middle can be a pit: go where players start, or down to its foot.
-			const start = [{ name, position: spawnPoint(layout, pieces).position }];
-			if ((pieces[p.piece]?.levels ?? 1) < 2) return start;
-			const foot: Vec3 = [p.position[0], p.position[1] + 0.05, p.position[2]];
-			return [...start, { name: `${name}-foot`, position: foot }];
+	// Each room with a spawn: its first one.
+	const points = layout.placements
+		.filter((p) => pieces[p.piece]?.spawns.length > 0)
+		.map((p) => {
+			const at = toWorld(p, pieces[p.piece].spawns[0]);
+			return { name: p.piece, position: [at[0], at[1] + 0.05, at[2]] as Vec3 };
 		});
 	// The doors: in front of each, on the room side. A long stair's is named for the level it leads
-	// to (`level-2-door`), any other for its piece (`gloaming-chapel-door`).
+	// to (`level-2-door`), any other for its piece (`absalom-chapel-door`).
 	for (const door of layout.doors) {
 		const [x, y, z] = door.position;
+		// A fixed room's door by its marker (`sewer-door-1`): a room can have several.
+		const base =
+			door.piece === 'stairs-deep'
+				? `level-${door.tier + 1}-door`
+				: door.marker
+					? `${door.piece}-${door.marker}`
+					: `${door.piece}-door`;
 		points.push({
-			name: door.piece === 'stairs-deep' ? `level-${door.tier + 1}-door` : `${door.piece}-door`,
+			name: base,
 			position: [x - Math.sin(door.yaw) * 1.5, y + 0.05, z - Math.cos(door.yaw) * 1.5]
 		});
 	}
-	return points;
+	// Every name once (the admin screen lists them by name): a repeat gets a number.
+	const named = new Map<string, number>();
+	return points.map((point) => {
+		const n = (named.get(point.name) ?? 0) + 1;
+		named.set(point.name, n);
+		return n > 1 ? { ...point, name: `${point.name}-${n}` } : point;
+	});
 }
 
 /**
@@ -111,15 +115,8 @@ export function roomPoints(
  * docs/dev/quests.md). The server adds `stuck-crate`, `tomb` and `lantern`, which only it
  * knows (server/systems/cheats.ts).
  */
-export function testPoints(
-	layout: MapLayout,
-	pieces: Record<string, PieceDef>
-): { name: string; position: Vec3 }[] {
+export function testPoints(layout: MapLayout): { name: string; position: Vec3 }[] {
 	const points: { name: string; position: Vec3 }[] = [];
-	const ledge = layout.placements.find((p) => p.piece === 'hall-ledge');
-	if (ledge && pieces[ledge.piece]) {
-		points.push({ name: 'ledge-hall', position: toWorld(ledge, [0, LEVEL_HEIGHT + 0.05, -2]) });
-	}
 	(layout.walls ?? []).forEach((wall, i) => {
 		// The cap seals its piece's opening on edge dge: stand a step and a half inside that piece.
 		const [ex, ez] = EDGE_DIR[rotateEdge('n', wall.rotation)];
@@ -180,3 +177,31 @@ export function dropSpot(
 
 /** How far below the camera a floor is looked for (m): deeper than any map. */
 const DROP_DEPTH = 64;
+
+/** Admin teleports under a heading each: the depth they are on, then the rest. */
+export interface TeleportGroup {
+	heading: string;
+	names: string[];
+}
+
+/**
+ * Teleports grouped by the depth each stands on (`tierOf`, the room or passage there: depth is
+ * tier + 1), shallowest first and by name within a depth; anything with no place or no depth
+ * last, under `Other`, in the order given.
+ */
+export function byDepth(
+	points: { name: string; position?: Vec3 }[],
+	tierOf: (position: Vec3) => number | null
+): TeleportGroup[] {
+	const depths = new Map<number, string[]>();
+	const other: string[] = [];
+	for (const { name, position } of points) {
+		const tier = position ? tierOf(position) : null;
+		if (tier === null) other.push(name);
+		else depths.set(tier, [...(depths.get(tier) ?? []), name]);
+	}
+	const groups = [...depths.entries()]
+		.sort(([a], [b]) => a - b)
+		.map(([tier, names]) => ({ heading: `Depth ${tier + 1}`, names: names.sort() }));
+	return other.length > 0 ? [...groups, { heading: 'Other', names: other }] : groups;
+}

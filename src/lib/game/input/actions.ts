@@ -22,6 +22,12 @@ export const ACTIONS = {
 	// Pressed on the floor it jumps; held at a ledge it mantles; held while downed, it surrenders.
 	climb: { label: 'Jump / climb / swim up / surrender', category: 'Movement', defaults: ['Space'] },
 	swimDown: { label: 'Swim down', category: 'Movement', defaults: ['KeyX'] },
+	// A quick step the way you're moving (back if you aren't): a creature's strike misses you. A
+	// double tap of a movement key dodges that way too (LocalPlayer.doubleTaps).
+	// Unbound by default: the double tap is the keyboard's dodge; bind a key here if you like.
+	dodge: { label: 'Dodge (or double-tap a direction)', category: 'Movement', defaults: [] },
+	// Both hands out: pushes back what is in front, and stops a strike being wound up.
+	shove: { label: 'Shove', category: 'Items', defaults: ['KeyG'] },
 	interact: {
 		label: 'Interact / grab a rope / revive (hold)',
 		category: 'Actions',
@@ -63,7 +69,30 @@ export const ACTIONS = {
 	toggleStats: { label: 'Performance stats', category: 'Interface', defaults: ['F3'] },
 	toggleAdmin: { label: 'Admin panel (dev)', category: 'Interface', defaults: ['F10'] },
 	// Dev only: fly the camera through the map, fully lit, with the debug grid (docs/dev/admin.md).
-	toggleFreecam: { label: 'Free camera (dev)', category: 'Interface', defaults: ['F9'] }
+	toggleFreecam: { label: 'Free camera (dev)', category: 'Interface', defaults: ['F9'] },
+
+	// The room viewer (dev, /dev/room; docs/dev/room-viewer.md). Heard only there.
+	roomWalk: {
+		label: 'Room viewer: fly or walk (dev)',
+		category: 'Room viewer',
+		defaults: ['KeyV']
+	},
+	roomColliders: {
+		label: 'Room viewer: collision boxes (dev)',
+		category: 'Room viewer',
+		defaults: ['KeyK']
+	},
+	roomMarkers: { label: 'Room viewer: markers (dev)', category: 'Room viewer', defaults: ['KeyN'] },
+	roomLightmap: {
+		label: 'Room viewer: lightmap (dev)',
+		category: 'Room viewer',
+		defaults: ['KeyL']
+	},
+	roomFullbright: {
+		label: 'Room viewer: even light (dev)',
+		category: 'Room viewer',
+		defaults: ['KeyB']
+	}
 } as const satisfies Record<string, ActionDefinition>;
 
 export interface ActionDefinition {
@@ -97,6 +126,8 @@ export const PAD_DEFAULTS: Record<Action, readonly string[]> = {
 	stance: ['PadB'],
 	climb: ['PadA'],
 	swimDown: ['PadB'],
+	dodge: ['PadDown'],
+	shove: ['PadLeft'],
 	interact: ['PadX'],
 	headlamp: ['PadUp'],
 	attack: ['PadRT'],
@@ -124,7 +155,13 @@ export const PAD_DEFAULTS: Record<Action, readonly string[]> = {
 	toggleRitePanel: ['PadR3'],
 	toggleStats: [],
 	toggleAdmin: [],
-	toggleFreecam: []
+	toggleFreecam: [],
+	// The room viewer's toggles: its panel's buttons (a dev tool, on a desk with a mouse).
+	roomWalk: [],
+	roomColliders: [],
+	roomMarkers: [],
+	roomLightmap: [],
+	roomFullbright: []
 };
 
 export function defaultPadBindings(): Bindings {

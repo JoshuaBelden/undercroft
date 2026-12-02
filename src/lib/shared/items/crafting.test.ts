@@ -64,7 +64,6 @@ describe('discovery', () => {
 		expect(foundIn('rags')).toContain('crate');
 		expect(discoverable('brick')).toBe(false);
 		expect(discoverable('pebbles')).toBe(false);
-		expect(discoverable('clue')).toBe(false);
 		expect(discoverable('recipe-fragment')).toBe(false);
 		// A font is a lootable too: what it fills is found there.
 		expect(foundIn('holy-water')).toContain('font');
@@ -130,13 +129,13 @@ describe('the Workshop rules', () => {
 });
 
 describe('store tiers', () => {
-	it('open with the merchant’s trust and resolving the Gloaming', () => {
+	it('open as the explorer levels, and by resolving Absalom', () => {
 		expect(openTiers(0, [])).toEqual(['start']);
-		expect(openTiers(1000, [])).toEqual(['start', 'trusted']);
-		expect(openTiers(5000, ['gloaming']).sort()).toEqual(
-			['start', 'trusted', 'gloaming', 'valued'].sort()
+		expect(openTiers(3, [])).toEqual(['start', 'trusted']);
+		expect(openTiers(8, ['absalom']).sort()).toEqual(
+			['start', 'trusted', 'absalom', 'valued'].sort()
 		);
-		expect(openTiers(0, ['gloaming'])).toEqual(['start', 'gloaming']);
+		expect(openTiers(0, ['absalom'])).toEqual(['start', 'absalom']);
 	});
 });
 

@@ -5,7 +5,8 @@ import {
 	LOOT_BUDGET,
 	type LootableDef,
 	type LootEntry,
-	type RarityCounts
+	type RarityCounts,
+	type RoomKind
 } from '../../content/lootables.ts';
 import type { ItemStack } from '../player/types.ts';
 import type { Rng } from '../rng.ts';
@@ -55,7 +56,9 @@ export function rollLootable(
 	tier: number,
 	depth: number,
 	rng: Rng,
-	sealed = false
+	sealed = false,
+	/** The kinds of room it is in (`CratePlacement.rooms`); left out, anything is rolled. */
+	rooms?: readonly RoomKind[]
 ): Slots {
 	const table = countsFor(def, tier, sealed);
 	const counts = new Map<Rarity, number>();
@@ -71,7 +74,7 @@ export function rollLootable(
 	if (def.prize !== undefined && !counts.get('epic') && !counts.get('legendary')) {
 		counts.set(rng.next() < def.prize ? 'legendary' : 'epic', 1);
 	}
-	const live = liveEntries(def.loot);
+	const live = inRoom(liveEntries(def.loot), rooms);
 	const found: ItemStack[] = [];
 	for (const { id } of RARITIES) {
 		const pool = live.filter((entry) => rarityOf(entry.item) === id);
@@ -90,6 +93,15 @@ export function rollLootable(
 	const slots = emptySlots(def.slots);
 	kept.forEach((stack, index) => (slots[index] = stack));
 	return slots;
+}
+
+/**
+ * The entries a lootable in a room of these kinds can roll: those for any room, and those for one
+ * of its kinds (`LootEntry.rooms`). Every one when the kinds aren't known.
+ */
+export function inRoom(table: LootEntry[], rooms: readonly RoomKind[] | undefined): LootEntry[] {
+	if (!rooms) return table;
+	return table.filter((entry) => !entry.rooms || entry.rooms.some((kind) => rooms.includes(kind)));
 }
 
 /** Something lying loose on the floor (from the crate's table, everyday things only). */

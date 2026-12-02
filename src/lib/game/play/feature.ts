@@ -65,6 +65,8 @@ export interface PlayUi {
 	capture(): void;
 	/** The title of the room at a position (titled rooms only). */
 	roomTitleAt(position: Vec3): string | undefined;
+	/** Your blow or shot landed: the hit marker on the crosshair (if it's on); `kill` it died. */
+	hitMarker(kill: boolean): void;
 }
 
 /** What every feature gets: the engine, audio, the players and the page. */

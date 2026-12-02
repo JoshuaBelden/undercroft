@@ -109,6 +109,8 @@ export type AdminCommand =
 	/** Everything you carry as good as new. */
 	| { kind: 'repairAll' }
 	| { kind: 'killCreatures' }
+	/** Every rat nest and ceiling spider within 30 m comes for you (docs/dev/creatures.md#critters). */
+	| { kind: 'stirCritters' }
 	/** Set the Affliction meter (0..1). */
 	| { kind: 'setMeter'; value: number }
 	/** Summon the manifestation, in the rite's room (as the rite does). */
@@ -128,9 +130,6 @@ export type AdminCommand =
 	 */
 	| { kind: 'spawnCreature'; creature?: string; fated?: boolean }
 	| { kind: 'clearCreatures' }
-	/** Fill one of the party's attraction meters (a witch comes), or empty both. */
-	| { kind: 'fillAttraction'; meter: 'noise' | 'light' }
-	| { kind: 'resetAttraction' }
 	| { kind: 'setSanity'; value: number }
 	/** Take every condition off you (a hobble). */
 	| { kind: 'clearConditions' }
@@ -149,6 +148,8 @@ export type AdminCommand =
 	| { kind: 'teleportTo'; position: Vec3 }
 	/** Open every door between levels. */
 	| { kind: 'openDoors' }
+	/** The host's catacombs forget the locked doors opened: locked again next expedition. */
+	| { kind: 'forgetDoors' }
 	/** Quests (docs/dev/quests.md): finish an open quest's objectives (all open ones, without `quest`). */
 	| { kind: 'questObjectives'; quest?: string }
 	/** Put down what the rite summoned and leave what it leaves (his lantern) by you. */
@@ -220,8 +221,6 @@ export type ServerMessage =
 			crates: CratesSnapshot;
 			/** Doors between levels that have been opened (where they stand is in the layout). */
 			doors: string[];
-			/** Doors sealed shut: the final room's, from the rite until it is banished. */
-			sealed: string[];
 			/** Doors barred from the far side: only a charge opens them (docs/dev/quests.md). */
 			barred: string[];
 			/** Room tasks finished (where they stand is in the layout, docs/dev/quests.md). */
@@ -231,16 +230,24 @@ export type ServerMessage =
 			/** Fires burning, snares set, lines of salt (server/systems/hazards.ts). */
 			hazards: HazardsSnapshot;
 			/**
-			 * Dev mode only (the admin bars): how full the party's noise and light meters are, 0..1
-			 * (full for a moment after one brings a witch), how many witches are alive, and why the
-			 * last one came (a meter, an omen, a dweller turning, admin) and how long ago.
-			 * See docs/dev/creatures.md#attraction.
+			 * Dev mode only (the admin creature readout): how many witches are alive, why the last one
+			 * came (an omen, a dweller turning, admin) and how long ago, and each creature at a post.
 			 */
-			attraction?: {
-				noise: number;
-				light: number;
+			readout?: {
 				witches: number;
 				last?: { cause: string; seconds: number };
+				/**
+				 * Each creature at a post (docs/dev/creatures.md#modes): its mode, seconds left in it,
+				 * seconds its quarry has been out of sight, and its sight and aggro ranges (m).
+				 */
+				posted: {
+					kind: string;
+					mode: string;
+					left: number;
+					unseen: number;
+					sight: number;
+					aggro: number;
+				}[];
 			};
 	  }
 	/**
@@ -258,11 +265,6 @@ export type ServerMessage =
 	 * started, stopped, gathered up, tied or untied (see docs/dev/rope.md).
 	 */
 	| { type: 'ropes'; laid: LaidRopeSnapshot[]; tied: TiedRopeSnapshot[]; pitons: Anchor[] }
-	/**
-	 * In a training ground (Rumors): whether its tutorial's crates and things are stocked this
-	 * time (anyone's first time through), so the steps about them are told only then.
-	 */
-	| { type: 'tutorial'; firstTime: boolean }
 	/** You made something below (`count`), or mended it (`count` 0). */
 	| { type: 'crafted'; item: string; count: number }
 	/** Your open quests, in short, and the recipes quests have taught you: on arriving and as they change. */
@@ -276,10 +278,12 @@ export type ServerMessage =
 	/** Points added to ropes being laid since the last tick. */
 	| { type: 'ropeGrow'; ropes: { id: string; points: Vec3[] }[] }
 	/**
-	 * Your map: every cell you have sketched (or been shown), [x, z, level]. Sent whenever it
-	 * changes, and to a player arriving or coming back. See docs/dev/map.md.
+	 * Your map: the sketchbook you would draw this map in (`sketchbookFor`), what is drawn in it
+	 * (`Sketch.drawn`, empty for a blank one) and whether you carry one at all (`book`). Sent
+	 * whenever any of it changes, and to a player arriving or coming back; the tick leaves the
+	 * sketch out of everyone's inventory. See docs/dev/map.md.
 	 */
-	| { type: 'survey'; cells: [number, number, number][] }
+	| { type: 'survey'; book: boolean; drawn: string }
 	/** The map changed (admin regenerate); players have been respawned. */
 	| { type: 'map'; layout: MapLayout }
 	/**
@@ -329,8 +333,6 @@ export interface ExpeditionSummary {
 	kills: number;
 	/** Loot crates they were the first to open. */
 	crates: number;
-	/** Rite clues they found. */
-	clues: number;
 	/** Experience earned this expedition, and what they had before it (docs/dev/progression.md). */
 	experience: { earned: number; before: number };
 }
@@ -400,8 +402,7 @@ const SERVER_TYPE_TABLE: Record<ServerMessage['type'], true> = {
 	discovered: true,
 	fragment: true,
 	crafted: true,
-	quests: true,
-	tutorial: true
+	quests: true
 };
 const CLIENT_TYPES = new Set<string>(Object.keys(CLIENT_TYPE_TABLE));
 const SERVER_TYPES = new Set<string>(Object.keys(SERVER_TYPE_TABLE));

@@ -16,6 +16,7 @@ import {
 	sanitizeRef,
 	takeStack
 } from '../../shared/items/inventory.ts';
+import { levelOf, progressionOf } from '../../shared/progression/progression.ts';
 import type { ExplorerDoc } from './accounts.ts';
 import { changeExplorer, type ExplorerError } from './explorers.ts';
 
@@ -119,7 +120,7 @@ async function trust(db: Db, explorerId: string, money: number): Promise<void> {
 		.updateOne({ _id: explorerId }, { $inc: { sold: money } });
 }
 
-/** The store tiers open to an explorer: by what they have sold, and the Afflictions they resolved. */
+/** The store tiers open to an explorer: by their level, and the Afflictions they resolved. */
 export async function tiersOf(db: Db, explorerId: string): Promise<StoreTier[]> {
 	const explorer = await db.collection<ExplorerDoc>('explorers').findOne({ _id: explorerId });
 	const resolved = await db
@@ -127,7 +128,7 @@ export async function tiersOf(db: Db, explorerId: string): Promise<StoreTier[]> 
 		.find({ player: explorerId, resolved: true })
 		.toArray();
 	return openTiers(
-		explorer?.sold ?? 0,
+		levelOf(progressionOf(explorer?.progression).xp),
 		resolved.map((doc) => doc.affliction)
 	);
 }
@@ -207,8 +208,8 @@ export async function resetExplorer(db: Db, explorerId: string): Result {
 		return null;
 	});
 	if ('explorer' in result) {
-		// As if they had just signed up: nothing discovered, no trust, no Affliction progress
-		// (Rumors to do again, the Gloaming locked until then). Their chalk wheel is a preference.
+		// As if they had just signed up: nothing discovered, no trust, no Affliction progress.
+		// Their chalk wheel is a preference.
 		await db
 			.collection<ExplorerDoc>('explorers')
 			.updateOne(

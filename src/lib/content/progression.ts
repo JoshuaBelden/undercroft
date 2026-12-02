@@ -1,4 +1,3 @@
-import { ATTRACTION } from './attraction.ts';
 import { CREATURES } from './creatures.ts';
 import { HANDS, ITEMS } from './items.ts';
 import { DEFAULT_HEADLAMP } from './items/headlamps.ts';
@@ -12,6 +11,9 @@ import { CRAFT } from './recipes.ts';
  * own `xp`; what is here is the rest of the table, and the skills.
  */
 
+/** How far the witch notices steps (m), for Soft Step's detail. */
+const WITCH_STEPS = CREATURES.witch.modes?.notice ?? { quiet: 25, loud: 35 };
+
 export const LEVELS = {
 	/** Experience per level, flat. */
 	xpPerLevel: 1000,
@@ -24,7 +26,7 @@ export const LEVELS = {
 export const XP = {
 	/**
 	 * Opening any lootable first, whatever it is or holds, so every one is worth opening. A drop
-	 * box pays nothing. A training ground pays it once for each kind of lootable, ever.
+	 * box pays nothing.
 	 */
 	lootable: 25,
 	/** An item seen for the first time (as discovery works). */
@@ -40,8 +42,6 @@ export const XP = {
 	shareRange: 15,
 	/** Banishing the manifestation, to everyone still down there. */
 	banish: 200,
-	/** A hint found, to everyone on the expedition, the first time each explorer learns it. */
-	clue: 50,
 	/** Being there when the rite is performed; the first time for each Affliction pays more. */
 	rite: 150,
 	firstRite: 250,
@@ -204,9 +204,9 @@ export const SKILLS: SkillDef[] = [
 		icon: '∴',
 		ranks: [0.15, 0.25, 0.35],
 		effects: [{ key: 'moveNoise', how: 'less' }],
-		summary: 'Moving adds {n} less to the noise that draws her.',
+		summary: 'Your steps carry {n} less far.',
 		detail: (b) =>
-			`Walking +${num(less(ATTRACTION.noise.move.walk, b))}; sprinting +${num(less(ATTRACTION.noise.move.sprint, b))} a second.`
+			`A witch hears you walking from ${num(less(WITCH_STEPS.quiet, b))} m, running from ${num(less(WITCH_STEPS.loud, b))} m.`
 	},
 	{
 		id: 'still-as-stone',

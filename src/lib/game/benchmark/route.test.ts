@@ -1,20 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { BENCHMARK } from '#lib/content/diagnostics.ts';
-import { MAP_KIT } from '#lib/content/map/kit.ts';
 import { pathLength } from '#lib/shared/map/nav.ts';
-import { PIECES } from '#lib/shared/map/pieces.generated.ts';
-import { generateLayout } from '#lib/shared/map/generate.ts';
+import { fixedLayout, MAP_PIECES } from '#lib/shared/map/fixed.ts';
 import type { Vec3 } from '#lib/shared/map/types.ts';
 import { benchmarkRoute, pointAlong } from './route.ts';
 
 /** The map as the benchmark builds it: the layout alone, no crates. */
-const benchMap = () =>
-	generateLayout(BENCHMARK.seed, PIECES, MAP_KIT, { affliction: BENCHMARK.affliction });
+const benchMap = () => fixedLayout(BENCHMARK.seed);
 
 describe('benchmarkRoute', () => {
 	it('walks far enough on the benchmark map, in small steps (never through a wall)', () => {
 		const layout = benchMap();
-		const route = benchmarkRoute(layout, PIECES, MAP_KIT, 40);
+		const route = benchmarkRoute(layout, MAP_PIECES, 40);
 		expect(pathLength(route)).toBeGreaterThanOrEqual(40);
 		for (let i = 1; i < route.length; i++) {
 			const [a, b] = [route[i - 1], route[i]];
@@ -25,9 +22,7 @@ describe('benchmarkRoute', () => {
 
 	it('is the same route every time', () => {
 		const layout = benchMap();
-		expect(benchmarkRoute(layout, PIECES, MAP_KIT, 30)).toEqual(
-			benchmarkRoute(layout, PIECES, MAP_KIT, 30)
-		);
+		expect(benchmarkRoute(layout, MAP_PIECES, 30)).toEqual(benchmarkRoute(layout, MAP_PIECES, 30));
 	});
 });
 

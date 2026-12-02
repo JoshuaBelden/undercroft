@@ -353,6 +353,8 @@ export const MARKS = {
 	minSpacing: 0.2,
 	/** Marks in one expedition; past it the oldest is gone. */
 	max: 200,
+	/** Marks the host's catacombs keep for later expeditions (the newest). */
+	kept: 30,
 	/** How close (m) you must be to a mark to see who drew it. */
 	labelRange: 2.5,
 	/** Seconds interact is held on your own mark to erase it. */

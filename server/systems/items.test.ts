@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ITEMS } from '../../src/lib/content/items.ts';
 import { TAROT } from '../../src/lib/content/tarot.ts';
 import { carriedCount, newStack } from '../../src/lib/shared/items/inventory.ts';
-import { unsealExtracts } from '../../src/lib/shared/map/collision.ts';
 import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import { applyCondition, hasCondition } from '../../src/lib/shared/player/conditions.ts';
 import { HAND } from '../../src/lib/shared/player/types.ts';
@@ -12,7 +11,7 @@ import { Diver, kit, useSessions } from '../testing/harness.ts';
 
 /**
  * The round's items on the server (docs/dev/items.md): grave dirt, laudanum, bait, tripwire bells,
- * glow sticks, the censer, gear that wears by the second, bait spoiling, the tarot draw, the whistle
+ * the censer, gear that wears by the second, bait spoiling, the tarot draw, the whistle
  * and the sledgehammer's stagger.
  */
 
@@ -68,7 +67,7 @@ describe('grave dirt and laudanum', () => {
 	});
 });
 
-describe('bait, glow sticks and tripwire bells', () => {
+describe('bait and tripwire bells', () => {
 	function land(session: Session, diver: Diver, item: string, at: Vec3): void {
 		session.systems.hazards.landed({
 			kind: 'land',
@@ -91,19 +90,6 @@ describe('bait, glow sticks and tripwire bells', () => {
 		expect(session.systems.hazards.snapshot().baits).toHaveLength(1);
 		expect(rat.target).toBeNull();
 		expect(rat.alertPoint?.[0]).toBeCloseTo(at[0] + 3, 0);
-	});
-
-	it('a glow stick lights where it lands, and fades', () => {
-		const session = quiet();
-		const diver = new Diver(session);
-		land(session, diver, 'glow-sticks', [...diver.state.position]);
-		diver.hold({}, 0.2);
-		const [glow] = session.systems.hazards.snapshot().glows;
-		expect(glow).toBeDefined();
-		expect(session['creatures'].glows).toHaveLength(1);
-		session.systems.hazards['glows'][0].left = 0.1;
-		diver.hold({}, 0.3);
-		expect(session.systems.hazards.snapshot().glows).toHaveLength(0);
 	});
 
 	it('a tripwire rings when something crosses it, and the party is told', () => {
@@ -172,11 +158,7 @@ describe('the end of a run', () => {
 	it('bait doesn’t keep: gone once you are out', () => {
 		const session = quiet();
 		const diver = new Diver(session, 'A', kit(['bait', 2], ['coins', 3]));
-		unsealExtracts(session.world);
-		const point = session.world.extracts[0];
-		diver.put(session['freeSpot']([point[0], point[1] - 0.3, point[2]]));
-		diver.hold({}, 0.5);
-		diver.hold({ interact: true }, 4);
+		diver.climbOut();
 		const out = diver.socket.last('extracted')!;
 		expect(out.carried).toEqual([{ item: 'coins', count: 3 }]);
 	});

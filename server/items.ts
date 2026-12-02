@@ -36,8 +36,6 @@ interface WorldItem {
 	stack: ItemStack;
 	position: Vec3;
 	yaw: number;
-	/** Hung on a wall, facing out along this (a hint): drawn upright against it, not lying. */
-	normal?: Vec3;
 }
 
 /** How something in flight behaves: a throw's own numbers, or a round's (a bolt, a pebble). */
@@ -88,7 +86,7 @@ export function thrownFlight(item: string): Flight {
 		damage: spec?.damage ?? 0,
 		landNoise: spec?.landNoise ?? 0,
 		breakChance: 0,
-		usedUp: !!spec?.fuse || !!spec?.fire || !!spec?.glow || !!spec?.lure
+		usedUp: !!spec?.fuse || !!spec?.fire || !!spec?.lure
 	};
 }
 
@@ -186,8 +184,7 @@ export class WorldItems {
 			item: i.stack.item,
 			count: i.stack.count,
 			position: i.position.map(round) as Vec3,
-			yaw: round(i.yaw),
-			...(i.normal ? { normal: i.normal.map(round) as Vec3 } : {})
+			yaw: round(i.yaw)
 		}));
 	}
 
@@ -215,23 +212,6 @@ export class WorldItems {
 			position: [position[0], floor ?? position[1], position[2]],
 			yaw
 		});
-	}
-
-	/** Hang a stack on a wall: it stays where it is put, facing out along `normal`. */
-	mount(stack: ItemStack, position: Vec3, normal: Vec3): void {
-		const id = `i${this.nextId++}`;
-		this.items.set(id, {
-			id,
-			stack: { ...stack },
-			position: [...position],
-			yaw: Math.atan2(-normal[0], -normal[2]),
-			normal: [...normal]
-		});
-	}
-
-	/** Take an item out of the map without anyone getting it (a clue that was read). */
-	remove(id: string): void {
-		this.items.delete(id);
 	}
 
 	/** Take every item of a kind out of the map. */

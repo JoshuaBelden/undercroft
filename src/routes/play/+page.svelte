@@ -2,7 +2,6 @@
 	import * as THREE from 'three';
 	import { onMount } from 'svelte';
 	import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-	import { MAP_KIT } from '#lib/content/map/kit.ts';
 	import { PLAYER_MODEL, SHOULDER_CAMERA } from '#lib/content/player/model.ts';
 	import { MOVEMENT } from '#lib/content/player/movement.ts';
 	import { SANITY } from '#lib/content/player/sanity.ts';
@@ -28,8 +27,6 @@
 	import { device, promptCode } from '#lib/game/input/device.svelte.ts';
 	import { rumble } from '#lib/game/input/gamepad.ts';
 	import { MapRenderer } from '#lib/game/map/MapRenderer.ts';
-	import { MapDebugGrid } from '#lib/game/map/MapDebugGrid.ts';
-	import { mapDebugGrid, type MapDebugCounts } from '#lib/shared/map/debug.ts';
 	import { connection, gameClient, me, start, subscribe } from '#lib/game/net/connection.svelte.ts';
 	import { createFeatures, type Features } from '#lib/game/play/index.ts';
 	import type {
@@ -52,14 +49,15 @@
 	import { resolve } from '$app/paths';
 	import { loadAccount, session } from '#lib/account/account.svelte.ts';
 	import { buildCollisionWorld, segmentHit } from '#lib/shared/map/collision.ts';
-	import { PIECES } from '#lib/shared/map/pieces.generated.ts';
-	import { roomPoints, testPoints } from '#lib/shared/map/points.ts';
-	import { LEVEL_HEIGHT, cellKey, occupiedCells, worldCell } from '#lib/shared/map/grid.ts';
+	import { MAP_PIECES, whereaboutsLookup, type Whereabouts } from '#lib/shared/map/fixed.ts';
+	import { tierLookup } from '#lib/shared/map/doors.ts';
+	import { loadProbes, ProbeLight } from '#lib/game/rooms/probeLight.ts';
+	import { byDepth, roomPoints, testPoints, type TeleportGroup } from '#lib/shared/map/points.ts';
 	import { nearExtract } from '#lib/shared/player/simulate.ts';
 	import { CONDITIONS, isConditionId } from '#lib/content/player/conditions.ts';
 	import { EXPEDITION } from '#lib/content/expedition.ts';
 	import { bindingLabel, type Action } from '#lib/game/input/actions.ts';
-	import type { MapLayout, Placement, Vec3 } from '#lib/shared/map/types.ts';
+	import type { MapLayout, Vec3 } from '#lib/shared/map/types.ts';
 	import {
 		HAND,
 		type Inventory,
@@ -82,7 +80,6 @@
 	import MarkWheel from '#lib/ui/MarkWheel.svelte';
 	import MarkLabel from '#lib/ui/MarkLabel.svelte';
 	import Bearings from '#lib/ui/Bearings.svelte';
-	import TrainingOverlay from '#lib/ui/TrainingOverlay.svelte';
 	import { discoveries, knowDiscoveries, knowMade, made } from '#lib/game/discoveries.svelte.ts';
 	import { wheelChoice } from '#lib/ui/wheel.ts';
 	import DownedScreen from '#lib/ui/DownedScreen.svelte';
@@ -95,9 +92,12 @@
 	import QuestPanel from '#lib/ui/QuestPanel.svelte';
 	import RitePanel from '#lib/ui/RitePanel.svelte';
 	import RoomBanner from '#lib/ui/RoomBanner.svelte';
+	import Minimap from '#lib/ui/Minimap.svelte';
+	import HitMarker from '#lib/ui/HitMarker.svelte';
 	import ExpeditionClock from '#lib/ui/ExpeditionClock.svelte';
 	import ExperienceGain from '#lib/ui/ExperienceGain.svelte';
-	import AttractionBars from '#lib/ui/AttractionBars.svelte';
+	import CreatureReadout from '#lib/ui/CreatureReadout.svelte';
+	import { takeRoom } from '#lib/game/rooms/playRoom.ts';
 	import Settings from '#lib/ui/Settings.svelte';
 	import SpectateBar from '#lib/ui/SpectateBar.svelte';
 	import type { PartyMember } from '#lib/ui/PartyHealth.svelte';
@@ -128,7 +128,7 @@
 	/** This player's gamer tag as the server knows it (from tick snapshots), for the party HUD. */
 	let selfName = '';
 	let seed = $state<number | null>(null);
-	let rooms = $state<string[]>([]);
+	let rooms = $state<TeleportGroup[]>([]);
 	let flags = $state<PlayerFlags | null>(null);
 	let stats = $state<FrameStats>({ fps: 0, frameMs: 0, drawCalls: 0, triangles: 0, lights: 0 });
 	let rtt = $state(0);
@@ -136,14 +136,11 @@
 	let mapView = $state(false);
 	/** Dev: the map view flown through with the move keys and mouse, instead of orbited. */
 	let freecam = $state(false);
-	/** Dev: the cell and entrance grid drawn over the map view. */
-	let gridView = $state(false);
-	/** Dev: what the map is made of, for the map view's side panel. */
-	let mapCounts = $state<MapDebugCounts | null>(null);
+
 	let markers = $state(false);
-	/** Admin: the party's attraction meters (and the omens) as bars under the clock. */
-	let showAttraction = $state(false);
-	let attraction = $state<TickMessage['attraction'] | null>(null);
+	/** Admin: the omens, the witches and each creature at a post, under the clock. */
+	let showReadout = $state(false);
+	let readout = $state<TickMessage['readout'] | null>(null);
 	/** Dev: teammates' gamer tags drawn over the rock. */
 	let tagsThroughWalls = $state(false);
 	/** Dev: the Grip check's item (null: off) and what it does with it. */
@@ -222,6 +219,13 @@
 	let spectateNext = (): void => {};
 	let spectateStop = (): void => {};
 	/** Room banner currently showing; `key` restarts the animation for each new room. */
+	/**
+	 * Where you are on a fixed map, for the minimap's caption: the room's name (the last room's
+	 * in a passage) and the depth.
+	 */
+	let here = $state<{ name: string | null; depth: number } | null>(null);
+	/** The hit marker showing; `key` starts it again for each hit. */
+	let hitMark = $state<{ key: number; kill: boolean } | null>(null);
 	let banner = $state<{ title: string; subtitle?: string; level?: string; key: number } | null>(
 		null
 	);
@@ -242,9 +246,7 @@
 	let setFreecam = (enabled: boolean): void => {
 		freecam = enabled;
 	};
-	let setGridView = (enabled: boolean): void => {
-		gridView = enabled;
-	};
+
 	/** Dev, in the free camera: your body to where the camera is, and back into it. */
 	let bodyToCamera = (): void => {};
 	/** Dev, in the free camera: the camera back to where your body is, still flying. */
@@ -327,7 +329,7 @@
 
 	/**
 	 * The map key: the in-game menu on its Map tab (docs/dev/map.md), or, on the Map tab already,
-	 * put it away. No notebook, no map: the HUD says so for a moment.
+	 * put it away. No sketchbook, no map: the HUD says so for a moment.
 	 */
 	function toggleMap(): void {
 		if (panel === 'menu' && menuTab === 'Map') {
@@ -344,7 +346,7 @@
 		menuTab = 'Map';
 	}
 
-	/** The Map tab showing: the notebook opens and shuts (its sounds) as it comes and goes. */
+	/** The Map tab showing: the sketchbook opens and shuts (its sounds) as it comes and goes. */
 	const mapShowing = $derived(panel === 'menu' && menuTab === 'Map');
 	let mapWasShowing = false;
 	$effect(() => {
@@ -380,6 +382,9 @@
 
 		const map = new MapRenderer();
 		engine.scene.add(map.root);
+		// The rooms' baked light, for everything that moves (docs/dev/fixed-map.md#light-probes).
+		const probeLight = new ProbeLight();
+		engine.onUpdate((delta) => probeLight.update(engine.scene, delta));
 		const remote = new RemotePlayers();
 		engine.scene.add(remote.root);
 		// Near-black: the headlamp is the light. The debug light only shows in map view.
@@ -390,8 +395,6 @@
 		const orbit = new OrbitControls(engine.camera, canvas);
 		orbit.enableDamping = true;
 		orbit.enabled = false;
-		const debugGrid = new MapDebugGrid();
-		engine.scene.add(debugGrid.root);
 
 		// The player's head: where their eyes are and which way they look. It is the camera,
 		// except over the shoulder, where the camera hangs back and the lamp stays on the head.
@@ -442,6 +445,11 @@
 						result = null;
 						expedition = true;
 						loadMap(message.layout, !message.resumed);
+						// Play mode (the room viewer): straight into the room it was playing.
+						if (devMode && !message.resumed) {
+							const room = takeRoom();
+							if (room) sendAdmin({ kind: 'teleport', room });
+						}
 						break;
 					case 'extracted':
 					case 'died':
@@ -452,7 +460,6 @@
 								deepestLevel: message.deepestLevel,
 								kills: message.kills,
 								crates: message.crates,
-								clues: message.clues,
 								experience: message.experience
 							},
 							affliction: all.affliction.name,
@@ -498,7 +505,7 @@
 						}
 						remote.apply(message.players, client.playerId, message.serverTime);
 						creatures.apply(message.creatures);
-						if (showAttraction) attraction = message.attraction ?? null;
+						if (showReadout) readout = message.readout ?? null;
 						for (const feature of list) feature.tick?.(message);
 						for (const event of message.events) {
 							for (const feature of list) feature.event?.(event);
@@ -529,28 +536,18 @@
 		};
 		const lookDir = new THREE.Vector3();
 
-		/** World cell + level -> title of the room there (titled start, major and extraction rooms). */
-		let roomCells: Record<string, string> = {};
-		/** World cell + level -> which titled room (its placement index), so two alike are told apart. */
-		let roomIds: Record<string, number> = {};
-		/** The level of the map (a tier, 0 first) each occupied cell is on: every piece, not only rooms. */
-		let cellTiers: Record<string, number> = {};
+		/** The level of the map (a tier, 0 first) a place is on: the depth of the room it is in. */
+		let tierOf: (position: Vec3) => number | null = () => null;
 		/** The levels the player has reached this expedition: reaching a new one shows its banner. */
 		let levelsSeen: number[] = [];
-		/** The pieces of the map that is loaded, for the room banners. */
-		let placements: Placement[] = [];
+
 		/** The titled room the player was last in; null in the passages between. */
 		let inRoom: number | null = null;
 		/** Its title, for bug reports. */
 		let roomName: string | null = null;
+		/** The room or passage a position is in, named, and its depth. */
+		let whereaboutsAt: (position: Vec3) => Whereabouts | null = () => null;
 		let bannerCheck = 0;
-
-		/** The map cell (with its level) a position is in. */
-		function cellOf(position: Vec3): string {
-			const [cx, cz] = worldCell(position[0], position[2]);
-			const level = Math.floor((position[1] + 0.5) / LEVEL_HEIGHT);
-			return cellKey(cx, cz, level);
-		}
 
 		const ui: PlayUi = {
 			get inWorld() {
@@ -575,7 +572,14 @@
 				banner = { title, subtitle, key: (banner?.key ?? 0) + 1 };
 			},
 			capture,
-			roomTitleAt: (position) => roomCells[cellOf(position)]
+			roomTitleAt: (position) => {
+				const where = whereaboutsAt(position);
+				return where && !where.passage ? where.title?.title : undefined;
+			},
+			hitMarker: (kill) => {
+				if (!settings.accessibility.hitMarker) return;
+				hitMark = { key: (hitMark?.key ?? 0) + 1, kill };
+			}
 		};
 		const all = createFeatures({
 			engine,
@@ -608,34 +612,26 @@
 		 */
 		function loadMap(layout: MapLayout, arrived = false): void {
 			seed = layout.seed;
-			roomCells = {};
-			roomIds = {};
-			cellTiers = {};
+			tierOf = tierLookup(layout, MAP_PIECES);
+			whereaboutsAt = whereaboutsLookup(layout, MAP_PIECES);
+			// A creature in a lit room (its lamps baked in) is seen by that light, not only by lamps.
+			creatures.litAt = (position) => {
+				const where = whereaboutsAt(position);
+				return !!where && !!MAP_PIECES[where.room]?.lightmap;
+			};
+			here = null;
 			levelsSeen = [0];
-			placements = layout.placements;
 			inRoom = null;
-			layout.placements.forEach((placement, index) => {
-				const title = MAP_KIT[placement.piece]?.title;
-				const piece = PIECES[placement.piece];
-				if (piece) {
-					for (const [x, z, level] of occupiedCells(piece, placement)) {
-						cellTiers[cellKey(x, z, level)] = placement.tier;
-					}
-				}
-				if (!title || !piece) return;
-				for (const [x, z, level] of occupiedCells(piece, placement)) {
-					roomCells[cellKey(x, z, level)] = title;
-					roomIds[cellKey(x, z, level)] = index;
-				}
-			});
-			rooms = [
-				...roomPoints(layout, PIECES, MAP_KIT),
-				...testPoints(layout, PIECES),
-				// Only the server knows these (server/systems/cheats.ts).
-				{ name: 'stuck-crate' },
-				{ name: 'tomb' },
-				{ name: 'lantern' }
-			].map((room) => room.name);
+			rooms = byDepth(
+				[
+					...roomPoints(layout, MAP_PIECES),
+					...testPoints(layout),
+					// Only the server knows these (server/systems/cheats.ts).
+					{ name: 'stuck-crate' },
+					{ name: 'rite-site' }
+				],
+				tierOf
+			);
 			const id = ++loadId;
 			loading = { loaded: 0, total: 0 };
 			if (arrived) holdDark();
@@ -643,7 +639,8 @@
 				preloadRun(layout, audio, (progress) => {
 					if (id === loadId) loading = progress;
 				}),
-				map.build(layout)
+				map.build(layout),
+				lightRooms(layout, id)
 			])
 				.finally(() => {
 					if (id !== loadId) return;
@@ -653,10 +650,8 @@
 					requestAnimationFrame(() => requestAnimationFrame(() => reveal()));
 				})
 				.catch((error) => console.error('Map load failed', error));
-			const grid = mapDebugGrid(layout, PIECES, MAP_KIT);
-			debugGrid.build(grid);
-			mapCounts = grid.counts;
-			const world = buildCollisionWorld(layout, PIECES);
+
+			const world = buildCollisionWorld(layout, MAP_PIECES);
 			player.setWorld(world);
 			for (const feature of list) feature.mapLoaded?.(layout, world);
 			ambience.setMap(layout, world);
@@ -672,9 +667,23 @@
 		/** The inventory last shown, as JSON: the screen only updates when it changes. */
 		let shownInventory = '';
 
+		/** The probes of the map's rooms, each where its room stands, once they are in. */
+		async function lightRooms(layout: MapLayout, id: number): Promise<void> {
+			const rooms = await Promise.all(
+				layout.placements.flatMap((placement) => {
+					const probes = MAP_PIECES[placement.piece]?.probes;
+					return probes
+						? [loadProbes(probes.url).then((grid) => ({ grid, position: placement.position }))]
+						: [];
+				})
+			);
+			if (id === loadId) probeLight.setRooms(rooms);
+		}
+
 		/** Back on the surface: drop everything that belonged to the expedition. */
 		function endExpedition(): void {
 			expedition = false;
+			probeLight.clear();
 			if (freecam) setFreecam(false);
 			loadId++;
 			loading = null;
@@ -772,30 +781,36 @@
 		 * its own line. The first time they reach a new level of the map, that level's banner instead.
 		 */
 		function checkRoom(position: Vec3): void {
-			const key = cellOf(position);
-			const tier = cellTiers[key];
-			if (tier !== undefined && !levelsSeen.includes(tier)) {
+			const tier = tierOf(position);
+			if (tier !== null && !levelsSeen.includes(tier)) {
 				levelsSeen.push(tier);
 				banner = { title: levelName(tier), key: (banner?.key ?? 0) + 1 };
 			}
-			const room = roomIds[key] ?? null;
-			if (room === inRoom) return;
-			inRoom = room;
-			const title = roomCells[key];
-			roomName = room !== null ? (title ?? null) : null;
-			if (room === null || !title) return;
-			const placement = placements[room];
+			const where = whereaboutsAt(position);
+			// Only what is near is drawn; everything from the map view or the free camera.
+			if (mapView || freecam) map.showAround(null);
+			else if (where) map.showAround(where.index);
+			if (!where) return;
+			// By the room you are in. Passages and junctions keep the last banner.
+			here = {
+				name: where.passage ? (here?.name ?? null) : (where.title?.title ?? null),
+				depth: where.depth
+			};
+			if (where.passage || where.index === inRoom) return;
+			inRoom = where.index;
+			roomName = where.title?.title ?? null;
+			if (!where.title || where.title.minor) return;
 			banner = {
-				title,
-				subtitle: placement ? MAP_KIT[placement.piece]?.banner : undefined,
-				level: placement ? levelName(placement.tier) : undefined,
+				title: where.title.title,
+				subtitle: where.title.line,
+				level: levelName(where.depth - 1),
 				key: (banner?.key ?? 0) + 1
 			};
 		}
 
-		/** "Level 2": a level of the map (a tier, 0 first) as players count it. */
+		/** "Depth 2": a depth of the map (a tier, 0 first) as players count it. */
 		function levelName(tier: number): string {
-			return `Level ${tier + 1}`;
+			return `Depth ${tier + 1}`;
 		}
 
 		/** What a bug report says about the expedition (docs/dev/reports.md). */
@@ -943,7 +958,7 @@
 			freecam = false;
 			orbit.enabled = enabled;
 			debugLight.visible = enabled;
-			debugGrid.setVisible(enabled && gridView);
+
 			if (enabled) {
 				document.exitPointerLock();
 				const eye = player.eyePosition();
@@ -993,11 +1008,6 @@
 			if (eye) engine.camera.position.set(eye[0], eye[1], eye[2]);
 			fly.yaw = look.yaw;
 			fly.pitch = look.pitch;
-		};
-
-		setGridView = (enabled) => {
-			gridView = enabled;
-			debugGrid.setVisible(mapView && enabled);
 		};
 
 		function flyFreecam(delta: number): void {
@@ -1299,7 +1309,6 @@
 			gripCheck.dispose();
 			remote.dispose();
 			orbit.dispose();
-			debugGrid.dispose();
 			input.dispose();
 			unsubscribeNet();
 			engine.dispose();
@@ -1312,6 +1321,22 @@
 
 {#if spawned && !mapView && !result}
 	<Hud {...hud} lampKey={promptCode('headlamp')} />
+	{#if hitMark}
+		{#key hitMark.key}
+			<HitMarker kill={hitMark.kill} />
+		{/key}
+	{/if}
+{/if}
+
+{#if spawned && !mapView && !result && !panel && features?.survey.map && features.survey.place && features.survey.hereDrawn}
+	<Minimap
+		map={features.survey.map}
+		drawn={features.survey.drawn}
+		self={features.survey.place}
+		marks={features.survey.chalk(features.marks.all)}
+		room={here?.name ?? null}
+		depth={here?.depth ?? features.survey.place.depth}
+	/>
 {/if}
 
 {#if wheel && spawned && !mapView && !result}
@@ -1328,7 +1353,6 @@
 
 {#if features && spawned && !panel && !mapView && !result}
 	<Bearings bearing={features.bearings.bearing} pings={features.bearings.pings} />
-	<TrainingOverlay numbers={features.training.numbers} />
 {/if}
 
 {#if features?.marks.label && spawned && !panel && !mapView && !result}
@@ -1383,13 +1407,12 @@
 	{#if expedition}
 		<ExperienceGain {gains} />
 	{/if}
-	{#if devMode && showAttraction}
-		<AttractionBars
-			noise={attraction?.noise ?? null}
-			light={attraction?.light ?? null}
+	{#if devMode && showReadout}
+		<CreatureReadout
 			omen={features.affliction.meter}
-			witches={attraction?.witches ?? null}
-			last={attraction?.last ?? null}
+			witches={readout?.witches ?? null}
+			last={readout?.last ?? null}
+			posted={readout?.posted ?? []}
 		/>
 	{/if}
 {/if}
@@ -1449,8 +1472,8 @@
 	{status}{statusDetail ? `: ${statusDetail}` : ''}
 </div>
 
-{#if devMode && mapView && mapCounts}
-	<MapDebugPanel counts={mapCounts} {seed} {freecam} />
+{#if devMode && mapView}
+	<MapDebugPanel {seed} {freecam} />
 {/if}
 
 {#if settings.interface.showStats}
@@ -1486,12 +1509,12 @@
 			panel = null;
 			send({ type: 'abandon' });
 		}}
-		survey={features.survey.map && gameInput
+		survey={features.survey.map && features.survey.hasNotebook && gameInput
 			? {
 					map: features.survey.map,
 					drawn: features.survey.drawn,
 					self: features.survey.view.self,
-					marks: features.marks.all,
+					marks: features.survey.chalk(features.marks.all),
 					input: gameInput,
 					sketch: features.survey.view.sketch,
 					share: features.survey.view.share,
@@ -1526,9 +1549,8 @@
 		{flags}
 		{mapView}
 		{freecam}
-		{gridView}
 		{markers}
-		attraction={showAttraction}
+		readout={showReadout}
 		{tagsThroughWalls}
 		{gripItem}
 		{gripPose}
@@ -1542,7 +1564,6 @@
 			panel = null;
 			setFreecam(enabled);
 		}}
-		ongridview={(enabled) => setGridView(enabled)}
 		onbodytocamera={() => {
 			panel = null;
 			bodyToCamera();
@@ -1553,9 +1574,9 @@
 			capture();
 		}}
 		onmarkers={(enabled) => setMarkers(enabled)}
-		onattraction={(enabled) => {
-			showAttraction = enabled;
-			if (!enabled) attraction = null;
+		onreadout={(enabled) => {
+			showReadout = enabled;
+			if (!enabled) readout = null;
 		}}
 		ontagsthroughwalls={(enabled) => (tagsThroughWalls = enabled)}
 		ongripcheck={(item, pose) => setGripCheck(item, pose)}

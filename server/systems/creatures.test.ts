@@ -121,27 +121,23 @@ describe('fighting', () => {
 	});
 });
 
-describe('attraction', () => {
-	it('no witch at the start; a full meter brings one, and the admin bars come in the tick', () => {
+describe('the admin creature readout', () => {
+	it('no witch comes of herself; one an admin spawns shows in the readout, with why', () => {
 		const session = open(SEED);
 		const diver = new Diver(session, 'A', kit());
 		diver.state.flags.godMode = true;
-		diver.descend();
+		// The lairs' own creatures gone: what comes now came of itself.
+		session.admin(diver.id, { kind: 'clearCreatures' });
+		// Light no longer draws anything in: a minute of bright lamp (which filled the old meter).
+		diver.state.headlamp = 2;
+		diver.hold({}, 60);
 		expect(session['creatures'].alive('witch')).toBe(0);
-		session.admin(diver.id, { kind: 'fillAttraction', meter: 'light' });
+		session.admin(diver.id, { kind: 'spawnCreature', creature: 'witch' });
 		diver.hold({}, 0.2);
-		expect(session['creatures'].alive('witch')).toBe(1);
-		const tick = diver.socket.all('tick').at(-1);
-		// The light bar shows full for a moment after it brings one, with why she came.
-		expect(tick?.attraction).toEqual({
-			noise: expect.any(Number),
-			light: 1,
+		expect(diver.socket.all('tick').at(-1)?.readout).toEqual({
 			witches: 1,
-			last: { cause: 'light', seconds: 0 }
+			posted: [],
+			last: { cause: 'admin', seconds: 0 }
 		});
-		diver.hold({}, 2);
-		expect(diver.socket.all('tick').at(-1)?.attraction?.light).toBeLessThan(1);
-		session.admin(diver.id, { kind: 'resetAttraction' });
-		expect(session['creatures'].attraction.levels.noise).toBe(0);
 	});
 });

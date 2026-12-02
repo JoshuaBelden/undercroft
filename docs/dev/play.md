@@ -22,7 +22,7 @@ While it is open the page puts `underground` on `<body>`, and `app.css` turns te
 | `src/lib/game/play/doors.ts`             | Doors between levels                                                                       |
 | `src/lib/game/play/marks.svelte.ts`      | Chalk marks: the chalk wheel, the label, drawing and rubbing out                           |
 | `src/lib/game/play/ropes.ts`             | Hanging and laid ropes, climbing and rope prompts, falls                                   |
-| `src/lib/game/play/survey.svelte.ts`     | Your map: what is drawn, the notebook, the map screen's view                               |
+| `src/lib/game/play/survey.svelte.ts`     | Your map: what is drawn, the sketchbook, where you are on it, the map screen's view        |
 | `src/lib/game/play/surveyor.ts`          | The surveyor: the prompt to take his map, its sound and banner                             |
 | `src/lib/game/play/rite.svelte.ts`       | What is known of the rite, who carries what, performing it, its banners                    |
 | `src/lib/game/play/affliction.svelte.ts` | The manifestation, meter, omens and their ambience, the clock, the strobe                  |
@@ -55,7 +55,7 @@ Every frame the page asks each feature's `target` in turn, in `index.ts` order, 
 
 ## Prompts
 
-`heldPrompt` in the page decides which prompt the HUD shows when more than one could, as one chain of feature prompts in order: the notebook, climbing, bandaging and batteries and reviving, the rite, extracting, a crate, a floor item, a door, your mark or chalk, rope gear. A feature's prompt returns null when it has nothing to say. A new prompt is a method on its feature and one line in that chain, where it belongs.
+`heldPrompt` in the page decides which prompt the HUD shows when more than one could, as one chain of feature prompts in order: the sketchbook, climbing, bandaging and batteries and reviving, the rite, extracting, a crate, a floor item, a door, your mark or chalk, rope gear. A feature's prompt returns null when it has nothing to say. A new prompt is a method on its feature and one line in that chain, where it belongs.
 
 ## Adding a feature
 

@@ -1,6 +1,6 @@
 import { ITEMS, rarityOf } from '../src/lib/content/items.ts';
 import { CRATES, DROP_BOXES, TRUNKS } from '../src/lib/content/loot.ts';
-import type { LootableDef } from '../src/lib/content/lootables.ts';
+import type { LootableDef, RoomKind } from '../src/lib/content/lootables.ts';
 import { addToSlots, emptySlots, newStack, type Slots } from '../src/lib/shared/items/inventory.ts';
 import { lootableOf } from '../src/lib/shared/items/lootables.ts';
 import { rollLootable, trimToBudget } from '../src/lib/shared/items/loot.ts';
@@ -59,6 +59,10 @@ export class Crates {
 	private tier = new Map<string, number>();
 	/** How far each crate is from the start along the floor (m). */
 	private fromStart = new Map<string, number>();
+	/** What each crate always holds (CratePlacement.holds), put back whenever it is filled. */
+	private holds = new Map<string, string>();
+	/** The kinds of room each crate is in (CratePlacement.rooms), for what it can roll. */
+	private rooms = new Map<string, RoomKind[]>();
 	/** Counts fills, so refilling (admin) gives something new. */
 	private fills = 0;
 	/**
@@ -91,10 +95,15 @@ export class Crates {
 		const jams = new Rng(seed ^ 0x7a33ed);
 		// How full each font is: its own stream too.
 		const fillRng = new Rng(seed ^ 0xf0a7);
-		for (const { id, position, kind, tier } of placements) {
+		for (const { id, position, kind, tier, holds, rooms } of placements) {
+			if (rooms) this.rooms.set(id, rooms);
 			const seal = lootableOf({ kind }).sealed;
 			const roll = jams.next();
-			const lock = seal && roll < seal.chance ? (seal.hidden ? 'jammed' : 'locked') : null;
+			// One that holds something (the Storeroom's key) is never sealed: nothing may stand in
+			// the way of what it is there for.
+			const lock =
+				!holds && seal && roll < seal.chance ? (seal.hidden ? 'jammed' : 'locked') : null;
+			if (holds) this.holds.set(id, holds);
 			const d = along.get(id);
 			const [lo, hi] = span.get(tier) ?? [0, 0];
 			this.depth.set(id, d !== undefined && hi > lo ? (d - lo) / (hi - lo) : 0);
@@ -152,7 +161,8 @@ export class Crates {
 			);
 			const tier = this.tier.get(crate.id) ?? 0;
 			const depth = this.depth.get(crate.id) ?? 0;
-			crate.slots = rollLootable(lootableOf(crate), tier, depth, rng, crate.sealed);
+			const rooms = this.rooms.get(crate.id);
+			crate.slots = rollLootable(lootableOf(crate), tier, depth, rng, crate.sealed, rooms);
 			crate.user = null;
 			crate.opened = false;
 			crate.progress = 0;
@@ -182,6 +192,11 @@ export class Crates {
 			crate.slots = crate.slots.map((_, index) => left[index] ?? null);
 			crate.hidden = new Set(left.map((_, index) => index));
 			for (const stack of kept.get(crate) ?? []) this.put(crate, stack);
+			// What it always holds, unless it is still in there.
+			const holds = this.holds.get(crate.id);
+			if (holds && !crate.slots.some((stack) => stack?.item === holds)) {
+				this.put(crate, newStack(holds));
+			}
 		}
 	}
 
@@ -233,7 +248,7 @@ export class Crates {
 		}
 	}
 
-	/** Take one slot's stack out of a crate (a hint read where it lay). */
+	/** Take one slot's stack out of a crate (a recipe fragment read where it lay). */
 	clear(crate: Crate, index: number): void {
 		crate.slots[index] = null;
 		crate.hidden.delete(index);
@@ -423,12 +438,12 @@ function byHand(crate: Crate): boolean {
 }
 
 /**
- * Put in a crate on purpose (quest items, hints, the keys to the trunks): kept through a refill
+ * Put in a crate on purpose (quest items, the keys to the trunks): kept through a refill
  * and never pushed out.
  */
 function placed(item: string): boolean {
 	const def = ITEMS[item];
-	return def?.quest === true || def?.kind === 'clue' || def?.unlocks === true;
+	return def?.quest === true || def?.unlocks === true;
 }
 
 /** How many fills one holds (a font), rolled per map; 0 for anything not filled from. */

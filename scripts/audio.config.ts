@@ -127,6 +127,21 @@ export const AUDIO_SOURCES: AudioSource[] = [
 		keepSilence: true,
 		rate: 22050
 	},
+	// The way in (#150). The water through the sewer's grate: half a minute of it, looped.
+	{
+		id: 'sewer.flow',
+		file: 'sewer.flow.mp3',
+		crop: { start: 30, length: 30 },
+		loopCrossfade: 2,
+		keepSilence: true,
+		rate: 22050
+	},
+	// Drips from its vault, one file each.
+	{
+		id: 'sewer.drip',
+		file: 'sewer.drip.mp3',
+		slice: { minGap: 0.4, maxLength: 0.8, threshold: 0.3, maxClips: 8 }
+	},
 	{
 		id: 'ambience.creepy',
 		file: ['creepy_ambience_1.wav', 'creepy_ambience_2.wav'],
@@ -169,6 +184,10 @@ export const AUDIO_SOURCES: AudioSource[] = [
 	// Worn protection torn apart.
 	{ id: 'defense.torn', file: 'velcro.wav' },
 	{ id: 'creature.hurt', file: 'witch-growl.mp3' },
+	// The witch's own: alerted (she catches sight or sound of you), aggro (she comes at you), hurt.
+	{ id: 'witch.alert', file: 'sfx_witch_alert.mp3' },
+	{ id: 'witch.agro', file: 'sfx_witch_agro.mp3' },
+	{ id: 'witch.hurt', file: 'sfx_witch_hurt.mp3' },
 	// A rope taking a climber's weight (played as they go up or down it): one creak per variant.
 	{
 		id: 'rope.tension',
@@ -284,7 +303,6 @@ export const AUDIO_SOURCES: AudioSource[] = [
 	{ id: 'door.unbar', file: 'door.unbar.mp3' },
 	{ id: 'gate.mausoleum', file: 'gate.mausoleum.mp3' },
 	{ id: 'surveyor.share', file: 'surveyor.share.mp3' },
-	{ id: 'clue.sting', file: 'clue.sting.mp3' },
 	{ id: 'rite.perform', file: 'rite.perform.mp3' },
 	// The explorer: hurt, and landing from a fall.
 	{ id: 'player.hurt', file: 'player.hurt.mp3' },

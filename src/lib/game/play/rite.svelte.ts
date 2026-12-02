@@ -1,9 +1,8 @@
-import { ITEMS } from '#lib/content/items.ts';
-import { MAP_KIT } from '#lib/content/map/kit.ts';
-import { carriesAll, riteCount } from '#lib/shared/affliction/rite.ts';
+import { carriesAll, riteCount, riteSites, siteAt } from '#lib/shared/affliction/rite.ts';
 import type { RiteSnapshot } from '#lib/shared/affliction/types.ts';
 import type { GameEvent } from '#lib/shared/items/types.ts';
-import { unsealExtracts, type CollisionWorld } from '#lib/shared/map/collision.ts';
+import { MAP_PIECES } from '#lib/shared/map/fixed.ts';
+import type { MapLayout, Vec3 } from '#lib/shared/map/types.ts';
 import type { PlayerState } from '#lib/shared/player/types.ts';
 import type { PlayContext, PlayFeature, Prompt, TickMessage } from './feature.ts';
 import { keyPrompt } from './prompt.ts';
@@ -17,8 +16,8 @@ export interface RiteCarrier {
 
 /**
  * The rite (docs/dev/rite.md): what is known of it so far and who carries each requirement (the
- * rite panel and the menu's Rite tab), performing it, and the banners of hints, the rite and
- * banishing. Once it is banished the final room's ladder comes down and is a way out.
+ * rite panel and the menu's Rite tab), performing it at a rite site, and the banners of the rite
+ * and of putting down what it summoned.
  */
 export class Rite implements PlayFeature {
 	/** The rite as known so far; null on the surface. */
@@ -27,10 +26,8 @@ export class Rite implements PlayFeature {
 	carriers = $state<RiteCarrier[][]>([]);
 	/** Whether the rite was being performed last frame (to ring its bell once). */
 	private performing = false;
-	/** The player's collision world, to let the final room's way out in once it is resolved. */
-	private world: CollisionWorld | null = null;
-	/** The ladder has been let down (or was down when we got here). */
-	private lowered = false;
+	/** Every rite site in the map (docs/dev/rite.md#rite-sites). */
+	sites: Vec3[] = [];
 
 	constructor(
 		private ctx: PlayContext,
@@ -40,79 +37,38 @@ export class Rite implements PlayFeature {
 		private mayBegin: () => boolean = () => true
 	) {}
 
-	mapLoaded(_layout: unknown, world: CollisionWorld): void {
-		this.world = world;
-		this.lowered = false;
+	mapLoaded(layout: MapLayout): void {
+		this.sites = riteSites(layout, MAP_PIECES);
 	}
 
 	tick(tick: TickMessage): void {
 		if (JSON.stringify(tick.affliction.rite) !== JSON.stringify(this.known)) {
 			this.known = tick.affliction.rite;
 		}
-		// Resolved before we got here (or before the map was in): already down. The resolving tick
-		// itself lets it down in its event, below.
-		const now = tick.events.some((e) => e.kind === 'resolved');
-		if (tick.affliction.rite.resolved && !now) this.lower(true);
-	}
-
-	/** The final room's way out comes down, and counts. */
-	private lower(instant: boolean): void {
-		if (this.lowered || !this.world) return;
-		this.lowered = true;
-		unsealExtracts(this.world);
-		this.ctx.map.lowerLadders(instant);
-		const at = this.ctx.map.ladderAt();
-		if (!instant && at) this.ctx.sounds.playAt('ladder.lower', [at.x, at.y, at.z], 1, 10);
 	}
 
 	event(event: GameEvent): void {
 		const { sounds, ui } = this.ctx;
 		const name = this.afflictionName();
-		if (event.kind === 'clue') {
-			// Everyone learns it at once, wherever they are.
-			sounds.play('clue.sting');
-			const learned = event.requirements.map((item) => ITEMS[item]?.name ?? item);
-			if (event.room) learned.push(MAP_KIT[event.room]?.title ?? event.room);
-			ui.banner(
-				learned.length ? 'A hint: ' + learned.join(' · ') : 'A hint',
-				event.text || undefined
-			);
-		} else if (event.kind === 'rite') {
+		if (event.kind === 'rite') {
 			sounds.play('rite.perform');
-			ui.banner('The rite is done', `Something answers it. Banish ${name || 'the Affliction'}.`);
-		} else if (event.kind === 'fallen') {
-			sounds.play('rite.perform');
-			const item = ITEMS[event.item]?.name ?? event.item;
-			ui.banner('It falls', `${item} lies where it fell. Lay it to rest where the rite began.`);
+			ui.banner('The rite is done', `Something answers it. Put ${name || 'it'} down.`);
 		} else if (event.kind === 'resolved') {
 			sounds.play('rite.resolve');
-			ui.banner(
-				'Banished',
-				`${name || 'The Affliction'} is resolved. The ladder is down: get out.`
-			);
-			this.lower(false);
+			ui.banner('Bound', `${name || 'The Affliction'} is bound again. Now get out.`);
 		}
 	}
 
 	/**
-	 * In its room, carrying all it needs (and sent for it, for a quest's rite): hold interact to
-	 * perform it. Fallen, with what it left in hand by where the rite began: lay it to rest.
+	 * At a rite site, carrying all it needs (and sent for it, for a quest's rite): hold interact to
+	 * perform it.
 	 */
 	prompt(state: PlayerState): Prompt | null {
 		const rite = this.known;
 		if (!rite) return null;
-		const laid = rite.laid;
-		if (laid && !rite.resolved && riteCount(state.inventory, laid.item) > 0) {
-			const near =
-				Math.hypot(state.position[0] - laid.at[0], state.position[2] - laid.at[2]) <= laid.reach &&
-				Math.abs(state.position[1] - laid.at[1]) < 2;
-			if (!near) return null;
-			const name = ITEMS[laid.item]?.name ?? laid.item;
-			return keyPrompt('interact', `to lay ${name} to rest`, state.performing / laid.seconds);
-		}
 		if (
 			rite.performed ||
-			!this.inRoom(state) ||
+			!siteAt(this.sites, state.position, rite.reach) ||
 			!carriesAll(state.inventory, rite.requirements) ||
 			(rite.gated && !this.mayBegin())
 		) {
@@ -125,10 +81,14 @@ export class Rite implements PlayFeature {
 		);
 	}
 
-	/** Standing in the room the rite is held in (once a clue has told where that is). */
-	private inRoom(state: PlayerState): boolean {
-		const title = this.known?.room ? MAP_KIT[this.known.room]?.title : undefined;
-		return !!title && this.ctx.ui.roomTitleAt(state.position) === title;
+	/**
+	 * Where the compass points (`Bearings`): every rite site, once this player carries everything the
+	 * rite needs and it is still to be done; else null.
+	 */
+	sitesWanted(state: PlayerState | null): Vec3[] | null {
+		const rite = this.known;
+		if (!rite || !state || rite.performed || rite.resolved) return null;
+		return carriesAll(state.inventory, rite.requirements) ? this.sites : null;
 	}
 
 	self(state: PlayerState): void {
@@ -136,8 +96,7 @@ export class Rite implements PlayFeature {
 		this.performing = state.performing > 0;
 	}
 
-	update(delta: number): void {
-		this.ctx.map.update(delta);
+	update(): void {
 		if (!this.known) return;
 		const now = this.whoCarries(this.ctx.player.state);
 		if (JSON.stringify(now) !== JSON.stringify(this.carriers)) this.carriers = now;
@@ -165,7 +124,5 @@ export class Rite implements PlayFeature {
 	clear(): void {
 		this.known = null;
 		this.performing = false;
-		this.world = null;
-		this.lowered = false;
 	}
 }

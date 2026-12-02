@@ -170,80 +170,38 @@ export interface ManifestationSpec {
 export interface RiteRequirement {
 	item: string;
 	count: number;
-	/**
-	 * Where the map holds it: `crate` in one of the loot crates, `room` on the floor of a major
-	 * room, `altar` on the furniture in front of where the rite is performed (the Gloaming
-	 * Chapel's altar, before the angel). Left out, it isn't placed at all: players bring it down or
-	 * find it as loot.
-	 */
-	place?: 'crate' | 'room' | 'altar';
 }
 
-/** One written hint: what it says, and what it reveals (a requirement's item id, or `room`). */
+/**
+ * What a quest teaches of the rite (docs/dev/rite.md#what-the-quests-teach): once `quest` is done,
+ * its line is known, and the requirement it `reveals` (an item id), if it names one.
+ */
 export interface RiteClue {
+	quest: string;
 	text: string;
-	reveals: string;
+	reveals?: string;
 }
 
 export interface RiteSpec {
 	/** What the holder must carry. */
 	requirements: RiteRequirement[];
-	/** Piece id of the room the rite is performed in. */
-	room: string;
 	/** Seconds the holder holds interact to perform it. */
 	seconds: number;
 	/**
-	 * The hints, in the order they are learned: finding any hint item reveals the next one. Once
-	 * all are found everything is known, including a requirement no hint names.
+	 * Where it is performed: within this far (m, across; on the same floor) of any rite site, a
+	 * `rite-*` marker in a room (docs/dev/rite.md#rite-sites).
+	 */
+	reach: number;
+	/**
+	 * What the quests teach of it, in the order of the quests: a party knows what its quests have
+	 * taught (anyone's down there). Once every one is known, so is everything.
 	 */
 	clues: RiteClue[];
-	/** Hint items placed in the map per hint (all alike: any one reveals the next hint). */
-	clueCopies: number;
-	/**
-	 * Testing aid: put the hints in the crate nearest the start, and every required item a few
-	 * steps from it, instead of out in the map.
-	 */
-	atStart: boolean;
 	/**
 	 * Who may begin it (docs/dev/quests.md#the-rite): those this holds for (a quest open). It is
 	 * resolved only for them; with none of them down there, it can't be begun at all.
 	 */
 	begin?: Condition;
-	/**
-	 * Put down, what it summoned leaves this behind (his lantern): carried to where the rite is
-	 * performed (within `reach` m of its marker) and laid there, holding interact `seconds`, it
-	 * resolves the rite. Without it, banishing what it summoned resolves it.
-	 */
-	laid?: { item: string; seconds: number; reach: number };
-}
-
-/**
- * A training ground in place of an Affliction (Rumors, docs/dev/rumors.md): its own small map,
- * no threat, and a tutorial walked step by step. Everything used there follows the usual rules.
- */
-export interface TrainingSpec {
-	/** The walk in (its crate markers and spots hold the tutorial) and the vault at its end. */
-	walk: string;
-	vault: string;
-	/** What each of the walk's crate markers holds, in order: the first time only. */
-	crates: { item: string; count: number }[][];
-	/** Things lying at spots: `firstTime` ones only the first time, the rest always. */
-	floor: { spot: string; item: string; count: number; firstTime?: boolean }[];
-	/** Training dummies at the vault's spots; `track`: metres it runs side to side. */
-	dummies: { spot: string; track?: number }[];
-	/**
-	 * The tutorial: each step told once, when a player comes within `radius` of its spot (null:
-	 * on arriving). `help` is the help topic it points to.
-	 */
-	steps: {
-		spot: string | null;
-		radius: number;
-		title: string;
-		line: string;
-		help?: string;
-		/** About what is only there the first time (the stocked crates, the kit): told only then. */
-		firstTime?: boolean;
-	}[];
 }
 
 export interface AfflictionDef {
@@ -266,140 +224,20 @@ export interface AfflictionDef {
 	expeditionSeconds: number;
 	/** Omen stages, ascending by `at`. Stage 0 (no omens) is implicit below the first. */
 	stages: OmenStage[];
-	/** What the rite summons; none for a training ground. */
+	/** What the rite summons, if anything. */
 	manifestation?: ManifestationSpec;
 	rite: RiteSpec;
-	/** A training ground (Rumors): no meter, no creatures, nobody goes down; a tutorial. */
-	training?: TrainingSpec;
-	/** It stays locked until this Affliction has been done (resolved, or for training: got out of). */
-	requires?: string;
-	/**
-	 * The long stair down to this level (1 is the top) is barred from the far side
-	 * (docs/dev/quests.md#the-barred-stair): it won't open by hand, only to a charge, unless
-	 * someone down there has `flag` (set the first time they blow it, for everyone there).
-	 */
-	barred?: { level: number; flag: string };
 	/** The order shown on the Afflictions page. */
 	order: number;
 }
 
 export const AFFLICTIONS: Record<string, AfflictionDef> = {
-	// The first, and a place to train after (docs/dev/rumors.md).
-	rumors: {
-		id: 'rumors',
-		name: 'Rumors',
-		order: 0,
-		flavor:
-			'Everyone in the village has a story about the catacombs, and none of them agree. Go down and see for yourself: a short way in, an old vault where the keepers trained, and back out. Nothing down there wants you. Yet.',
-		image: 'affliction-rumors-banner',
-		meter: { seconds: Infinity, perKill: 0, perLoot: 0 },
-		expeditionSeconds: 3600,
-		stages: [],
-		rite: {
-			requirements: [],
-			room: 'rumors-vault',
-			seconds: 0,
-			clues: [],
-			clueCopies: 0,
-			atStart: false
-		},
-		training: {
-			walk: 'rumors-walk',
-			vault: 'rumors-vault',
-			crates: [[{ item: 'rags', count: 3 }], [{ item: 'wax', count: 2 }]],
-			floor: [
-				{ spot: 'kit', item: 'crafting-kit', count: 1, firstTime: true },
-				{ spot: 'chalk', item: 'chalk', count: 2, firstTime: true },
-				// On the ledge: something to hammer in, and a rope to tie to it.
-				{ spot: 'pitons', item: 'pitons', count: 2, firstTime: true },
-				{ spot: 'pitons', item: 'rope-bundle', count: 1, firstTime: true }
-			],
-			dummies: [
-				{ spot: 'dummy-5' },
-				{ spot: 'dummy-10' },
-				{ spot: 'dummy-20' },
-				{ spot: 'dummy-40' },
-				{ spot: 'track', track: 6 }
-			],
-			steps: [
-				{
-					spot: null,
-					radius: 0,
-					title: 'The way down',
-					line: 'Climb down the rope. Your headlamp turns low and bright: brighter shows more, and is seen further.',
-					help: 'headlamp'
-				},
-				{
-					spot: 'step-crate',
-					radius: 2.5,
-					title: 'A crate',
-					line: 'Look at it and hold interact to open it. Whatever you see inside is discovered: rags, here, and a bandage needs only rags.',
-					help: 'discovery',
-					firstTime: true
-				},
-				{
-					spot: 'step-kit',
-					radius: 2.5,
-					title: 'A field crafting kit',
-					line: 'Pick it up and wear it in a gear slot. Then open the menu, choose Craft, and make a bandage from the rags.',
-					help: 'field-crafting',
-					firstTime: true
-				},
-				{
-					spot: 'step-recipe',
-					radius: 2.5,
-					title: 'Another crate',
-					line: 'Open this one too. It holds wax but no twine: the candle recipe goes into your Library with one part still unknown, to find later.',
-					help: 'discovery',
-					firstTime: true
-				},
-				{
-					spot: 'step-chalk',
-					radius: 2.5,
-					title: 'Chalk',
-					line: 'Take the chalk in your hand and mark the wall. Marks are the only way back out.',
-					help: 'chalk',
-					firstTime: true
-				},
-				{
-					spot: 'step-vault',
-					radius: 7,
-					title: 'The rite',
-					line: 'Every Affliction ends with a rite: bring what it asks for to the room where it is done, and perform it there. Its pane says what is known; clues found below tell the rest. Rumors has none: getting out is enough.',
-					help: 'the-rite'
-				},
-				{
-					spot: 'step-vault',
-					radius: 3,
-					title: 'The training vault',
-					line: 'Dummies at 5, 10, 20 and 40 m, one on a track. Bricks by the door. A web across one arch: swing at it to tear it down. Rubble in the other takes a pickaxe.',
-					help: 'webs-and-rubble'
-				},
-				{
-					spot: 'step-piton',
-					radius: 2.5,
-					title: 'A ledge',
-					line: 'Nothing up there to tie a rope to. Stand at the edge facing over the drop, take a piton in your hand and hold attack to hammer it in. Then tie a rope to it with interact, and climb down.',
-					help: 'pitons'
-				},
-				{
-					spot: 'step-out',
-					radius: 3,
-					title: 'The way out',
-					line: 'Climb the ladder to get out. After this, the Gloaming is open to you.',
-					help: 'extraction'
-				}
-			]
-		}
-	},
-	gloaming: {
-		id: 'gloaming',
+	absalom: {
+		id: 'absalom',
 		order: 1,
-		requires: 'rumors',
-		barred: { level: 3, flag: 'gloaming.level-3-open' },
-		name: 'The Gloaming',
+		name: 'Absalom',
 		flavor:
-			'Long ago, the keepers of the dead held back the dusk each evening with a rite. It worked for as long as anyone remembered how to say it. The last keeper died with the rite unspoken, and the robbers who broke into his grave took more than they knew. What he had kept shut away came down into the dark with them.',
+			'Something was down there before the parish ever carried its dead below: Absalom, who moves the dead. Father Lenoir bound it with an oath sworn on his own hand, and they buried him under the altar with the hand, so the oath would hold. Then the Night Carters robbed his tomb. Now the dead are moving again.',
 		image: 'affliction-gloaming-banner',
 		// Carrying 1000 of loot (a good haul) fills it about half as fast again as time alone.
 		meter: { seconds: 1800, perKill: 0.04, perLoot: 0.0000003 },
@@ -438,7 +276,7 @@ export const AFFLICTIONS: Record<string, AfflictionDef> = {
 			}
 		],
 		manifestation: {
-			music: 'music.gloaming.fight',
+			music: 'music.absalom.fight',
 			body: {
 				model: modelUrl('afflictions/gloaming/creatures/gloaming_boss.glb'),
 				yawOffset: Math.PI,
@@ -507,37 +345,62 @@ export const AFFLICTIONS: Record<string, AfflictionDef> = {
 		// Fontaine's last quest (docs/dev/quests.md): what it asked for is committed already, so
 		// nothing is carried. Begun at the altar; put down, he leaves his lantern, and laying it in
 		// his tomb under the altar lets him rest.
+		// Lenoir's binding, renewed: what Fontaine's quests teach, a part at a time.
 		rite: {
-			requirements: [],
-			room: 'gloaming-chapel',
-			seconds: 5,
-			clues: [],
-			clueCopies: 0,
-			atStart: false,
+			requirements: [
+				{ item: 'candle', count: 5 },
+				{ item: 'chalk', count: 1 },
+				{ item: 'blessed-salt', count: 2 },
+				{ item: 'oath-candle', count: 1 },
+				{ item: 'hand-of-glory', count: 1 }
+			],
+			seconds: 8,
+			reach: 3,
+			clues: [
+				{
+					quest: 'lenoirs-tomb',
+					text: 'Lenoir bound it with an oath, sworn on his own hand. Whoever would bind it again must swear it again, on the same hand.'
+				},
+				{
+					quest: 'by-candle',
+					reveals: 'candle',
+					text: 'Five candles, lit by hand, as the procession carried them: no torch, no lamp.'
+				},
+				{
+					quest: 'walls-of-bone',
+					reveals: 'chalk',
+					text: 'The oath is drawn before it is spoken: a ring of chalk, as on the walls of bone.'
+				},
+				{
+					quest: 'salt-for-carts',
+					reveals: 'blessed-salt',
+					text: 'Two measures of blessed salt, to keep the carried dead from rising off the road.'
+				},
+				{
+					quest: 'what-they-took',
+					reveals: 'hand-of-glory',
+					text: 'Lenoir\x27s hand, made a thieves\x27 candle: it must be brought back to burn for the oath.'
+				},
+				{
+					quest: 'what-they-took',
+					reveals: 'oath-candle',
+					text: 'And an oath candle, made by hand from the parish\x27s own wax: it lights the hand.'
+				}
+			],
 			begin: {
 				kind: 'all',
 				of: [
 					{ kind: 'open', quest: 'last-procession' },
-					{ kind: 'not', of: { kind: 'resolved', affliction: 'gloaming' } }
+					{ kind: 'not', of: { kind: 'resolved', affliction: 'absalom' } }
 				]
-			},
-			laid: { item: 'lamplighters-lantern', seconds: 3, reach: 3 }
+			}
 		}
 	}
 };
 
-export const DEFAULT_AFFLICTION = AFFLICTIONS.gloaming;
+export const DEFAULT_AFFLICTION = AFFLICTIONS.absalom;
 
-/** Every Affliction's id, in the order the Afflictions page shows them (Rumors first). */
+/** Every Affliction's id, in the order the Afflictions page shows them. */
 export const AFFLICTION_ORDER: string[] = Object.values(AFFLICTIONS)
 	.sort((a, b) => a.order - b.order)
 	.map((def) => def.id);
-
-/**
- * Whether an Affliction is still locked for someone, by what they have done (their progress):
- * one it `requires` they haven't (the Gloaming until they have got out of Rumors).
- */
-export function afflictionLocked(id: string, done: (id: string) => boolean): boolean {
-	const requires = AFFLICTIONS[id]?.requires;
-	return !!requires && !done(requires);
-}

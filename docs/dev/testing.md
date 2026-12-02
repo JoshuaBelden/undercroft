@@ -25,8 +25,9 @@ Fixtures (only test files import them):
 
 `src/lib/shared/testing/maps.ts`
 
-- `realMap(seed, affliction?)`: a map built the way the server builds one (`server/session.ts` `generate`): the layout from the real kit and pieces, then its crates.
+- `realMap(seed)`: the fixed map laid out the way the server lays it out (`fixedLayout`): its rooms, a lootable at every marker.
 - `realWorld(layout)`: its collision world.
+- `standTestWalls`, `standTestGate`, `standTestBarredStair`, `standWall` and `TEST_WALL`: content no room has yet, stood in the map by a test (see [Fixed-map fixtures](#fixed-map-fixtures)).
 - `worldOf(colliders, volumes?)` with `box(center, size)`, `volume(kind, center, size)` and `FLOOR`: a small hand-built world for exact numbers (a cube on a floor, a ledge, a pool of water).
 
 `src/lib/shared/testing/items.ts`
@@ -35,20 +36,31 @@ Fixtures (only test files import them):
 
 `server/testing/harness.ts`
 
-- `newSession(seed, hooks?)`: a real `Session` on a known map (it picks its seed with `Math.random`, which this pins).
-- `useSessions()`: call it at the top of a test file for an `open(seed, hooks?)` that makes one, with time faked and dev mode on for each test, and every session it opened stopped after it.
+- `newSession(seed, hooks?, affliction?, options?)`: a real `Session` on the fixed map, starting in the Sewer (it picks its seed with `Math.random`, which this pins).
+- `useSessions(defaults?)`: call it at the top of a test file for an `open(seed, hooks?, affliction?, options?)` that makes one (with `defaults`, the `SessionOptions` every session in the file gets), with time faked and dev mode on for each test, and every session it opened stopped after it.
 - `kit([item, count]...)`: a pack holding those items.
 - `Diver`: a player in it, on a `FakeSocket` that keeps what it was sent (`socket.last('tick')`, `socket.all('marks')`). `hold(input, seconds)` sends input frames the way a client does and lets the session tick; `press(input)` presses a button once; `lookAt(point)` gives the yaw and pitch that look at something; `state` and `player` are the server's own.
 - `fakeTime()`: fake timers, so the session's tick, the party countdown and invites run on `vi.advanceTimersByTime` instead of the clock. `wait(seconds)` lets a session tick with nobody sending input.
-- `mapFixture(seed)`: a real map's layout, collision world and nav grid, cached, for testing the directors (creatures, the Affliction, crates, the rite) on their own. `prey(id, position)`: a player standing somewhere for them to see.
+- `mapFixture(seed)`: the fixed map's layout, collision world and nav grid, cached, for testing the directors (creatures, the Affliction, crates, the rite) on their own, with `start` (where players come in) and `open` (a roomy spot in the Parish Walk). `prey(id, position)`: a player standing somewhere for them to see.
 - `FakeSocket.receive(message)` and `hangUp()`: the client sends something, or disconnects (`server/connection.test.ts`).
 
 `server/testing/setup.ts` quiets the server's log for every test.
 
+### Fixed-map fixtures
+
+Tests always run on the fixed map ([fixed-map.md](fixed-map.md#tests)), so what they exercise is in the real rooms. Content no room has yet (a false wall, rubble, a web, a locked gate, a barred stair) is put in by the test: `SessionOptions.edit` is called with the layout and a copy of its pieces as the map is laid out, before anything is built from it, and the fixtures in `src/lib/shared/testing/maps.ts` stand things in the Parish Walk, a step apart down its length:
+
+- `standTestWalls(layout, pieces)`: `false-1`, `rubble-1` and `web-1` side by side 8 m down from its entrance, and `web-2` beyond the first web.
+- `standTestGate(layout)`: `test-gate`, a locked iron gate 14 m down.
+- `standTestBarredStair(layout)`: `test-stair`, the door of a long stair down to Absalom's third level, 20 m down ([quests.md](quests.md#the-barred-stair)).
+- `standWall(layout, pieces, { id, position, rotation?, kind? })` with `TEST_WALL`: one wall anywhere.
+
+Pass one for a file with `useSessions({ edit: standTestWalls })`, or for one session in `open`'s options. `SessionOptions.awake` wakes Absalom, so its meter, omens and what the rite summons can be tried: the map calms him until rite sites ([#148](https://github.com/JoshuaBelden/undercroft/issues/148)).
+
 ## What to test
 
-- **Determinism.** Same seed, same result: `Rng`, `generateLayout`, `placeCrates`, `rollLootable`, and `stepPlayer` (the client predicts with it, so it must replay the same from the same inputs).
-- **Invariants over many seeds.** Map generation is tested over 40 seeds per Affliction: no two pieces share a cell, the start room comes first, the final room is deeper than every other room, only shared pieces or the Affliction's own are used. Nav: every point reachable from the foot of the start room's rope, the chapel above it off the grid, a path to every extraction.
+- **Determinism.** Same seed, same result: `Rng`, `fixedLayout`, `rollLootable`, and `stepPlayer` (the client predicts with it, so it must replay the same from the same inputs).
+- **The map.** The fixed map's rooms as built: every passage joined at both ends, the doors, the way in and out, every lootable fitting where it stands, the nav grid (see [fixed-map.md](fixed-map.md#tests)).
 - **Rules.** Inventory: stacking, weight limit, swaps, sealed crate slots, splitting and dropping keep counts right. Movement: steps, ledges, low ceilings, water, stamina, the lamp.
 - **The expedition, end to end.** Through a real `Session`. `server/session.test.ts` covers what the session does itself: joining and leaving, input, dying and watching, extracting, achievements, admin commands, and a tick that throws. Each system is tested next to it in `server/systems/` ([session.md](session.md)): shooting and stabbing creatures (`creatures.test.ts`), dropping and picking up (`pack.test.ts`), opening crates, doors, chalk marks, going down and being revived (`sanity.test.ts`), banishing (`affliction.test.ts`) and the rite. Ropes and the map are in `server/ropes.test.ts` and `server/survey.test.ts`, with their stores.
 - **Parties and friends.** `parties.test.ts` (readying, the countdown, descending together, dropping and coming back, kicking), `social.test.ts` (requests, invites, presence), `connection.test.ts` (hello, and every message routed).
@@ -62,10 +74,10 @@ Not unit tested: rendering (Three.js), audio, Svelte components, the stores' agg
 
 ## Writing one
 
-- **Use the real content.** Import `ITEMS`, `PIECES`, `MAP_KIT` and the tuning in `src/lib/content/` instead of mocking them, so a content change that breaks a rule fails a test. Pick items by what they are rather than by name (`inventory.test.ts` `itemWhere`), so new and renamed items don't break tests.
+- **Use the real content.** Import `ITEMS`, `MAP_PIECES`, `UNDER_PARISH` and the tuning in `src/lib/content/` instead of mocking them, so a content change that breaks a rule fails a test. Pick items by what they are rather than by name (`inventory.test.ts` `itemWhere`), so new and renamed items don't break tests.
 - **Mock only the database.** The game server runs without MongoDB (every store call is skipped when `getDb()` is null), so most server tests need no mocks at all. Where the logic is in what the server does with the store's answers (friends, belongings, progress), replace the store module with `vi.mock` and an in-memory stand-in (`social.test.ts`, `storage.test.ts`), never the server code under test.
 - **Seed everything.** Never `Math.random()` in a test: a failure must repeat. Put the seed in the assertion message (`expect(x, \`seed ${seed}\`)`) so it can be reproduced, for example with `pnpm dev:server` and the admin regenerate.
-- **Test the documented behaviour.** If a test fails, check the docs and the code before changing either: the generator's "final room is deepest" means rooms by the level they are entered at, because canal halls and the cistern reach below their floor.
+- **Test the documented behaviour.** If a test fails, check the docs and the code before changing either.
 - **Reach into the server only to set up or look.** Tests may read a session's private parts with bracket access (`session['crates']`, `session['world']`) to find a crate or a wall, or to check the outcome; what they exercise goes through the public API (`addPlayer`, `receiveInput`, `inventory`, `mark`, `admin`) as a client would.
 - **Keep it fast.** The whole suite runs in under a minute. Tests time out at 15 s (`testTimeout` in `vitest.config.ts`): a session test playing out seconds of an expedition can pass 5 s when the whole suite runs in parallel. A `Session` takes about half a second to build (the nav grid is the slow part): open one per test, not one per assertion, and use `mapFixture` for the directors.
 

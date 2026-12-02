@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { MAP_KIT } from '#lib/content/map/kit.ts';
 import { ITEMS } from '#lib/content/items.ts';
 import { FALSE_WALLS, RUBBLE_WALLS, WEBS } from '#lib/content/map/walls.ts';
 import { works } from '#lib/shared/items/durability.ts';
@@ -7,7 +6,7 @@ import { loadModel } from '#lib/game/assets.ts';
 import { held, heldWorking } from '#lib/shared/items/inventory.ts';
 import type { GameEvent } from '#lib/shared/items/types.ts';
 import { openDoor, type CollisionWorld } from '#lib/shared/map/collision.ts';
-import { PIECES } from '#lib/shared/map/pieces.generated.ts';
+import { MAP_PIECES } from '#lib/shared/map/fixed.ts';
 import type { MapLayout, WallPlacement } from '#lib/shared/map/types.ts';
 import { lookedAtPrySpot, prySpots, wallSpots, type PrySpot } from '#lib/shared/map/walls.ts';
 import type { PlayerState } from '#lib/shared/player/types.ts';
@@ -16,7 +15,7 @@ import { HeldSounds } from './heldSounds.ts';
 import { keyPrompt } from './prompt.ts';
 
 /**
- * Walls across side passages (docs/dev/map-generation.md#false-walls, docs/dev/world.md): a false
+ * Walls across side passages (docs/dev/world.md#walls, docs/dev/world.md): a false
  * wall drawn as the cap it looks like, a rubble wall as a fall of rock, a web as its strands
  * (torn into holes blow by blow, shaking as it is hit), each until the tick says it is down, then
  * gone and no longer solid. With a crowbar in the hand, the wall at the end of any dead end
@@ -54,25 +53,26 @@ export class Walls implements PlayFeature {
 	mapLoaded(layout: MapLayout, world: CollisionWorld): void {
 		this.clear();
 		this.world = world;
-		this.spots = prySpots(layout, PIECES, MAP_KIT);
+		this.spots = prySpots(layout);
 		this.rubble = wallSpots(layout, 'rubble');
 		this.webSpots = wallSpots(layout, 'web');
 		const id = this.buildId;
 		for (const wall of layout.walls ?? []) {
-			const def = PIECES[wall.piece];
-			if (!def) continue;
 			if (wall.kind === 'web') {
 				this.webs.add(wall.id);
 				this.web(wall, id);
 				continue;
 			}
-			if (wall.kind) {
-				const model = placeholder(wall);
+			// Rubble, and a room's false wall (a box of its size, the rock it stands in): drawn here.
+			if (wall.kind || wall.size) {
+				const model = wall.kind ? placeholder(wall) : slab(wall);
 				model.visible = !this.down.has(wall.id);
 				this.models.set(wall.id, model);
 				this.root.add(model);
 				continue;
 			}
+			const def = MAP_PIECES[wall.piece];
+			if (!def) continue;
 			void loadModel(def.url).then((model) => {
 				if (id !== this.buildId) return;
 				model.position.set(...wall.position);
@@ -185,13 +185,13 @@ export class Walls implements PlayFeature {
 	private web(wall: WallPlacement, build: number): void {
 		const anchor = new THREE.Group();
 		anchor.position.set(...wall.position);
-		anchor.rotation.y = (wall.rotation * Math.PI) / 2;
+		anchor.rotation.y = wallYaw(wall);
 		anchor.visible = !this.down.has(wall.id);
 		this.models.set(wall.id, anchor);
 		this.root.add(anchor);
 		void loadModel(WEBS.model).then((model) => {
 			if (build !== this.buildId) return;
-			model.position.z = -FALSE_WALLS.depth;
+			model.position.z = faceOffset(wall);
 			const torn = { value: 0 };
 			model.traverse((node) => {
 				if (!(node instanceof THREE.Mesh)) return;
@@ -290,10 +290,23 @@ function tearable(source: THREE.Material, torn: { value: number }, id: string): 
  * A rubble wall until it has a model: a heap of rock across the opening (planned art:
  * `shared/props/rubble-wall.glb`).
  */
+/** Which way a wall faces: a room's by its `yaw`, a test piece's by its quarter turns. */
+function wallYaw(wall: WallPlacement): number {
+	return wall.size ? (wall.yaw ?? 0) : (wall.rotation * Math.PI) / 2;
+}
+
+/** Where its face is, out from where it stands: a room's box is centred on it. */
+function faceOffset(wall: WallPlacement): number {
+	return wall.size ? 0 : -FALSE_WALLS.depth;
+}
+
 function placeholder(wall: WallPlacement): THREE.Object3D {
 	const root = new THREE.Group();
 	root.position.set(...wall.position);
-	root.rotation.y = (wall.rotation * Math.PI) / 2;
+	root.rotation.y = wallYaw(wall);
+	// A heap the size of the opening it chokes (a cap piece's is 2.4 by 2.6 m).
+	const [w, h] = wall.size ?? [2.4, 2.6];
+	root.scale.set(w / 2.4, h / 2.6, 1);
 	const rock = new THREE.MeshStandardMaterial({ color: 0x4d463d, roughness: 1 });
 	for (const [x, y, s] of [
 		[-0.6, 0.45, 0.9],
@@ -303,8 +316,20 @@ function placeholder(wall: WallPlacement): THREE.Object3D {
 		[0.4, 1.75, 0.55]
 	]) {
 		const lump = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), rock);
-		lump.position.set(x, y, -FALSE_WALLS.depth);
+		lump.position.set(x, y, faceOffset(wall));
 		root.add(lump);
 	}
 	return root;
+}
+
+/** A room's false wall: a slab of rock its size, the colour of the stone round it. */
+function slab(wall: WallPlacement): THREE.Object3D {
+	const [w, h, d] = wall.size!;
+	const mesh = new THREE.Mesh(
+		new THREE.BoxGeometry(w, h, d),
+		new THREE.MeshStandardMaterial({ color: 0x5a534a, roughness: 1 })
+	);
+	mesh.position.set(wall.position[0], wall.position[1] + h / 2, wall.position[2]);
+	mesh.rotation.y = wallYaw(wall);
+	return mesh;
 }

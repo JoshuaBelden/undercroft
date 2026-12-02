@@ -23,8 +23,10 @@ interface Fuse {
 	position: Vec3;
 	left: number;
 	noise: number;
-	/** A charge (`place.blast`): set down, not thrown; it blows open a barred door this near. */
+	/** A charge (`place.blast`): set down, not thrown; it brings down rubble this near. */
 	blast?: { id: string; radius: number };
+	/** Who set it (a charge), for what it brings down. */
+	by?: string;
 }
 
 interface Fire {
@@ -51,14 +53,6 @@ interface Laid extends Ward {
 	id: string;
 	item: string;
 	left: number;
-}
-
-interface Glow {
-	id: string;
-	item: string;
-	position: Vec3;
-	left: number;
-	seconds: number;
 }
 
 interface Bait {
@@ -91,7 +85,7 @@ export class HazardSystem implements SessionSystem {
 	private fires: Fire[] = [];
 	private snares: Snare[] = [];
 	private wards: Laid[] = [];
-	private glows: Glow[] = [];
+
 	private baits: Bait[] = [];
 	private tripwires: Tripwire[] = [];
 	/** Where each creature was last tick, for what it crosses. */
@@ -113,7 +107,7 @@ export class HazardSystem implements SessionSystem {
 			});
 			this.ctx.events.push({ kind: 'fuseLit', item: result.item, position });
 		}
-		if (spec?.glow || spec?.lure) {
+		if (spec?.lure) {
 			const floor = floorHeightAt(
 				this.ctx.world,
 				position[0],
@@ -122,27 +116,15 @@ export class HazardSystem implements SessionSystem {
 				position[1] - 3
 			);
 			const at: Vec3 = [position[0], floor ?? position[1], position[2]];
-			// A glow stick: a light on the floor till it fades.
-			if (spec.glow) {
-				this.glows.push({
-					id: `g${this.nextId++}`,
-					item: result.item,
-					position: at,
-					left: spec.glow.seconds,
-					seconds: spec.glow.seconds
-				});
-			}
 			// Bait: what likes it goes to it.
-			if (spec.lure) {
-				this.baits.push({
-					id: `b${this.nextId++}`,
-					item: result.item,
-					position: at,
-					creature: spec.lure.creature,
-					radius: spec.lure.radius,
-					left: spec.lure.seconds
-				});
-			}
+			this.baits.push({
+				id: `b${this.nextId++}`,
+				item: result.item,
+				position: at,
+				creature: spec.lure.creature,
+				radius: spec.lure.radius,
+				left: spec.lure.seconds
+			});
 		}
 		if (spec?.fire) {
 			// The fire sits on the floor under where it burst.
@@ -211,7 +193,8 @@ export class HazardSystem implements SessionSystem {
 					position: ahead,
 					left: spec.blast.fuse,
 					noise: spec.blast.noise,
-					blast: { id: `c${this.nextId++}`, radius: spec.blast.radius }
+					blast: { id: `c${this.nextId++}`, radius: spec.blast.radius },
+					by: player.id
 				});
 			}
 			if (spec.ward) {
@@ -290,8 +273,9 @@ export class HazardSystem implements SessionSystem {
 			if (fuse.left > 0) continue;
 			ctx.creatures.hear(fuse.position, fuse.noise, null);
 			if (fuse.blast) {
-				const door = ctx.systems.doors.blast(fuse.position, fuse.blast.radius);
-				ctx.events.push({ kind: 'blast', item: fuse.item, position: fuse.position, door });
+				const by = fuse.by ? (ctx.players.get(fuse.by) ?? null) : null;
+				const wall = ctx.systems.walls.blast(fuse.position, fuse.blast.radius, by);
+				ctx.events.push({ kind: 'blast', item: fuse.item, position: fuse.position, wall });
 				continue;
 			}
 			ctx.events.push({ kind: 'fuseBang', item: fuse.item, position: fuse.position });
@@ -339,10 +323,7 @@ export class HazardSystem implements SessionSystem {
 		this.wards = this.wards.filter((ward) => ward.left > 0);
 		ctx.creatures.wards = this.wards;
 
-		// Glow sticks fade; bait is eaten in time.
-		for (const glow of this.glows) glow.left -= TICK_DT;
-		this.glows = this.glows.filter((glow) => glow.left > 0);
-		ctx.creatures.glows = this.glows.map(({ id, position }) => ({ id, position }));
+		// Bait is eaten in time.
 		for (const bait of this.baits) bait.left -= TICK_DT;
 		this.baits = this.baits.filter((bait) => bait.left > 0);
 		ctx.creatures.lures = this.baits.map(({ creature, position, radius }) => ({
@@ -380,13 +361,7 @@ export class HazardSystem implements SessionSystem {
 			fires: this.fires.map(({ id, position, radius }) => ({ id, position, radius })),
 			snares: this.snares.map(({ id, item, position, yaw }) => ({ id, item, position, yaw })),
 			wards: this.wards.map(({ id, item, a, b }) => ({ id, item, a, b })),
-			glows: this.glows.map(({ id, item, position, left, seconds }) => ({
-				id,
-				item,
-				position,
-				left: Math.round(left * 10) / 10,
-				seconds
-			})),
+
 			baits: this.baits.map(({ id, item, position }) => ({ id, item, position })),
 			charges: this.fuses.flatMap(({ item, position, blast }) =>
 				blast ? [{ id: blast.id, item, position }] : []
@@ -400,12 +375,11 @@ export class HazardSystem implements SessionSystem {
 		this.fires = [];
 		this.snares = [];
 		this.wards = [];
-		this.glows = [];
 		this.baits = [];
 		this.tripwires = [];
 		this.was.clear();
 		this.ctx.creatures.wards = [];
-		this.ctx.creatures.glows = [];
+
 		this.ctx.creatures.lures = [];
 	}
 }

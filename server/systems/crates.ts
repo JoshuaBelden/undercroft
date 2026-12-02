@@ -11,7 +11,7 @@ import {
 } from '../../src/lib/shared/items/inventory.ts';
 import { fragmentFinds } from '../../src/lib/shared/items/crafting.ts';
 import { bestWay, lootableOf, waysFor, firstKey } from '../../src/lib/shared/items/lootables.ts';
-import { MAP_KIT } from '../../src/lib/content/map/kit.ts';
+import { MAPS } from '../../src/lib/content/map/under-parish.ts';
 import { addWear } from '../../src/lib/shared/items/durability.ts';
 import { workingGear } from '../../src/lib/shared/items/inventory.ts';
 import { DROP_BOXES } from '../../src/lib/content/loot.ts';
@@ -250,8 +250,8 @@ export class CrateSystem implements SessionSystem {
 			}
 		}
 		if (first && def.meter) ctx.affliction.raise(def.meter);
-		const drain =
-			MAP_KIT[ctx.layout.crates.find((p) => p.id === crate.id)?.piece ?? '']?.searchSanity;
+		const room = ctx.layout.crates.find((p) => p.id === crate.id)?.piece ?? '';
+		const drain = ctx.layout.map ? MAPS[ctx.layout.map]?.searchSanity[room] : undefined;
 		if (drain) ctx.hurt(player, drain);
 	}
 
@@ -348,19 +348,13 @@ export class CrateSystem implements SessionSystem {
 	loot(player: Player, crate: Crate, raw: unknown): void {
 		const action = sanitizeAction(raw, true);
 		if (!action) return;
-		// A hint is read where it lies, never carried; so is a recipe fragment.
+		// A recipe fragment is read where it lies, never carried.
 		const from = 'from' in action ? action.from : null;
 		if (from?.area === 'stash' && !crate.hidden.has(from.index)) {
 			const stack = crate.slots[from.index];
 			if (stack && ITEMS[stack.item]?.fragment) {
 				this.readFragment(player);
 				this.ctx.crates.clear(crate, from.index);
-				return;
-			}
-			if (stack && ITEMS[stack.item]?.kind === 'clue') {
-				if (this.ctx.systems.rite.readClue(player, crate.position)) {
-					this.ctx.crates.clear(crate, from.index);
-				}
 				return;
 			}
 		}

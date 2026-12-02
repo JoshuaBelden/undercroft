@@ -10,6 +10,8 @@ import {
 	type QuestContext
 } from '../../src/lib/shared/quests/engine.ts';
 import type { QuestEvent, QuestRecord } from '../../src/lib/shared/quests/types.ts';
+import { placementLookup } from '../../src/lib/shared/map/doors.ts';
+import type { Vec3 } from '../../src/lib/shared/map/types.ts';
 import type { Player, SessionContext, SessionSystem } from './system.ts';
 
 /**
@@ -32,8 +34,22 @@ export class QuestSystem implements SessionSystem {
 	private records = new Map<string, PlayerQuests>();
 	/** The deepest level each player was last counted at, so reaching one counts once. */
 	private reached = new Map<string, number>();
+	/** The rooms of the fixed map each player has been in this expedition, so each counts once. */
+	private visited = new Map<string, Set<string>>();
+	/** The room of the map a position is in. */
+	private roomAt: (position: Vec3) => string | null = () => null;
 
 	constructor(private ctx: SessionContext) {}
+
+	mapBuilt(): void {
+		const { layout, pieces } = this.ctx;
+		const placementAt = placementLookup(layout, pieces);
+		this.roomAt = (position) => {
+			const index = placementAt(position);
+			return index === null ? null : layout.placements[index].piece;
+		};
+		this.visited.clear();
+	}
 
 	/** Before they come down: this player's quests, as kept on the surface. */
 	set(player: Player, quests: PlayerQuests | null): void {
@@ -67,7 +83,7 @@ export class QuestSystem implements SessionSystem {
 		return tasks;
 	}
 
-	/** Whether anyone down here has a flag (`gloaming.level-3-open`). */
+	/** Whether anyone down here has a flag (`absalom.level-3-open`). */
 	anyoneHas(flag: string): boolean {
 		return this.present().some((p) => this.records.get(p.id)?.record.flags.includes(flag));
 	}
@@ -85,6 +101,7 @@ export class QuestSystem implements SessionSystem {
 			this.happened({ kind: 'extract', affliction: this.affliction }, player);
 		this.records.delete(player.id);
 		this.reached.delete(player.id);
+		this.visited.delete(player.id);
 	}
 
 	/** This tick's events (from the session's tally): searches and kills. */
@@ -98,6 +115,14 @@ export class QuestSystem implements SessionSystem {
 			}
 		}
 		for (const player of this.present()) {
+			// Into a room of the fixed map for the first time this expedition.
+			const room = this.roomAt(player.state.position);
+			const visited = this.visited.get(player.id) ?? new Set<string>();
+			this.visited.set(player.id, visited);
+			if (room && !visited.has(room)) {
+				visited.add(room);
+				this.happened({ kind: 'room', room });
+			}
 			const level = player.deepestLevel + 1;
 			if ((this.reached.get(player.id) ?? 0) >= level) continue;
 			this.reached.set(player.id, level);
@@ -161,7 +186,7 @@ export class QuestSystem implements SessionSystem {
 			this.ctx.hooks.onQuests?.(player.owner, quests.record);
 			this.tell(player);
 		},
-		/** Set a flag on every player down here (`gloaming.level-3-open`). */
+		/** Set a flag on every player down here (`absalom.level-3-open`). */
 		questFlag: (_player: Player, command: { flag: string }) => {
 			if (typeof command.flag !== 'string' || !command.flag) return false;
 			this.happened({ kind: 'flag', flag: command.flag });

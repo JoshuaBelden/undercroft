@@ -1,11 +1,11 @@
-import { DOORS, GATES } from '../../content/doors.ts';
+import { DOOR_TYPES, DOORS, GATES } from '../../content/doors.ts';
 import { segmentHit, type CollisionWorld } from './collision.ts';
-import { LEVEL_HEIGHT, cellKey, occupiedCells, toWorld, worldCell } from './grid.ts';
-import type { DoorPlacement, MapLayout, PieceDef, Vec3 } from './types.ts';
+import { toWorld } from './grid.ts';
+import type { DoorMarker, DoorPlacement, MapLayout, PieceDef, Vec3 } from './types.ts';
 
 /**
  * Doors (between levels, and into the final room), and which level of the map a place is on. See
- * docs/dev/map-generation.md#levels and #doors.
+ * docs/dev/fixed-map.md#depths and #doors.
  */
 
 const round = (v: number): number => Math.round(v * 1000) / 1000;
@@ -18,7 +18,7 @@ export function placeDoors(layout: MapLayout, pieces: Record<string, PieceDef>):
 	const doors: DoorPlacement[] = [];
 	for (const placement of layout.placements) {
 		const def = pieces[placement.piece];
-		const markers = [
+		const markers: { marker: DoorMarker; gate: boolean }[] = [
 			...(def?.doors ?? []).map((marker) => ({ marker, gate: false })),
 			...(def?.gates ?? []).map((marker) => ({ marker, gate: true }))
 		];
@@ -29,7 +29,12 @@ export function placeDoors(layout: MapLayout, pieces: Record<string, PieceDef>):
 				position: toWorld(placement, marker.position).map(round) as Vec3,
 				yaw: round(marker.yaw + (placement.rotation * Math.PI) / 2),
 				tier: placement.tier,
-				...(gate ? { kind: 'gate' as const } : {})
+				...(gate ? { kind: 'gate' as const } : {}),
+				...(marker.key ? { key: marker.key } : {}),
+				...(marker.size ? { size: marker.size } : {}),
+				...(marker.marker ? { marker: marker.marker } : {}),
+				...(marker.type ? { type: marker.type } : {}),
+				...('quest' in marker && marker.quest ? { quest: marker.quest } : {})
 			});
 		}
 	}
@@ -37,17 +42,24 @@ export function placeDoors(layout: MapLayout, pieces: Record<string, PieceDef>):
 }
 
 /** A door's solid box while shut: centre, half extents, and its turn about +Y. */
-export function doorBox(door: Pick<DoorPlacement, 'position' | 'yaw' | 'kind'>): {
+export function doorBox(door: Pick<DoorPlacement, 'position' | 'yaw' | 'kind' | 'size' | 'type'>): {
 	center: Vec3;
 	half: Vec3;
 	yaw: number;
 } {
-	const [w, h, d] = door.kind === 'gate' ? GATES.size : DOORS.size;
+	const [w, h, d] = doorSize(door);
 	return {
 		center: [door.position[0], door.position[1] + h / 2, door.position[2]],
 		half: [w / 2, h / 2, d / 2],
 		yaw: door.yaw
 	};
+}
+
+/** A door's collision box (across, high, deep): its own, a gate's, or the double door's. */
+export function doorSize(door: Pick<DoorPlacement, 'kind' | 'size' | 'type'>): Vec3 {
+	if (door.size) return door.size;
+	if (door.type) return DOOR_TYPES[door.type].size;
+	return door.kind === 'gate' ? GATES.size : DOORS.size;
 }
 
 /** Where the ray from `eye` along `look` (unit) enters the door's box, or null if it misses. */
@@ -105,31 +117,53 @@ export function lookedAtDoor(
 	return best;
 }
 
-/** Grid floor of a world height: the one whose floor is at or just below it. */
-function floorOf(y: number): number {
-	return Math.floor((y + 0.5) / LEVEL_HEIGHT);
+/** A fixed map's passages are its tunnel pieces; the rest are rooms (and junctions). */
+export function isPassage(piece: string): boolean {
+	return piece.startsWith('tunnel-');
 }
 
-/** Which level of the map (tier) each occupied cell is on: "x,z,floor" -> tier. */
-export function tierCells(
+/**
+ * Which of a fixed map's placements (its index in `layout.placements`) a world position is in, or
+ * null outside them all: by the placements' bounds, a room before a passage; where two meet, the
+ * one whose floor is higher (as a room stacked on another is), then the smaller.
+ */
+export function placementLookup(
 	layout: MapLayout,
 	pieces: Record<string, PieceDef>
-): Map<string, number> {
-	const cells = new Map<string, number>();
-	for (const placement of layout.placements) {
-		const piece = pieces[placement.piece];
-		if (!piece) continue;
-		for (const [x, z, level] of occupiedCells(piece, placement)) {
-			const key = cellKey(x, z, level);
-			// A cell two pieces claim (never, but a cap at its edge has none) keeps the first.
-			if (!cells.has(key)) cells.set(key, placement.tier);
+): (position: Vec3) => number | null {
+	const boxes = layout.placements
+		.flatMap((placement, index) => {
+			const bounds = pieces[placement.piece]?.bounds;
+			if (!bounds) return [];
+			const [a, b] = bounds.map((corner) => toWorld(placement, corner));
+			const lo = a.map((v, i) => Math.min(v, b[i])) as Vec3;
+			const hi = a.map((v, i) => Math.max(v, b[i])) as Vec3;
+			const volume = (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2]);
+			return [{ lo, hi, volume, index, passage: isPassage(placement.piece) }];
+		})
+		.sort(
+			(x, y) => Number(x.passage) - Number(y.passage) || y.lo[1] - x.lo[1] || x.volume - y.volume
+		);
+	return (position) => {
+		for (const { lo, hi, index } of boxes) {
+			if (position.every((v, i) => v >= lo[i] && v <= hi[i])) return index;
 		}
-	}
-	return cells;
+		return null;
+	};
 }
 
-/** The level of the map (tier) a world position is on, or null outside the map. */
-export function tierAt(cells: Map<string, number>, position: Vec3): number | null {
-	const [x, z] = worldCell(position[0], position[2]);
-	return cells.get(cellKey(x, z, floorOf(position[1]))) ?? null;
+/**
+ * The level of the map (tier) a world position is on, or null outside it: the depth of the room it
+ * is in (`placementLookup`), whatever its height, so a stair or a slope in a room keeps to the
+ * room's depth (docs/dev/fixed-map.md#depths).
+ */
+export function tierLookup(
+	layout: MapLayout,
+	pieces: Record<string, PieceDef>
+): (position: Vec3) => number | null {
+	const placementAt = placementLookup(layout, pieces);
+	return (position) => {
+		const index = placementAt(position);
+		return index !== null ? layout.placements[index].tier : null;
+	};
 }

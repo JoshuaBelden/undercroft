@@ -80,7 +80,8 @@ export class SanitySystem implements SessionSystem {
 		const look: Vec3 = [-Math.sin(s.yaw) * cp, Math.sin(s.pitch), -Math.cos(s.yaw) * cp];
 		const along = (d[0] * look[0] + d[1] * look[1] + d[2] * look[2]) / dist;
 		if (along < Math.cos(VIEW_HALF_ANGLE)) return false;
-		const light = creatureLight(this.ctx.world, states, position, def.height);
+		const lit = this.ctx.creatures.litAt(position);
+		const light = creatureLight(this.ctx.world, states, position, def.height, lit);
 		if (!halfLightVisible(light, def.visibleBand)) return false;
 		return !segmentBlocked(this.ctx.world, eye, mid);
 	}

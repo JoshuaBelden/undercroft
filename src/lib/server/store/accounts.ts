@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { progressionOf, type Progression } from '../../shared/progression/progression.ts';
+import { levelOf, progressionOf, type Progression } from '../../shared/progression/progression.ts';
 import { madeRecipes } from '../../shared/items/crafting.ts';
 import { discoveriesOf } from './discoveries.ts';
 import { ECONOMY, openTiers } from '../../content/economy.ts';
@@ -7,7 +7,9 @@ import type { Collection, Db } from 'mongodb';
 import { ACCOUNT, cleanEmail, cleanTag } from '../../content/account.ts';
 import type { AccountView, ExplorerView } from '../../shared/account/types.ts';
 import type { QuestRecord } from '../../shared/quests/types.ts';
+import { runMigrations } from './migrations.ts';
 import { questsOf } from './quests.ts';
+import { AFFLICTIONS } from '../../content/afflictions.ts';
 import { SLOTS } from '../../content/items.ts';
 import { markWheel } from '../../content/marks.ts';
 import { cleanLook, type Look } from '../../shared/player/look.ts';
@@ -15,6 +17,7 @@ import {
 	addToSlots,
 	emptyInventory,
 	emptySlots,
+	withoutRetired,
 	type Slots
 } from '../../shared/items/inventory.ts';
 import type { Inventory, ItemStack } from '../../shared/player/types.ts';
@@ -174,7 +177,6 @@ interface ProgressDoc {
 	_id: string;
 	player: string;
 	affliction: string;
-	clues?: number;
 	resolved?: boolean;
 }
 
@@ -213,6 +215,8 @@ export async function ensureIndexes(db: Db): Promise<void> {
 	await ensureFriendIndexes(db);
 	await ensureAuthIndexes(db);
 	await ensureAdminIndexes(db);
+	// One-time changes to saved data (each runs once).
+	await runMigrations(db);
 	await ensureReportIndexes(db);
 	await ensureFeedbackIndexes(db);
 	await ensureRunIndexes(db);
@@ -509,7 +513,9 @@ export async function redeemTicket(
 /** The account's explorer, created with nothing the first time it is asked for. */
 export async function explorerFor(db: Db, accountId: string): Promise<ExplorerDoc> {
 	const existing = await explorers(db).findOne({ account: accountId });
-	if (existing) return existing.layout === LAYOUT ? existing : upgrade(db, existing);
+	if (existing && existing.layout !== LAYOUT) return upgrade(db, existing);
+	// Items the game no longer has drop out of what they kept (saved as it is next written).
+	if (existing) return { ...existing, ...withoutRetired(existing.stash, existing.loadout) };
 	const explorer: ExplorerDoc = {
 		_id: randomUUID(),
 		account: accountId,
@@ -579,11 +585,14 @@ export async function accountView(db: Db, account: AccountDoc): Promise<AccountV
 		underground: explorer.underground !== null,
 		markWheel: [...markWheel(explorer.markWheel)],
 		look: cleanLook(explorer.look),
-		afflictions: progress.map((doc) => ({
-			id: doc.affliction,
-			clues: doc.clues ?? 0,
-			resolved: doc.resolved === true
-		})),
+		afflictions: Object.values(AFFLICTIONS).map((def) => {
+			const done = questsOf(explorer).quests;
+			return {
+				id: def.id,
+				taught: def.rite.clues.map((clue) => clue.quest).filter((quest) => !!done[quest]?.done),
+				resolved: progress.some((doc) => doc.affliction === def.id && doc.resolved === true)
+			};
+		}),
 		discovered: discoveriesOf(explorer),
 		fresh: explorer.fresh ?? [],
 		sold: explorer.sold ?? 0,
@@ -592,13 +601,10 @@ export async function accountView(db: Db, account: AccountDoc): Promise<AccountV
 		),
 		made: madeRecipes(progressionOf(explorer.progression).firsts),
 		tiers: openTiers(
-			explorer.sold ?? 0,
+			levelOf(progressionOf(explorer.progression).xp),
 			progress.filter((doc) => doc.resolved).map((doc) => doc.affliction)
 		),
-		quests: questsOf(
-			explorer,
-			progress.filter((doc) => doc.resolved).map((doc) => doc.affliction)
-		)
+		quests: questsOf(explorer)
 	};
 	return {
 		id: account._id,

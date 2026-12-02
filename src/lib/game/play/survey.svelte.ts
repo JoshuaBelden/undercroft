@@ -1,15 +1,19 @@
-import { MAP_KIT } from '#lib/content/map/kit.ts';
 import { SURVEY } from '#lib/content/map/survey.ts';
-import { LEVEL_HEIGHT, cellKey } from '#lib/shared/map/grid.ts';
-import { PIECES } from '#lib/shared/map/pieces.generated.ts';
-import { carriesSurvey, cellAt, surveyMap, type SurveyMap } from '#lib/shared/map/survey.ts';
-import type { GameEvent } from '#lib/shared/items/types.ts';
-import type { MapLayout } from '#lib/shared/map/types.ts';
+import { MAPS } from '#lib/content/map/under-parish.ts';
+import { tierLookup } from '#lib/shared/map/doors.ts';
+import { MAP_PIECES } from '#lib/shared/map/fixed.ts';
+import { blockAt, sketchMap, type SketchMap } from '#lib/shared/map/plan.ts';
+import { PLANS } from '#lib/shared/map/plans.generated.ts';
+import { drawnBlocks, sketchSpace, type SketchSpace } from '#lib/shared/map/sketch.ts';
+import type { GameEvent, MarkSnapshot } from '#lib/shared/items/types.ts';
+import type { MapLayout, Vec3 } from '#lib/shared/map/types.ts';
 import type { PlayerState, SurveyHold } from '#lib/shared/player/types.ts';
 import type { ServerMessage } from '#lib/shared/protocol.ts';
 import type { SketchContent } from '#lib/ui/mapSketch.ts';
-import { SvelteSet } from 'svelte/reactivity';
 import type { PlayContext, PlayFeature, Prompt } from './feature.ts';
+
+/** Milliseconds between the pencil's scratches while a sketch is under way. */
+const SKETCH_SCRATCH = 700;
 
 /** The map screen's view: you on it, the holds (0..1, 1 once done) and who you could show it. */
 export interface MapView {
@@ -20,37 +24,66 @@ export interface MapView {
 }
 
 /**
- * Your own map (docs/dev/map.md): what a map can show of this one, what you have drawn in it,
- * and the map screen's view while it is open. Opening it needs a notebook in the pack.
+ * Your own map (docs/dev/map.md): the map's floor plan, what is drawn in the sketchbook you carry
+ * (the server sends it as it changes), you on it, and the map screen's view while it is open.
+ * Opening it needs a sketchbook of this map, or a blank one.
  */
 export class Survey implements PlayFeature {
-	/** What a map can show of this one. */
-	map = $state.raw<SurveyMap | null>(null);
-	/** The cells you have drawn. */
-	drawn = $state.raw<ReadonlySet<string>>(new SvelteSet());
+	/** The map as the page draws it; null on a map with no plan. */
+	map = $state.raw<SketchMap | null>(null);
+	/** A byte per block of the plan, 1 where drawn (a new array each time it changes). */
+	drawn = $state.raw<Uint8Array>(new Uint8Array(0));
 	/** While the map is open: you on it, how far the holds have got, and who you could show it. */
 	view = $state<MapView>({ self: null, sketch: 0, share: 0, partner: null });
-	/** Carrying a notebook: there is a map to open. */
-	hasNotebook = false;
+	/** Where you are on the map, every frame, open or not (the minimap). */
+	place = $state.raw<SketchContent['self']>(null);
+	/** Carrying a sketchbook this map can be drawn in: there is a map to open. */
+	hasNotebook = $state(false);
 	/** The menu's Map tab is showing (the play page says so each frame). */
 	open = false;
-	/** Until when (ms) the HUD says there is no notebook, after the map key was pressed without one. */
+	/** Until when (ms) the HUD says there is no sketchbook, after the map key was pressed without one. */
 	private noNotebookUntil = 0;
+	private depthOf: (position: Vec3) => number | null = () => null;
+	/** Where this map's sketches keep their blocks (`MapDef.frame`). */
+	private space: SketchSpace | null = null;
+	/** When (ms) each player sketching next scratches, while they hold Sketch. */
+	private scratchAt: Record<string, number> = {};
 
 	constructor(private ctx: PlayContext) {}
 
 	mapLoaded(layout: MapLayout): void {
-		// What was drawn of a map that is gone is no use; the server sends what there is.
-		this.map = surveyMap(layout, PIECES, MAP_KIT);
-		this.drawn = new SvelteSet();
+		const def = layout.map ? MAPS[layout.map] : undefined;
+		this.map = def ? sketchMap(layout, MAP_PIECES, PLANS[def.id], def.titles) : null;
+		this.space = this.map && def ? sketchSpace(this.map.plan, def.frame) : null;
+		this.drawn = new Uint8Array(this.map?.plan.blocks.length ?? 0);
+		const tierOf = tierLookup(layout, MAP_PIECES);
+		this.depthOf = (position) => {
+			const tier = tierOf(position);
+			return tier === null ? null : tier + 1;
+		};
 	}
 
 	message(message: ServerMessage): void {
 		if (message.type !== 'survey') return;
-		this.drawn = new SvelteSet(message.cells.map(([x, z, level]) => cellKey(x, z, level)));
+		this.hasNotebook = message.book;
+		if (!this.space) return;
+		this.drawn = drawnBlocks({ map: '', drawn: message.drawn }, this.space);
 	}
 
-	/** The map key pressed: false (and the HUD says why for a moment) without a notebook. */
+	/** Whether where you stand is drawn in your sketchbook (the minimap shows then). */
+	get hereDrawn(): boolean {
+		const self = this.place;
+		if (!this.hasNotebook || !this.map || !self) return false;
+		const block = blockAt(this.map.plan, self.depth, self.x, self.z);
+		return block >= 0 && this.drawn[block] === 1;
+	}
+
+	/** Chalk marks, each with the depth it is on. */
+	chalk(marks: readonly MarkSnapshot[]): SketchContent['marks'] {
+		return marks.map((mark) => ({ mark, depth: this.depthOf(mark.position) }));
+	}
+
+	/** The map key pressed: false (and the HUD says why for a moment) without a sketchbook. */
 	canOpen(): boolean {
 		if (this.hasNotebook) return true;
 		this.noNotebookUntil = performance.now() + 2500;
@@ -62,10 +95,10 @@ export class Survey implements PlayFeature {
 		this.ctx.player.survey = hold;
 	}
 
-	/** First of all the prompts, for a moment after the map key found no notebook. */
+	/** First of all the prompts, for a moment after the map key found no sketchbook. */
 	prompt(): Prompt | null {
 		if (performance.now() < this.noNotebookUntil) {
-			return { prompt: 'No notebook to draw a map in', progress: 0 };
+			return { prompt: 'No sketchbook to draw a map in', progress: 0 };
 		}
 		return null;
 	}
@@ -73,28 +106,53 @@ export class Survey implements PlayFeature {
 	event(event: GameEvent): void {
 		const { sounds, client } = this.ctx;
 		const self = client.playerId;
-		// Your own pencil and pages are in your hands; someone else's are heard from where they are.
-		if (event.kind === 'sketch') {
-			if (event.player === self) sounds.play('map.sketch');
-			else sounds.playAt('map.sketch', event.position, 1, 2);
-		} else if (event.kind === 'showMap') {
+		// The pencil scratches all the while a sketch is made (`scribble`); the pages turn once.
+		// Your own in your hands; someone else's heard from where they are.
+		if (event.kind === 'showMap') {
 			if (event.player === self || event.with === self) sounds.play('map.show');
 			else sounds.playAt('map.show', event.position, 1, 2);
 		}
 	}
 
 	self(state: PlayerState): void {
-		this.hasNotebook = carriesSurvey(state.inventory);
-		// Going down closes the menu; the notebook gone from the pack takes the Map tab away.
+		this.place = this.whereabouts(state);
+		this.scribble(state);
+		// Going down closes the menu; the sketchbook gone from the pack takes the Map tab away.
 		if (!this.open || state.downed || !this.hasNotebook) return;
 		this.view = this.screenView(state);
 	}
 
-	private screenView(state: PlayerState): MapView {
-		const { player, remote } = this.ctx;
+	/**
+	 * The pencil, every SKETCH_SCRATCH while someone's sketch is under way (`sketching` counting
+	 * up): yours in your hands, a teammate's where they stand.
+	 */
+	private scribble(state: PlayerState): void {
+		const { sounds, client, remote } = this.ctx;
+		const now = performance.now();
+		const sketchers: [string, PlayerState][] = [[client.playerId ?? '', state]];
+		for (const other of remote.players()) sketchers.push([other.id, other.state]);
+		for (const [id, s] of sketchers) {
+			if (s.sketching <= 0) {
+				delete this.scratchAt[id];
+				continue;
+			}
+			if (now < (this.scratchAt[id] ?? 0)) continue;
+			this.scratchAt[id] = now + SKETCH_SCRATCH;
+			if (s === state) sounds.play('map.sketch');
+			else sounds.playAt('map.sketch', s.position, 1, 2);
+		}
+	}
+
+	private whereabouts(state: PlayerState): SketchContent['self'] {
+		const { player } = this.ctx;
 		const feet = player.feetPosition() ?? state.position;
-		const key = this.map ? cellAt(this.map, feet) : null;
-		const level = key ? this.map!.cells.get(key)!.cell[2] : Math.round(feet[1] / LEVEL_HEIGHT);
+		const depth = this.depthOf(feet);
+		if (depth === null) return null;
+		return { x: feet[0], z: feet[2], depth, yaw: player.look().yaw };
+	}
+
+	private screenView(state: PlayerState): MapView {
+		const { remote } = this.ctx;
 		const progress = (seconds: number, of: number) => (seconds < 0 ? 1 : Math.min(1, seconds / of));
 		let partner: string | null = null;
 		let nearest: number = SURVEY.shareRange;
@@ -112,7 +170,7 @@ export class Survey implements PlayFeature {
 			}
 		}
 		return {
-			self: { x: feet[0], z: feet[2], level, yaw: player.look().yaw },
+			self: this.place,
 			sketch: progress(state.sketching, SURVEY.sketchSeconds),
 			share: progress(state.sharing, SURVEY.shareSeconds),
 			partner
@@ -121,6 +179,9 @@ export class Survey implements PlayFeature {
 
 	clear(): void {
 		this.map = null;
-		this.drawn = new SvelteSet();
+		this.drawn = new Uint8Array(0);
+		this.place = null;
+		this.space = null;
+		this.hasNotebook = false;
 	}
 }

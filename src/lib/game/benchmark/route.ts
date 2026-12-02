@@ -1,18 +1,17 @@
 import { buildCollisionWorld } from '#lib/shared/map/collision.ts';
 import { buildNav, findPath, nearestPoint, pathLength } from '#lib/shared/map/nav.ts';
 import { entryPoint, roomPoints } from '#lib/shared/map/points.ts';
-import type { MapKit, MapLayout, PieceDef, Vec3 } from '#lib/shared/map/types.ts';
+import type { MapLayout, PieceDef, Vec3 } from '#lib/shared/map/types.ts';
 
 /**
  * The benchmark's walk (docs/dev/diagnostics.md): from the foot of the start room's rope through the rooms
- * in the order the map was built, along the creatures' nav grid, so the camera follows the
+ * with a spawn, in the map's order, along the creatures' nav grid, so the camera follows the
  * passages a player would (never through a wall). Floor-level points; `minLength` metres at least
  * when the map has that much.
  */
 export function benchmarkRoute(
 	layout: MapLayout,
 	pieces: Record<string, PieceDef>,
-	kit: MapKit,
 	minLength: number
 ): Vec3[] {
 	const world = buildCollisionWorld(layout, pieces);
@@ -23,7 +22,7 @@ export function benchmarkRoute(
 	let at = nearestPoint(nav, spawn);
 	if (at < 0) return [spawn];
 	const route: Vec3[] = [nav.points[at].position];
-	for (const stop of roomPoints(layout, pieces, kit)) {
+	for (const stop of roomPoints(layout, pieces)) {
 		if (pathLength(route) >= minLength) break;
 		const to = nearestPoint(nav, stop.position, 4);
 		if (to < 0 || to === at) continue;

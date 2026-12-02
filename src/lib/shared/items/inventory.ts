@@ -48,6 +48,35 @@ export function emptySlots(count: number): Slots {
 	return new Array<ItemStack | null>(count).fill(null);
 }
 
+/** A slot holding an item the game no longer has (taken out, like glow sticks): empty now. */
+function stillMade(stack: ItemStack | null): ItemStack | null {
+	return stack && Object.hasOwn(ITEMS, stack.item) ? stack : null;
+}
+
+/**
+ * What an explorer kept, with anything the game no longer has taken out (their slots left
+ * empty). The same objects when there was none.
+ */
+export function withoutRetired(
+	stash: Slots,
+	loadout: Inventory
+): { stash: Slots; loadout: Inventory } {
+	const gone = (slots: Slots) => slots.some((stack) => stack !== stillMade(stack));
+	const worn = Object.values(loadout.equipment);
+	if (![stash, loadout.backpack, loadout.quick, worn].some(gone)) return { stash, loadout };
+	return {
+		stash: stash.map(stillMade),
+		loadout: {
+			...loadout,
+			equipment: Object.fromEntries(
+				Object.entries(loadout.equipment).map(([slot, stack]) => [slot, stillMade(stack)])
+			) as Inventory['equipment'],
+			backpack: loadout.backpack.map(stillMade),
+			quick: loadout.quick.map(stillMade)
+		}
+	};
+}
+
 /** Carrying nothing. */
 export function emptyInventory(): Inventory {
 	return {
@@ -672,6 +701,20 @@ export function sanitizeStack(raw: unknown): ItemStack | null {
 	if (whole(s.worn)) stack.worn = s.worn;
 	if (s.crafted === true) stack.crafted = true;
 	if (s.free === true) stack.free = true;
+	// A sketchbook's map (docs/dev/map.md#the-sketchbook): a map id and base64, not too long.
+	const sketch = s.sketch as Record<string, unknown> | undefined;
+	if (
+		def.survey &&
+		typeof sketch === 'object' &&
+		sketch !== null &&
+		typeof sketch.map === 'string' &&
+		/^[a-z0-9-]{1,64}$/.test(sketch.map) &&
+		typeof sketch.drawn === 'string' &&
+		sketch.drawn.length <= 4096 &&
+		/^[A-Za-z0-9+/]*={0,2}$/.test(sketch.drawn)
+	) {
+		stack.sketch = { map: sketch.map, drawn: sketch.drawn };
+	}
 	return stack;
 }
 

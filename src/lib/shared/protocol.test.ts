@@ -31,8 +31,7 @@ describe('what each side sends', () => {
 		for (const message of [
 			{ type: 'discovered', item: 'rags', recipes: 2 },
 			{ type: 'fragment', item: null },
-			{ type: 'crafted', item: 'bandage', count: 1 },
-			{ type: 'tutorial', firstTime: true }
+			{ type: 'crafted', item: 'bandage', count: 1 }
 		]) {
 			expect(decodeServer(JSON.stringify(message)), message.type).toEqual(message);
 		}
@@ -52,7 +51,7 @@ describe('allReady', () => {
 	});
 	const party = (over: Partial<PartyState>): PartyState => ({
 		leader: 'm',
-		affliction: 'gloaming',
+		affliction: 'absalom',
 		progress: null,
 		launchIn: null,
 		members: [member(true)],

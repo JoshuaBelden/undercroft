@@ -130,7 +130,9 @@ describe('keys and the budget', () => {
 			const session = open(seed);
 			const crates = session['crates'];
 			const gates = session.layout.doors.filter((d) => d.kind === 'gate').length;
-			const locks = crates.trunks().length + gates;
+			// And the key a locked door's own room always holds (the Storeroom's, for the Sewer door).
+			const doors = session.layout.doors.filter((d) => d.key === 'key').length;
+			const locks = crates.trunks().length + gates + doors;
 			const holding = crates
 				.list()
 				.filter(({ crate }) => crate.slots.some((s) => s?.item === 'key'))
@@ -157,22 +159,6 @@ describe('keys and the budget', () => {
 			}
 			for (const [tier, value] of byTier) {
 				expect(value, `seed ${seed} level ${tier + 1}`).toBeLessThanOrEqual(LOOT_BUDGET[tier]);
-			}
-		}
-	});
-});
-
-describe('hints', () => {
-	it('only ever go where bare hands can get at them', async () => {
-		const { crateSpots } = await import('../hints.ts');
-		for (const seed of [1, 2, 3]) {
-			const session = open(seed);
-			const crates = session['crates'];
-			for (const spot of crateSpots(crates, () => true)) {
-				if (spot.kind !== 'crate' && spot.kind !== 'corpse') continue;
-				const crate = crates.get(spot.crate)!;
-				expect(crate.lock).toBeNull();
-				expect(LOOTABLES[crate.kind ?? 'crate'].open.some((w) => !w.tool && !w.key)).toBe(true);
 			}
 		}
 	});

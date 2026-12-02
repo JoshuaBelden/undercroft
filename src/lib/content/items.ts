@@ -24,7 +24,6 @@ export type ItemKind =
 	| 'gear'
 	| 'material'
 	| 'rite'
-	| 'clue'
 	| 'loot';
 
 /** How hard an item is to come by, commonest first. Shown on its slot and in its tooltip. */
@@ -48,6 +47,13 @@ export type ItemCategory = 'weapon' | 'defense' | 'quick' | 'gear' | 'material' 
 
 export interface MeleeSpec {
 	damage: number;
+	/**
+	 * Its shape (docs/dev/combat.md#reach-and-shape): a `thrust` goes straight out along your aim
+	 * to its full reach and hits only what is on that line (a spear, a knife); a `sweep` swings
+	 * flat across `arc`, a little short of its reach (a spade, a club); a `chop` comes down
+	 * within `arc` (a hatchet, a pickaxe, bare hands: the one when left out).
+	 */
+	shape?: 'thrust' | 'sweep' | 'chop';
 	/** Reach in metres from the eye. */
 	range: number;
 	/** Half-angle (radians) of the swing in front of you. */
@@ -150,11 +156,6 @@ export interface ThrowSpec {
 	 * burns. Used up when it lands. `sound`: the burst; the burning is `fire.burn`.
 	 */
 	fire?: { radius: number; dps: number; seconds: number; sound: SoundId };
-	/**
-	 * A light where it lands (a glow stick): `range` m, for `seconds`, fading at the end. It counts
-	 * toward the light budget, and moths come to it.
-	 */
-	glow?: { seconds: number; range: number; color: number };
 	/** Creatures of a kind within `radius` go to it and stay, for `seconds` (bait: rats). */
 	lure?: { creature: string; radius: number; seconds: number };
 }
@@ -294,14 +295,14 @@ export interface ItemDef {
 	 * leave it out, and aren't drawn there.
 	 */
 	grip?: GripSpec;
-	/** How many share a slot. 0: it can't be carried at all (clues). */
+	/** How many share a slot. 0: it can't be carried at all (recipe fragments). */
 	maxStack: number;
 	/** Weight of one, in kg: everything carried counts toward the load (see CARRY). */
 	weight: number;
 	/**
 	 * What one is worth new, in coin: the store sells it at this (`SHOP`), and selling it back and
 	 * repairs are worked out from it. Things the store doesn't sell have one too. Left out for what
-	 * has no price: treasure (it has a `value`), quest items and clues.
+	 * has no price: treasure (it has a `value`), quest items and recipe fragments.
 	 */
 	price?: number;
 	/** What one sells for on the surface (loot): sold at this, not at a share of `price`. */
@@ -336,13 +337,13 @@ export interface ItemDef {
 	/** It wears out with use and breaks (see DurabilitySpec). Without one it never wears. */
 	durability?: DurabilitySpec;
 	/**
-	 * Carried anywhere, it lets you open your map, sketch into it and show it to a teammate
-	 * (the surveyor's notebook, see docs/dev/map.md).
+	 * Carried anywhere, it lets you open your map, sketch into it and show it to a teammate; what
+	 * is drawn is kept in it (the sketchbook, see docs/dev/map.md).
 	 */
 	survey?: boolean;
 	/**
 	 * Held in the hand, it pries: jammed crates open, and false walls at the ends of dead ends
-	 * down (the crowbar, see docs/dev/items.md#jammed-crates and map-generation.md#false-walls).
+	 * down (the crowbar, see docs/dev/items.md#jammed-crates and world.md#walls).
 	 */
 	pry?: boolean;
 	/**
@@ -410,7 +411,7 @@ export interface ItemDef {
 	/** Carried down, a card is drawn at the start of a run: a small blessing or curse (a tarot deck). */
 	tarot?: boolean;
 	/**
-	 * A recipe fragment: read where it lies, never carried (like a clue). Reading it discovers an
+	 * A recipe fragment: read where it lies, never carried. Reading it discovers an
 	 * ingredient (see `fragmentFinds`, docs/dev/crafting.md#fragments).
 	 */
 	fragment?: boolean;
@@ -451,7 +452,6 @@ export const PICTURES: Record<string, string> = {
 	gloves: 'gloves',
 	compass: 'pocket_compass',
 	laudanum: 'laudanum',
-	'glow-sticks': 'glow_sticks',
 	pitons: 'climbing_pitons',
 	lockpicks: 'lockpicks',
 	snare: 'snare',
@@ -490,7 +490,6 @@ export const PICTURES: Record<string, string> = {
 	'oath-rubbing': 'oath_rubbing',
 	'carters-ledger': 'carters_ledger',
 	'hand-of-glory': 'hand_of_glory',
-	'lamplighters-lantern': 'lamplighters_lantern',
 	'quarrymans-charge': 'quarrymans_charge'
 };
 
@@ -521,7 +520,16 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		// Never sold now: found or crafted (it sells for 2).
 		price: 5,
 		durability: { max: 150, per: 'hit' },
-		melee: { damage: 18, range: 1.4, arc: 0.55, windup: 0.15, recovery: 0.3, noise: 2, stamina: 4 },
+		melee: {
+			shape: 'thrust',
+			damage: 18,
+			range: 1.4,
+			arc: 0.55,
+			windup: 0.15,
+			recovery: 0.3,
+			noise: 2,
+			stamina: 4
+		},
 		// It cuts a cocoon open in a few seconds, where bare hands take longer.
 		cuts: ['cocoon'],
 		// Faster and flatter than a brick, and quieter where it lands: no lure.
@@ -775,14 +783,14 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		rarity: 'rare',
 		rope: { length: 40 }
 	},
-	// Your map: without one there is none to open (see docs/dev/map.md).
+	// Your map, kept in it: without one there is none to open (see docs/dev/map.md).
 	notebook: {
 		id: 'notebook',
-		name: "Surveyor's notebook",
+		name: 'Sketchbook',
 		kind: 'consumable',
 		category: 'other',
 		flavor:
-			'Squared paper and a stub of pencil. What you draw in it is all you will know of the way back.',
+			'Squared paper and a stub of pencil. What you draw in it stays drawn, for as long as you keep it.',
 		image: 'notebook',
 		model: modelUrl('shared/items/notebook.glb'),
 		maxStack: 1,
@@ -940,7 +948,7 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		value: 800,
 		rarity: 'legendary'
 	},
-	// Once the Gloaming's rite needed it (docs/dev/rite.md); now it is only worth something.
+	// Once Absalom's rite needed it (docs/dev/rite.md); now it is only worth something.
 	pendant: {
 		id: 'pendant',
 		name: 'The Pendant',
@@ -1001,31 +1009,32 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		maxStack: 1,
 		weight: 0.4
 	},
-	'lamplighters-lantern': {
-		id: 'lamplighters-lantern',
-		name: "The Lamplighter's Lantern",
+	// The rite's one thing made by hand (docs/dev/rite.md): its recipe is taught by What They Took.
+	'oath-candle': {
+		id: 'oath-candle',
+		name: 'Oath candle',
+		kind: 'rite',
+		category: 'other',
+		flavor:
+			'Parish wax, holy water worked into the wick, grave dirt pressed into its foot. It is meant to light one thing only.',
+		model: null,
+		placeholder: { size: [0.04, 0.22, 0.04], color: 0xe8e0c8 },
+		maxStack: 1,
+		weight: 0.4
+	},
+	// Fontaine's request (The Family's Request): opens the Family Mausoleum's door, and is used up.
+	'mausoleum-key': {
+		id: 'mausoleum-key',
+		name: 'Mausoleum key',
 		kind: 'rite',
 		category: 'other',
 		quest: true,
-		flavor: 'Iron and horn, and still burning. It is very cold to hold.',
-		model: modelUrl('shared/items/lamplighters_lantern.glb'),
+		flavor:
+			'Long, ornate, a family crest on its bow. The family gave it up gladly: none of them go down any more.',
+		image: 'key',
+		model: modelUrl('shared/items/key.glb'),
 		maxStack: 1,
-		weight: 1.5,
-		// It belongs in his tomb: it doesn't come up with you.
-		spoils: true
-	},
-	// A clue is read where it lies and never carried: nothing can be added to an inventory.
-	clue: {
-		id: 'clue',
-		name: 'Scrap of writing',
-		kind: 'clue',
-		category: 'other',
-		flavor: 'A torn scrap in a cramped hand.',
-		image: 'note',
-		model: null,
-		placeholder: { size: [0.21, 0.01, 0.3], color: 0xcfc4a6 },
-		maxStack: 0,
-		weight: 0
+		weight: 0.15
 	},
 	// Read where it lies (docs/dev/crafting.md#fragments): a torn manual page, a gunsmith's notes.
 	'recipe-fragment': {

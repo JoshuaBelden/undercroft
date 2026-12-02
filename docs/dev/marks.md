@@ -1,6 +1,6 @@
 # Chalk marks
 
-Explorers draw marks on walls, floors and ceilings with chalk, to find their way and to tell each other things. A mark lasts the whole expedition, everyone in it sees it, and only whoever drew it can rub it out. Marks are lit only by lamps, so they cost nothing against the light budget and can't be seen in the dark.
+Explorers draw marks on walls, floors and ceilings with chalk, to find their way and to tell each other things. A mark lasts the whole expedition, everyone in it sees it, and only whoever drew it can rub it out. On a fixed map the newest `MARKS.kept` (30) are kept for the host's later expeditions ([persistence.md](persistence.md)). Marks are lit only by lamps, so they cost nothing against the light budget and can't be seen in the dark.
 
 ## Files
 

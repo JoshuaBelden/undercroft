@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { WebSocket } from 'ws';
 import { achievementsForRun } from '../src/lib/content/achievements.ts';
-import { MAP_KIT } from '../src/lib/content/map/kit.ts';
 import { SANITY } from '../src/lib/content/player/sanity.ts';
 import { FALL, MOVEMENT } from '../src/lib/content/player/movement.ts';
 import { type ClimberSpot } from '../src/lib/shared/player/climb.ts';
@@ -11,28 +10,23 @@ import {
 	findFreeSpot,
 	type CollisionWorld
 } from '../src/lib/shared/map/collision.ts';
-import { generateLayout } from '../src/lib/shared/map/generate.ts';
 import { AFFLICTIONS, DEFAULT_AFFLICTION } from '../src/lib/content/afflictions.ts';
+import { CREATURES } from '../src/lib/content/creatures.ts';
 import { buildNav, type NavGrid } from '../src/lib/shared/map/nav.ts';
-import { PIECES } from '../src/lib/shared/map/pieces.generated.ts';
-import { occupiedCells } from '../src/lib/shared/map/grid.ts';
 import { DEFAULT_MARK_WHEEL } from '../src/lib/content/marks.ts';
 import { cleanLook, DEFAULT_LOOK, type Look } from '../src/lib/shared/player/look.ts';
-import { tierAt, tierCells } from '../src/lib/shared/map/doors.ts';
+import { placementLookup, tierLookup } from '../src/lib/shared/map/doors.ts';
+import { Rng } from '../src/lib/shared/rng.ts';
 import { DEFAULT_HEADLAMP } from '../src/lib/content/items/headlamps.ts';
 import { ITEMS } from '../src/lib/content/items.ts';
 import { discoverable, recipesUsing } from '../src/lib/shared/items/crafting.ts';
-import { allStacks, newStack, removeItem } from '../src/lib/shared/items/inventory.ts';
-import type { GameEvent } from '../src/lib/shared/items/types.ts';
-import { placeCrates } from '../src/lib/shared/map/crates.ts';
-import { trainingCrates, worldSpots } from '../src/lib/shared/map/spots.ts';
-import {
-	creatureSpawns,
-	entryPoint,
-	rubbleSites,
-	spawnPoint
-} from '../src/lib/shared/map/points.ts';
-import type { MapLayout, Vec3 } from '../src/lib/shared/map/types.ts';
+import { allStacks, removeItem } from '../src/lib/shared/items/inventory.ts';
+import type { GameEvent, Kept } from '../src/lib/shared/items/types.ts';
+import { creatureSpawns, entryPoint, spawnPoint } from '../src/lib/shared/map/points.ts';
+import type { CratePlacement, MapLayout, PieceDef, Vec3 } from '../src/lib/shared/map/types.ts';
+import { fixedLayout, MAP_PIECES, sealedDoors } from '../src/lib/shared/map/fixed.ts';
+import { withoutSketches } from '../src/lib/shared/map/sketch.ts';
+import { MAPS, UNDER_PARISH, type Lair } from '../src/lib/content/map/under-parish.ts';
 import { headlampOutput } from '../src/lib/shared/player/headlamp.ts';
 import { createPlayerState, sanitizeFrame, stepPlayer } from '../src/lib/shared/player/simulate.ts';
 import type {
@@ -54,11 +48,12 @@ import { AfflictionDirector } from './affliction.ts';
 import { crashMessage, serverCrash } from './errors.ts';
 import { carriedValue, logRun } from './stats.ts';
 import type { RunOutcome } from '../src/lib/server/store/runs.ts';
-import { RiteDirector, scatterRite } from './rite.ts';
+import { RiteDirector } from './rite.ts';
 import { Crates } from './crates.ts';
 import { Doors } from './doors.ts';
-import { CreatureDirector } from './creatures.ts';
+import { CreatureDirector, yawTo } from './creatures.ts';
 import { WorldItems } from './items.ts';
+import { doorKey } from './systems/doors.ts';
 import { createSystems } from './systems/index.ts';
 import type { PlayerQuests } from './systems/quests.ts';
 import type { QuestRecord } from '../src/lib/shared/quests/types.ts';
@@ -72,27 +67,28 @@ export type { Player } from './systems/system.ts';
 const DT = 1 / SIM_RATE;
 /** Most unused real time a player can bank (e.g. after a pause), in frames: bounds speed bursts. */
 const MAX_BANKED = SIM_RATE / 2;
+/** How far apart (m) the creatures of one lair begin. */
+const LAIR_SPREAD = 2.5;
+/** How far apart (m) the creatures of one nest (`CreatureDef.nest`) begin: a huddle. */
+const NEST_SPREAD = 0.8;
 const MAX_QUEUE = SIM_RATE * 2;
 const MAX_FRAMES_PER_MESSAGE = 30;
 
-/**
- * The map for a seed: the layout, and which of its crate markers have a crate. `require`: rooms
- * it must have (those of the party's room tasks, docs/dev/quests.md#room-tasks).
- */
-function generate(seed: number, affliction: string, require: string[] = []): MapLayout {
-	// A training ground (Rumors): its own small map, and only the tutorial's crates.
-	const training = AFFLICTIONS[affliction]?.training;
-	if (training) {
-		const layout = generateLayout(seed, PIECES, MAP_KIT, {
-			affliction,
-			training: { walk: training.walk, vault: training.vault }
-		});
-		layout.crates = trainingCrates(layout, PIECES, training.walk);
-		return layout;
-	}
-	const layout = generateLayout(seed, PIECES, MAP_KIT, { affliction, require });
-	layout.crates = placeCrates(layout, PIECES, seed);
-	return layout;
+/** How a session is made. */
+export interface SessionOptions {
+	/** The room the fixed map starts in, in place of its own (`MapDef.start`). */
+	start?: string;
+	/**
+	 * Tests only: put something into the map as it is laid out, before anything is built from it
+	 * (a lootable of a kind, a gate, a web), into the layout or into `pieces` (a copy, for this
+	 * session). For content no room has yet (docs/dev/testing.md#fixed-map-fixtures).
+	 */
+	edit?: (layout: MapLayout, pieces: Record<string, PieceDef>) => void;
+	/**
+	 * Tests only: the Affliction awake, as on a map it is laid on (Phase 7, #148), so what it does
+	 * (its meter, its omens, what the rite summons) can be tried. The map calms it otherwise.
+	 */
+	awake?: boolean;
 }
 
 /** Lets the owner (the party) follow who is still down there. */
@@ -104,16 +100,12 @@ export interface SessionHooks {
 	onPlayerLeft?: (owner: string, carried: Inventory | null) => void;
 	/** The last player left: the expedition is over. */
 	onEnded?: () => void;
-	/** A clue was found (or revealed by an admin): this many are now known. */
-	onClues?: (clues: number) => void;
 	/** The rite was performed: the Affliction is resolved for everyone in the expedition. */
 	onResolved?: (owners: string[]) => void;
 	/** An admin wiped what is known about the rite. */
 	onRiteReset?: () => void;
 	/** A player saw something in a lootable: where (docs/dev/crafting.md#discovery). */
 	onDiscovered?: (owner: string, item: string, source: string) => void;
-	/** A player got out of a training ground (Rumors): done, for what it unlocks. */
-	onTrained?: (owner: string) => void;
 	/**
 	 * A player's run is over: the experience they earned, and the firsts paid, to keep
 	 * (docs/dev/progression.md). Once per player, however the run ended.
@@ -121,6 +113,12 @@ export interface SessionHooks {
 	onExperience?: (owner: string, earned: number, firsts: string[]) => void;
 	/** A player's quests moved on (docs/dev/quests.md): kept at once, the whole record. */
 	onQuests?: (owner: string, record: QuestRecord) => void;
+	/**
+	 * Something the catacombs keep changed on a fixed map (a piton went in, a rope was tied or
+	 * untied, a locked door opened, a chalk mark drawn or rubbed out): that part as it is now, for
+	 * the host's catacombs to keep (docs/dev/persistence.md).
+	 */
+	onKeep?: (part: Partial<Kept>) => void;
 }
 
 /**
@@ -137,6 +135,13 @@ export class Session implements SessionContext {
 	seed = randomSeed();
 	/** Authoritative map layout, sent to clients in `welcome`. */
 	layout!: MapLayout;
+	/** What the map is built of: the fixed map's rooms (MAP_PIECES; a copy a test can add to). */
+	readonly pieces: Record<string, PieceDef>;
+	/** Tests only: content put into the map as it is laid out (`SessionOptions.edit`). */
+	private readonly edit: SessionOptions['edit'];
+	private readonly awake: boolean;
+	/** The room the fixed map starts in, in place of its own (`MapDef.start`): tests start in the Sewer. */
+	private readonly startRoom: string | undefined;
 	// Everything built from the map: set by `build`, from the constructor and `regenerate`.
 	world!: CollisionWorld;
 	nav!: NavGrid;
@@ -147,8 +152,8 @@ export class Session implements SessionContext {
 	affliction!: AfflictionDirector;
 	rite!: RiteDirector;
 	readonly experience: Experience = new Experience(this);
-	/** Which level of the map each occupied cell is on (deepest level reached). */
-	private tiers = new Map<string, number>();
+	/** Which level of the map a place is on (deepest level reached): its room's depth. */
+	private tierOf: (position: Vec3) => number | null = () => null;
 	/** Items not put in this map: quest items someone in the party already owns. */
 	private withheld = new Set<string>();
 	/** Events this tick, broadcast with it. */
@@ -183,23 +188,37 @@ export class Session implements SessionContext {
 	/** `affliction` is the one the party's host chose (key into AFFLICTIONS). */
 	constructor(
 		private chosen: string,
-		readonly hooks: SessionHooks = {}
+		readonly hooks: SessionHooks = {},
+		options: SessionOptions = {}
 	) {
 		if (!AFFLICTIONS[chosen]) this.chosen = DEFAULT_AFFLICTION.id;
+		this.edit = options.edit;
+		this.awake = options.awake ?? false;
+		this.startRoom = options.start;
+		this.pieces = options.edit ? { ...MAP_PIECES } : MAP_PIECES;
 		this.build(this.seed);
 	}
 
-	/** Generate the map for a seed (with the chosen Affliction's own pieces) and fill it. */
+	/** Lay out the map and fill it. */
 	private build(seed: number): void {
-		this.layout = generate(seed, this.chosen, this.systems.tasks.wantedRooms);
-		this.world = buildCollisionWorld(this.layout, PIECES);
+		this.layout = fixedLayout(
+			seed,
+			this.startRoom ? { ...UNDER_PARISH, start: this.startRoom } : UNDER_PARISH,
+			this.pieces
+		);
+		if (this.flags.length) this.layout.flags = [...this.flags];
+		this.edit?.(this.layout, this.pieces);
+		// The key to a door the host's catacombs keep unlocked isn't needed: what holds it (the
+		// Storeroom's body) isn't there at all.
+		this.layout.crates = this.layout.crates.filter((crate) => !this.keyNotNeeded(crate));
+		this.world = buildCollisionWorld(this.layout, this.pieces);
 		this.nav = this.buildNav();
 		this.doors = new Doors(this.world, this.nav, this.layout.doors);
-		this.tiers = tierCells(this.layout, PIECES);
+		this.tierOf = tierLookup(this.layout, this.pieces);
 		this.creatures = new CreatureDirector(
 			this.world,
 			this.nav,
-			creatureSpawns(this.layout, PIECES),
+			creatureSpawns(this.layout, this.pieces),
 			seed
 		);
 		this.items = new WorldItems(this.world);
@@ -211,27 +230,35 @@ export class Session implements SessionContext {
 			this.seed,
 			this.chosen
 		);
-		this.rite = new RiteDirector(this.affliction.def.rite, this.layout, PIECES);
+		// The fixed map has no Afflictions laid on it yet (Phase 7): nothing for one to summon or set
+		// loose.
+		if (!this.awake) this.affliction.calmed = true;
+		this.rite = new RiteDirector(this.affliction.def.rite, this.layout, this.pieces);
 		this.populate();
 		for (const system of this.ordered) system.mapBuilt?.();
 	}
 
-	/** Creatures and loose items for the current map. */
+	/** Creatures and lootables for the map. */
 	private populate(): void {
 		// Measured from where the catacombs begin: the foot of the start room's rope.
-		const start = entryPoint(this.world, this.layout, PIECES);
-		const training = this.affliction.def.training;
-		if (training) {
-			this.populateTraining(start);
-			return;
-		}
-		this.creatures.populate(start, (p) => tierAt(this.tiers, p));
-		const cells = new Set<string>();
-		for (const placement of this.layout.placements) {
-			const piece = PIECES[placement.piece];
-			if (!piece) continue;
-			for (const [x, z, level] of occupiedCells(piece, placement)) cells.add(`${x},${z},${level}`);
-		}
+		this.populateFixed(entryPoint(this.world, this.layout, this.pieces));
+	}
+
+	/**
+	 * The fixed map: a lootable at every marker (what each always holds in it), its seams sealed,
+	 * and the creatures it places (`MapDef.lairs`), each at its post. Nothing comes to noise or
+	 * light, and nothing is scattered: what is in it is what its rooms put there.
+	 */
+	private populateFixed(start: Vec3): void {
+		this.creatures.quiet = true;
+		const map = this.layout.map ? MAPS[this.layout.map] : undefined;
+		const placementAt = placementLookup(this.layout, this.pieces);
+		// A baked-lit room: someone standing in it is seen without a lamp.
+		this.creatures.litAt = (position) => {
+			const index = placementAt(position);
+			return index !== null && !!MAP_PIECES[this.layout.placements[index].piece]?.lightmap;
+		};
+		this.creatures.spawnLairs(this.lairSpots(map?.lairs ?? [], placementAt));
 		this.crates = new Crates(
 			this.world,
 			this.layout.crates,
@@ -240,76 +267,66 @@ export class Session implements SessionContext {
 			this.seed,
 			this.layout.doors.filter((door) => door.kind === 'gate').length
 		);
-		this.items.scatter(this.nav, this.seed, start, rubbleSites(this.layout, PIECES));
-		this.items.scatterLoot(this.nav, this.seed, start, cells.size);
-		scatterRite(
-			this.affliction.def.rite,
-			{
-				layout: this.layout,
-				pieces: PIECES,
-				kit: MAP_KIT,
-				world: this.world,
-				nav: this.nav,
-				start,
-				seed: this.seed
-			},
-			this.items,
-			this.crates,
-			this.withheld
-		);
+		for (const id of sealedDoors(this.layout)) this.doors.bar(id);
 	}
-
-	/** A first time through the tutorial: its crates and things hold what they teach with. */
-	private firstTime = true;
 
 	/**
-	 * A training ground (Rumors, docs/dev/rumors.md): no creatures but the dummies at their
-	 * spots, nothing drawn to noise or light, bricks by the rubble, and the tutorial's crates and
-	 * things (the first time only).
+	 * Where each of the map's creatures stands to begin (docs/dev/creatures.md#lairs), and the
+	 * depth it lives on: one at its post, or `count` at spots about its room (nav points in the
+	 * room with standing room, dry, not in a doorway, `LAIR_SPREAD` m apart), seeded by the map.
 	 */
-	private populateTraining(start: Vec3): void {
-		const training = this.affliction.def.training!;
-		this.creatures.quiet = true;
-		const spots = worldSpots(this.layout, PIECES);
-		for (const dummy of training.dummies) {
-			const spot = spots.find((s) => s.name === dummy.spot);
-			if (spot) this.creatures.placeDummy(spot.position, spot.yaw, dummy.track);
-		}
-		this.crates = new Crates(this.world, this.layout.crates, this.nav, start, this.seed, 0);
-		this.items.scatter(this.nav, this.seed, start, rubbleSites(this.layout, PIECES));
-		this.stockTraining();
-	}
-
-	/** The tutorial's crates and things: what they hold the first time, nothing after. */
-	private stockTraining(): void {
-		const training = this.affliction.def.training;
-		if (!training) return;
-		const crates = this.crates.list().map(({ crate }) => crate);
-		crates.forEach((crate, i) => {
-			const holds = this.firstTime ? (training.crates[i] ?? []) : [];
-			crate.slots = crate.slots.map((_, k) =>
-				holds[k] ? newStack(holds[k].item, holds[k].count) : null
+	private lairSpots(
+		lairs: Lair[],
+		placementAt: (position: Vec3) => number | null
+	): { kind: string; position: Vec3; yaw: number; depth: number }[] {
+		const rng = new Rng(this.seed ^ 0x1a125);
+		const out: { kind: string; position: Vec3; yaw: number; depth: number }[] = [];
+		for (const lair of lairs) {
+			const index = this.layout.placements.findIndex((p) => p.piece === lair.room);
+			if (index < 0) continue;
+			const placement = this.layout.placements[index];
+			const depth = placement.tier + 1;
+			const [x, y, z] = placement.position;
+			if ('post' in lair) {
+				const position: Vec3 = [x + lair.post[0], y + lair.post[1], z + lair.post[2]];
+				const toward: Vec3 = [x + lair.toward[0], y + lair.toward[1], z + lair.toward[2]];
+				out.push({ kind: lair.kind, position, yaw: yawTo(position, toward), depth });
+				continue;
+			}
+			let spots = this.nav.points.filter(
+				(p) => p.clearance === 'stand' && !p.water && !p.door && placementAt(p.position) === index
 			);
-			crate.hidden = new Set(crate.slots.flatMap((s, k) => (s ? [k] : [])));
-		});
-		const spots = worldSpots(this.layout, PIECES);
-		for (const thing of training.floor) {
-			const spot = spots.find((s) => s.name === thing.spot);
-			if (!spot) continue;
-			this.items.removeAt(thing.item, spot.position);
-			if (thing.firstTime && !this.firstTime) continue;
-			this.items.place(newStack(thing.item, thing.count), [...spot.position], spot.yaw);
+			// One that hangs over a doorway (a spider): the room's mouths, where it meets a passage.
+			if (CREATURES[lair.kind]?.hang) {
+				const mouths = spots.filter((p) =>
+					p.neighbours.some((n) => {
+						const other = placementAt(this.nav.points[n].position);
+						return other !== null && other !== index;
+					})
+				);
+				if (mouths.length) spots = mouths;
+			}
+			const taken: Vec3[] = [];
+			const count = rng.int(lair.count[0], lair.count[1]);
+			// A nest (rats) is a huddle: each close to the first, a step apart, all one noise stirs.
+			const nest = CREATURES[lair.kind]?.nest;
+			const spread = nest ? NEST_SPREAD : LAIR_SPREAD;
+			for (let tries = 0; taken.length < count && tries < count * 40 && spots.length; tries++) {
+				const position = [...rng.pick(spots).position] as Vec3;
+				const [first] = taken;
+				if (
+					nest &&
+					first &&
+					Math.hypot(first[0] - position[0], first[2] - position[2]) > nest.disturb / 2
+				)
+					continue;
+				if (taken.some((t) => Math.hypot(t[0] - position[0], t[2] - position[2]) < spread))
+					continue;
+				taken.push(position);
+				out.push({ kind: lair.kind, position, yaw: rng.next() * Math.PI * 2, depth });
+			}
 		}
-	}
-
-	/**
-	 * Before anyone comes down: whether this is anyone's first time through the tutorial. Not, and
-	 * its crates and things are empty (they come out with you only the first time).
-	 */
-	tutorial(firstTime: boolean): void {
-		if (this.firstTime === firstTime) return;
-		this.firstTime = firstTime;
-		this.stockTraining();
+		return out;
 	}
 
 	/** Every system's admin commands in one table; two systems may not claim the same one. */
@@ -349,25 +366,66 @@ export class Session implements SessionContext {
 		}
 	}
 
+	/**
+	 * Before anyone comes down (after `questTasks`, which builds the map again): what the host's
+	 * earlier expeditions left in this map (docs/dev/persistence.md): pitons and tied ropes, the
+	 * locked doors they opened, their chalk marks.
+	 */
+	remember(kept: Kept): void {
+		if (this.players.size > 0 || !this.layout.map) return;
+		// A door kept unlocked: the map is made again without what holds its key.
+		this.unlocked = new Set(kept.doors);
+		if (this.layout.crates.some((crate) => this.keyNotNeeded(crate))) this.build(this.seed);
+		this.systems.ropes.remember(kept.ropes);
+		this.systems.doors.remember(kept.doors);
+		this.systems.marks.remember(kept.marks);
+		this.systems.walls.remember(kept.walls);
+	}
+
+	/** The locked doors the host's catacombs keep unlocked (`doorKey`), from `remember`. */
+	private unlocked = new Set<string>();
+
+	/**
+	 * A lootable that always holds the key to a locked door in its room (`CratePlacement.holds`,
+	 * the Storeroom's body), when that door is kept unlocked: it is left out of the map.
+	 */
+	private keyNotNeeded(crate: CratePlacement): boolean {
+		return (
+			!!crate.holds &&
+			this.layout.doors.some(
+				(door) =>
+					door.piece === crate.piece && door.key === crate.holds && this.unlocked.has(doorKey(door))
+			)
+		);
+	}
+
+	/** The host's explorer: whose catacombs what this expedition leaves is kept in. */
+	host: string | null = null;
+
+	/** The fixed map this expedition is in (`MapLayout.map`); null on a generated one. */
+	get mapId(): string | null {
+		return this.layout.map ?? null;
+	}
+
 	/** Which Affliction this expedition is against (key into AFFLICTIONS). */
 	get afflictionId(): string {
 		return this.affliction.def.id;
 	}
 
 	/**
-	 * Before anyone comes down: the room tasks the party's quests need (docs/dev/quests.md). The
-	 * map is made again, from the same seed, with their rooms and their objects in it.
+	 * Before anyone comes down: the room tasks the party's quests need (docs/dev/quests.md), and the
+	 * quest flags anyone in it has (what the quests opened: quest doors, ladders, ways out). The
+	 * map is made again, from the same seed, with them.
 	 */
-	questTasks(tasks: string[]): void {
-		if (tasks.length === 0 || this.players.size > 0 || this.affliction.def.training) return;
+	questTasks(tasks: string[], flags: string[] = []): void {
+		if ((tasks.length === 0 && flags.length === 0) || this.players.size > 0) return;
 		this.systems.tasks.want(tasks);
+		this.flags = [...new Set(flags)].sort();
 		this.build(this.seed);
 	}
 
-	/** Start from the clues the party already found on earlier runs. */
-	revealClues(clues: number): void {
-		this.systems.rite.reveal(clues);
-	}
+	/** The party's quest flags (`questTasks`), put in the layout as it is made. */
+	private flags: string[] = [];
 
 	get playerCount(): number {
 		return this.players.size;
@@ -411,7 +469,7 @@ export class Session implements SessionContext {
 			clock: null,
 			joinedAt: Date.now(),
 			deepestLevel: 0,
-			stats: { kills: 0, crates: 0, clues: 0 },
+			stats: { kills: 0, crates: 0 },
 			lastInput: null,
 			crate: null,
 			crateLatch: false,
@@ -463,9 +521,6 @@ export class Session implements SessionContext {
 			resumed,
 			markWheel: [...player.markWheel]
 		});
-		if (this.affliction.def.training) {
-			this.send(player, { type: 'tutorial', firstTime: this.firstTime });
-		}
 		for (const system of this.ordered) system.joined?.(player, resumed);
 	}
 
@@ -605,8 +660,8 @@ export class Session implements SessionContext {
 		const nav = buildNav(
 			this.world,
 			this.layout,
-			PIECES,
-			entryPoint(this.world, this.layout, PIECES)
+			this.pieces,
+			entryPoint(this.world, this.layout, this.pieces)
 		);
 		log.info(
 			`Nav grid: ${nav.points.length} points in ${Math.round(performance.now() - started)} ms`
@@ -616,7 +671,7 @@ export class Session implements SessionContext {
 
 	/** A new body at the start room's spawn `index` (one each, in the order players joined). */
 	private spawnState(inventory: Inventory, index: number): PlayerState {
-		const spawn = spawnPoint(this.layout, PIECES, index);
+		const spawn = spawnPoint(this.layout, this.pieces, index);
 		return createPlayerState(this.freeSpot(spawn.position), spawn.yaw, inventory);
 	}
 
@@ -667,7 +722,7 @@ export class Session implements SessionContext {
 			while (player.processed < due && player.queue.length > 0 && !player.state.extracted) {
 				this.simulate(player, player.queue.shift() as InputFrame);
 			}
-			const level = tierAt(this.tiers, player.state.position);
+			const level = this.tierOf(player.state.position);
 			if (level !== null) player.deepestLevel = Math.max(player.deepestLevel, level);
 		}
 		for (const system of this.ordered) system.step?.();
@@ -784,7 +839,6 @@ export class Session implements SessionContext {
 					carried: allStacks(player.state.inventory)
 				});
 				log.info(`Player ${player.name} extracted from session ${this.id.slice(0, 8)}`);
-				if (this.affliction.def.training) this.hooks.onTrained?.(player.owner);
 				this.logRun(player, 'extracted', player.state.inventory);
 			}
 			this.removePlayer(player.id, player.state.dead ? null : player.state.inventory);
@@ -795,13 +849,17 @@ export class Session implements SessionContext {
 	}
 
 	private broadcastTick(): void {
-		const players = [...this.players.values()].map((p) => ({
-			id: p.id,
-			name: p.name,
-			look: p.look,
-			state: p.state,
-			ack: p.ack
-		}));
+		const players = [...this.players.values()].map((p) => {
+			// What is drawn in a sketchbook isn't sent with the tick: each player has their own (survey).
+			const inventory = withoutSketches(p.state.inventory);
+			return {
+				id: p.id,
+				name: p.name,
+				look: p.look,
+				state: inventory === p.state.inventory ? p.state : { ...p.state, inventory },
+				ack: p.ack
+			};
+		});
 		const items = this.items.snapshots();
 		const itemsKey = JSON.stringify(items);
 		const itemsChanged = itemsKey !== this.itemsSent;
@@ -822,17 +880,15 @@ export class Session implements SessionContext {
 			},
 			crates: this.crates.snapshot(),
 			doors: this.doors.snapshot(),
-			sealed: this.doors.sealedSnapshot(),
 			barred: this.doors.barredSnapshot(),
 			tasks: this.systems.tasks.snapshot(),
 			walls: this.systems.walls.snapshot(),
 			hazards: this.systems.hazards.snapshot(),
-			// For the admin bars only: never sent outside dev mode.
+			// For the admin readout only: never sent outside dev mode.
 			...(config.devMode && {
-				attraction: {
-					noise: round2(this.creatures.attraction.fraction('noise')),
-					light: round2(this.creatures.attraction.fraction('light')),
+				readout: {
 					witches: this.creatures.alive('witch'),
+					posted: this.creatures.posted(),
 					...(this.creatures.lastWitch && {
 						last: {
 							cause: this.creatures.lastWitch.cause,
@@ -844,7 +900,7 @@ export class Session implements SessionContext {
 		});
 	}
 
-	/** Count this tick's kills, crates and clues (events not yet counted) to whoever did them. */
+	/** Count this tick's kills and crates (events not yet counted) to whoever did them. */
 	private tally(): void {
 		for (const event of this.events.slice(this.tallied)) {
 			const by = event.kind === 'creatureDie' ? event.by : 'player' in event ? event.player : null;
@@ -852,7 +908,6 @@ export class Session implements SessionContext {
 			if (!stats) continue;
 			if (event.kind === 'creatureDie') stats.kills++;
 			else if (event.kind === 'crateOpen') stats.crates++;
-			else if (event.kind === 'clue') stats.clues++;
 		}
 		this.experience.count(this.events.slice(this.tallied));
 		this.systems.quests.count(this.events.slice(this.tallied));
@@ -928,11 +983,6 @@ export class Session implements SessionContext {
 	hurt(player: Player, amount: number): void {
 		const s = player.state;
 		if (s.flags.godMode || s.downed || s.dead) return;
-		// A training ground: it hurts, but nobody goes down.
-		if (this.affliction.def.training) {
-			s.sanity = Math.max(1, s.sanity - amount);
-			return;
-		}
 		s.sanity = Math.max(0, s.sanity - amount);
 		if (s.sanity <= 0) this.down(player);
 	}
@@ -985,9 +1035,4 @@ export class Session implements SessionContext {
 		if (socket.readyState !== socket.OPEN) return;
 		socket.send(typeof message === 'string' ? message : encode(message));
 	}
-}
-
-/** Two decimal places (the admin bars). */
-function round2(v: number): number {
-	return Math.round(v * 100) / 100;
 }

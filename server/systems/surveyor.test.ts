@@ -44,13 +44,11 @@ describe('the surveyor', () => {
 		const look = faceHim(session, diver);
 		// He stops and turns to them; give him a moment.
 		diver.hold(look, 0.5);
-		const before = diver.socket.all('survey').at(-1)?.cells.length ?? 0;
 		diver.hold({ ...faceHim(session, diver), interact: true }, 2);
 		const events = () => diver.socket.all('tick').flatMap((t) => t.events);
 		const shared = events().filter((e) => e.kind === 'surveyorMap');
 		expect(shared).toHaveLength(1);
-		expect(shared[0].kind === 'surveyorMap' && shared[0].cells).toBeGreaterThan(5);
-		expect(diver.socket.all('survey').at(-1)!.cells.length).toBeGreaterThan(before + 5);
+		// What his map draws into a sketchbook: server/survey.test.ts (`reveal`).
 		// Once only.
 		diver.hold({ interact: false }, 0.2);
 		diver.hold({ ...faceHim(session, diver), interact: true }, 2);

@@ -1,6 +1,5 @@
-import { DOORS, GATES } from '../../content/doors.ts';
+import { DOOR_TYPES, DOORS, GATES } from '../../content/doors.ts';
 import { LOOTABLES } from '../../content/lootables.ts';
-import { MAP_KIT } from '../../content/map/kit.ts';
 import { toWorld } from './grid.ts';
 import type { ColliderBox, MapLayout, PieceDef, Quat, Vec3 } from './types.ts';
 import { CLIMB } from '../../content/player/movement.ts';
@@ -50,6 +49,8 @@ export interface RopeLine {
 	 */
 	knot?: Vec3;
 	lip?: Vec3;
+	/** A ladder in the room's model, climbed as a rope: nothing to draw (RopeMarker.ladder). */
+	ladder?: boolean;
 }
 
 /**
@@ -75,11 +76,6 @@ export interface CollisionWorld {
 	volumes: WorldVolume[];
 	/** Extraction points (extract-* markers) in world space. */
 	extracts: Vec3[];
-	/**
-	 * The final room's way out, not there yet: it comes down once the Affliction is resolved
-	 * (`unsealExtracts`). See docs/dev/rite.md#banishing-it.
-	 */
-	sealedExtracts: Vec3[];
 	/** Ropes to climb: the map's (rope-* markers), and ones players tie at anchors. */
 	ropes: RopeLine[];
 	/** Where a rope can be tied at the top of a drop (anchor-* markers). */
@@ -163,7 +159,6 @@ export function buildCollisionWorld(
 		boxes: [],
 		volumes: [],
 		extracts: [],
-		sealedExtracts: [],
 		ropes: [],
 		anchors: [],
 		grid: new Map(),
@@ -171,21 +166,27 @@ export function buildCollisionWorld(
 	};
 	/** Anchors in world space, without their floor below (that needs the boxes, below). */
 	const anchors: { position: Vec3; out: [number, number]; knot: Vec3; rope?: number }[] = [];
+	// Quest ladders and ways out are there only for a party with their flag (docs/dev/quests.md).
+	const flags = new Set(layout.flags ?? []);
 	for (const placement of layout.placements) {
 		const piece = pieces[placement.piece];
 		if (!piece) continue;
 		for (const box of piece.colliders) {
 			world.boxes.push(toWorldBox(box, placement.rotation, toWorld(placement, box.center)));
 		}
-		const ways = MAP_KIT[placement.piece]?.final ? world.sealedExtracts : world.extracts;
-		for (const point of piece.extracts) ways.push(toWorld(placement, point));
+		for (const point of piece.extracts) world.extracts.push(toWorld(placement, point));
+		for (const { position, quest } of piece.questExtracts ?? []) {
+			if (flags.has(quest)) world.extracts.push(toWorld(placement, position));
+		}
 		for (const rope of piece.ropes) {
+			if (rope.quest && !flags.has(rope.quest)) continue;
 			const top = toWorld(placement, rope.top);
 			world.ropes.push({
 				id: `map-${world.ropes.length}`,
 				top,
 				bottom: top[1] - rope.length,
-				...(rope.exit !== undefined && { exitY: top[1] - rope.length + rope.exit })
+				...(rope.exit !== undefined && { exitY: top[1] - rope.length + rope.exit }),
+				...(rope.ladder && { ladder: true })
 			});
 		}
 		for (const anchor of piece.anchors) {
@@ -233,7 +234,9 @@ export function buildCollisionWorld(
 	// Doors between levels are solid until opened (openDoor).
 	for (const door of layout.doors) {
 		// The same box as doorBox (doors.ts), which imports this file.
-		const [w, h, d] = door.kind === 'gate' ? GATES.size : DOORS.size;
+		const [w, h, d] =
+			door.size ??
+			(door.type ? DOOR_TYPES[door.type].size : door.kind === 'gate' ? GATES.size : DOORS.size);
 		const center: Vec3 = [door.position[0], door.position[1] + h / 2, door.position[2]];
 		const half: Vec3 = [w / 2, h / 2, d / 2];
 		const q: Quat = [0, Math.sin(door.yaw / 2), 0, Math.cos(door.yaw / 2)];
@@ -244,8 +247,21 @@ export function buildCollisionWorld(
 			door: door.id
 		});
 	}
-	// False walls are solid until pried down: their cap's boxes carry the wall's id, like a door's.
+	// Walls are solid until brought down: their boxes carry the wall's id, like a door's. A room's
+	// is one box of its size; a test's stands its piece's colliders.
 	for (const wall of layout.walls ?? []) {
+		if (wall.size) {
+			const [w, h, d] = wall.size;
+			const yaw = wall.yaw ?? 0;
+			const q: Quat = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)];
+			world.boxes.push({
+				center: [wall.position[0], wall.position[1] + h / 2, wall.position[2]],
+				half: [w / 2, h / 2, d / 2],
+				axes: [rotate(q, [1, 0, 0]), rotate(q, [0, 1, 0]), rotate(q, [0, 0, 1])],
+				door: wall.id
+			});
+			continue;
+		}
 		for (const box of pieces[wall.piece]?.colliders ?? []) {
 			world.boxes.push({
 				...toWorldBox(box, wall.rotation, toWorld(wall, box.center)),
@@ -325,15 +341,9 @@ export function openDoor(world: CollisionWorld, id: string): void {
 	world.openDoors.add(id);
 }
 
-/** A door shuts again: solid once more (the final room's, while what the rite summoned is loose). */
+/** A door shuts again: solid once more. */
 export function closeDoor(world: CollisionWorld, id: string): void {
 	world.openDoors.delete(id);
-}
-
-/** The Affliction was resolved: the final room's way out comes down, and counts from now on. */
-export function unsealExtracts(world: CollisionWorld): void {
-	world.extracts.push(...world.sealedExtracts);
-	world.sealedExtracts = [];
 }
 
 /** Boxes whose buckets overlap the given bounds (an opened door's left out). */

@@ -9,8 +9,8 @@
 	import type { InputMap } from '#lib/game/input/InputMap.ts';
 	import { menu } from '#lib/game/input/menus.ts';
 	import type { RiteSnapshot } from '#lib/shared/affliction/types.ts';
-	import type { InventoryAction, MarkSnapshot } from '#lib/shared/items/types.ts';
-	import { carriesSurvey, type SurveyMap } from '#lib/shared/map/survey.ts';
+	import type { InventoryAction } from '#lib/shared/items/types.ts';
+	import type { SketchMap } from '#lib/shared/map/plan.ts';
 	import type { Inventory, SurveyHold } from '#lib/shared/player/types.ts';
 	import ButtonHint from './ButtonHint.svelte';
 	import Dialog from './Dialog.svelte';
@@ -26,10 +26,10 @@
 
 	/** What the Map tab draws and is told (docs/dev/map.md). */
 	interface MenuMap {
-		map: SurveyMap;
-		drawn: ReadonlySet<string>;
+		map: SketchMap;
+		drawn: Uint8Array;
 		self: SketchContent['self'];
-		marks: readonly MarkSnapshot[];
+		marks: SketchContent['marks'];
 		input: InputMap;
 		sketch: number;
 		share: number;
@@ -39,7 +39,7 @@
 
 	/**
 	 * The in-game menu underground, opened by the `inventory` action on the Pack tab, or by `map` on
-	 * the Map tab: Pack (PackPanel), Map (MapPane, with a notebook in the pack) and Rite (RitePanel,
+	 * the Map tab: Pack (PackPanel), Map (MapPane, with a sketchbook in the pack) and Rite (RitePanel,
 	 * and Abandon expedition). The tabs are pills down the left of the header, switched by clicking
 	 * them or with LB/RB; the Map tab's own buttons go in the middle (MapTools), and Close is at the
 	 * bottom right. Nothing pauses while it is open. The Pack and Rite tabs share one place, so the
@@ -50,7 +50,7 @@
 		/** The tab showing. */
 		tab: MenuTab;
 		inventory: Inventory;
-		/** The Affliction this rite resolves, e.g. "The Gloaming". */
+		/** The Affliction this rite resolves, e.g. "Absalom". */
 		affliction: string;
 		/** The rite as known so far; null for no Rite tab. */
 		rite: RiteSnapshot | null;
@@ -61,7 +61,7 @@
 		onaction: (action: InventoryAction) => void;
 		/** Abandon the expedition (asked to confirm first). */
 		onabandon: () => void;
-		/** The map, for the Map tab (shown only while a notebook is in the pack); null for none. */
+		/** The map, for the Map tab: null without a sketchbook this map can be drawn in (no Map tab). */
 		survey: MenuMap | null;
 		/** What they have discovered: the Craft tab's recipes (shown with the field crafting kit worn). */
 		discovered: ReadonlySet<string>;
@@ -91,7 +91,7 @@
 		onclose
 	}: Props = $props();
 
-	const mapping = $derived(!!survey && carriesSurvey(inventory));
+	const mapping = $derived(!!survey);
 
 	/** The field crafting kit is worn: the Craft tab is there. */
 	const crafting = $derived(wornGear(inventory).some((def) => def.crafting));

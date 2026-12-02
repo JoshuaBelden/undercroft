@@ -17,7 +17,7 @@ export const HELP_CATEGORIES = [
 	'Moving',
 	'Surviving',
 	'Gear and loot',
-	'The Gloaming',
+	'Absalom',
 	'Settings'
 ] as const;
 export type HelpCategory = (typeof HELP_CATEGORIES)[number];
@@ -36,17 +36,15 @@ export const HELP_TOPICS: HelpTopic[] = [
 		category: 'Getting started',
 		body: `Undercroft is about going down into the catacombs, taking what you can, and getting back out alive. Here is how a first descent goes.
 
-You land on the dashboard's Expedition page. Your party is only you for now; friends can join you from the Social page. First choose the Affliction you go against: the Gloaming, for now. Then press Launch Expedition, confirm your loadout, and the descent begins.
+You land on the dashboard's Expedition page. Your party is only you for now; friends can join you from the Social page. First choose the Affliction you go against: Absalom, for now. Then press Launch Expedition, confirm your loadout, and the descent begins.
 
-You start with nothing but a headlamp and your hands, in a candlelit chapel over a pit. Click the screen to take control, and press {action:headlamp} to switch the lamp on. The time at the top of your view is how long you have.
+You start with nothing but a headlamp and your hands, in an old sewer under the parish, at the foot of the ladder you came down. Click the screen to take control, and press {action:headlamp} to switch the lamp on. The time at the top of your view is how long you have.
 
-The way down is the rope tied on the pit's edge. Stand where it is tied, look at it and press {action:interact} to take hold, then {action:moveBack} to climb down. It stops short of the floor: at its end you let go and drop the last little way, unhurt.
-
-Look for crates along the walls of rooms and dead ends, and for the dead lying where they fell. Hold {action:interact} on one to search it. What you find takes a moment to turn up; drag it into your pack. Treasure, marked with a small diamond, is what sells.
+Look for crates along the walls and for the dead lying where they fell. Hold {action:interact} on one to search it. What you find takes a moment to turn up; drag it into your pack. Treasure, marked with a small diamond, is what sells.
 
 You are not alone. Keep quiet, keep your light off what you don't want to see, and listen.
 
-The rope you came down can't be reached from the floor: there is no going back up it. The first way out is a rope at the end of the first level, beside the door down to the next. When your pack is full, or the time is running short, make for it. If you die, everything you carried stays down there.
+The ladder you came down is the way out: look at it, press {action:interact} to take hold, and {action:moveForward} to climb up through the manhole. When your pack is full, or the time is running short, make for it. If you die, everything you carried stays down there.
 
 On the surface, open the Loadout page and sell your treasure. Then click your money to open the store, and buy a knife, a bandage and smelling salts before you go deeper.
 
@@ -70,7 +68,7 @@ Press {action:toggleHelp} at any time, on the surface or underground, to read mo
 - {action:primaryWeapon} {action:secondaryWeapon} take a weapon in hand
 - {action:quickUse} the quick-use wheel
 - {action:inventory} your pack and the rite
-- {action:map} your map, if you carry a notebook
+- {action:map} your map, if you carry a sketchbook
 - {action:toggleRitePanel} hide or show the rite
 - {action:toggleSettings} settings, {action:toggleHelp} help. With your pack or the map open, {action:toggleSettings} puts it away; then move to carry on`
 	},
@@ -90,7 +88,7 @@ In menus, the D-pad or left stick moves between choices and {button:PadA} picks 
 
 In your pack, a crate or the Loadout page, {button:PadA} picks an item up and the slots that would take it light up; {button:PadA} on one puts it down, and {button:PadB} puts it back. {button:PadX} sends an item straight where it belongs, and {button:PadY} opens its menu. In a crate or a corpse, once {button:PadX} has sent an item to your pack you move on to the next one, so you can empty it by pressing {button:PadX} again and again. On the Loadout page {button:PadX} and {button:PadY} act when you let go, so that holding them can do something else (below). Typing, such as a friend's gamer tag, still needs a keyboard.
 
-With a notebook in your pack, your pack has a Map tab: {button:PadLB} and {button:PadRB} go to it. On the map, hold {button:PadX} to sketch and {button:PadY} to show your map to a teammate. The Up and Down buttons at the top change level, {pad:mapZoomIn} and {pad:mapZoomOut} zoom, and the right stick moves the page. {button:PadB} puts it away.
+With a sketchbook in your pack, your pack has a Map tab: {button:PadLB} and {button:PadRB} go to it. On the map, hold {button:PadX} to sketch and {button:PadY} to show your map to a teammate. The Up and Down buttons at the top change depth, {pad:mapZoomIn} and {pad:mapZoomOut} zoom, and the right stick moves the page. {button:PadB} puts it away.
 
 On the dashboard, {button:PadLB} and {button:PadRB} switch tabs, {pad:inventory} goes to your Loadout and {pad:toggleSocial} opens Social; {button:PadB} comes back. Hold {button:PadX} to launch an expedition, then hold it again to confirm your loadout. Hold {button:PadY} to open the store from any page (it is closed once you are ready; while you confirm your loadout, holding it takes the free loadout instead), and in the store to purchase the item you picked. The button fills from left to right as you hold it: let go early and nothing happens. Each shortcut shows its button wherever it works.
 
@@ -166,11 +164,9 @@ Flooded passages dip under the water: the ceiling comes down to meet it, and the
 		id: 'extraction',
 		title: 'Getting out',
 		category: 'Expeditions',
-		body: `There are three ways out of the catacombs, and none is the way you came in: the rope down from the chapel where you start ends out of reach of the floor, so it can't be climbed back up. At the end of the first and second levels is a shaft with a rope going up into the dark, beside the door down to the next level. The last is a ladder in the deepest room of all, on the third level, but it only comes down once the Affliction has been banished there.
+		body: `The way out is the ladder you came down, up through the manhole into the street. Deeper ways out save you the long walk back with your haul: a few on the first depth, one on the second, and none at all at the bottom. Remember where you saw them.
 
-The deeper ways out save you the long walk back with your haul. Remember where you saw them.
-
-At a rope, look at it and press {action:interact} to take hold of it, then {action:moveForward} to climb: a few metres up, you are out. At the foot of the ladder, hold {action:interact} to climb out. It takes a few seconds: moving or letting go starts it over.
+At a ladder or a rope up, look at it and press {action:interact} to take hold of it, then {action:moveForward} to climb: a few metres up, you are out.
 
 Don't stay too long. The time at the top of your view is how long you have left. When it runs out, anyone still down here is lost in the dark: it is as if they had died, and what they carried stays below.
 
@@ -180,19 +176,21 @@ You can also give up from anywhere, as long as you're on your feet: press {actio
 	},
 	{
 		id: 'levels',
-		title: 'Levels and doors',
+		title: 'Depths and doors',
 		category: 'Expeditions',
-		body: `The catacombs go down in three levels, one under the other. Each is a maze of its own: passages, junctions, burial rooms and dead ends.
+		body: `The Under-Parish goes down in three depths: the Parish under the church, the Ossuary under that, and at the bottom the old quarries and the water. It is the same place every time you go down, so learn it: there is more than one way between most places, and some are tighter than others.
 
-When you walk into a room with a name, its name comes up, with the level you are on. The first time you reach a new level, its number comes up instead.
+The depth you are on is the depth of the room or passage you are in, not how high you stand: a stair inside a room keeps you on its depth. When you walk into a room, its name comes up, with the depth you are on. The first time you reach a new depth, its number comes up instead.
 
-At the far end of the first and second levels is a room with a shaft up to the surface, and a great double door. Behind the door a long stair leads down to the next level. It is the only way down.
+The ways down are few, and each is a place of its own: the great stair round the Bone Well goes all the way to the bottom, and the rest are drops: a chute, a crack, a sinkhole, a shaft and a stair that ends in the air. Nobody has left a rope down them. Bring your own, and pitons to tie it to the edge: what you tie stays there for your next expedition.
 
-The doors are barred. Hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
+Some passages are a squeeze, some low enough to crawl, some flooded to the waist. Some doors are barred: hold {action:interact} on one to throw off the bar and push it open. It stays open for good, for everyone, and the sound carries: whatever is down there, or behind you, will hear it, and once it's open they can come through too.
 
-Some rooms are only found on the deeper levels: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on a rope: a sinkhole, a stair that ends in the air, a chamber under a grate.
+What lives down here keeps to its own rooms: rats in their warren, spiders in their webs, the dwellers among the bones, witches where they keep watch. The deeper it lives, the stronger it is and the harder it hits; a witch at the bottom is far worse than the one in the Parish Walk.
 
-The deeper you go, the better the finds. Most of what lies on the first two levels is everyday, though the dead were buried with fine things wherever they lie; the rarest of all lies on the third, where the rite is done.`
+Some rooms are only found on the deeper depths: crypts and mausoleums, the plague pit, the drowned chapel, and rarest of all a saints' crypt. Some places can only be reached on your own rope.
+
+The deeper you go, the better the finds. Most of what lies on the first two depths is everyday, though the dead were buried with fine things wherever they lie; the rarest of all lies on the third, where the rite is done.`
 	},
 	{
 		id: 'parties',
@@ -244,15 +242,16 @@ Press {action:toggleFullscreen} on any screen, or choose Display under Graphics 
 		category: 'The surface',
 		body: `Fontaine hired you. She is an archaeologist, a historian, and a student of things that should stay buried, and she pays for what comes up from under the city. She never goes down herself. Find her under Contacts on the dashboard.
 
-Her first quest is the first thing to do: go down into Rumors and get back out. After that she has nine more, one at a time: each comes once you have reported the one before.
+Her first quest is the first thing to do: go down through the old sewer, find the key to the church's storeroom, and get into the Parish Walk. After that she has nine more, one at a time, each opening once you have reported the one before. They go from the parish on the first depth to the quarries on the third, and on the way they hand you what you'll need: a crafting kit, pitons, a key, a pick.
 
 - Each quest says what to do below. A search, a kill, something made or a task done counts for everyone down there with you who has that quest, and it counts the moment it happens, even if you die after.
-- Most also ask you to bring something back. Each of you brings your own. On her page under Contacts, drag it from your stash onto the quest, or choose Commit: it is given up for good. What you were lent for a descent can't be.
+- Some ask you to bring something back. Each of you brings your own. On her page under Contacts, drag it from your stash onto the quest, or choose Commit: it is given up for good. What you were lent for a descent can't be.
 - When everything is done and committed, Report to Fontaine for what she pays. The Contacts tab shows how many are ready.
 - With more than one open, choose Track on the one you want to follow: it has a yellow dot, and it is the first one shown at the left of your view below.
-- Each quest you report adds a page to her Research: what she has learned. Some of her quests teach you something new, like a recipe you won't find in the Library.
+- Each quest you report adds a page to her Research: what she has learned. Many teach a part of the rite that binds Absalom, and some teach a recipe you won't find in the Library.
+- Some change the catacombs for good: a rope left down a shaft, a winch that works again. They stay changed for anyone who has done that quest, and for their party.
 
-She sells things too, in her Store, once she has asked you for them.`
+She sells things too, in her Store: wax, twine, pitons, metal, holy water and the like, the makings the store doesn't carry, each once her quests have asked for it.`
 	},
 	{
 		id: 'the-shop',
@@ -268,7 +267,7 @@ A first descent with nothing is a short one. Bring out what a crate or two holds
 
 The store doesn't sell everything. Some things are only found below or made: the knife, the hatchet, the crossbow, snares and more.
 
-At first the store sells only the basics. The more you sell to the merchant, the more he trusts you, and the more he offers: a second tier once you have sold him a thousand coin's worth, a third at five thousand. Resolving the Gloaming opens another.`
+At first the store sells only the basics. As you rise in level he offers more: better weapons and gear at level 3, and the best at level 8. Binding Absalom opens another.`
 	},
 	{
 		id: 'discovery',
@@ -302,7 +301,7 @@ Guns and rounds are never made. They are mended, and broken down.`
 		category: 'The surface',
 		body: `Everything you do down there earns experience: "+ Experience" shows on screen as it comes. Being the first to open any lootable pays 25, whatever it is and whatever is inside, so open everything. So does making things below, killing what hunts you (a teammate near a kill gets a share), being there for the rite and for laying it to rest, and getting out: more the deeper you went. The first time you do each thing (each recipe, creature, hint, each level you get out from) pays extra, once.
 
-Experience is kept as you earn it. If you die you lose what you carried, not what you learned: dying pays a quarter of what getting out would have, and abandoning pays nothing for the way out. Rumors pays only its firsts.
+Experience is kept as you earn it. If you die you lose what you carried, not what you learned: dying pays a quarter of what getting out would have, and abandoning pays nothing for the way out.
 
 Every 1000 experience is a level, up to 60, and every level is a skill point. The results screen after each expedition shows what you earned, your level and how far you are to the next. Your level sits beside your avatar on the dashboard; while you have skill points to spend it turns yellow and pulses. It opens the Skills page, where hovering a category tells you what it is good for.`
 	},
@@ -404,9 +403,7 @@ Salts only count when they are to hand, in a quick-use slot. At the bottom of yo
 		category: 'Surviving',
 		body: `You are not alone down here.
 
-Noise and light draw them to you. Everything your party does adds up: walking and climbing carry, running carries far, and a gunshot carries furthest of all. A lamp on bright draws them too. Do enough of it and something comes to look, a little way off, and starts searching for you. It doesn't take one crate or a moment of bright light, but it doesn't take long either.
-
-What you've drawn fades if you go quiet: keep still or creep, and put your lamp out. A lamp on low draws nothing more, but doesn't undo what you've already drawn either.
+They live here. Each keeps to its own rooms, and nothing comes out of nowhere: what finds you was somewhere near already, and heard you or saw your light. Walking and climbing carry, running carries far, and a gunshot carries furthest of all. A lamp on bright is seen from further off than one on low.
 
 The dark hides them. Get a lamp on one and you'll see it, but it may see your light too.
 
@@ -420,9 +417,9 @@ Once one has you, it comes slowly, then all at once. Put your lamp out and get o
 		id: 'vermin',
 		title: 'Rats and spiders',
 		category: 'Surviving',
-		body: `Rats nest all through the catacombs, a few together. They come for noise and light, and bite whoever they find. In the dark they only notice you right beside them. One bite is nothing much; a few add up. One stab finishes one.
+		body: `Rats keep to their nests, huddled together, and sit there until something disturbs them: a noise close by, a lid opened, a shot, or you walking right up. Then the whole nest boils out and bites whoever it finds. They won't follow you far from home, and they hate light: turn your lamp on them and they scatter back to the nest. One bite is nothing much; a few add up. One stab finishes one.
 
-Spiders sit in clusters all over the catacombs and leave you alone unless you hit one, or come right up to one, and then they bite. Every bite poisons you: for a full minute you can go no faster than a crouch, and you can't run. Nothing cures it yet.
+Spiders wait on the ceiling, often over a doorway, and drop on whoever walks underneath. Look up before you go through. A spider on the floor leaves you alone unless you hit it or come right up to it, and then it bites. Every bite poisons you: for a full minute you can go no faster than a crouch, and you can't run. Nothing cures it yet.
 
 Sometimes there is a much bigger spider. It hunts like the things in the dark do, its bite poisons, and it takes a lot more killing.`
 	},
@@ -446,13 +443,15 @@ Not all of them are what they look like. Now and then one you come upon stands u
 		category: 'Surviving',
 		body: `Somewhere below the first level a surveyor wanders from corner to corner, mapping as he goes. He means you no harm, and nothing you do hurts him. He stops when you come close.
 
-Look at him and hold {action:interact} and he shows you his map: everywhere he has been goes into yours (you need a notebook to read it). He does it once for each of you, so show yours to your party (see The map).`
+Look at him and hold {action:interact} and he shows you his map: everywhere he has been goes into yours (you need a sketchbook to draw it in). He does it once for each of you, so show yours to your party (see The map).`
 	},
 	{
 		id: 'searching',
 		title: 'Searching',
 		category: 'Gear and loot',
 		body: `Crates are not the only things down here worth going through. The dead were buried with what they owned, and the living left things behind.
+
+What you find depends on where you look. The Under-Parish is the same place every time, and each room keeps the kinds of thing that belong there: candles and rosaries where the priests were, tools where the quarrymen worked, whatever the smugglers left in their cellar. Learn which rooms hold what you need.
 
 Look at something and hold {action:interact} to search it. The prompt says how: some open in a moment, a bone pile takes a while to rummage through, a rat nest is a reach into the dark. Some need something in your hand. A crowbar pries a jammed crate, a sealed niche, a stone lid or a smuggler's brick. A blade cuts a cocoon open faster than your fingers can. A locked trunk takes a key, and a key can be anywhere in your pack. When the prompt is red, it says what you need.
 
@@ -549,6 +548,29 @@ The bolt-action rifle's round goes through everything in a line; it loads one ro
 An oil bottle bursts into fire where it lands. Firecrackers go off a few seconds after they land, loudly, somewhere you are not. Throwing knives come three to a lot: go and get them back. Like the derringer they go in a quick-use slot and come to hand from the wheel.`
 	},
 	{
+		id: 'fighting',
+		title: 'Fighting',
+		category: 'Gear and loot',
+		body: `Most of what lives down here would rather you weren't there, and you can often choose not to fight it. When you do, use the shape of what you hold. A spear or a knife thrusts straight along your aim and reaches far; a spade or a club sweeps across in front of you, a little shorter; a hatchet, a pickaxe or your fists come down where you look. A blow from behind or round its side does more.
+
+Watch for the wind-up: a creature draws back before it strikes, and once it starts it's committed to where it was facing. Step out of the way, get round it or back off, and it misses. Two moves help, each on stamina:
+
+- Dodge: tap a direction twice quickly for a quick step that way (or bind a Dodge key in the settings, or D-pad down on a controller). A strike that comes while you dodge misses you.
+- {action:shove} both hands out: whatever is in front of you is pushed back and reels, and a strike it was winding up is lost.
+
+When your blow lands, a mark flashes on the crosshair (red for a kill). It and the moment's pause as a blow lands can be turned off under Accessibility in the settings.`
+	},
+	{
+		id: 'witch',
+		title: 'The witch',
+		category: 'Expeditions',
+		body: `A witch keeps the Parish Walk. She stands watch for a while, then walks the hall and the passages round it, and goes back to her place.
+
+Light and noise draw her. A low lamp, or a lit room like the Walk, she sees from a good way off if she is looking your way; a bright lamp, or a low one in a lit room, from further still. Walking she hears from a good way off, through walls; running, or searching something, from further. Creep, crouch or crawl and keep your lamp off in the dark, and she won't notice you. When she does, she catches her breath and comes to look: listen for it. Once she is looking for you, let her get close while she can still see or hear you and she runs at you. Dark and quiet, she can pass right by.
+
+You can lose her. Get out of her sight, and keep out of it: after half a minute she gives up and goes back to her rounds.`
+	},
+	{
 		id: 'gear',
 		title: 'Gear',
 		category: 'Gear and loot',
@@ -566,7 +588,7 @@ A leather jerkin takes more than a padded coat before it gives, but you run a li
 
 Laudanum: for a minute, nothing the dark or the things in it do costs you sanity, but your aim sways and you move a little slower. Grave dirt: whatever is hunting you loses you for a few seconds. A whistle: everyone in your party sees where you are, for a moment, and so does everything nearby that hears it.
 
-Thrown: a glow stick lights where it lands for a few minutes, and moths come to it. Bait draws rats to it, and off you. Set down: take it in your hand, stand still facing the floor where it should go, and hold {action:attack} for a moment; moving or letting go stops it. A snare is set where you face, and holds the first creature that steps in it fast for a few seconds; then it is spent. Blessed salt pours a line 3 m long across the way you face, and nothing hunting you crosses it for half a minute. A tripwire bell strings a line across the way you face: when something crosses it the bell rings, your party is told, and whatever is near hears it. It sets itself again a few times. A snare or a bell still set can be taken up again: look at it and press {action:interact}.
+Thrown: bait draws rats to it, and off you. Set down: take it in your hand, stand still facing the floor where it should go, and hold {action:attack} for a moment; moving or letting go stops it. A snare is set where you face, and holds the first creature that steps in it fast for a few seconds; then it is spent. Blessed salt pours a line 3 m long across the way you face, and nothing hunting you crosses it for half a minute. A tripwire bell strings a line across the way you face: when something crosses it the bell rings, your party is told, and whatever is near hears it. It sets itself again a few times. A snare or a bell still set can be taken up again: look at it and press {action:interact}.
 
 Held: an incense censer keeps moths, rats and spiders away while it smokes, and makes a little noise as it swings. Lockpicks open locks without a sound, but a pick can snap.
 
@@ -581,12 +603,14 @@ Bait doesn't keep: whatever you bring back up is gone.`
 Carry a tarot deck down and you draw a card as you arrive: a small blessing, or a small curse. The custodian's key ring opens any one lock, and is gone. The porcelain doll sells for a great deal, but it is cursed. And an apothecary jar or a sealed reliquary jar won't survive a hard fall.`
 	},
 	{
-		id: 'false-walls',
-		title: 'False walls',
+		id: 'locked-doors',
+		title: 'Locked doors',
 		category: 'Gear and loot',
-		body: `Not every dead end is one. Here and there a passage has been walled up, and what lies beyond is untouched: nothing goes in there, and the crates are still full.
+		body: `Some doors are locked. Look at one and the prompt says so. Its key may be near: on the dead, in a crate, often on the far side of a squeeze or another way round. Some keys are given, not found: the Family Mausoleum's door opens only for the key its family gave Fontaine.
 
-You can't tell a false wall by looking. Take a crowbar in your hand and walk up to the wall at the end of any dead end: the prompt reads Pry. Hold {action:interact} for five seconds. If it is solid rock, nothing happens. If it is false, it comes down. Either way it is loud, and the wall coming down is louder.`
+With the key in your pack (it doesn't need to be in your hand), look at the door and hold {action:interact}. It unlocks and swings open, and stays open. The key stays in the lock. It stays unlocked, too: whenever your party's host goes down again, it is open.
+
+Some doors won't open at all, however you try. Not yet: a quest of Fontaine's may open them.`
 	},
 	{
 		id: 'jammed-and-locked',
@@ -602,19 +626,19 @@ Deeper down a few of the lootables are iron-bound trunks, locked. Each holds som
 		id: 'webs-and-rubble',
 		title: 'Webs and rubble',
 		category: 'Gear and loot',
-		body: `Some side passages are blocked by things you can see. They lead somewhere worth going.
+		body: `Some ways are blocked by things you can see. They lead somewhere worth going.
+
+A fall of rubble needs a pickaxe: the quarrymen left one in their lodge. Take it in your hand, look at the rubble and hold {action:interact}. It takes a few seconds and it is loud. A crowbar does nothing to rubble. A quarryman's charge set down beside it brings it down too, from well back. Rubble broken stays broken, for your party's host and everyone after.
 
 A web across the way tears if you hit it: a few blows of anything you swing ({action:attack}), even your bare hands, and every blow tears more of it open. A blade made for cutting, like a hatchet, goes through in one. Fire burns it away, so an oil bottle thrown near it clears it too. Look at a web and it says what will get you through.
 
-A fall of rubble needs a pickaxe. Take it in your hand, look at the rubble and hold {action:interact}. It takes a few seconds and it is loud. A crowbar does nothing to rubble.`
+A wall can be false: a crowbar in your hand at it reads Pry. Hold {action:interact} for five seconds, and it comes down, loudly.`
 	},
 	{
 		id: 'gates',
 		title: 'Locked gates',
 		category: 'Gear and loot',
-		body: `A family mausoleum keeps its dead behind an iron gate, locked. There is a key for every gate somewhere in the map, in something you can open by hand. Carry it, look at the gate and hold {action:interact}: the key is used up and the gate swings open, for everyone.
-
-Lockpicks work too, held in your hand. Picking the lock takes longer but makes no sound, and each lock you pick may snap one of your picks.`
+		body: `An iron gate is locked. A key opens it, used up as it turns; lockpicks in your hand open it more slowly but quietly, and each lock you pick may snap one of your picks. Opened, it swings open for everyone, and stays open for your party's host after.`
 	},
 	{
 		id: 'what-bites',
@@ -652,7 +676,9 @@ You won't find a stash by walking past it. Get close to a wall and look properly
 		id: 'pitons',
 		title: 'Climbing pitons',
 		category: 'Gear and loot',
-		body: `A piton is a rope anchor you carry. Where there is a drop and nothing to tie a rope to, stand at the edge facing over it, take a piton in your hand and hold {action:attack} to hammer it in. It is loud. From then on it is an anchor like any other: anyone can tie a rope there and climb down. If there is no drop in front of you, the piton isn't used.`
+		body: `A piton is a rope anchor you carry. Where there is a drop and nothing to tie a rope to, stand at the edge facing over it, take a piton in your hand and hold {action:attack} to hammer it in. It is loud. From then on it is an anchor like any other: anyone can tie a rope there and climb down. If there is no drop in front of you, the piton isn't used.
+
+Pitons, and the ropes tied to them, stay where you left them. Whenever your party's host goes down again, they are all still there, whoever put them in, until someone unties a rope and takes it.`
 	},
 	{
 		id: 'chalk',
@@ -666,7 +692,9 @@ You choose the eight marks on your wheel. On the surface, open the Loadout page 
 
 Marks are only chalk. In the dark you won't see them; a lamp on the wall brings them out. Come close to one and you can see who drew it.
 
-You can rub out your own marks: look at one and hold {action:interact}. Other people's marks are theirs to keep.`
+You can rub out your own marks: look at one and hold {action:interact}. Other people's marks are theirs to keep.
+
+Marks last. Whenever your party's host goes down again, the last thirty marks anyone left are still on the walls, and yours are still yours to rub out.`
 	},
 	{
 		id: 'rope',
@@ -682,15 +710,19 @@ Some places drop away into the dark, too far to climb down and too far to jump. 
 		id: 'map',
 		title: 'The map',
 		category: 'Gear and loot',
-		body: `Nobody knows the way down here, and nobody gives you a map. You draw your own, in a surveyor's notebook from the store. It goes in your pack like anything else, and it is lost with everything else if you die.
+		body: `Nobody knows the way down here, and nobody gives you a map. You draw your own, in a sketchbook from the store. It goes in your pack like anything else.
 
-With a notebook in your pack, press {action:map} to open your map: it is the Map tab of your pack, beside Pack and Rite, and opens on the level you are on (on a controller, open your pack and go to the Map tab). It starts blank. The catacombs don't wait while you look at it.
+What you draw stays in the sketchbook. Bring it out and it is all still there next time, so you can go on mapping where you left off. Hand it to a friend (drop it and let them pick it up) and they have your map. Lose it, or die with it, and the map is gone with it: you start again in a new one. A sketchbook is of the place you first drew in it, and no other.
 
-To draw, stand still with the map open and hold Sketch ({action:sketchMap}). After a moment what you can see from where you stand goes down on the page, a dozen paces at most. Only what you can see: a corner, a pillar or the far end of a big room stay blank until you go and look. Ways on that you haven't drawn yet trail off at the edge of the page. The pencil can be heard.
+With a sketchbook in your pack, press {action:map} to open your map: it is the Map tab of your pack, beside Pack and Rite, and opens on the depth you are on (on a controller, open your pack and go to the Map tab). The catacombs don't wait while you look at it.
 
-Your map is yours alone: what your friends draw goes in their notebooks, not yours. When you meet up again, stand close and hold Show ({action:showMap}): you each see the other's map and copy it into your own. They need a notebook of their own.
+To draw, stand still with the map open and hold Sketch ({action:sketchMap}). After a moment what you can see from where you stand goes down on the page, a dozen paces at most. Only what you can see: a corner, a pillar or the far end of a big room stay blank until you go and look. The pencil can be heard.
 
-The map shows passages and rooms, the names of the rooms you have drawn, stairs and where they lead, the ways out, water, crawls and squeezes, and the chalk marks in places you have drawn. It shows you as a red arrow. It shows one level at a time: change level with the Up and Down buttons at the top, or {action:mapLevelUp} and {action:mapLevelDown}. Zoom with the mouse wheel or {action:mapZoomIn} and {action:mapZoomOut}, and drag the page to look around. Find me brings it back to where you are.`
+When you meet up with friends, stand close and hold Show ({action:showMap}): you each copy the other's map into your own sketchbook. They need a sketchbook of their own.
+
+The map shows the floor you have drawn and its walls, water, the names of the rooms, the ways out, ropes to the depths above and below, and the chalk marks in places you have drawn. It shows you as a red arrow. It shows one depth at a time: change depth with the Up and Down buttons at the top, or {action:mapLevelUp} and {action:mapLevelDown}. Zoom with the mouse wheel or {action:mapZoomIn} and {action:mapZoomOut}, and drag the page to look around. Find me brings it back to where you are.
+
+Wherever you stand on a part you have drawn, a small map of it shows in the bottom right, with the room you are in and your depth under it. It is only to look at: to draw more, open your map.`
 	},
 	{
 		id: 'captions',
@@ -705,7 +737,7 @@ Captions tell you what a sound is like, not what made it.`
 	{
 		id: 'omens',
 		title: 'Omens',
-		category: 'The Gloaming',
+		category: 'Absalom',
 		body: `The longer you stay down here, the worse it gets.
 
 Listen. Knocking that comes more often. Whispers where no one is. A low hum under everything. Lamps that won't hold steady, that dim and fail for no reason.
@@ -713,76 +745,44 @@ Listen. Knocking that comes more often. Whispers where no one is. A low hum unde
 These are warnings. When they come thick and close together, it is time to think about the way out.`
 	},
 	{
-		id: 'rumors',
-		title: 'Rumors',
-		category: 'The Gloaming',
-		body: `Everyone starts with Rumors: a short way into the catacombs, and an old vault where the keepers trained. Nothing down there wants you, and nobody goes down, though things still hurt.
+		id: 'the-absalom',
+		title: 'Absalom',
+		category: 'Absalom',
+		body: `Absalom moves the dead. Father Lenoir bound it with an oath sworn on his own hand; the Night Carters stole the hand, and the oath broke. Perform the rite and it answers: something vast breathes out through the stone, and it is there with you. The rite alone doesn't end it: you have to put down what it brings.
 
-On the way in you are shown, a step at a time, what you need: the rope and your lamp, opening a crate, discovering what is in it, making a bandage with the field crafting kit, the Library, chalk. The first time through, the crates and the kit are there for you, and what you take comes out with you.
-
-The vault has training dummies at 5, 10, 20 and 40 metres, one running along a track, bricks by the door, a web across one arch and rubble in the other. Every hit on a dummy shows how hard it was. Everything works as it does anywhere else: rounds are spent, things wear out, what you use is gone.
-
-Climb the ladder at the far end to get out. Once you have, the Gloaming is open to you. Rumors stays open after, as a place to train.`
-	},
-	{
-		id: 'the-gloaming',
-		title: 'The Gloaming',
-		category: 'The Gloaming',
-		body: `Perform the rite and the Gloaming answers it. Something vast breathes out through the stone, and it is there in the room with you, in the corner you were told not to look at. The rite alone doesn't end it: you have to banish what it brings.
-
-It comes at whoever is nearest, slower while a lamp is on it and quick when none is. It doesn't just follow you: it heads where you are going, and circles round to come at you from the side, so running round a table won't keep it off. When it reaches you it rears back to strike. That is your moment to get out of reach. A blow that lands is hard: what you wear takes some of it, and two will put you down. It hits harder, and takes more to banish, the more of you there are.
+It comes at whoever is nearest, slower while a lamp is on it and quick when none is. It doesn't just follow you: it heads where you are going, and circles round to come at you from the side. When it reaches you it rears back to strike. That is your moment to get out of reach. A blow that lands is hard: what you wear takes some of it, and two will put you down. It hits harder, and takes more to put down, the more of you there are.
 
 And it doesn't always walk. Now and then it shrieks and charges, as fast as you can run.
 
-Keeping your distance isn't safe either. From across a room it stops, and blue smoke gathers at its hands with a low, rising hiss. Then something dark strikes out at you, faster than you can see. It aims where you are until the very last moment: when the smoke is thickest, step out of the line, or put stone between you. If it hits, your lamp goes out, and won't come back on until it wears off (Snuffed, beside your health). Then it's up to you to switch it on again.
+Keeping your distance isn't safe either. From across a room it stops, and blue smoke gathers at its hands with a low, rising hiss. Then something dark strikes out at you. It aims where you are until the very last moment: when the smoke is thickest, step out of the line, or put stone between you. If it hits, your lamp goes out, and won't come back on until it wears off (Snuffed, beside your health).
 
 Now and then it slips into the dark and is gone. It comes back from somewhere else: behind you, or at whoever has wandered off alone. Stay together.
 
-Steel and shot wear it down, every hit.
+Steel and shot wear it down, every hit. Turn your lamp off and back on ({action:headlamp}) with it in the beam, and the flash stuns it: it stands frozen for a moment, and a strike it was winding up is lost. It won't fall for that again for a while.
 
-Turn your lamp off and back on ({action:headlamp}) with it in the beam, and the flash stuns it: it stands frozen for a moment, and a strike it was winding up is lost. It won't fall for that again for a while.
-
-Banish it and the Gloaming is resolved: the omens lift and the dark lets go. The other things down here don't, and you still have to get out before time runs out.
-
-Why it walks is what Fontaine wants to know. Her quests, and the pages of her research, tell it a piece at a time.`
+Put it down and Absalom is bound again: the omens lift. The other things down here don't, and you still have to get out.`
 	},
 	{
 		id: 'room-tasks',
 		title: 'Room tasks',
-		category: 'The Gloaming',
-		body: `Some of Fontaine's quests want something done in a particular room: a bell rung, a winch hauled, a wall broken open, a rubbing taken. While you have that quest, the room is always in the map, and the thing is there.
+		category: 'Absalom',
+		body: `Some of Fontaine's quests want something done in a particular room: a tomb looked into, a bell rung, a strongbox prised open, a wall broken open, a rubbing taken. While you have that quest, the thing is there.
 
-Look at it and hold {action:interact}. It takes a while, and the whole time it is loud: everything that hears it comes. Let go and it starts over. One of you works while the others hold the door.
+Look at it and hold {action:interact}. It takes a while, and the whole time it is loud: everything that hears it comes. Let go and it starts over. One of you works while the others keep watch.
 
 When it's done it stays done, for everyone with you. If it leaves something behind, it lies at your feet: pick it up and bring it back.`
 	},
 	{
-		id: 'barred-stair',
-		title: 'The barred stair',
-		category: 'The Gloaming',
-		body: `The stair down to the Gloaming's third level is barred from the far side. Hold {action:interact} on the door and it only rattles.
-
-Fontaine knows the quarrymen's way through: a quarryman's charge, made below with the field crafting kit from her powder flask, firecrackers, lamp oil and twine. You won't find it in the Library: her quest What They Took teaches it, and the Craft tab shows it from then on.
-
-Put the charge in a quick-use slot, take it in hand at the door, and hold {action:attack} to set it down. Then get well back. Eight seconds later it goes off, and everything on the level hears it.
-
-The door stays open for good, for everyone who was there: on later descents it isn't barred for any party with one of them in it. The flask is used up, and Fontaine sells more.`
-	},
-	{
 		id: 'the-rite',
 		title: 'The rite',
-		category: 'The Gloaming',
-		body: `The rite is what ends it, and it is Fontaine's last quest, The Last Procession. It opens once you have done the eight before it: everything she asked you to bring back is committed already, so there is nothing to carry down for it.
+		category: 'Absalom',
+		body: `The rite renews Lenoir's binding, and it is Fontaine's last quest, The Last Procession. Her quests teach it a part at a time: five candles, a ring of chalk, two measures of blessed salt, the Hand of Glory, and an oath candle, the one thing you have to make yourself (What They Took teaches the recipe). By her last quest you know all of it.
 
-What is known about it is always at the left of your view down here, and on the Rite tab of the menu: press {action:inventory} and choose Rite ({button:PadRB} with a controller). Your open quests are under it. If it covers too much of your screen, press {action:toggleRitePanel} to hide it. Only the Affliction's name stays at the left edge, with the button that brings the rest back, and the menu still shows all of it. It stays hidden on your next descent until you press it again, or turn Show rite and quest panel back on under Interface in the settings.
+What is known about it is always at the left of your view down here, and on the Rite tab of the menu: press {action:inventory} and choose Rite ({button:PadRB} with a controller). Your open quests are under it. If it covers too much of your screen, press {action:toggleRitePanel} to hide it. It stays hidden on your next descent until you press it again, or turn Show rite and quest panel back on under Interface in the settings.
 
-The Gloaming Chapel is the last room of all, on the third level, past the barred stair and behind a great double door: hold {action:interact} on the door to open it. It is vast, with a hall either side and stairs up to a balcony over the door.
+It can be performed at any rite site: a consecrated place below, in the Vestry on the first depth, or the Drowned Chapel, the Saints' Crypt and the Lower Chapel on the third. Choose your ground: near a way out, or near your shortcuts. Carrying everything, your compass points to the nearest.
 
-Whoever has The Last Procession open goes to the altar and holds {action:interact} to begin it. When it's done, he comes, and the door slams shut behind you: nobody gets in or out until it is over. Be ready before you begin, and bring everyone in first.
-
-Put him down and he falls, but it isn't over. He leaves his lantern, still burning, where he fell. Carry it to his tomb under the altar and hold {action:interact} to lay it there. Then it is resolved, the door opens, and a ladder comes down from a hatch over the dais: your way out. Killing him and getting out without laying the lantern resolves nothing, and the lantern doesn't come up with you.
-
-It is resolved only for those of you who could begin it. Once it is, it's done for good: you can still go down into the Gloaming, but he won't rise for you again. In a party where nobody can still begin it, the altar does nothing.`
+Whoever has The Last Procession open stands at a site, carrying everything, and holds {action:interact} to begin it. It takes what it needs, and Absalom comes. Put it down, and it is bound: resolved for those of you who could begin it. Once it is, it's done for good.`
 	},
 	{
 		id: 'look',

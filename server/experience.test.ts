@@ -13,7 +13,7 @@ import { Diver, useSessions, wait } from './testing/harness.ts';
 
 const open = useSessions();
 
-function quiet(hooks = {}, affliction = 'gloaming'): Session {
+function quiet(hooks = {}, affliction = 'absalom'): Session {
 	const session = open(1, hooks, affliction);
 	session.admin('x', { kind: 'clearCreatures' });
 	return session;
@@ -106,24 +106,6 @@ describe('kills', () => {
 });
 
 describe('hints and the rite', () => {
-	it('a hint pays everyone the first time each learns it, ever', () => {
-		const session = quiet();
-		const a = new Diver(session, 'A');
-		const b = new Diver(session, 'B');
-		b.player.experience.firsts.add(`hint:gloaming:${session['rite'].clues}`);
-		const clue = {
-			kind: 'clue' as const,
-			player: a.id,
-			position: [0, 0, 0] as [number, number, number],
-			text: '',
-			requirements: [],
-			room: null
-		};
-		session.experience.count([clue]);
-		expect(a.player.experience.earned).toBe(XP.clue);
-		expect(b.player.experience.earned).toBe(0);
-	});
-
 	it('the rite pays everyone present, more the first time', () => {
 		const session = quiet();
 		const a = new Diver(session, 'A');
@@ -166,23 +148,6 @@ describe('the run ends', () => {
 		const result = diver.socket.last('extracted')!;
 		expect(result.experience).toEqual({ earned: XP.extract[0] + XP.firstExtract, before: 1500 });
 		expect(kept).toHaveBeenCalledWith(owner, XP.extract[0] + XP.firstExtract, ['extract:1']);
-	});
-
-	it('a training ground (Rumors) pays only its firsts', () => {
-		const session = quiet({}, 'rumors');
-		const diver = new Diver(session);
-		session.experience.finish(diver.player, 'extracted');
-		expect(diver.player.experience.earned).toBe(XP.firstExtract);
-		// A lootable: the first of its kind only.
-		const crate = crateWith(session, 'rags');
-		const open = {
-			kind: 'crateOpen' as const,
-			id: crate.id,
-			player: diver.id,
-			position: crate.position
-		};
-		session.experience.count([open, open]);
-		expect(diver.player.experience.earned).toBe(XP.firstExtract + XP.lootable);
 	});
 });
 

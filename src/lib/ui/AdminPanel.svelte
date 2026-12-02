@@ -36,6 +36,7 @@
 	import { saveSettings, settings } from '#lib/settings/settings.svelte.ts';
 	import type { InventoryAction } from '#lib/shared/items/types.ts';
 	import type { Inventory, PlayerFlags } from '#lib/shared/player/types.ts';
+	import type { TeleportGroup } from '#lib/shared/map/points.ts';
 	import AdminCatalogue from './AdminCatalogue.svelte';
 	import type { AdminCommand } from '#lib/shared/protocol.ts';
 	import StepperField from './StepperField.svelte';
@@ -51,18 +52,16 @@
 		sessionId: string | null;
 		playerId: string | null;
 		seed: number | null;
-		/** Start, major and extraction rooms that can be teleported to. */
-		rooms: string[];
+		/** The teleports (rooms, doors, things to try out), by the depth each is on. */
+		rooms: TeleportGroup[];
 		flags: PlayerFlags | null;
 		mapView: boolean;
 		/** The map view flown through (F9) instead of orbited. */
 		freecam: boolean;
-		/** Cell and entrance grid over the map view. */
-		gridView: boolean;
 		/** Creature markers drawn through walls. */
 		markers: boolean;
-		/** The party's attraction meters (and the omens) as bars under the clock. */
-		attraction: boolean;
+		/** The omens, the witches and each creature at a post, under the clock. */
+		readout: boolean;
 		/** Teammates' gamer tags drawn over the rock. */
 		tagsThroughWalls: boolean;
 		/** The Grip check's item (null: off) and what the test explorer does with it. */
@@ -78,13 +77,12 @@
 		oninventory: (action: InventoryAction) => void;
 		onmapview: (enabled: boolean) => void;
 		onfreecam: (enabled: boolean) => void;
-		ongridview: (enabled: boolean) => void;
 		/** In the free camera: your body to the camera, and back into it. */
 		onbodytocamera: () => void;
 		/** In the free camera: the camera back to your body, still flying. */
 		oncameratobody: () => void;
 		onmarkers: (enabled: boolean) => void;
-		onattraction: (enabled: boolean) => void;
+		onreadout: (enabled: boolean) => void;
 		ontagsthroughwalls: (enabled: boolean) => void;
 		ongripcheck: (item: string | null, pose: GripPose) => void;
 	}
@@ -99,9 +97,8 @@
 		flags,
 		mapView,
 		freecam,
-		gridView,
 		markers,
-		attraction,
+		readout,
 		tagsThroughWalls,
 		gripItem,
 		gripPose,
@@ -112,11 +109,10 @@
 		oninventory,
 		onmapview,
 		onfreecam,
-		ongridview,
 		onbodytocamera,
 		oncameratobody,
 		onmarkers,
-		onattraction,
+		onreadout,
 		ontagsthroughwalls,
 		ongripcheck
 	}: Props = $props();
@@ -191,7 +187,7 @@
 	let catalogue = $state(false);
 
 	/** The item the Alerts group's test alerts and the Account group's stash grant are about. */
-	const itemIds = Object.keys(ITEMS).filter((id) => ITEMS[id].kind !== 'clue');
+	const itemIds = Object.keys(ITEMS);
 	let giveItem = $state('crowbar');
 	let giveCount = $state('1');
 
@@ -383,16 +379,15 @@
 				'Every cell drawn in your map (docs/dev/map.md).'
 			)}
 			{@render action('Clear map', () => onadmin({ kind: 'clearMap' }), 'Nothing drawn in it.')}
-			<StepperField
-				label="Grid"
-				text={onOff(gridView)}
-				onstep={() => ongridview(!gridView)}
-				hint="In map view: cell outlines, rooms in yellow; entrances green when connected, red when blocked (cap or dead end)."
-			/>
 			{@render action(
 				'Open the doors',
 				() => onadmin({ kind: 'openDoors' }),
 				'Every door between levels and every locked gate, for everyone, as if held open.'
+			)}
+			{@render action(
+				'Forget unlocked doors',
+				() => onadmin({ kind: 'forgetDoors' }),
+				'The host\x27s catacombs forget the locked doors and gates opened: locked again from the next expedition.'
 			)}
 			{@render action(
 				'Bring down false walls',
@@ -424,8 +419,11 @@
 			/>
 			{@render action('Clear conditions', () => onadmin({ kind: 'clearConditions' }))}
 			<p class="hint">Teleport to a room, or to something to try out:</p>
-			{#each rooms as room (room)}
-				{@render action(room, () => onadmin({ kind: 'teleport', room }))}
+			{#each rooms as group (group.heading)}
+				<p class="depth">{group.heading}</p>
+				{#each group.names as room (room)}
+					{@render action(room, () => onadmin({ kind: 'teleport', room }))}
+				{/each}
 			{/each}
 		{:else if group === 'Items'}
 			{@render action(
@@ -448,7 +446,11 @@
 				() => onadmin({ kind: 'unlockCrates' }),
 				"Unjams and unlocks every lootable, finds every smuggler's stash and fills every font."
 			)}
-			{@render action('Clear chalk marks', () => onadmin({ kind: 'clearMarks' }))}
+			{@render action(
+				'Clear chalk marks',
+				() => onadmin({ kind: 'clearMarks' }),
+				'Every mark rubbed out, and gone from the host\x27s catacombs too.'
+			)}
 			{@render action(
 				'Random look',
 				() => onadmin({ kind: 'look', look: randomLook(Math.random) }),
@@ -508,13 +510,12 @@
 			)}
 			{@render action(
 				'Open the barred stair for good',
-				() => onadmin({ kind: 'questFlag', flag: 'gloaming.level-3-open' }),
+				() => onadmin({ kind: 'questFlag', flag: 'absalom.level-3-open' }),
 				'Everyone down here keeps it open from the next descent.'
 			)}
 			<p class="hint">
-				The Gloaming's rite is begun by whoever has The Last Procession open (finish quests on the
-				admin site). Teleport to tomb to begin it, lantern to find his lantern, task-… to a room
-				task.
+				Absalom's rite is begun by whoever has The Last Procession open (finish quests on the admin
+				site). Teleport to tomb to begin it, lantern to find his lantern, task-… to a room task.
 			</p>
 		{:else if group === 'Creatures'}
 			<StepperField label="Kind" text={spawnKind} onstep={stepKind} />
@@ -527,6 +528,11 @@
 				'Becomes a witch when you see it.'
 			)}
 			{@render action('Kill all', () => onadmin({ kind: 'killCreatures' }))}
+			{@render action(
+				'Stir critters',
+				() => onadmin({ kind: 'stirCritters' }),
+				'Every rat nest and every spider on a ceiling within 30 m comes for you.'
+			)}
 			{@render action('Remove all', () => onadmin({ kind: 'clearCreatures' }))}
 			<StepperField
 				label="Show creatures"
@@ -535,14 +541,11 @@
 				hint="Markers drawn through walls."
 			/>
 			<StepperField
-				label="Show attraction"
-				text={onOff(attraction)}
-				onstep={() => onattraction(!attraction)}
-				hint="Noise, light and omen meters under the clock. A witch comes when noise or light fills."
+				label="Show readout"
+				text={onOff(readout)}
+				onstep={() => onreadout(!readout)}
+				hint="Under the clock: the omen meter, the witches alive and why the last came, and each creature at a post with its mode and ranges."
 			/>
-			{@render action('Fill noise', () => onadmin({ kind: 'fillAttraction', meter: 'noise' }))}
-			{@render action('Fill light', () => onadmin({ kind: 'fillAttraction', meter: 'light' }))}
-			{@render action('Empty both', () => onadmin({ kind: 'resetAttraction' }))}
 		{:else if group === 'Controller'}
 			{@render info('In use', inUse)}
 			{#each pads as pad (pad.index)}
@@ -676,14 +679,9 @@
 			)}
 			{@render action('Forget discoveries', () => void account({ action: 'resetDiscoveries' }))}
 			{@render action(
-				'Rumors done',
-				() => void account({ action: 'completeTraining' }),
-				'As if you had got out of Rumors: the Gloaming opens.'
-			)}
-			{@render action(
 				'Forget Afflictions',
 				() => void account({ action: 'forgetAfflictions' }),
-				'Every hint and resolution forgotten: Rumors to do again, the Gloaming locked.'
+				'Every hint and resolution forgotten.'
 			)}
 			<form
 				class="setting"
@@ -732,5 +730,13 @@
 		margin: 0;
 		color: var(--muted);
 		font-size: 0.85rem;
+	}
+
+	.depth {
+		margin: 0.6rem 0 0;
+		color: var(--muted);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 </style>

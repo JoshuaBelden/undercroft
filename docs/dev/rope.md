@@ -18,14 +18,14 @@ Rope does three things. You **climb** it: the ropes in the ways out, and any rop
 | `src/lib/game/map/HangingRopes.ts`   | Hanging ropes: a verlet chain each, skinned with a tube, pinned by climbers                                 |
 | `src/lib/game/items/LaidRopes.ts`    | Laid ropes: tubes along the floor, a heap at each end                                                       |
 | `src/lib/game/player/RopeCreaks.ts`  | Other climbers' ropes creaking (your own: `PlayerAudio.updateRope`)                                         |
-| `scripts/blender/kit.py`             | `rope_anchor`, `rope_post`, `build_drop_hall`, `build_pit`                                                  |
+| `scripts/blender/kit.py`             | `rope_anchor`, `rope_post`                                                                                  |
 
 ## Ropes in the world
 
 A `RopeLine` hangs straight down from `top` to the floor at `bottom`. It is climbable from the floor at its foot. When it has a `landing`, the ledge it hangs from, it can also be got onto from there, and a climber reaching the top hauls over onto it. An extraction rope has `exitY`: a climber whose feet get that high is out of the catacomb.
 
-- **The map's ropes:** a `rope-<n>` empty in a piece marks the top of a rope, with custom properties `length` (m it hangs) and optionally `exit` (how far up it you get out). `buildCollisionWorld` turns them into `map-<n>` lines. The extraction room at the end of the first two levels, `extraction-gate`, has one up its shaft: `kit.ropes_for_extractions` swapped its modelled rope and `extract-0` for it in the hand-edited .blend (as it did for the retired `extraction-shaft`), and `kit.remove_extraction_ladders` took out its ladder. The Gloaming Chapel's ladder is the one hold-interact extract left.
-- **The start rope:** see [below](#the-start-rope).
+- **The map's ropes:** a `rope-<n>` empty in a room marks the top of a rope, with custom properties `length` (m it hangs) and optionally `exit` (how far up it you get out). `buildCollisionWorld` turns them into `map-<n>` lines. With `ladder = 1` it is a ladder, drawn by the room's model: the Sewer's, the way in and out, is the only one in the map ([fixed-map.md](fixed-map.md#what-a-rooms-markers-do)).
+- **Ropes tied for good:** see [below](#ropes-tied-for-good).
 - **Tied ropes:** an `anchor-<n>` empty is where a rope can be tied. It sits on the ledge floor at the edge, turned about Z only, with its local +Y out over the drop. `buildCollisionWorld` works out an `Anchor`:
   - `top`: `ANCHOR.overhang` out (just past the lip; the tie point is on the edge) and `ANCHOR.height` up: as high as a climber's hands reach. The line climbed hangs straight down from there.
   - `knot` and `lip`, for drawing: the knot `ANCHOR.post.knot` up the post, which stands `ANCHOR.post.side` to the anchor's left looking out (where `kit.rope_post` puts it), and where the rope goes over the edge.
@@ -34,11 +34,11 @@ A `RopeLine` hangs straight down from `top` to the floor at `bottom`. It is clim
 
   A rope tied there is the line `tiedRopeLine(anchor)`, id `tied-<anchor id>`. `applyTied` puts the tied ones into `world.ropes`. The server does it on every change, and the client does it on every `ropes` message, so prediction can climb them too.
 
-## The start rope
+## Ropes tied for good
 
-The start room's way down is a rope tied for good on the pit's lip: an `anchor-<n>` with a `rope` property (m). `buildCollisionWorld` makes it one of the map's ropes (`map-<n>`) with the anchor's `landing`, `knot` and `lip`, not an `Anchor`, so nobody ties or unties anything there. Its `bottom` is the rope's length below its top: where a climber's feet are at its end. When that is above the floor below, it is `hangsFree`:
+An `anchor-<n>` with a `rope` property (m) is a rope tied there for good. No room has one now. `buildCollisionWorld` makes it one of the map's ropes (`map-<n>`) with the anchor's `landing`, `knot` and `lip`, not an `Anchor`, so nobody ties or unties anything there. Its `bottom` is the rope's length below its top: where a climber's feet are at its end. When that is above the floor below, it is `hangsFree`:
 
-- Climbing down past its end lets go (`stepClimb`): the drop is short of hurting (the Angel's Well: 1.7 m, `WELL_FOOT_DROP`; a fall hurts from about 2.2 m, `FALL.safeSpeed`).
+- Climbing down past its end lets go (`stepClimb`), a drop to keep short of hurting (a fall hurts from about 2.2 m, `FALL.safeSpeed`).
 - It can't be grabbed from the floor (`ropeToGrab`): its end is out of reach, so there is no climbing back up.
 - It is drawn down to the hands of a climber at its end (`ropeEnd` in `HangingRopes.ts`, 1.75 m above `bottom`), with no heap of rope below it.
 
@@ -89,11 +89,7 @@ Rope packs (`rope-pack`, 100 m, sold for 50) and rope bundles (`rope-bundle`, 40
 
 Climbing pitons make an anchor where there is none: set one down facing over a drop and it is an anchor (`piton-<n>`) like a map's, for everyone, sent in the `ropes` message. See [world.md](world.md#pitons).
 
-## Rope drops
-
-`drop-hall` (a gallery 12 m up a tall hall) and `pit` (a 12 m shaft in a chamber floor) are `descends: true, needsRope: true` connectors, 4 levels tall. You come in at the top (level 3) and the way on is at the foot (level 0). Each has an `anchor-0` with a post beside it, and crates at the foot. At `CLIMB.downSpeed` the 12 m takes about 18 s.
-
-They are never on the main route. After the side branches, the generator hangs `ropeDrops` (1) of them off any opening still free, each with a `dropBranch` of connectors on at its foot. That pass draws from its own RNG stream, so adding drops left the rest of every map as it was. The nav grid can't step down 12 m, so everything below a drop is off the grid: creatures don't go there, and rite items are never put there (`Crates.stow` uses only crates you can walk to). See [map-generation.md](map-generation.md#algorithm).
+**They stay.** On the fixed map, pitons and the ropes tied to them are kept under the party's host and are there again on every expedition that host leads; a laid rope is not kept. See [persistence.md](persistence.md).
 
 ## Rendering
 
@@ -127,6 +123,6 @@ In the admin panel (dev mode):
 
 ## Adding a rope or a drop
 
-- **A rope to climb in a piece:** a `rope-<n>` empty at its top, with `length` (and `exit` for a way out). Use `kit.rope_anchor`. Leave room beside it (`CLIMB.hold` + the body's radius) on the side players come from.
-- **A rope tied for good** (like the start room's): an `anchor-<n>` with a `rope` property, its post beside it. Make it end in the air, short of a drop that hurts, to make a way down that can't be climbed back up.
-- **A drop:** build the piece with its way in at the top level and its way on at the foot, and an `anchor-<n>` at the edge (`kit.rope_post` adds the anchor and its post). The post sits to one side, so the landing is clear. Then give it `descends: true, needsRope: true` in `MAP_KIT`.
+- **A rope to climb in a room:** a `rope-<n>` empty at its top, with `length` (and `exit` for a way out; `ladder = 1` for a ladder the room draws). `kit.rope_anchor` adds one. Leave room beside it (`CLIMB.hold` + the body's radius) on the side players come from.
+- **A rope tied for good:** an `anchor-<n>` with a `rope` property, its post beside it. Make it end in the air, short of a drop that hurts, to make a way down that can't be climbed back up.
+- **A drop:** a shaft or ledge too far to climb down. Explorers tie their own rope to a piton at the edge ([Pitons](#pitons)); to give it an anchor of its own instead, add an `anchor-<n>` at the edge (`kit.rope_post` adds the anchor and its post, to one side so the landing is clear). The nav grid can't step down a drop, so what lies below one is off the grid for creatures.

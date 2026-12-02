@@ -274,7 +274,6 @@ export function itemStats(stack: ItemStack, forSale = false): ItemStat[] {
 		add('Lands', `heard ${t.landNoise} m`);
 		if (t.fuse) add('Fuse', `${seconds(t.fuse.seconds)}, then heard ${t.fuse.noise} m`);
 		if (t.fire) add('Fire', `${t.fire.dps} a second for ${seconds(t.fire.seconds)}`);
-		if (t.glow) add('Glows', `${Math.round(t.glow.seconds / 60)} min, ${t.glow.range} m`);
 		if (t.lure) add('Draws', `${t.lure.creature}s within ${t.lure.radius} m`);
 	}
 	if (def.place) {
