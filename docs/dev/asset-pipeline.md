@@ -183,15 +183,15 @@ The explorer (every player's body) has its own pass: see [The explorer](#the-exp
 
 ### The explorer
 
-The explorer is dressed by each player (see [player.md](player.md#the-look)): a body and pieces worn over it, all skinned to MPFB's Mixamo rig, with the clips in a file of their own per body. `pnpm asset:build` builds it from `art/export/player/` (`buildExplorer`):
+The explorer is dressed by each player (see [player.md](player.md#the-look)): a body and pieces worn over it, all skinned to the body's rig (the male's MPFB's Mixamo rig, the female's Character Creator 5's, its main bones given the Mixamo names), with the clips in a file of their own per body. `pnpm asset:build` builds it from `art/export/player/` (`buildExplorer`):
 
 | Source                                                     | Built to `static/assets/shared/player/<body>/`                                                 |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `body-<body>.glb` (from wardrobe.py)                       | `body.glb`: the mesh, eyes, brows, lashes and boots, the face shape keys and `_HIDE`, no clips |
-| `<body>/<piece>.glb` (from wardrobe.py)                    | `<piece>.glb`, checked against the body's skeleton (`skeletonMismatch`, `scripts/clips.ts`)    |
+| `body-<body>.glb` (wardrobe.py, wardrobe_cc5.py)           | `body.glb`: the mesh, eyes, brows, lashes (the male's boots), the shape keys and `_HIDE`       |
+| `<body>/<piece>.glb` (wardrobe.py, wardrobe_cc5.py)        | `<piece>.glb`, checked against the body's skeleton (`skeletonMismatch`, `scripts/clips.ts`)    |
 | `explorer.glb` + `explorer-clips.glb` (the first explorer) | `anims.glb`: every clip retargeted onto the body's skeleton; skeleton only, and the hand frame |
 
-Each material's alpha comes from wardrobe.py's `alpha` extra (MPFB makes every one alpha-blended, which sorts badly): hair, brows and lashes are cut out (`MASK`), the rest opaque, the skin single-sided.
+Each material's alpha comes from the Blender script's `alpha` extra (MPFB makes every one alpha-blended, which sorts badly): hair, brows and lashes are cut out (`MASK`), the rest opaque, the skin single-sided.
 
 **The clips.** The first explorer (a Meshy model with Mixamo bone names) is no longer drawn, but its clips are the explorer's: its Mixamo clips in `explorer.glb` (its source is `art/blender/Explorer.blend`; the export isn't written again from Blender: the glTF exporter resamples every clip to whole frames, which changes each one's length, and a loop then hitches), and the clips made since for holding and using items, built by `scripts/blender/explorer.py` and exported on their own, on the bare skeleton, to `explorer-clips.glb`:
 
@@ -214,7 +214,7 @@ The build merges the two by bone name (`mergeClips`, `scripts/clips.ts`: it keep
 
 ### The wardrobe
 
-`scripts/blender/wardrobe.py` builds every body and piece from MakeHuman assets with MPFB (Blender's MakeHuman add-on, from extensions.blender.org), so they can be rebuilt from scratch. It needs these CC0 asset packs loaded into MPFB (Settings, or `bpy.ops.mpfb.load_pack(filepath=...)` with the zip): `makehuman_system_assets`, `shirts01` and `pants01`, from static.makehumancommunity.org. Run it in an empty Blender scene (it clears it):
+`scripts/blender/wardrobe.py` builds the male body and his pieces from MakeHuman assets with MPFB (Blender's MakeHuman add-on, from extensions.blender.org), so they can be rebuilt from scratch. It needs these CC0 asset packs loaded into MPFB (Settings, or `bpy.ops.mpfb.load_pack(filepath=...)` with the zip): `makehuman_system_assets`, `shirts01` and `pants01`, from static.makehumancommunity.org. Run it in an empty Blender scene (it clears it):
 
 ```python
 import sys, importlib
@@ -222,8 +222,10 @@ sys.path.insert(0, r"D:/Code/undercroft/scripts/blender")
 import wardrobe; importlib.reload(wardrobe)
 wardrobe.build("male")      # the body, its faces and its wardrobe, fitted, in the scene
 wardrobe.export("male")     # art/export/player/body-male.glb and male/*.glb
-wardrobe.build_all()        # both bodies, built and exported; then pnpm asset:build
+wardrobe.build_all()        # every MakeHuman body (the male), built and exported; then pnpm asset:build
 ```
+
+The female was built by it too until she moved to Character Creator 5 (see [The CC5 explorer](#the-cc5-explorer)); her MakeHuman settings are still in `BODIES`, but `build_all` builds only `BUILT`.
 
 - **Bodies** (`BODIES`): MakeHuman's macro sliders, a skin, brows and lashes. Each gets MPFB's `mixamo` rig with its weights: the bone names the clips use.
 - **Pieces** (`WEAR`): an MPFB hair or clothes asset each, fitted to every body. Its place in `WEAR` is its `_HIDE` bit (`HIDE_BITS`, after the boots' 0): add new pieces at the end, and give them the same `hideBit` in `src/lib/content/player/wardrobe.ts`.
@@ -232,6 +234,40 @@ wardrobe.build_all()        # both bodies, built and exported; then pnpm asset:b
 - **Under other pieces** (`UNDER`: the pants under the shirt and the outer layer). `tuck_unders` pulls each pants vertex above a top's hem to `TUCK` (1 cm) inside the top, or half the room between the top and the skin if that is less, so it never goes into the body. `clear_tops` then pushes the top out wherever it is still within `CLEAR` of the pants. The pants are low-poly: hiding their covered vertices instead left whole triangles poking through.
 
 A piece made elsewhere works too, as long as it is skinned to the body's rig (the same bones, resting in the same place: the build checks) and exported to `art/export/player/<body>/<piece>.glb`.
+
+### The CC5 explorer
+
+The female explorer is Reallusion's CC4 Camila from Character Creator 5 (licensed, standard licence), with faces, sliders, hair and clothes from CC5's content (issue #154). `scripts/cc5/female.json` lists all of it: the base project (`art/cc5/explorer_female_base.ccProject`: Camila, nothing worn), the faces (head morph presets), the sliders (a morph per end, or one morph both ways), each piece (`id`, `slot`, `label`, its file under CC5's Reallusion Templates folder) and the bone names. Two steps:
+
+**1. Export from CC5** (`scripts/cc5/export_female.py`), inside CC5 through the CC5 MCP bridge (`exec_python`, with `CC5_ALLOW_EXEC=1` in CC5's environment), with the base project open. It writes FBX files under `art/cc5/export/female/` (in the art repo, regenerable): `base.fbx` (textures embedded), `states/<state>.fbx` (the body at each face and each slider's end, mesh only) and `wear/<id>.fbx` (each piece worn alone, textures embedded). A run is longer than one bridge call may take, so it goes in parts; a call that times out keeps running in CC5, so check the files rather than sending it again:
+
+```python
+exec(open(r"D:/Code/undercroft/scripts/cc5/export_female.py", encoding="utf-8").read())
+result = run("base")
+result = run("states", 0, 10)    # then 10, 23
+result = run("wear", 0, 25)
+```
+
+- Exports use CC5's **Blender** preset: with the Default one, Blender's FBX importer gets a rest skeleton 10-15 cm off the mesh's joints with a pose over it.
+- A face is the morph weights its preset sets, kept in `female-faces.json` (a preset opens a dialog a script in CC5 can't answer, so they were applied once through the bridge and read back); Camila's own are `female-own.json`. Eye occlusion and tear lines are left out.
+
+**2. Build in Blender** (`scripts/blender/wardrobe_cc5.py`). Each step is one short call that saves a work file, `art/cc5/female-build.blend`, so Blender stays usable and a build can stop and pick up (`todo()` says what's left):
+
+```python
+import sys, importlib
+sys.path.insert(0, r"D:/Code/undercroft/scripts/blender")
+import wardrobe_cc5 as w; importlib.reload(w)
+w.start()                                 # the base body, its CC5 expression keys dropped
+for s in w.states(): w.add_state(s)       # a shape key per face and slider end (~0.3 s each)
+for p in w.WEAR: w.add_piece(p)           # each piece, fitted (~2 s each)
+w.export()                                # then pnpm asset:build
+```
+
+- **States.** Each state's export is the base body vertex for vertex, so its difference is the shape key, on the body and brows. The eyes, teeth and tongue don't change shape in CC5, their bones move: their keys are those bones' moves, carried to the vertices by their weights (the game keeps one skeleton). A key that moves a mesh less than half a millimetre isn't kept.
+- **Pieces.** A piece's meshes are joined into one object (its id), parented to the body's rig, and given each body key it moves by following the body's surface (Surface Deform, bound at rest): clothes and hair follow the face and body sliders.
+- **Export** works on the scene and reverts the work file after, so it can run again: pants pulled inside tops and jackets and shirts inside jackets (`tuck_unders`), tops pushed out over what's under them (`clear_tops`), `_HIDE` (each garment from bit 1 in `female.json`'s order, hair none; boots also hide the feet), the eyes' corneas dropped, materials tagged (hair, brows, lashes and CC5's `_Transparency` ones cut out) and the skin's renamed `Std_Skin_*.body` so the game tints it, and the main bones renamed `mixamorig:*` (`bones`, `fingers`). CC5's twist and share bones keep their names; they follow their parents.
+
+**Adding** a piece, face or slider: put it in `female.json` (a garment at the end of the non-hair pieces, since its place is its hide bit), export it from CC5, add it in Blender (`add_piece`, or `start()` again for a face or slider), `export()`, `pnpm asset:build`, and add it to `FEMALE_WEAR` or `FEMALE_SLIDERS` in `src/lib/content/player/wardrobe.ts` (`wardrobe.test.ts` checks they agree).
 The rat, spider and moth get theirs the same way, from `scripts/blender/critters.py` (procedural clips keyed from each rig's bones, run with `art/blender/<name>.blend` open) to `art/export/creatures/<name>-clips.glb`. See [creatures.md](creatures.md#clips-for-the-critters).
 
 The explorer script also places items in the hand for their `grip` (`GRIPS`, `show_item`, `grip_numbers`; see [items.md](items.md#data)).
