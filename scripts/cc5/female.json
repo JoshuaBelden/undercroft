@@ -1,0 +1,282 @@
+{
+	"$comment": "The CC5 female explorer (issue #154): what scripts/cc5/export_female.py exports from Character Creator 5 and scripts/blender/wardrobe_cc5.py builds into art/export/player/. Paths under content are relative to CC5's Reallusion Templates folder. A piece's id is its file (shared/player/female/<id>.glb) and its id in src/lib/content/player/wardrobe.ts. See docs/dev/asset-pipeline.md#the-cc5-explorer.",
+	"base": "art/cc5/explorer_female_base.ccProject",
+	"content": "C:/Users/Public/Documents/Reallusion/Reallusion Templates",
+	"faces": [
+		{
+			"id": "face-1",
+			"label": "Long",
+			"preset": "Avatar Preset/Head Morph/CC3+/Female_B.ccAvatarPreset"
+		},
+		{
+			"id": "face-2",
+			"label": "Round",
+			"preset": "Avatar Preset/Head Morph/CC3+/Female_C.ccAvatarPreset"
+		},
+		{
+			"id": "face-3",
+			"label": "Wide",
+			"preset": "Avatar Preset/Head Morph/CC3+/Female_D.ccAvatarPreset"
+		},
+		{
+			"id": "face-4",
+			"label": "Strong",
+			"preset": "Avatar Preset/Head Morph/HD Ariana.ccAvatarPreset"
+		}
+	],
+	"ownFace": "Avatar Preset/Head Morph/CC4 Camila.ccAvatarPreset",
+	"sliders": [
+		{
+			"id": "jaw",
+			"part": "face",
+			"label": "Jaw",
+			"neg": "cc embed morphs/embed_jaw3",
+			"pos": "cc embed morphs/embed_jaw3"
+		},
+		{
+			"id": "chin",
+			"part": "face",
+			"label": "Chin",
+			"neg": "cc embed morphs/embed_jaw5",
+			"pos": "cc embed morphs/embed_jaw5"
+		},
+		{
+			"id": "nose-width",
+			"part": "face",
+			"label": "Nose width",
+			"neg": "cc embed morphs/embed_nose7",
+			"pos": "cc embed morphs/embed_nose7"
+		},
+		{
+			"id": "nose-length",
+			"part": "face",
+			"label": "Nose length",
+			"neg": "cc embed morphs/embed_nose4",
+			"pos": "cc embed morphs/embed_nose4"
+		},
+		{
+			"id": "cheekbones",
+			"part": "face",
+			"label": "Cheekbones",
+			"neg": "cc embed morphs/embed_cheek1",
+			"pos": "cc embed morphs/embed_cheek1"
+		},
+		{
+			"id": "lips",
+			"part": "face",
+			"label": "Lips",
+			"neg": "2019-08-22-20-52-01_lip scale",
+			"pos": "2019-08-22-20-52-01_lip scale"
+		},
+		{
+			"id": "build",
+			"part": "body",
+			"label": "Build",
+			"neg": "cc embed morphs/embed_full_body5",
+			"pos": "cc embed morphs/embed_full_body3"
+		},
+		{
+			"id": "muscle",
+			"part": "body",
+			"label": "Muscle",
+			"pos": "cc embed morphs/embed_full_body6"
+		},
+		{
+			"id": "shoulders",
+			"part": "body",
+			"label": "Shoulders",
+			"neg": "cc embed morphs/embed_arm102",
+			"pos": "cc embed morphs/embed_arm102"
+		},
+		{
+			"id": "hips",
+			"part": "body",
+			"label": "Hips",
+			"neg": "2018-09-14-22-09-23_pelvis width",
+			"pos": "2018-09-14-22-09-23_pelvis width"
+		}
+	],
+	"wear": [
+		{
+			"id": "hair-ponytail",
+			"slot": "hair",
+			"label": "Ponytail",
+			"file": "Hair/Group/Hair/Prime Hairstyles/08_Ponytail with bangs.rlHair"
+		},
+		{
+			"id": "hair-bun",
+			"slot": "hair",
+			"label": "Bun",
+			"file": "Hair/Group/Hair/Prime Hairstyles/09_Classic bun.rlHair"
+		},
+		{
+			"id": "hair-chic-bun",
+			"slot": "hair",
+			"label": "Loose bun",
+			"file": "Hair/Group/Hair/Chic bun medium.rlhair"
+		},
+		{
+			"id": "hair-shoulder",
+			"slot": "hair",
+			"label": "Shoulder length",
+			"file": "Hair/Group/Hair/Prime Hairstyles/05_Shoulder length hair.rlHair"
+		},
+		{
+			"id": "hair-bob",
+			"slot": "hair",
+			"label": "Bob",
+			"file": "Hair/Group/Hair/Prime Hairstyles/06_Ear length Bob.rlHair"
+		},
+		{
+			"id": "hair-wavy-bob",
+			"slot": "hair",
+			"label": "Wavy bob",
+			"file": "Hair/Group/Hair/Prime Hairstyles/02_Wavy short Bob.rlHair"
+		},
+		{
+			"id": "hair-curtains",
+			"slot": "hair",
+			"label": "Curtains",
+			"file": "Hair/Group/Hair/Prime Hairstyles/01_Center part curtains.rlHair"
+		},
+		{
+			"id": "hair-side-part",
+			"slot": "hair",
+			"label": "Side part",
+			"file": "Hair/Group/Hair/Prime Hairstyles/07_Classic side part.rlHair"
+		},
+		{
+			"id": "hair-braid",
+			"slot": "hair",
+			"label": "Braid",
+			"file": "Hair/Group/Hair/Prime Hairstyles/03_Cute braid long hair.rlHair"
+		},
+		{
+			"id": "hair-wavy",
+			"slot": "hair",
+			"label": "Wavy",
+			"file": "Hair/Group/Hair/Side part wavy.rlHair"
+		},
+		{
+			"id": "shirt-tee",
+			"slot": "shirt",
+			"label": "T-shirt",
+			"file": "Cloth/Shirts/Basic T-shirts.ccCloth"
+		},
+		{
+			"id": "shirt-fitted",
+			"slot": "shirt",
+			"label": "Fitted shirt",
+			"file": "Cloth/Shirts/Fit shirts.ccCloth"
+		},
+		{
+			"id": "shirt-turtleneck",
+			"slot": "shirt",
+			"label": "Turtleneck",
+			"file": "Cloth/Shirts/Turtleneck sweater.ccCloth"
+		},
+		{
+			"id": "shirt-sweater",
+			"slot": "shirt",
+			"label": "Sweater",
+			"file": "Cloth/Shirts/Layered sweater.ccCloth"
+		},
+		{
+			"id": "pants-slim",
+			"slot": "pants",
+			"label": "Slim trousers",
+			"file": "Cloth/Pants/Slim fit pants.ccCloth"
+		},
+		{
+			"id": "pants-jeans",
+			"slot": "pants",
+			"label": "Jeans",
+			"file": "Cloth/Pants/Slim Jeans.ccCloth"
+		},
+		{
+			"id": "pants-biker",
+			"slot": "pants",
+			"label": "Biker jeans",
+			"file": "Cloth/Pants/Biker_Jeans.ccCloth"
+		},
+		{
+			"id": "pants-work",
+			"slot": "pants",
+			"label": "Work trousers",
+			"file": "Cloth/Others/Gibro Work Set/Pants.ccCloth"
+		},
+		{
+			"id": "jacket-trench",
+			"slot": "jacket",
+			"label": "Trench coat",
+			"file": "Cloth/Coats/Slim trench coat.ccCloth"
+		},
+		{
+			"id": "jacket-coat",
+			"slot": "jacket",
+			"label": "Long coat",
+			"file": "Cloth/Coats/Long slim coat.ccCloth"
+		},
+		{
+			"id": "jacket-leather",
+			"slot": "jacket",
+			"label": "Leather jacket",
+			"file": "Cloth/Coats/CC3/Punk Leather Jacket.ccCloth"
+		},
+		{
+			"id": "boots-laced",
+			"slot": "boots",
+			"label": "Laced boots",
+			"file": "Cloth/Shoes/CC3/Boots_A.ccShoes"
+		},
+		{
+			"id": "boots-hiking",
+			"slot": "boots",
+			"label": "Hiking boots",
+			"file": "Cloth/Shoes/CC3/Boots_E.ccShoes"
+		},
+		{
+			"id": "boots-black",
+			"slot": "boots",
+			"label": "Black boots",
+			"file": "Cloth/Shoes/CC3/Boots_F.ccShoes"
+		},
+		{
+			"id": "boots-work",
+			"slot": "boots",
+			"label": "Work boots",
+			"file": "Cloth/Others/Gibro Work Set/Boots.ccShoes"
+		}
+	],
+	"bones": {
+		"CC_Base_Hip": "Hips",
+		"CC_Base_Waist": "Spine",
+		"CC_Base_Spine01": "Spine1",
+		"CC_Base_Spine02": "Spine2",
+		"CC_Base_NeckTwist01": "Neck",
+		"CC_Base_Head": "Head",
+		"CC_Base_L_Clavicle": "LeftShoulder",
+		"CC_Base_L_Upperarm": "LeftArm",
+		"CC_Base_L_Forearm": "LeftForeArm",
+		"CC_Base_L_Hand": "LeftHand",
+		"CC_Base_R_Clavicle": "RightShoulder",
+		"CC_Base_R_Upperarm": "RightArm",
+		"CC_Base_R_Forearm": "RightForeArm",
+		"CC_Base_R_Hand": "RightHand",
+		"CC_Base_L_Thigh": "LeftUpLeg",
+		"CC_Base_L_Calf": "LeftLeg",
+		"CC_Base_L_Foot": "LeftFoot",
+		"CC_Base_L_ToeBase": "LeftToeBase",
+		"CC_Base_R_Thigh": "RightUpLeg",
+		"CC_Base_R_Calf": "RightLeg",
+		"CC_Base_R_Foot": "RightFoot",
+		"CC_Base_R_ToeBase": "RightToeBase"
+	},
+	"fingers": {
+		"Thumb": "Thumb",
+		"Index": "Index",
+		"Mid": "Middle",
+		"Ring": "Ring",
+		"Pinky": "Pinky"
+	}
+}
