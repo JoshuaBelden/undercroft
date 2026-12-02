@@ -142,7 +142,7 @@ function matches(objective: Objective, event: QuestEvent): boolean {
 		case 'reach':
 			return (
 				event.kind === 'reach' &&
-				event.affliction === objective.affliction &&
+				(objective.affliction === undefined || event.affliction === objective.affliction) &&
 				event.level >= objective.level
 			);
 		case 'room':

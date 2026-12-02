@@ -1,7 +1,8 @@
 /**
- * Fontaine's quests (docs/dev/quests.md): the basics, rummaging, crafting and combat, and one by
- * one the story of Absalom. One at a time, in order: each opens when the one
- * before it is done. (The engine allows several open at once: give them the same `requires`.) Read by the engine
+ * Fontaine's quests (docs/dev/quests.md): from the parish on depth 1 to the quarries on depth 3,
+ * the story of Absalom a page at a time, crafting and climbing and keys on the way, what of the rite
+ * each teaches (AFFLICTIONS.absalom.rite.clues) and what each opens in the map. One at a time, in
+ * order: each opens when the one before it is done. (The engine allows several open at once: give them the same `requires`.) Read by the engine
  * (src/lib/shared/quests/engine.ts); checked by quests.test.ts.
  *
  * Every line has an id, so a voice can be added later: ids are `<quest>.<part>.<n>`, and a line
@@ -22,15 +23,26 @@ const done = (quest: string): Condition => ({ kind: 'done', quest });
 
 /** The eight in the middle, in order: each opens once the one before it is done. */
 export const MIDDLE = [
-	'moved-dead',
+	'lenoirs-tomb',
 	'by-candle',
+	'explorers-rope',
 	'walls-of-bone',
-	'carters-road',
 	'salt-for-carts',
-	'sunken-box',
-	'what-they-took',
-	'carriers'
+	'familys-request',
+	'carters-road',
+	'what-they-took'
 ];
+
+/**
+ * The quest flags quests set when done (`QuestDef.sets`): what they open in the map for good
+ * (docs/dev/quests.md#what-quests-open). Room markers name them (`quest = "<flag>"`).
+ */
+export const QUEST_FLAGS = {
+	/** The Walls of Bone: the Bone Chute's hatch in the Charnel House, and its ladder down. */
+	boneChute: 'quest.bone-chute',
+	/** The Carters' Road: the Hoist Shaft's winch works again, a way out from depth 3. */
+	hoistShaft: 'quest.hoist-shaft'
+} as const;
 
 const LIST: QuestDef[] = [
 	{
@@ -42,7 +54,7 @@ const LIST: QuestDef[] = [
 			'fontaine.offer',
 			"You came. Good. I'm Fontaine. I pay for what comes up from under the city, and for what anyone down there can tell me about it.",
 			"Start small. The old sewer under the parish breaks into the church's storeroom, and the storeroom door is locked. Whoever went in before you had the key. Find it, and get through to the lit hall under the church: the Parish Walk.",
-			'Do that, and come back up to tell me, and I have real work for you.'
+			'Mark your way as you go. Chalk is cheap; getting lost is not.'
 		),
 		objectives: [
 			{
@@ -55,47 +67,52 @@ const LIST: QuestDef[] = [
 		page: say(
 			'fontaine.page',
 			'The new hire found the storeroom key and got through to the Parish Walk, and came back with all their fingers. Worth keeping on.',
-			"I've given them my father's powder flask. For emergencies, I said. They'll find out what kind."
+			'The storeroom stays open now. Whoever goes down next goes straight through.'
 		),
-		reward: { coins: 50, items: [{ item: 'powder-flask', count: 1 }] }
+		reward: { coins: 50, items: [{ item: 'chalk', count: 5 }] }
 	},
 	{
-		id: 'moved-dead',
+		id: 'lenoirs-tomb',
 		npc: 'fontaine',
-		title: 'The Moved Dead',
+		title: "Lenoir's Tomb",
 		teaches: 'Rummaging',
 		requires: done('fontaine'),
 		offer: say(
-			'moved-dead.offer',
-			'Absalom is what the quarrymen call the old galleries now. They say the light goes wrong down there at dusk.',
-			'Search it. Every niche, every coffer, every pile of rags. And bring me a rosary: the bone kind. I want to know whose dead these are.'
+			'lenoirs-tomb.offer',
+			'The dead are moving down there. Bones in the wrong niches, candles burning on tombs nobody tends. The parish priests carried those dead below for two hundred years. Their own crypt is off the Walk.',
+			'Father Lenoir lies there, under the altar. Look at his tomb and tell me what you see. And search the place: every niche and coffer on the way. The dead keep notes, if you know how to read them.'
 		),
 		objectives: [
 			{
+				kind: 'task',
+				task: 'lenoirs-tomb',
+				text: line('lenoirs-tomb.obj.1', "Look into Father Lenoir's tomb in the Priests' Crypt")
+			},
+			{
 				kind: 'loot',
-				affliction: 'absalom',
-				count: 8,
-				text: line('moved-dead.obj.1', 'Search lootables in Absalom')
+				count: 6,
+				text: line('lenoirs-tomb.obj.2', 'Search lootables on the way')
 			}
 		],
-		commit: [{ item: 'rosary', count: 1 }],
+		commit: [],
 		page: say(
-			'moved-dead.page',
-			'The rosary is a parish piece, cut and strung the way they did it two hundred years ago.',
-			'The beads are stamped by a dozen different parishes. Nobody was ever buried down there. These dead were brought.'
+			'lenoirs-tomb.page',
+			"Lenoir's tomb was broken open from above, long ago. The body is there. The right hand is not.",
+			'The parish books say he bound something with an oath, sworn on that hand. They call it Absalom: the one who moves the dead. Whoever means to bind it again will have to swear the oath again, on the same hand.',
+			"I've given them a field kit. Wax is easy enough to come by; I'll sell it, if they can't find it."
 		),
-		reward: { coins: 80, xp: 60 }
+		reward: { coins: 80, xp: 60, items: [{ item: 'crafting-kit', count: 1 }] }
 	},
 	{
 		id: 'by-candle',
 		npc: 'fontaine',
 		title: 'By Candle, Never Torch',
 		teaches: 'Crafting',
-		requires: done('moved-dead'),
+		requires: done('lenoirs-tomb'),
 		offer: say(
 			'by-candle.offer',
-			'The old accounts all say the same thing: they went down by candle, never by torch. Torches were for workmen.',
-			'Make candles below, with your kit, the way they would have. Five of them. Bring them to me unlit.'
+			'The procession carried the dead by candlelight. Never a torch, never a lamp: the parish was firm on that, and I begin to see why.',
+			"Make candles, below, with the kit: wax and twine, five of them. Bring me five. If Lenoir's oath is to be sworn again, it will be sworn by candle."
 		),
 		objectives: [
 			{
@@ -108,21 +125,50 @@ const LIST: QuestDef[] = [
 		commit: [{ item: 'candle', count: 5 }],
 		page: say(
 			'by-candle.page',
-			'Five candles, made in the dark. The wax down there is old church wax: someone stocked those galleries.',
-			'The processions went by candlelight, every one of them. And one man walked at the front of every procession, carrying a lantern. The accounts only call him the Lamplighter.'
+			'Five candles, made by hand below. The binding wants five, lit by hand: no torch, no lamp.',
+			"The parish's old crack down to the Ossuary is past the Explorers' Camp. I've given them pitons, and I'll sell more. Rope they can buy anywhere."
 		),
-		reward: { coins: 80, xp: 60 }
+		reward: { coins: 80, xp: 60, items: [{ item: 'pitons', count: 3 }] }
+	},
+	{
+		id: 'explorers-rope',
+		npc: 'fontaine',
+		title: "The Explorers' Rope",
+		teaches: 'Climbing',
+		requires: done('by-candle'),
+		offer: say(
+			'explorers-rope.offer',
+			"Before you, there was a crew of mine. They camped at the edge of the parish and went down the crack beyond it, to the Ossuary. They didn't come back up.",
+			"Their survey was in a satchel they kept on a rope. Go down the Explorers' Crack: hammer a piton at the edge, tie on, climb down. Find the satchel at the bottom and bring me what's in it."
+		),
+		objectives: [
+			{
+				kind: 'task',
+				task: 'explorers-survey',
+				text: line(
+					'explorers-rope.obj.1',
+					"Climb down the Explorers' Crack and take the survey from the satchel"
+				)
+			}
+		],
+		commit: [],
+		page: say(
+			'explorers-rope.page',
+			"The crew's survey: the second depth, the Ossuary, where the parish laid its dead in order, skulls to the wall. The crew's rope still hangs if you left yours.",
+			'Their last line: "Something walks the bone halls at dusk. It moves them." I sell metal and nails now, for anyone who wants to make their own pitons.'
+		),
+		reward: { coins: 100, xp: 80, items: [{ item: 'gloves', count: 1 }] }
 	},
 	{
 		id: 'walls-of-bone',
 		npc: 'fontaine',
 		title: 'The Walls of Bone',
 		teaches: 'Room tasks',
-		requires: done('by-candle'),
+		requires: done('explorers-rope'),
 		offer: say(
 			'walls-of-bone.offer',
-			"The great walls in the Ossuary Hall weren't heaped. They were built, skull by skull, by someone who knew what he was doing.",
-			"There's writing cut into one of them. Take a rubbing of it. It'll take a while, and the paper is loud on the bone. Have someone watch your back."
+			"The crew's survey marks a tablet in the Ossuary Hall, set into the wall of skulls. The parish cut Lenoir's oath into it, so the dead would hear it every day.",
+			'Take a rubbing of it and bring it up. It will be loud work in a quiet room.'
 		),
 		objectives: [
 			{
@@ -134,53 +180,22 @@ const LIST: QuestDef[] = [
 		commit: [{ item: 'oath-rubbing', count: 1 }],
 		page: say(
 			'walls-of-bone.page',
-			'The rubbing is an oath, sworn on a hand: "None of the dead shall lie in the dark while I carry light."',
-			'Every bone in those walls was set by the same hands. The man who swore it built them.'
+			'The oath, word for word. It begins with a circle: "drawn in chalk, unbroken, before a word is said."',
+			"The parish had a quicker way down to the Ossuary than the Bone Well's stair: a chute in the Charnel House for the bones. I've had the hatch over it opened, and a ladder put down it."
 		),
-		reward: { coins: 120, xp: 80 }
-	},
-	{
-		id: 'carters-road',
-		npc: 'fontaine',
-		title: "The Carters' Road",
-		teaches: 'Going deeper',
-		requires: done('walls-of-bone'),
-		offer: say(
-			'carters-road.offer',
-			"Someone drove the death carts. Below the first stair there's a gallery with a bell hung over the old cart road.",
-			'Get down there and ring it. It will bring everything that hears it, so be quick. And bring me a signet if you find one: the carters were paid in rings.'
-		),
-		objectives: [
-			{
-				kind: 'reach',
-				affliction: 'absalom',
-				level: 2,
-				text: line('carters-road.obj.1', 'Go down to the second level of Absalom')
-			},
-			{
-				kind: 'task',
-				task: 'carters-bell',
-				text: line('carters-road.obj.2', "Ring the carters' bell in the Quarry Gallery")
-			}
-		],
-		commit: [{ item: 'signet', count: 1 }],
-		page: say(
-			'carters-road.page',
-			'The bell called the carts in. The men who drove them called themselves the Night Carters.',
-			'When the transfers ended they knew the quarries better than anyone alive, and they turned smugglers. That signet is one of theirs.'
-		),
-		reward: { coins: 150, xp: 100 }
+		reward: { coins: 120, xp: 80, items: [{ item: 'oil-bottle', count: 2 }] },
+		sets: [QUEST_FLAGS.boneChute]
 	},
 	{
 		id: 'salt-for-carts',
 		npc: 'fontaine',
 		title: 'Salt for the Carts',
 		teaches: 'Crafting',
-		requires: done('carters-road'),
+		requires: done('walls-of-bone'),
 		offer: say(
 			'salt-for-carts.offer',
-			'The carts were salted every night before they went down, and a priest blessed the salt.',
-			'Bless some of your own below: rock salt and holy water, with your kit. Make two. Use one if you need it, and bring me the other.'
+			"The carters who hauled the parish's bones salted their carts, so the dead wouldn't rise off the road. The Plague Pit is thick with rock salt; holy water I can sell you.",
+			'Bless the salt, below, with the kit. Make two measures. Bring me one.'
 		),
 		objectives: [
 			{
@@ -193,128 +208,144 @@ const LIST: QuestDef[] = [
 		commit: [{ item: 'blessed-salt', count: 1 }],
 		page: say(
 			'salt-for-carts.page',
-			'The salt was blessed by the priest who led the processions. His name is in the parish register at last: Father Lenoir.',
-			'He asked to be buried under the altar of the chapel at the bottom of the quarries, with his dead. They let him.'
+			'Blessed salt: two measures, laid along the road, and the carried dead stay where they are put. The binding wants two.',
+			"A family came to me with a key to their mausoleum on the second depth. Nobody has gone in since the carters' day. I've given the key to my explorers, and a crossbow: something quieter than a pistol for the dark."
 		),
-		reward: { coins: 120, xp: 80 }
+		reward: {
+			coins: 120,
+			xp: 90,
+			items: [
+				{ item: 'mausoleum-key', count: 1 },
+				{ item: 'crossbow', count: 1 },
+				{ item: 'bolts', count: 6 }
+			]
+		}
 	},
 	{
-		id: 'sunken-box',
+		id: 'familys-request',
 		npc: 'fontaine',
-		title: 'The Sunken Box',
-		teaches: 'Room tasks',
+		title: "The Family's Request",
+		teaches: 'Keys',
 		requires: done('salt-for-carts'),
 		offer: say(
-			'sunken-box.offer',
-			'Smugglers keep books. The quarrymen say the Carters sank a strongbox in the Cistern, on a chain, where no customs man would wade.',
-			"The winch is still there. Haul it up. It's slow, and it screams. Bring me whatever is inside."
+			'familys-request.offer',
+			"The family's mausoleum is off the Mourners' passage in the Ossuary. Their key opens its door: nothing else will. They say the carters kept a strongbox in there, among the family's own dead.",
+			'Open the door, prise open the strongbox, and bring me what the carters wrote down.'
 		),
 		objectives: [
 			{
 				kind: 'task',
-				task: 'cistern-winch',
-				text: line('sunken-box.obj.1', 'Haul up the strongbox in the Cistern')
+				task: 'mausoleum-ledger',
+				text: line('familys-request.obj.1', "Open the Family Mausoleum and the carters' strongbox")
 			}
 		],
 		commit: [{ item: 'carters-ledger', count: 1 }],
 		page: say(
-			'sunken-box.page',
-			"The ledger is the Carters' own. Brandy, tobacco, lace. And one entry that isn't goods: \"Lenoir's tomb. A hand.\"",
-			"They robbed him. Some of them never got out again: what's left of them still keeps to the galleries. The quarrymen call them dwellers."
+			'familys-request.page',
+			'The Night Carters\' ledger: goods hauled, and what they were paid. One entry has no price, only a mark: a hand, and "the Saints\' Crypt, behind the bricks."',
+			"They took the road through the quarries on the third depth. The family's door stays open now, and beyond it the Broken Stair goes down, for anyone with a rope for its last drop."
 		),
-		reward: { coins: 150, xp: 100 }
+		reward: { coins: 150, xp: 100, items: [{ item: 'lockpicks', count: 1 }] }
+	},
+	{
+		id: 'carters-road',
+		npc: 'fontaine',
+		title: "The Carters' Road",
+		teaches: 'Going deeper',
+		requires: done('familys-request'),
+		offer: say(
+			'carters-road.offer',
+			'The carters rang a bell in the Quarry Gallery, on the third depth, to call the procession down. Something answers it still: a woman, bent, walking the galleries.',
+			"Ring the bell. Put down whatever answers. Then the quarrymen's lodge, off the gallery: they left a pick on its hooks. You'll need it."
+		),
+		objectives: [
+			{
+				kind: 'reach',
+				level: 3,
+				text: line('carters-road.obj.1', 'Go down to the third depth, the Quarries')
+			},
+			{
+				kind: 'task',
+				task: 'carters-bell',
+				text: line('carters-road.obj.2', "Ring the carters' bell in the Quarry Gallery")
+			},
+			{
+				kind: 'kill',
+				creature: 'witch',
+				count: 1,
+				text: line('carters-road.obj.3', 'Put down what answers the bell')
+			},
+			{
+				kind: 'task',
+				task: 'quarrymens-pick',
+				text: line('carters-road.obj.4', "Take the quarrymen's pick from the lodge")
+			}
+		],
+		commit: [],
+		page: say(
+			'carters-road.page',
+			'The bell still carries across the whole depth. What answered it walked bent, as if under a weight: carrying something that is no longer there. The procession, still walking.',
+			"The quarrymen's hoist works again: its winch, at the shaft past the gallery, will lift anyone up to the street. I sell powder and firecrackers too, now."
+		),
+		reward: { coins: 200, xp: 120 },
+		sets: [QUEST_FLAGS.hoistShaft]
 	},
 	{
 		id: 'what-they-took',
 		npc: 'fontaine',
 		title: 'What They Took',
-		teaches: 'Crafting, going deeper',
-		requires: done('sunken-box'),
+		teaches: 'Breaking through',
+		requires: done('carters-road'),
+		teachesRecipes: ['oath-candle', 'quarrymans-charge'],
 		offer: say(
 			'what-they-took.offer',
-			"After the robbery the parish barred the stair to the lowest level, from the far side. It won't open for you.",
-			"So blow it. The quarrymen's way: my father's powder flask, a string of firecrackers, lamp oil and twine, packed together below with your kit. Set it on the door and get well back.",
-			"Past the stair there's a crypt of saints, and in it a niche the Carters bricked up. Break it open and bring me what's inside."
+			"\"The Saints' Crypt, behind the bricks.\" The way in from the Bone Well's floor is choked with fallen rock: break it with the pick, or bring it down with a charge. My father's recipe for one is in your notes now.",
+			"Behind the bricked niche is what the carters took. Bring it out, and keep it: you'll need it. Then make an oath candle, the way the parish did; that recipe is in your notes too."
 		),
 		objectives: [
-			{
-				kind: 'craft',
-				recipe: 'quarrymans-charge',
-				count: 1,
-				text: line('what-they-took.obj.1', "Make a quarryman's charge below")
-			},
-			{
-				kind: 'reach',
-				affliction: 'absalom',
-				level: 3,
-				text: line('what-they-took.obj.2', 'Blow the barred stair and go down to the lowest level')
-			},
 			{
 				kind: 'task',
 				task: 'bricked-niche',
-				text: line('what-they-took.obj.3', "Break open the bricked niche in the Saints' Crypt")
-			}
-		],
-		commit: [{ item: 'hand-of-glory', count: 1 }],
-		page: say(
-			'what-they-took.page',
-			"It's his hand. They cut it off and made it a thieves' candle: a Hand of Glory, that keeps sleepers from waking while you rob them.",
-			'His oath was sworn on that hand. With it gone, nothing keeps him to his rest.'
-		),
-		reward: { coins: 250, xp: 150 },
-		teachesRecipes: ['quarrymans-charge']
-	},
-	{
-		id: 'carriers',
-		npc: 'fontaine',
-		title: 'The Carriers',
-		teaches: 'Combat',
-		requires: done('what-they-took'),
-		offer: say(
-			'carriers.offer',
-			"Something hunts in Absalom. The ones who've seen it close won't say what.",
-			'Put one down. Then tell me what it was.'
-		),
-		objectives: [
+				text: line('what-they-took.obj.1', "Break open the bricked niche in the Saints' Crypt")
+			},
 			{
-				kind: 'kill',
-				creature: 'witch',
+				kind: 'craft',
+				recipe: 'oath-candle',
 				count: 1,
-				text: line('carriers.obj.1', 'Put down one of the things that hunt')
+				text: line('what-they-took.obj.2', 'Make an oath candle with the field kit')
 			}
 		],
 		commit: [],
 		page: say(
-			'carriers.page',
-			'They walk bent, as if under a weight. They are carrying something that is no longer there.',
-			'They are the procession. Every dusk it walks again, and Lenoir walks at the front of it.'
+			'what-they-took.page',
+			"Lenoir's hand, made into a Hand of Glory: a thieves' candle. The carters burned its fingers down to open his tomb's locks and keep the sexton sleeping.",
+			'The binding wants it back, burning for the oath, lit from an oath candle made by hand. Five candles, a ring of chalk, two measures of salt, the candle and the hand: everything. Take them to any consecrated place below, a chapel or a crypt, and swear it.'
 		),
-		reward: { coins: 150, xp: 120 }
+		reward: { coins: 250, xp: 150 }
 	},
 	{
 		id: 'last-procession',
 		npc: 'fontaine',
 		title: 'The Last Procession',
 		teaches: 'Everything',
-		requires: done('carriers'),
+		requires: done('what-they-took'),
 		offer: say(
 			'last-procession.offer',
-			'Here it is, then, all of it. Two hundred years ago the dead were carried into the quarries by night, and Father Lenoir lit their way.',
-			'He swore on his hand that none of them would lie in the dark. The Night Carters robbed his tomb and took the hand, and his oath went with it. So he rose, and every dusk he leads the procession again, taking every light he finds, because the dead need it.',
-			"Go down to his chapel. Begin the rite at the altar, and he'll come. Put him down. He'll leave his lantern: carry it to his tomb under the altar and lay it there. Then he can rest."
+			'Here it is, then, all of it. Absalom moves the dead. Lenoir bound it with his oath and his hand; the carters took the hand and the oath broke.',
+			'Carry everything to a rite site, a chapel or a crypt, and begin the rite. It will come to stop you. Put it down, and the binding holds again.'
 		),
 		objectives: [
 			{
 				kind: 'resolve',
 				affliction: 'absalom',
-				text: line('last-procession.obj.1', 'Put Lenoir down and lay his lantern in his tomb')
+				text: line('last-procession.obj.1', 'Perform the rite at a rite site and put Absalom down')
 			}
 		],
 		commit: [],
 		page: say(
 			'last-procession.page',
-			'The lantern is out, and laid where it belongs. The quarrymen say the light goes right at dusk now.',
-			'Father Lenoir is at rest. I have his oath, his hand and his story. I owe the ones who went down more than I can pay.'
+			'The oath is sworn again, on the hand it was sworn on first. Absalom is bound. The dead lie where they were laid.',
+			'It will not stay bound for ever: these things never do. Whoever knows the rite can bind it again. I owe the ones who went down more than I can pay.'
 		),
 		reward: { coins: 1000, xp: 500 }
 	}

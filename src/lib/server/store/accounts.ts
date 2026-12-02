@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { progressionOf, type Progression } from '../../shared/progression/progression.ts';
+import { levelOf, progressionOf, type Progression } from '../../shared/progression/progression.ts';
 import { madeRecipes } from '../../shared/items/crafting.ts';
 import { discoveriesOf } from './discoveries.ts';
 import { ECONOMY, openTiers } from '../../content/economy.ts';
@@ -7,6 +7,7 @@ import type { Collection, Db } from 'mongodb';
 import { ACCOUNT, cleanEmail, cleanTag } from '../../content/account.ts';
 import type { AccountView, ExplorerView } from '../../shared/account/types.ts';
 import type { QuestRecord } from '../../shared/quests/types.ts';
+import { runMigrations } from './migrations.ts';
 import { questsOf } from './quests.ts';
 import { AFFLICTIONS } from '../../content/afflictions.ts';
 import { SLOTS } from '../../content/items.ts';
@@ -215,6 +216,8 @@ export async function ensureIndexes(db: Db): Promise<void> {
 	await ensureFriendIndexes(db);
 	await ensureAuthIndexes(db);
 	await ensureAdminIndexes(db);
+	// One-time changes to saved data (each runs once).
+	await runMigrations(db);
 	await ensureReportIndexes(db);
 	await ensureFeedbackIndexes(db);
 	await ensureRunIndexes(db);
@@ -599,7 +602,7 @@ export async function accountView(db: Db, account: AccountDoc): Promise<AccountV
 		),
 		made: madeRecipes(progressionOf(explorer.progression).firsts),
 		tiers: openTiers(
-			explorer.sold ?? 0,
+			levelOf(progressionOf(explorer.progression).xp),
 			progress.filter((doc) => doc.resolved).map((doc) => doc.affliction)
 		),
 		quests: questsOf(explorer)

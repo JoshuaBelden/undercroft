@@ -44,7 +44,7 @@ async function stash(...stacks: ReturnType<typeof newStack>[]): Promise<void> {
 const STASH = (index: number) => ({ area: 'stash' as const, index });
 
 describe('quests on the surface', () => {
-	it('the first is reported for its flask and coin once they have got into the Parish', async () => {
+	it('the first is reported for its chalk and coin once they have got into the Parish', async () => {
 		expect(await reportQuest(db, explorer._id, 'fontaine')).toEqual({ error: 'notReady' });
 		await advanceQuests(db, explorer._id, [{ kind: 'room', room: 'parish-walk' }]);
 		const before = (await doc()).money;
@@ -52,7 +52,7 @@ describe('quests on the surface', () => {
 		expect('explorer' in result).toBe(true);
 		const after = await doc();
 		expect(after.money).toBe(before + 50);
-		expect(after.stash.some((s) => s?.item === 'powder-flask')).toBe(true);
+		expect(after.stash.some((s) => s?.item === 'chalk')).toBe(true);
 		expect(after.quests?.quests.fontaine.done).toBeDefined();
 		expect(after.progression?.firsts).toContain('quest:fontaine');
 		// Done is done.
@@ -78,23 +78,27 @@ describe('quests on the surface', () => {
 	});
 
 	it("won't commit to a locked quest, or while underground", async () => {
-		await stash(newStack('rosary', 1));
-		expect(await commitQuest(db, explorer._id, 'moved-dead', STASH(0))).toEqual({
+		await stash(newStack('candle', 1));
+		expect(await commitQuest(db, explorer._id, 'by-candle', STASH(0))).toEqual({
 			error: 'unwanted'
 		});
-		await setQuests(db, explorer._id, upTo('moved-dead'));
+		await setQuests(db, explorer._id, upTo('by-candle'));
 		await db
 			.collection<ExplorerDoc>('explorers')
 			.updateOne({ _id: explorer._id }, { $set: { underground: 'run' } });
-		expect(await commitQuest(db, explorer._id, 'moved-dead', STASH(0))).toEqual({
+		expect(await commitQuest(db, explorer._id, 'by-candle', STASH(0))).toEqual({
 			error: 'underground'
 		});
 	});
 
-	it('Fontaine sells powder only once she has asked for the stair to be blown', async () => {
+	it("Fontaine sells powder only once the Carters' Road is done", async () => {
 		await db
 			.collection<ExplorerDoc>('explorers')
 			.updateOne({ _id: explorer._id }, { $set: { money: 500 } });
+		expect(await buyFromNpc(db, explorer._id, 'fontaine', 'powder-flask')).toEqual({
+			error: 'unsold'
+		});
+		await setQuests(db, explorer._id, upTo('carters-road'));
 		expect(await buyFromNpc(db, explorer._id, 'fontaine', 'powder-flask')).toEqual({
 			error: 'unsold'
 		});
@@ -109,14 +113,14 @@ describe('quests on the surface', () => {
 describe('admin', () => {
 	it('sets a quest done, met or open, and flags on and off', async () => {
 		await adminSetQuest(db, explorer._id, 'fontaine', 'done');
-		await adminSetQuest(db, explorer._id, 'moved-dead', 'done');
+		await adminSetQuest(db, explorer._id, 'lenoirs-tomb', 'done');
 		await adminSetQuest(db, explorer._id, 'by-candle', 'met');
 		expect('explorer' in (await reportQuest(db, explorer._id, 'by-candle'))).toBe(true);
 		await adminSetQuest(db, explorer._id, 'by-candle', 'open');
 		expect((await doc()).quests?.quests['by-candle']).toBeUndefined();
-		await adminSetFlag(db, explorer._id, 'absalom.level-3-open', true);
-		expect((await doc()).quests?.flags).toEqual(['absalom.level-3-open']);
-		await adminSetFlag(db, explorer._id, 'absalom.level-3-open', false);
+		await adminSetFlag(db, explorer._id, 'quest.bone-chute', true);
+		expect((await doc()).quests?.flags).toEqual(['quest.bone-chute']);
+		await adminSetFlag(db, explorer._id, 'quest.bone-chute', false);
 		expect((await doc()).quests?.flags).toEqual([]);
 		expect(await adminSetQuest(db, explorer._id, 'nope', 'done')).toBe(false);
 	});

@@ -27,18 +27,18 @@ describe('quests below', () => {
 	it('a search counts for everyone down here, and each change is kept at once', () => {
 		const kept = vi.fn();
 		const session = quiet({ onQuests: kept });
-		const a = questing(session, 'A', upTo('moved-dead'));
-		const b = questing(session, 'B', upTo('moved-dead'));
+		const a = questing(session, 'A', upTo('lenoirs-tomb'));
+		const b = questing(session, 'B', upTo('lenoirs-tomb'));
 		const crate = session['crates'].list()[0].crate;
 		session.systems.quests.count([
 			{ kind: 'crateOpen', id: crate.id, player: a.id, position: crate.position }
 		]);
 		for (const diver of [a, b]) {
-			expect(session.systems.quests.of(diver.player)!.record.quests['moved-dead'].counts).toEqual([
-				1
-			]);
+			expect(session.systems.quests.of(diver.player)!.record.quests['lenoirs-tomb'].counts).toEqual(
+				[0, 1]
+			);
 			const told = diver.socket.last('quests')!;
-			expect(told.quests.find((q) => q.id === 'moved-dead')!.objectives[0].count).toBe(1);
+			expect(told.quests.find((q) => q.id === 'lenoirs-tomb')!.objectives[1].count).toBe(1);
 		}
 		expect(kept).toHaveBeenCalledWith(a.player.owner, expect.anything());
 		expect(kept).toHaveBeenCalledWith(b.player.owner, expect.anything());
@@ -65,22 +65,21 @@ describe('quests below', () => {
 		const kept = vi.fn();
 		const session = quiet({ onQuests: kept });
 		const a = questing(session, 'A', upTo('carters-road'));
-		a.player.deepestLevel = 1;
+		a.player.deepestLevel = 2;
 		session.systems.quests.count([]);
 		session.systems.quests.count([]);
 		expect(session.systems.quests.of(a.player)!.record.quests['carters-road'].counts).toEqual([
-			1, 0
+			1, 0, 0, 0
 		]);
 		expect(kept).toHaveBeenCalledTimes(1);
 	});
 
-	it('the charge is made below only by those a quest has taught, and counts', () => {
+	it('the oath candle is made below only by those a quest has taught, and counts', () => {
 		const session = quiet();
 		const materials: [string, number][] = [
-			['powder-flask', 1],
-			['firecrackers', 1],
-			['lamp-oil', 1],
-			['twine', 1]
+			['wax', 3],
+			['holy-water', 1],
+			['grave-dirt', 1]
 		];
 		const crafter = (name: string, record: QuestRecord) => {
 			const diver = questing(session, name, record, kit(...materials));
@@ -90,18 +89,18 @@ describe('quests below', () => {
 			return diver;
 		};
 		const untaught = crafter('U', emptyRecord());
-		session.craft(untaught.id, { recipe: 'quarrymans-charge' });
+		session.craft(untaught.id, { recipe: 'oath-candle' });
 		expect(untaught.state.crafting).toBe(0);
 		const taught = crafter('T', upTo('what-they-took'));
-		session.craft(taught.id, { recipe: 'quarrymans-charge' });
+		session.craft(taught.id, { recipe: 'oath-candle' });
 		expect(taught.state.crafting).toBeGreaterThan(0);
 		taught.hold({}, CRAFT.field.seconds + 0.3);
-		expect(carriedCount(taught.state.inventory, 'quarrymans-charge')).toBe(1);
-		expect(carriedCount(taught.state.inventory, 'powder-flask')).toBe(0);
+		expect(carriedCount(taught.state.inventory, 'oath-candle')).toBe(1);
+		expect(carriedCount(taught.state.inventory, 'wax')).toBe(0);
 		expect(
 			session.systems.quests.of(taught.player)!.record.quests['what-they-took'].counts
-		).toEqual([1, 0, 0]);
-		expect(taught.socket.last('quests')!.learned).toEqual(['quarrymans-charge']);
+		).toEqual([0, 1]);
+		expect(taught.socket.last('quests')!.learned).toEqual(['oath-candle', 'quarrymans-charge']);
 	});
 
 	it('admin finishes the objectives of open quests', () => {

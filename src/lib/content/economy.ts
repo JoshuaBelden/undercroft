@@ -21,34 +21,34 @@ export interface ShopEntry {
 }
 
 /**
- * The store's tiers, in the order they open: the start, the merchant's trust (coin sold, in all)
- * and resolving Absalom open the rest.
+ * The store's tiers, in the order they open: the start, then better weapons and gear as the
+ * explorer's level rises, and binding Absalom.
  */
 export type StoreTier = 'start' | 'trusted' | 'absalom' | 'valued';
 
 /**
- * What opens each tier past the start: the merchant's trust (coin sold to him, in all, per
- * account) or an Affliction resolved.
+ * What opens each tier past the start (docs/dev/economy.md#store-tiers): the explorer's level
+ * (docs/dev/progression.md) or an Affliction resolved.
  */
 export const STORE_TIERS: Record<
 	Exclude<StoreTier, 'start'>,
-	{ sold?: number; resolved?: string }
+	{ level?: number; resolved?: string }
 > = {
-	trusted: { sold: 1000 },
+	trusted: { level: 3 },
 	absalom: { resolved: 'absalom' },
-	valued: { sold: 5000 }
+	valued: { level: 8 }
 };
 
-/** The tiers open with this much sold and these Afflictions resolved. */
-export function openTiers(sold: number, resolved: readonly string[]): StoreTier[] {
+/** The tiers open at this level and with these Afflictions resolved. */
+export function openTiers(level: number, resolved: readonly string[]): StoreTier[] {
 	const open: StoreTier[] = ['start'];
 	for (const [tier, needs] of Object.entries(STORE_TIERS) as [
 		StoreTier,
-		{ sold?: number; resolved?: string }
+		{ level?: number; resolved?: string }
 	][]) {
-		const bySold = needs.sold !== undefined && sold >= needs.sold;
+		const byLevel = needs.level !== undefined && level >= needs.level;
 		const byAffliction = needs.resolved !== undefined && resolved.includes(needs.resolved);
-		if (bySold || byAffliction) open.push(tier);
+		if (byLevel || byAffliction) open.push(tier);
 	}
 	return open;
 }

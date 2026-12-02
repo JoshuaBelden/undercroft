@@ -53,24 +53,24 @@ describe('room tasks', () => {
 
 	it('held on, it is loud the whole time; done, it yields its thing and counts for everyone', () => {
 		const session = quiet();
-		session.questTasks(['cistern-winch']);
-		const a = questing(session, 'A', upTo('sunken-box'));
-		const b = questing(session, 'B', upTo('sunken-box'));
+		session.questTasks(['mausoleum-ledger']);
+		const a = questing(session, 'A', upTo('familys-request'));
+		const b = questing(session, 'B', upTo('familys-request'));
 		const task = session.layout.tasks![0];
 		const look = facing(session, a, task);
 		const hear = vi.spyOn(session['creatures'], 'hear');
-		a.hold({ ...look, interact: true }, TASKS['cistern-winch'].seconds / 2);
+		a.hold({ ...look, interact: true }, TASKS['mausoleum-ledger'].seconds / 2);
 		expect(a.state.tasking).toBeGreaterThan(0);
 		expect(hear.mock.calls.length).toBeGreaterThanOrEqual(3);
 		// Letting go starts it over.
 		a.hold(look, 0.1);
 		expect(a.state.tasking).toBe(0);
-		a.hold({ ...look, interact: true }, TASKS['cistern-winch'].seconds + 0.3);
-		expect(a.socket.all('tick').some((t) => t.tasks.includes('cistern-winch'))).toBe(true);
+		a.hold({ ...look, interact: true }, TASKS['mausoleum-ledger'].seconds + 0.3);
+		expect(a.socket.all('tick').some((t) => t.tasks.includes('mausoleum-ledger'))).toBe(true);
 		for (const diver of [a, b]) {
-			expect(session.systems.quests.of(diver.player)!.record.quests['sunken-box'].counts).toEqual([
-				1
-			]);
+			expect(
+				session.systems.quests.of(diver.player)!.record.quests['familys-request'].counts
+			).toEqual([1]);
 		}
 		expect(session['items'].snapshots().some((i) => i.item === 'carters-ledger')).toBe(true);
 		// Done is done: holding on again does nothing.

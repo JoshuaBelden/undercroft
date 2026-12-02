@@ -139,7 +139,7 @@ describe('the Workshop', () => {
 });
 
 describe('the store’s tiers', () => {
-	it('selling builds trust; trust opens tiers; only open tiers sell', async () => {
+	it('a level opens a tier; only open tiers sell; selling still counts what was sold', async () => {
 		await db
 			.collection<ExplorerDoc>('explorers')
 			.updateOne({ _id: explorer._id }, { $set: { money: 1000 } });
@@ -147,7 +147,9 @@ describe('the store’s tiers', () => {
 		await stash(newStack('relic'));
 		await sell(db, explorer._id, { area: 'stash', index: 0 }, 1);
 		expect((await doc()).sold).toBe(ITEMS.relic.value);
-		await setTrust(db, explorer._id, 1000);
+		await db
+			.collection<ExplorerDoc>('explorers')
+			.updateOne({ _id: explorer._id }, { $set: { 'progression.xp': 3000 } });
 		expect('explorer' in (await buy(db, explorer._id, 'shotgun', 1))).toBe(true);
 		const account = (await db.collection('accounts').findOne({}))!;
 		const view = await accountView(db, account as never);

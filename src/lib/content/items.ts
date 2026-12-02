@@ -1011,6 +1011,33 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		maxStack: 1,
 		weight: 0.4
 	},
+	// The rite's one thing made by hand (docs/dev/rite.md): its recipe is taught by What They Took.
+	'oath-candle': {
+		id: 'oath-candle',
+		name: 'Oath candle',
+		kind: 'rite',
+		category: 'other',
+		flavor:
+			'Parish wax, holy water worked into the wick, grave dirt pressed into its foot. It is meant to light one thing only.',
+		model: null,
+		placeholder: { size: [0.04, 0.22, 0.04], color: 0xe8e0c8 },
+		maxStack: 1,
+		weight: 0.4
+	},
+	// Fontaine's request (The Family's Request): opens the Family Mausoleum's door, and is used up.
+	'mausoleum-key': {
+		id: 'mausoleum-key',
+		name: 'Mausoleum key',
+		kind: 'rite',
+		category: 'other',
+		quest: true,
+		flavor:
+			'Long, ornate, a family crest on its bow. The family gave it up gladly: none of them go down any more.',
+		image: 'key',
+		model: modelUrl('shared/items/key.glb'),
+		maxStack: 1,
+		weight: 0.15
+	},
 	'lamplighters-lantern': {
 		id: 'lamplighters-lantern',
 		name: "The Lamplighter's Lantern",
