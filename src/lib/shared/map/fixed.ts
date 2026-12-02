@@ -3,7 +3,7 @@ import { roomCrates } from './crates.ts';
 import { isPassage, placeDoors, placementLookup } from './doors.ts';
 import { toWorld } from './grid.ts';
 import { ROOMS } from './rooms.generated.ts';
-import type { MapLayout, PieceDef, RoomDef, Vec3 } from './types.ts';
+import type { MapLayout, PieceDef, RoomDef, Vec3, WallPlacement } from './types.ts';
 
 /**
  * The fixed map (docs/dev/fixed-map.md): every expedition is laid out from the map's data, its
@@ -40,7 +40,27 @@ export function fixedLayout(
 	};
 	layout.crates = roomCrates(layout, pieces);
 	layout.doors = placeDoors(layout, pieces);
+	layout.walls = roomWalls(layout, pieces);
 	return layout;
+}
+
+/**
+ * The walls standing in the rooms' openings (wall-<kind>-<n> markers: docs/dev/world.md#walls),
+ * each `<room>:<marker>`, so it is the same wall from one expedition to the next.
+ */
+function roomWalls(layout: MapLayout, pieces: Record<string, PieceDef>): WallPlacement[] {
+	return layout.placements.flatMap((placement) =>
+		(pieces[placement.piece]?.walls ?? []).map((wall) => ({
+			id: `${placement.piece}:${wall.marker}`,
+			piece: placement.piece,
+			position: toWorld(placement, wall.position),
+			rotation: placement.rotation,
+			tier: placement.tier,
+			yaw: wall.yaw + (placement.rotation * Math.PI) / 2,
+			size: [...wall.size] as Vec3,
+			...(wall.kind && { kind: wall.kind })
+		}))
+	);
 }
 
 /** The map's rooms, its start (`MapDef.start`) first; the rest as they were. */

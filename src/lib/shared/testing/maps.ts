@@ -151,18 +151,31 @@ export function standTestGate(layout: MapLayout): void {
 	});
 }
 
+/** The quest flag of the tests' quest door (`standTestQuestDoor`). */
+export const TEST_QUEST_FLAG = 'quest.test-door';
+
 /**
- * The barred stair tests stand in the fixed map (`edit`; docs/dev/quests.md#the-barred-stair):
- * `test-stair`, the door of a long stair (`stairs-deep`) down to the Gloaming's third level, across
- * the Parish Walk 20 m down from its entrance. No room has one yet.
+ * A quest door tests stand in the fixed map (`edit`): `test-quest-door`, across the Parish Walk
+ * 20 m down from its entrance, barred unless the party has `TEST_QUEST_FLAG`.
  */
-export function standTestBarredStair(layout: MapLayout): void {
+export function standTestQuestDoor(layout: MapLayout): void {
 	const walk = layout.placements.find((p) => p.piece === 'parish-walk')!.position;
 	layout.doors.push({
-		id: 'test-stair',
-		piece: 'stairs-deep',
+		id: 'test-quest-door',
+		piece: 'parish-walk',
 		position: [walk[0], walk[1], walk[2] + 20],
 		yaw: 0,
-		tier: 2
+		tier: 0,
+		marker: 'test-quest-door',
+		quest: TEST_QUEST_FLAG
 	});
+}
+
+/**
+ * A rite site tests stand in the fixed map (`edit`, until the rooms have theirs): a `rite-*` marker
+ * in the Parish Walk, 6 m down from its entrance. Takes a copy of the pieces (the session's).
+ */
+export function standTestRiteSite(layout: MapLayout, pieces: Record<string, PieceDef>): void {
+	const walk = pieces['parish-walk'];
+	pieces['parish-walk'] = { ...walk, rites: [...walk.rites, [0, 0, 6]] };
 }

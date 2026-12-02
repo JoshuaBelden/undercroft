@@ -272,7 +272,7 @@ export const actions: Actions = {
 		const flag = String(form.get('flag') ?? '').trim();
 		const on = form.get('on') === 'on';
 		if (!/^[a-z0-9.-]+$/.test(flag))
-			return fail(400, { error: 'A flag like gloaming.level-3-open' });
+			return fail(400, { error: 'A flag like absalom.level-3-open' });
 		const { explorers } = await explorersOf(db, account._id);
 		for (const explorer of explorers) await adminSetFlag(db, explorer._id, flag, on);
 		await audit(db, admin, 'setQuestFlag', account._id, `${flag} ${on ? 'on' : 'off'}`);

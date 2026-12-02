@@ -221,8 +221,6 @@ export type ServerMessage =
 			crates: CratesSnapshot;
 			/** Doors between levels that have been opened (where they stand is in the layout). */
 			doors: string[];
-			/** Doors sealed shut: the final room's, from the rite until it is banished. */
-			sealed: string[];
 			/** Doors barred from the far side: only a charge opens them (docs/dev/quests.md). */
 			barred: string[];
 			/** Room tasks finished (where they stand is in the layout, docs/dev/quests.md). */
@@ -335,8 +333,6 @@ export interface ExpeditionSummary {
 	kills: number;
 	/** Loot crates they were the first to open. */
 	crates: number;
-	/** Rite clues they found. */
-	clues: number;
 	/** Experience earned this expedition, and what they had before it (docs/dev/progression.md). */
 	experience: { earned: number; before: number };
 }

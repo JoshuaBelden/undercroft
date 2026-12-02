@@ -44,7 +44,7 @@ function pair() {
 	const host = connect('Host');
 	const guest = connect('Guest');
 	expect(parties.join(guest.member, host.member)).toBeNull();
-	parties.setAffliction(host.member, 'gloaming');
+	parties.setAffliction(host.member, 'absalom');
 	return { host, guest };
 }
 
@@ -77,11 +77,11 @@ describe('Parties', () => {
 
 	it('only the host chooses the Affliction, and only a real one', () => {
 		const { host, guest } = pair();
-		parties.setAffliction(guest.member, 'gloaming');
+		parties.setAffliction(guest.member, 'absalom');
 		expect(errorOf(guest.socket)).toBe('Only the host chooses the Affliction');
 		parties.setAffliction(host.member, 'no-such');
 		expect(errorOf(host.socket)).toBe('No such Affliction');
-		expect(partyOf(host.socket).affliction).toBe('gloaming');
+		expect(partyOf(host.socket).affliction).toBe('absalom');
 	});
 
 	it('the host can remove someone, and nobody else can', () => {
@@ -108,7 +108,7 @@ describe('Parties', () => {
 		expect(partyOf(host.socket).launchIn).toBeNull();
 		// Changing the Affliction un-readies everyone.
 		await parties.setReady(guest.member, true);
-		parties.setAffliction(host.member, 'gloaming');
+		parties.setAffliction(host.member, 'absalom');
 		expect(partyOf(host.socket).members.every((m) => m.ready)).toBe(true);
 	});
 
@@ -126,7 +126,7 @@ describe('Parties', () => {
 		expect(e.session.playerCount).toBe(2);
 		// Nothing about the party changes while it is underground.
 		await parties.setReady(host.member, true);
-		parties.setAffliction(host.member, 'gloaming');
+		parties.setAffliction(host.member, 'absalom');
 		expect(errorOf(host.socket)).toBe('An expedition is already under way');
 		parties.kick(host.member, guest.member.id);
 		expect(errorOf(host.socket)).toBe("You can't remove anyone during an expedition");
@@ -229,12 +229,12 @@ describe('Parties', () => {
 		const { host, guest } = pair();
 		await parties.resetAffliction(host.member, 'no-such');
 		expect(errorOf(host.socket)).toBe('No such Affliction');
-		await parties.resetAffliction(host.member, 'gloaming');
-		expect(host.socket.last('afflictionReset')!.id).toBe('gloaming');
+		await parties.resetAffliction(host.member, 'absalom');
+		expect(host.socket.last('afflictionReset')!.id).toBe('absalom');
 		await parties.setReady(host.member, true);
 		await parties.setReady(guest.member, true);
 		await descend();
-		await parties.resetAffliction(host.member, 'gloaming');
+		await parties.resetAffliction(host.member, 'absalom');
 		expect(errorOf(host.socket)).toBe('An expedition is under way');
 	});
 

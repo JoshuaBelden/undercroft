@@ -23,7 +23,6 @@ export interface RunDoc {
 	deepestLevel: number;
 	kills: number;
 	crates: number;
-	clues: number;
 	/** What they brought out is worth this much at the store (0 if they didn't get out). */
 	carriedValue: number;
 	/** How many players went down in the expedition. */

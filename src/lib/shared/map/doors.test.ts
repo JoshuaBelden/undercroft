@@ -26,8 +26,9 @@ function before(index: number, back: number): { eye: Vec3; look: Vec3 } {
 }
 
 describe('doors', () => {
-	it('stand where their rooms put them: the way in has two', () => {
-		expect(map.doors.map((d) => d.piece)).toEqual(['sewer', 'sewer']);
+	it('stand where their rooms put them: the way in has two, the Family Mausoleum one', () => {
+		expect(map.doors.map((d) => d.piece)).toEqual(['sewer', 'sewer', 'family-mausoleum']);
+		expect(map.doors.find((d) => d.piece === 'family-mausoleum')?.key).toBe('mausoleum-key');
 		expect(plain).toBeGreaterThanOrEqual(0);
 	});
 

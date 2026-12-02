@@ -62,7 +62,7 @@ The moment the countdown runs out, the screen goes black (`darken` in `src/lib/u
 
 ## Deadline
 
-An expedition lasts `AfflictionDef.expeditionSeconds` (2400 s, 40 minutes, for the Gloaming), counted from when the first player arrives (`DeadlineSystem.startedAt`, `server/systems/deadline.ts`). Each tick's `affliction.deadline` is the seconds left. At zero (`DeadlineSystem.step`) a `deadline` event is raised and everyone still underground, downed or not, dies: the normal death path drops what they carried where they stand and sends `died` with `lost: true`.
+An expedition lasts `AfflictionDef.expeditionSeconds` (2400 s, 40 minutes, for Absalom), counted from when the first player arrives (`DeadlineSystem.startedAt`, `server/systems/deadline.ts`). Each tick's `affliction.deadline` is the seconds left. At zero (`DeadlineSystem.step`) a `deadline` event is raised and everyone still underground, downed or not, dies: the normal death path drops what they carried where they stand and sends `died` with `lost: true`.
 
 The client shows it at the top centre (`ExpeditionClock.svelte`): the time as m:ss, red from five minutes. Nothing else: the Affliction's meter is never shown (see [affliction.md](affliction.md#the-meter)).
 

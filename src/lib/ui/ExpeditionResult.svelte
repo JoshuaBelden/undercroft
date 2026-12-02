@@ -58,8 +58,7 @@
 		{ label: 'Time underground', value: time },
 		{ label: 'Deepest level', value: String(summary.deepestLevel + 1) },
 		{ label: 'Creatures killed', value: String(summary.kills) },
-		{ label: 'Crates opened', value: String(summary.crates) },
-		{ label: 'Hints found', value: String(summary.clues) }
+		{ label: 'Crates opened', value: String(summary.crates) }
 	]);
 	/** Experience now, and the level it makes (docs/dev/progression.md). */
 	const xpAfter = $derived(summary.experience.before + summary.experience.earned);

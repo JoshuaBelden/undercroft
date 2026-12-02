@@ -12,9 +12,9 @@ function flat(a: Vec3, b: Vec3): number {
 }
 
 describe('admin teleports to things to try out', () => {
-	it('lands by each false wall, a locked trunk, every kind of lootable, a stuck crate and the lantern', () => {
+	it('lands by each false wall, a locked trunk, every kind of lootable, a stuck crate', () => {
 		// Awake: his lantern is what he leaves when he is put down.
-		const session = open(4, {}, 'gloaming', { awake: true });
+		const session = open(4, {}, 'absalom', { awake: true });
 		const diver = new Diver(session);
 		session.admin(diver.id, { kind: 'clearCreatures' });
 		const points = testPoints(session.layout);
@@ -34,13 +34,5 @@ describe('admin teleports to things to try out', () => {
 		const jammed = session['crates'].list().find(({ crate }) => crate.lock === 'jammed')!.crate;
 		session.admin(diver.id, { kind: 'teleport', room: 'stuck-crate' });
 		expect(flat(diver.state.position, jammed.position)).toBeLessThan(2.5);
-
-		// His lantern, wherever it fell (admin: put him down by you).
-		session.admin(diver.id, { kind: 'fell' });
-		diver.hold({}, 0.2);
-		session.admin(diver.id, { kind: 'teleport', room: 'stuck-crate' });
-		session.admin(diver.id, { kind: 'teleport', room: 'lantern' });
-		const lantern = session['items'].snapshots().find((i) => i.item === 'lamplighters-lantern')!;
-		expect(flat(diver.state.position, lantern.position)).toBeLessThan(1.5);
 	});
 });

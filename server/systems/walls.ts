@@ -195,9 +195,41 @@ export class WallSystem implements SessionSystem {
 		openDoor(ctx.world, id);
 		ctx.events.push({ kind: 'wallDown', id, player: player?.id ?? '', position: spot.position });
 		if (noise > 0) ctx.creatures.hear(spot.position, noise, null);
-		log.info(
-			`${player?.name ?? 'An admin'} brought down false wall ${id} in ${ctx.id.slice(0, 8)}`
-		);
+		log.info(`${player?.name ?? 'An admin'} brought down wall ${id} in ${ctx.id.slice(0, 8)}`);
+		// A room's wall (the fixed map's) stays down: the host's catacombs keep it.
+		if (player && ctx.layout.map) ctx.hooks.onKeep?.({ walls: this.kept() });
+	}
+
+	/**
+	 * A charge went off here (HazardSystem): rubble within `radius` (and its height) comes down, as a
+	 * pickaxe would bring it. Returns the first wall it brought down, if any.
+	 */
+	blast(position: Vec3, radius: number, by: Player | null): string | null {
+		let first: string | null = null;
+		for (const spot of this.rubble) {
+			if (!spot.wall || this.down.has(spot.wall)) continue;
+			const d = Math.hypot(spot.position[0] - position[0], spot.position[2] - position[2]);
+			if (d > radius || Math.abs(spot.position[1] - position[1]) > 3) continue;
+			this.bringDown(spot.wall, by, spot, RUBBLE_WALLS.fallNoise);
+			first ??= spot.wall;
+		}
+		return first;
+	}
+
+	/** The room walls down now, for the host's catacombs to keep (docs/dev/persistence.md). */
+	kept(): string[] {
+		const rooms = new Set((this.ctx.layout.walls ?? []).filter((w) => w.size).map((w) => w.id));
+		return [...this.down].filter((id) => rooms.has(id));
+	}
+
+	/** Before anyone comes down: the walls the host's earlier expeditions brought down, down again. */
+	remember(ids: string[]): void {
+		const known = new Set((this.ctx.layout.walls ?? []).map((w) => w.id));
+		for (const id of ids) {
+			if (!known.has(id) || this.down.has(id)) continue;
+			this.down.add(id);
+			openDoor(this.ctx.world, id);
+		}
 	}
 
 	admin = {

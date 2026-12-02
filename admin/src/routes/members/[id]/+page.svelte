@@ -276,7 +276,7 @@
 				</select>
 			</Action>
 			<Action action="setQuestFlag" label="Set flag">
-				<input name="flag" placeholder="gloaming.level-3-open" aria-label="Flag" />
+				<input name="flag" placeholder="absalom.level-3-open" aria-label="Flag" />
 				<label><input name="on" type="checkbox" checked /> on</label>
 			</Action>
 			<Action

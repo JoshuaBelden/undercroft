@@ -10,7 +10,7 @@ import { Diver, kit, useSessions } from './testing/harness.ts';
 const open = useSessions();
 
 /** Nothing kept yet. */
-const none = (): Kept => ({ ropes: { pitons: [], tied: [] }, doors: [], marks: [] });
+const none = (): Kept => ({ ropes: { pitons: [], tied: [] }, doors: [], marks: [], walls: [] });
 
 /** The Sewer's locked door (it takes a key), and a diver with one, before it and looking at it. */
 function atLockedDoor(session: Session, diver: Diver) {

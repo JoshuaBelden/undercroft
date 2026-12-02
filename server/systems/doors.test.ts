@@ -31,7 +31,12 @@ describe('doors between levels', () => {
 
 	it('the way in has its doors, every one shut at the start', () => {
 		const session = open(SEED);
-		expect(session.layout.doors.map((d) => d.piece)).toEqual(['sewer', 'sewer']);
+		// The way in's two, and the Family Mausoleum's (locked with its quest's key).
+		expect(session.layout.doors.map((d) => d.piece)).toEqual([
+			'sewer',
+			'sewer',
+			'family-mausoleum'
+		]);
 		const diver = new Diver(session);
 		diver.hold({}, 0.1);
 		expect(diver.socket.last('tick')!.doors).toEqual([]);

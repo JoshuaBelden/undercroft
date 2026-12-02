@@ -55,67 +55,68 @@ describe('quest order', () => {
 		);
 		const record = doneWith('fontaine');
 		expect(openQuests(record, undefined, together).map((q) => q.id)).toEqual(MIDDLE);
-		const event: QuestEvent = { kind: 'reach', affliction: 'gloaming', level: 3 };
+		const event: QuestEvent = { kind: 'task', task: 'carters-bell' };
 		const moved = advance(record, event, undefined, together)!;
-		expect(moved.quests['carters-road'].counts).toEqual([1, 0]);
-		expect(moved.quests['what-they-took'].counts).toEqual([0, 1, 0]);
+		expect(moved.quests['carters-road'].counts).toEqual([0, 1, 0, 0]);
 	});
 
 	it('never shows a locked quest', () => {
-		expect(status(emptyRecord(), 'moved-dead')).toBeNull();
+		expect(status(emptyRecord(), 'lenoirs-tomb')).toBeNull();
 		expect(briefs(emptyRecord()).map((b) => b.id)).toEqual(['fontaine']);
 	});
 });
 
 describe('advancing', () => {
 	it('counts matching events for open quests only, up to the count', () => {
-		let record = upTo('moved-dead');
-		for (let i = 0; i < 10; i++) record = apply(record, { kind: 'loot', affliction: 'gloaming' });
-		expect(record.quests['moved-dead'].counts).toEqual([8]);
-		// Loot elsewhere counts for nothing that asks for the Gloaming's.
-		expect(advance(upTo('moved-dead'), { kind: 'loot', affliction: 'elsewhere' })).toBeNull();
+		let record = upTo('lenoirs-tomb');
+		for (let i = 0; i < 10; i++) record = apply(record, { kind: 'loot', affliction: 'absalom' });
+		expect(record.quests['lenoirs-tomb'].counts).toEqual([0, 6]);
+		// Its search asks for no Affliction: loot anywhere counts.
+		expect(
+			advance(upTo('lenoirs-tomb'), { kind: 'loot', affliction: 'elsewhere' })!.quests[
+				'lenoirs-tomb'
+			].counts
+		).toEqual([0, 1]);
 		// A locked quest doesn't count.
 		expect(
-			advance(emptyRecord(), { kind: 'kill', creature: 'witch', affliction: 'gloaming' })
+			advance(emptyRecord(), { kind: 'kill', creature: 'witch', affliction: 'absalom' })
 		).toBeNull();
 	});
 
-	it('reaching a level counts any objective at or above it', () => {
-		const deep: QuestEvent = { kind: 'reach', affliction: 'gloaming', level: 3 };
-		expect(apply(upTo('carters-road'), deep).quests['carters-road'].counts).toEqual([1, 0]);
-		expect(apply(upTo('what-they-took'), deep).quests['what-they-took'].counts).toEqual([0, 1, 0]);
+	it('reaching a depth counts any objective at or above it, in any Affliction', () => {
+		const deep: QuestEvent = { kind: 'reach', affliction: 'absalom', level: 3 };
+		expect(apply(upTo('carters-road'), deep).quests['carters-road'].counts).toEqual([1, 0, 0, 0]);
+		const shallow: QuestEvent = { kind: 'reach', affliction: 'none', level: 2 };
+		expect(advance(upTo('carters-road'), shallow)).toBeNull();
 	});
 
 	it('the same event moves everyone in a party on (objectives are shared)', () => {
 		const a = upTo('carters-road');
 		const b = upTo('carters-road');
 		const event: QuestEvent = { kind: 'task', task: 'carters-bell' };
-		expect(advance(a, event)!.quests['carters-road'].counts).toEqual([0, 1]);
-		expect(advance(b, event)!.quests['carters-road'].counts).toEqual([0, 1]);
+		expect(advance(a, event)!.quests['carters-road'].counts).toEqual([0, 1, 0, 0]);
+		expect(advance(b, event)!.quests['carters-road'].counts).toEqual([0, 1, 0, 0]);
 	});
 
 	it('a flag event sets its flag once', () => {
-		const once = advance(emptyRecord(), { kind: 'flag', flag: 'gloaming.level-3-open' })!;
-		expect(once.flags).toEqual(['gloaming.level-3-open']);
-		expect(advance(once, { kind: 'flag', flag: 'gloaming.level-3-open' })).toBeNull();
-		expect(holds({ kind: 'flag', flag: 'gloaming.level-3-open' }, once)).toBe(true);
+		const once = advance(emptyRecord(), { kind: 'flag', flag: 'absalom.level-3-open' })!;
+		expect(once.flags).toEqual(['absalom.level-3-open']);
+		expect(advance(once, { kind: 'flag', flag: 'absalom.level-3-open' })).toBeNull();
+		expect(holds({ kind: 'flag', flag: 'absalom.level-3-open' }, once)).toBe(true);
 	});
 });
 
 describe('complete but for committing', () => {
 	it('is objectives met and what is still wanted in hand', () => {
-		const def = QUESTS['moved-dead'];
-		const searched = apply(
-			upTo('moved-dead'),
-			...Array.from({ length: 8 }, (): QuestEvent => ({ kind: 'loot', affliction: 'gloaming' }))
-		);
-		const rosaries = (n: number) => (item: string) => (item === 'rosary' ? n : 0);
-		expect(canComplete(upTo('moved-dead'), def, rosaries(1))).toBe(false);
-		expect(canComplete(searched, def, rosaries(0))).toBe(false);
-		expect(canComplete(searched, def, rosaries(1))).toBe(true);
-		expect(canComplete(commit(searched, 'moved-dead', 'rosary', 1).record, def, rosaries(0))).toBe(
-			true
-		);
+		const def = QUESTS['walls-of-bone'];
+		const rubbed = apply(upTo('walls-of-bone'), { kind: 'task', task: 'oath-rubbing' });
+		const rubbings = (n: number) => (item: string) => (item === 'oath-rubbing' ? n : 0);
+		expect(canComplete(upTo('walls-of-bone'), def, rubbings(1))).toBe(false);
+		expect(canComplete(rubbed, def, rubbings(0))).toBe(false);
+		expect(canComplete(rubbed, def, rubbings(1))).toBe(true);
+		expect(
+			canComplete(commit(rubbed, 'walls-of-bone', 'oath-rubbing', 1).record, def, rubbings(0))
+		).toBe(true);
 	});
 });
 
@@ -127,7 +128,7 @@ describe('committing and reporting', () => {
 		const second = commit(first.record, 'by-candle', 'candle', 9);
 		expect(second.taken).toBe(2);
 		expect(commit(second.record, 'by-candle', 'candle', 1).taken).toBe(0);
-		expect(commit(record, 'by-candle', 'rosary', 1).taken).toBe(0);
+		expect(commit(record, 'by-candle', 'chalk', 1).taken).toBe(0);
 		record = second.record;
 		expect(status(record, 'by-candle')).toBe('open');
 		for (let i = 0; i < 5; i++) record = apply(record, { kind: 'craft', recipe: 'candle' });
@@ -138,15 +139,15 @@ describe('committing and reporting', () => {
 	});
 
 	it("won't commit to a quest that isn't open, or report one that isn't ready", () => {
-		expect(commit(emptyRecord(), 'moved-dead', 'rosary', 1).taken).toBe(0);
+		expect(commit(emptyRecord(), 'by-candle', 'candle', 1).taken).toBe(0);
 		expect(report(emptyRecord(), 'fontaine', 1)).toBeNull();
 		const out = apply(emptyRecord(), { kind: 'room', room: 'parish-walk' });
 		expect(report(out, 'fontaine', 1)).not.toBeNull();
 	});
 
 	it('pages come in the order earned', () => {
-		const record = doneWith('fontaine', 'carriers', 'moved-dead');
-		expect(research(record)).toEqual(['fontaine', 'carriers', 'moved-dead']);
+		const record = doneWith('fontaine', 'by-candle', 'lenoirs-tomb');
+		expect(research(record)).toEqual(['fontaine', 'by-candle', 'lenoirs-tomb']);
 	});
 });
 
@@ -161,23 +162,24 @@ describe('tracking', () => {
 
 describe('what the map and the kit need', () => {
 	it('open room tasks name their rooms, until done', () => {
-		expect(openTasks(upTo('carters-road'))).toEqual(['carters-bell']);
+		expect(openTasks(upTo('carters-road'))).toEqual(['carters-bell', 'quarrymens-pick']);
 		const record = upTo('what-they-took');
 		expect(openTasks(record)).toEqual(['bricked-niche']);
 		expect(includedRooms([record])).toContain('saints-crypt');
 		// A party with different quests open needs every one's rooms.
-		expect(includedRooms([upTo('sunken-box'), record]).sort()).toEqual(
-			['cistern', 'saints-crypt'].sort()
+		expect(includedRooms([upTo('familys-request'), record]).sort()).toEqual(
+			['family-mausoleum', 'saints-crypt'].sort()
 		);
 		const niche = apply(record, { kind: 'task', task: 'bricked-niche' });
 		expect(includedRooms([niche])).not.toContain('saints-crypt');
 		expect(includedRooms([emptyRecord()])).toEqual([]);
 	});
 
-	it('the charge is taught once its quest is open, and stays known', () => {
+	it('the oath candle and the charge are taught once their quest is open, and stay known', () => {
+		const taught = ['oath-candle', 'quarrymans-charge'];
 		expect(learnedRecipes(emptyRecord())).toEqual([]);
-		expect(learnedRecipes(upTo('sunken-box'))).toEqual([]);
-		expect(learnedRecipes(upTo('what-they-took'))).toEqual(['quarrymans-charge']);
-		expect(learnedRecipes(upTo('last-procession'))).toEqual(['quarrymans-charge']);
+		expect(learnedRecipes(upTo('carters-road'))).toEqual([]);
+		expect(learnedRecipes(upTo('what-they-took'))).toEqual(taught);
+		expect(learnedRecipes(upTo('last-procession'))).toEqual(taught);
 	});
 });

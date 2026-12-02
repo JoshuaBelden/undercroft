@@ -54,7 +54,7 @@ function context(): {
 function tick(state: ManifestationSnapshot['state'] | null): TickMessage {
 	return {
 		affliction: {
-			id: 'gloaming',
+			id: 'absalom',
 			omen: 0,
 			meter: 0,
 			calmed: state === 'banished',
@@ -87,7 +87,7 @@ describe('Affliction fight music', () => {
 		affliction.tick(tick('gathering'));
 		affliction.tick(tick('hunting'));
 		await flush();
-		expect(loops.map((loop) => loop.id)).toEqual(['music.gloaming.fight']);
+		expect(loops.map((loop) => loop.id)).toEqual(['music.absalom.fight']);
 	});
 
 	it('fades out and stops once it is banished', async () => {
@@ -107,7 +107,7 @@ describe('Affliction fight music', () => {
 });
 
 describe('Omen stings', () => {
-	it('play the omen drone once, as the Gloaming reaches three quarters', () => {
+	it('play the omen drone once, as Absalom reaches three quarters', () => {
 		const { ctx, played } = context();
 		const affliction = new Affliction(ctx);
 		affliction.tick(tick(null));
@@ -120,7 +120,7 @@ describe('Omen stings', () => {
 	});
 
 	it('the three-quarters stage is the one that stings', () => {
-		const stages = AFFLICTIONS.gloaming.stages;
+		const stages = AFFLICTIONS.absalom.stages;
 		expect(stages.filter((stage) => stage.sting).map((stage) => [stage.at, stage.sting])).toEqual([
 			[0.75, 'omen.drone']
 		]);

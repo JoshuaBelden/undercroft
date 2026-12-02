@@ -8,7 +8,7 @@ A status is something that happens to a creature for a while: **stunned** is the
 | -------------------------------------- | -------------------------------------------------------------------------- |
 | `src/lib/content/statuses.ts`          | `STATUSES` (names, for help and admin), `StatusReaction`, `STROBE`         |
 | `src/lib/shared/status/status.ts`      | Bookkeeping: `applyStatus`, `stepStatuses`, `hasStatus`, `endStatus`       |
-| `src/lib/content/afflictions.ts`       | `ManifestationSpec.vulnerable` and `.statuses`: the Gloaming's reactions   |
+| `src/lib/content/afflictions.ts`       | `ManifestationSpec.vulnerable` and `.statuses`: Absalom's reactions        |
 | `src/lib/content/creatures.ts`         | `CreatureDef.vulnerable` and `.statuses` (optional: none of them, for now) |
 | `server/affliction.ts`, `creatures.ts` | What stunned does to the manifestation and to creatures; `strobe()`        |
 
@@ -19,7 +19,7 @@ A status is something that happens to a creature for a while: **stunned** is the
 - A creature's `vulnerable: StatusSource[]` lists what can cause it a status. The only source is `'strobe'`.
 - `STROBE`: `{ light, causes }`. The strobe causes `stunned` on what this one lamp lights at least `light` (lamp units).
 
-The Gloaming: `vulnerable: ['strobe']`, `statuses: { stunned: { seconds: 2, immunity: 20 } }`.
+Absalom: `vulnerable: ['strobe']`, `statuses: { stunned: { seconds: 2, immunity: 20 } }`.
 
 ## Bookkeeping
 

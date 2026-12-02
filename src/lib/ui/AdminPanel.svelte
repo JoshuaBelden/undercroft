@@ -187,7 +187,7 @@
 	let catalogue = $state(false);
 
 	/** The item the Alerts group's test alerts and the Account group's stash grant are about. */
-	const itemIds = Object.keys(ITEMS).filter((id) => ITEMS[id].kind !== 'clue');
+	const itemIds = Object.keys(ITEMS);
 	let giveItem = $state('crowbar');
 	let giveCount = $state('1');
 
@@ -510,13 +510,12 @@
 			)}
 			{@render action(
 				'Open the barred stair for good',
-				() => onadmin({ kind: 'questFlag', flag: 'gloaming.level-3-open' }),
+				() => onadmin({ kind: 'questFlag', flag: 'absalom.level-3-open' }),
 				'Everyone down here keeps it open from the next descent.'
 			)}
 			<p class="hint">
-				The Gloaming's rite is begun by whoever has The Last Procession open (finish quests on the
-				admin site). Teleport to tomb to begin it, lantern to find his lantern, task-… to a room
-				task.
+				Absalom's rite is begun by whoever has The Last Procession open (finish quests on the admin
+				site). Teleport to tomb to begin it, lantern to find his lantern, task-… to a room task.
 			</p>
 		{:else if group === 'Creatures'}
 			<StepperField label="Kind" text={spawnKind} onstep={stepKind} />

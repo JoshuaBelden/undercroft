@@ -17,7 +17,7 @@ export type Condition =
 	| { kind: 'done'; quest: string }
 	/** A quest is open: offered, and not yet done. */
 	| { kind: 'open'; quest: string }
-	/** A flag is set on the explorer (`gloaming.level-3-open`). */
+	/** A flag is set on the explorer (`absalom.level-3-open`). */
 	| { kind: 'flag'; flag: string }
 	/** An Affliction is resolved for the explorer. */
 	| { kind: 'resolved'; affliction: string }
@@ -32,8 +32,8 @@ export type Condition =
 export type Objective =
 	/** Get out of an expedition into this Affliction alive. */
 	| { kind: 'extract'; affliction: string; text: Line }
-	/** Reach this level (1 is the top) of an expedition into this Affliction. */
-	| { kind: 'reach'; affliction: string; level: number; text: Line }
+	/** Reach this depth (1 is the top) of the map (in this Affliction, or any). */
+	| { kind: 'reach'; affliction?: string; level: number; text: Line }
 	/** Get into this room of the fixed map (its name in ROOMS: `parish-walk`). */
 	| { kind: 'room'; room: string; text: Line }
 	/** Search this many lootables for the first time (in this Affliction, or anywhere). */

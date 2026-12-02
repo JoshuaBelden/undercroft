@@ -83,7 +83,7 @@ export function roomPoints(
 			return { name: p.piece, position: [at[0], at[1] + 0.05, at[2]] as Vec3 };
 		});
 	// The doors: in front of each, on the room side. A long stair's is named for the level it leads
-	// to (`level-2-door`), any other for its piece (`gloaming-chapel-door`).
+	// to (`level-2-door`), any other for its piece (`absalom-chapel-door`).
 	for (const door of layout.doors) {
 		const [x, y, z] = door.position;
 		// A fixed room's door by its marker (`sewer-door-1`): a room can have several.

@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { progressionOf, type Progression } from '../../shared/progression/progression.ts';
+import { levelOf, progressionOf, type Progression } from '../../shared/progression/progression.ts';
 import { madeRecipes } from '../../shared/items/crafting.ts';
 import { discoveriesOf } from './discoveries.ts';
 import { ECONOMY, openTiers } from '../../content/economy.ts';
@@ -7,7 +7,9 @@ import type { Collection, Db } from 'mongodb';
 import { ACCOUNT, cleanEmail, cleanTag } from '../../content/account.ts';
 import type { AccountView, ExplorerView } from '../../shared/account/types.ts';
 import type { QuestRecord } from '../../shared/quests/types.ts';
+import { runMigrations } from './migrations.ts';
 import { questsOf } from './quests.ts';
+import { AFFLICTIONS } from '../../content/afflictions.ts';
 import { SLOTS } from '../../content/items.ts';
 import { markWheel } from '../../content/marks.ts';
 import { cleanLook, type Look } from '../../shared/player/look.ts';
@@ -175,7 +177,6 @@ interface ProgressDoc {
 	_id: string;
 	player: string;
 	affliction: string;
-	clues?: number;
 	resolved?: boolean;
 }
 
@@ -214,6 +215,8 @@ export async function ensureIndexes(db: Db): Promise<void> {
 	await ensureFriendIndexes(db);
 	await ensureAuthIndexes(db);
 	await ensureAdminIndexes(db);
+	// One-time changes to saved data (each runs once).
+	await runMigrations(db);
 	await ensureReportIndexes(db);
 	await ensureFeedbackIndexes(db);
 	await ensureRunIndexes(db);
@@ -582,11 +585,14 @@ export async function accountView(db: Db, account: AccountDoc): Promise<AccountV
 		underground: explorer.underground !== null,
 		markWheel: [...markWheel(explorer.markWheel)],
 		look: cleanLook(explorer.look),
-		afflictions: progress.map((doc) => ({
-			id: doc.affliction,
-			clues: doc.clues ?? 0,
-			resolved: doc.resolved === true
-		})),
+		afflictions: Object.values(AFFLICTIONS).map((def) => {
+			const done = questsOf(explorer).quests;
+			return {
+				id: def.id,
+				taught: def.rite.clues.map((clue) => clue.quest).filter((quest) => !!done[quest]?.done),
+				resolved: progress.some((doc) => doc.affliction === def.id && doc.resolved === true)
+			};
+		}),
 		discovered: discoveriesOf(explorer),
 		fresh: explorer.fresh ?? [],
 		sold: explorer.sold ?? 0,
@@ -595,7 +601,7 @@ export async function accountView(db: Db, account: AccountDoc): Promise<AccountV
 		),
 		made: madeRecipes(progressionOf(explorer.progression).firsts),
 		tiers: openTiers(
-			explorer.sold ?? 0,
+			levelOf(progressionOf(explorer.progression).xp),
 			progress.filter((doc) => doc.resolved).map((doc) => doc.affliction)
 		),
 		quests: questsOf(explorer)

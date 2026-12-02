@@ -10,7 +10,7 @@ Descend into a catacomb that is different every time, lit only by your headlamp.
 
 - **Solo or co-op** in the same server-authoritative game: invite friends by gamer tag.
 - **Hand-built catacombs:** one map of rooms and tunnels under the parish, three depths deep.
-- **Afflictions:** a hidden meter that worsens as you linger, read through omens, resolved by a rite you piece together from hints. The first is the Gloaming.
+- **Afflictions:** a hidden meter that worsens as you linger, read through omens, resolved by a rite you piece together from hints. The first is Absalom.
 - **Extraction loop:** a stash, a loadout and a store on the surface. Loot crates and the dead below.
 - **Light and sound as the game:** your headlamp's battery, sanity in the dark, chalk marks to find your way, and spatial audio with captions.
 

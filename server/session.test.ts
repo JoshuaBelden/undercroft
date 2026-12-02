@@ -2,27 +2,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AFFLICTIONS } from '../src/lib/content/afflictions.ts';
 import { EXPEDITION } from '../src/lib/content/expedition.ts';
 import { SANITY } from '../src/lib/content/player/sanity.ts';
-import { unsealExtracts } from '../src/lib/shared/map/collision.ts';
 import { entryPoint, spawnPoint } from '../src/lib/shared/map/points.ts';
 import type { Vec3 } from '../src/lib/shared/map/types.ts';
 import { config } from './config.ts';
 import type { Session } from './session.ts';
 import { useSessions, kit, Diver, FakeSocket, wait } from './testing/harness.ts';
-import { HINTED_RITE } from './testing/rites.ts';
+import { TEST_RITE } from './testing/rites.ts';
 
-/** The final room's way out, let down as banishing what the rite summoned would. */
+/** A way out of the map. */
 function wayOut(session: Session): Vec3 {
-	unsealExtracts(session.world);
 	return session.world.extracts[0];
 }
 
 const SEED = 1;
-/** The Gloaming awake (the map calms him until #148 lays Afflictions on maps). */
+/** Absalom awake (the map calms him until #148 lays Afflictions on maps). */
 const AWAKE = { awake: true };
-const RITE = HINTED_RITE;
-const GLOAMING_RITE = AFFLICTIONS.gloaming.rite;
+const ABSALOM_RITE = AFFLICTIONS.absalom.rite;
 afterEach(() => {
-	AFFLICTIONS.gloaming.rite = GLOAMING_RITE;
+	AFFLICTIONS.absalom.rite = ABSALOM_RITE;
 });
 const open = useSessions();
 
@@ -45,7 +42,7 @@ describe('joining and leaving', () => {
 		const away = Math.hypot(diver.state.position[0] - spawn[0], diver.state.position[2] - spawn[2]);
 		expect(away).toBeLessThan(3);
 		expect(session.playerCount).toBe(1);
-		expect(session.afflictionId).toBe('gloaming');
+		expect(session.afflictionId).toBe('absalom');
 	});
 
 	it('a full party starts side by side on the walkway, each on their own spot, facing its way', () => {
@@ -88,7 +85,7 @@ describe('joining and leaving', () => {
 	});
 
 	it('falls back to the default Affliction for an unknown one', () => {
-		expect(open(SEED, {}, 'no-such').afflictionId).toBe('gloaming');
+		expect(open(SEED, {}, 'no-such').afflictionId).toBe('absalom');
 	});
 
 	it('a player who reconnects resumes where they stood', () => {
@@ -250,7 +247,7 @@ describe('getting out', () => {
 	});
 
 	it("can't hold out at an extraction point with the menu open: the hands are on it", () => {
-		const session = open(SEED, {}, 'gloaming', AWAKE);
+		const session = open(SEED, {}, 'absalom', AWAKE);
 		const diver = new Diver(session);
 		session.admin(diver.id, { kind: 'clearCreatures' });
 		const point = wayOut(session);
@@ -272,9 +269,9 @@ describe('getting out', () => {
 
 	it('banishing what was summoned resolves it, and nobody is carried out', () => {
 		const resolved = vi.fn();
-		// A rite resolved by banishing alone (the Gloaming's wants his lantern laid: rite.test.ts).
-		AFFLICTIONS.gloaming.rite = HINTED_RITE;
-		const session = open(SEED, { onResolved: resolved }, 'gloaming', AWAKE);
+		// A rite resolved by banishing alone (Absalom's wants his lantern laid: rite.test.ts).
+		AFFLICTIONS.absalom.rite = TEST_RITE;
+		const session = open(SEED, { onResolved: resolved }, 'absalom', AWAKE);
 		const a = new Diver(session, 'A');
 		const b = new Diver(session, 'B');
 		session.admin(a.id, { kind: 'manifest' });
@@ -309,8 +306,8 @@ describe('achievements', () => {
 	});
 
 	it('a banishing earns it for everyone still down there, who then still have to get out', () => {
-		AFFLICTIONS.gloaming.rite = HINTED_RITE;
-		const session = open(SEED, {}, 'gloaming', AWAKE);
+		AFFLICTIONS.absalom.rite = TEST_RITE;
+		const session = open(SEED, {}, 'absalom', AWAKE);
 		const a = new Diver(session, 'A');
 		const b = new Diver(session, 'B');
 		session.admin(a.id, { kind: 'manifest' });
@@ -343,8 +340,8 @@ describe('admin commands', () => {
 	});
 
 	it('set the player flags, the meter, the clock and the items', () => {
-		// The meter is the Gloaming's: awake.
-		const session = open(SEED, {}, 'gloaming', AWAKE);
+		// The meter is Absalom's: awake.
+		const session = open(SEED, {}, 'absalom', AWAKE);
 		const diver = new Diver(session, 'A', kit(['revolver']));
 		for (const kind of ['noclip', 'infiniteStamina', 'infiniteBattery', 'godMode'] as const) {
 			session.admin(diver.id, { kind, enabled: true });
@@ -428,13 +425,15 @@ describe('admin commands', () => {
 		expect(diver.state.position[1]).toBeGreaterThan(y + 15);
 	});
 	it('reveal and reset the rite, and clear the marks', () => {
-		const clues = vi.fn();
 		const reset = vi.fn();
-		AFFLICTIONS.gloaming.rite = HINTED_RITE;
-		const session = open(SEED, { onClues: clues, onRiteReset: reset });
+		AFFLICTIONS.absalom.rite = TEST_RITE;
+		const session = open(SEED, { onRiteReset: reset });
 		const diver = new Diver(session);
 		session.admin(diver.id, { kind: 'revealClues' });
-		expect(clues).toHaveBeenCalledWith(RITE.clues.length);
+		diver.hold({}, 0.1);
+		expect(diver.socket.last('tick')!.affliction.rite.requirements.every((r) => r !== null)).toBe(
+			true
+		);
 		session.admin(diver.id, { kind: 'resetRite' });
 		expect(reset).toHaveBeenCalledOnce();
 		session.admin(diver.id, { kind: 'clearMarks' });

@@ -10,19 +10,19 @@ import { AfflictionDirector, byParty, MANIFESTATION_ID, type AfflictionHit } fro
 import { CreatureDirector, type Prey } from './creatures.ts';
 import { mapFixture, prey } from './testing/harness.ts';
 
-const DEF = AFFLICTIONS.gloaming;
+const DEF = AFFLICTIONS.absalom;
 const m = DEF.manifestation!;
 const map = mapFixture(1);
 const STUN = m.statuses.stunned!;
 
-// Test-only: the Gloaming, but it always backs off after a swing.
+// Test-only: Absalom, but it always backs off after a swing.
 AFFLICTIONS['test-retreat'] = {
 	...DEF,
 	id: 'test-retreat',
 	manifestation: { ...m, movement: { ...m.movement, retreatChance: 1 } }
 };
 
-function director(id = 'gloaming') {
+function director(id = 'absalom') {
 	const creatures = new CreatureDirector(map.world, map.nav, [], map.seed);
 	const affliction = new AfflictionDirector(map.world, map.nav, creatures, map.seed, id);
 	// Only what a test sets up: no ray, charge or vanishing it didn't ask for.
@@ -123,7 +123,7 @@ describe('AfflictionDirector', () => {
 	it('falls back to the default Affliction for an unknown id', () => {
 		const { creatures } = director();
 		expect(new AfflictionDirector(map.world, map.nav, creatures, 1, 'no-such').def.id).toBe(
-			'gloaming'
+			'absalom'
 		);
 	});
 

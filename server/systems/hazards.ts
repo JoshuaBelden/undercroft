@@ -23,8 +23,10 @@ interface Fuse {
 	position: Vec3;
 	left: number;
 	noise: number;
-	/** A charge (`place.blast`): set down, not thrown; it blows open a barred door this near. */
+	/** A charge (`place.blast`): set down, not thrown; it brings down rubble this near. */
 	blast?: { id: string; radius: number };
+	/** Who set it (a charge), for what it brings down. */
+	by?: string;
 }
 
 interface Fire {
@@ -191,7 +193,8 @@ export class HazardSystem implements SessionSystem {
 					position: ahead,
 					left: spec.blast.fuse,
 					noise: spec.blast.noise,
-					blast: { id: `c${this.nextId++}`, radius: spec.blast.radius }
+					blast: { id: `c${this.nextId++}`, radius: spec.blast.radius },
+					by: player.id
 				});
 			}
 			if (spec.ward) {
@@ -270,8 +273,9 @@ export class HazardSystem implements SessionSystem {
 			if (fuse.left > 0) continue;
 			ctx.creatures.hear(fuse.position, fuse.noise, null);
 			if (fuse.blast) {
-				const door = ctx.systems.doors.blast(fuse.position, fuse.blast.radius);
-				ctx.events.push({ kind: 'blast', item: fuse.item, position: fuse.position, door });
+				const by = fuse.by ? (ctx.players.get(fuse.by) ?? null) : null;
+				const wall = ctx.systems.walls.blast(fuse.position, fuse.blast.radius, by);
+				ctx.events.push({ kind: 'blast', item: fuse.item, position: fuse.position, wall });
 				continue;
 			}
 			ctx.events.push({ kind: 'fuseBang', item: fuse.item, position: fuse.position });

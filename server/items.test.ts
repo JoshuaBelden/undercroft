@@ -75,12 +75,10 @@ describe('WorldItems', () => {
 		);
 	});
 
-	it('hangs a hint on a wall, facing out', () => {
+	it('takes every item of a kind out of the map, and clears', () => {
 		const items = new WorldItems(world);
-		items.mount(newStack('clue'), [0, 1.5, -1.79], [0, 0, 1]);
-		const [hint] = items.snapshots();
-		expect(hint.normal).toEqual([0, 0, 1]);
-		items.removeAll('clue');
+		items.place(newStack('brick'), [0, 0, 0]);
+		items.removeAll('brick');
 		expect(items.snapshots()).toEqual([]);
 		items.place(newStack('coins'), [0, 0, 0]);
 		items.clear();

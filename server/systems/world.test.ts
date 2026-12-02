@@ -108,8 +108,8 @@ describe('lootable catches', () => {
 	});
 
 	it('opening the reliquary alcove feeds the meter, once', () => {
-		// Awake: the meter is the Gloaming's (the map calms him until #148).
-		const session = open(SEED, {}, 'gloaming', { awake: true });
+		// Awake: the meter is Absalom's (the map calms him until #148).
+		const session = open(SEED, {}, 'absalom', { awake: true });
 		session.admin('x', { kind: 'clearCreatures' });
 		const diver = new Diver(session);
 		const alcove = crateOf(session, (c) => c.kind === 'alcove');

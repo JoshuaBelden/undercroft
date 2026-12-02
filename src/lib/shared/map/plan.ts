@@ -252,6 +252,8 @@ export function sketchMap(
 		if (d === null) return;
 		labels.push({ kind, text, depth: d, at: [at[0], at[2]], block: nearestBlock(plan, d, at) });
 	};
+	// Quest ropes and ways out only where the party's quests have put them (MapLayout.flags).
+	const flags = new Set(layout.flags ?? []);
 	for (const placement of layout.placements) {
 		const piece = pieces[placement.piece];
 		if (!piece) continue;
@@ -263,7 +265,11 @@ export function sketchMap(
 			add(title.minor ? 'minor' : 'room', title.title, middle, depth);
 		}
 		for (const extract of piece.extracts) add('out', 'way out', toWorld(placement, extract), depth);
+		for (const { position, quest } of piece.questExtracts ?? []) {
+			if (flags.has(quest)) add('out', 'way out', toWorld(placement, position), depth);
+		}
 		for (const rope of piece.ropes) {
+			if (rope.quest && !flags.has(rope.quest)) continue;
 			const top = toWorld(placement, rope.top);
 			if (rope.exit !== undefined) {
 				add('out', 'way out', top, depth);

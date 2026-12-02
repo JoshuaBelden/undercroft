@@ -48,8 +48,8 @@ export class Bearings implements PlayFeature {
 
 	constructor(
 		private ctx: PlayContext,
-		/** The room the rite is held in, once known (a piece id). */
-		private riteRoom: () => string | null
+		/** The rite sites to point at, once this player carries everything for the rite. */
+		private riteSites: () => Vec3[] | null
 	) {}
 
 	mapLoaded(layout: MapLayout, world: CollisionWorld): void {
@@ -97,21 +97,20 @@ export class Bearings implements PlayFeature {
 		}
 	}
 
-	/** The rite's room once a clue has said where, else the nearest way out. */
+	/** The nearest rite site while carrying the rite's things, else the nearest way out. */
 	private pointsAt(from: Vec3): { position: Vec3; to: Bearing['to'] } | null {
-		const room = this.riteRoom();
-		const at = room ? this.layout?.placements.find((p) => p.piece === room) : undefined;
-		if (at) return { position: at.position, to: 'rite' };
+		const sites = this.riteSites();
+		const targets = sites?.length ? sites : (this.world?.extracts ?? []);
 		let best: Vec3 | null = null;
 		let bestD = Infinity;
-		for (const exit of this.world?.extracts ?? []) {
+		for (const exit of targets) {
 			const d = Math.hypot(exit[0] - from[0], exit[2] - from[2]);
 			if (d < bestD) {
 				best = exit;
 				bestD = d;
 			}
 		}
-		return best ? { position: best, to: 'out' } : null;
+		return best ? { position: best, to: sites?.length ? 'rite' : 'out' } : null;
 	}
 
 	update(delta: number): void {

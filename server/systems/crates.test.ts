@@ -68,7 +68,7 @@ describe('crates', () => {
 		diver.hold(look, CRATES.revealSeconds * 9);
 		const view = diver.socket.last('crate')!;
 		expect(view.slots.every((s) => s !== 'hidden')).toBe(true);
-		const index = view.slots.findIndex((s) => s !== null && s !== 'hidden' && s.item !== 'clue');
+		const index = view.slots.findIndex((s) => s !== null && s !== 'hidden');
 		// Taking it is heard: creatures about come to look.
 		const heard = vi.spyOn(session['creatures'], 'hear');
 		session.inventory(diver.id, { kind: 'quick', from: { area: 'stash', index } });
@@ -115,8 +115,8 @@ describe('crates', () => {
 				if (!tierOf.has(crate.id)) continue;
 				for (const stack of crate.slots) {
 					const kind = stack && ITEMS[stack.item]?.kind;
-					// Hints, the rite's own items and the trunks' keys are put in on top of the roll, anywhere.
-					if (!stack || kind === 'clue' || kind === 'rite' || ITEMS[stack.item]?.unlocks) continue;
+					// The rite's own items and the trunks' keys are put in on top of the roll, anywhere.
+					if (!stack || kind === 'rite' || ITEMS[stack.item]?.unlocks) continue;
 					found[tierOf.get(crate.id) === 2 ? 'deepest' : 'upper'].add(rarityOf(stack.item));
 				}
 			}

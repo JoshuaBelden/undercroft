@@ -50,7 +50,7 @@ describe('the catacombs remember pitons and tied ropes', () => {
 
 		// The host goes down again: the piton and the rope are where they were left.
 		const again = open(2);
-		again.remember({ ropes: after, doors: [], marks: [] });
+		again.remember({ ropes: after, doors: [], marks: [], walls: [] });
 		const next = new Diver(again, 'B');
 		expect(next.socket.last('ropes')!.pitons.map((p) => p.id)).toEqual(['piton-0']);
 		expect(next.socket.last('ropes')!.tied).toHaveLength(1);
@@ -82,7 +82,12 @@ describe('the catacombs remember pitons and tied ropes', () => {
 	it('only once, before anyone is down there', () => {
 		const session = open(1);
 		const diver = roper(session);
-		session.remember({ ropes: { pitons: [pitonHere(diver)], tied: [] }, doors: [], marks: [] });
+		session.remember({
+			ropes: { pitons: [pitonHere(diver)], tied: [] },
+			doors: [],
+			marks: [],
+			walls: []
+		});
 		expect(diver.socket.last('ropes')!.pitons).toEqual([]);
 	});
 });
@@ -90,7 +95,7 @@ describe('the catacombs remember pitons and tied ropes', () => {
 describe('Catacombs (no database: kept in memory)', () => {
 	it('keeps each host’s map apart, each part on its own', async () => {
 		const catacombs = new Catacombs();
-		const none: Kept = { ropes: { pitons: [], tied: [] }, doors: [], marks: [] };
+		const none: Kept = { ropes: { pitons: [], tied: [] }, doors: [], marks: [], walls: [] };
 		const ropes = {
 			pitons: [],
 			tied: [{ anchor: 'piton-0', by: 'a', name: 'A', item: 'rope-pack' }]

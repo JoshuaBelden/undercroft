@@ -27,6 +27,20 @@ export function prySpots(layout: MapLayout): PrySpot[] {
 
 /** Where a wall (a cap standing in an opening) is looked at: on its face, about chest high. */
 function wallSpot(wall: WallPlacement): PrySpot {
+	// A room's wall: on the face it looks out of (toward whoever meets it), chest high.
+	if (wall.size) {
+		const yaw = wall.yaw ?? 0;
+		const out = wall.size[2] / 2;
+		const [x, y, z] = wall.position;
+		return {
+			position: [
+				x - Math.sin(yaw) * out,
+				y + Math.min(FALSE_WALLS.height, wall.size[1] * 0.6),
+				z - Math.cos(yaw) * out
+			],
+			wall: wall.id
+		};
+	}
 	const edge = rotateEdge('n', wall.rotation) as Edge;
 	const [ex, ez] = EDGE_DIR[edge];
 	const [x, y, z] = wall.position;

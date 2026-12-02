@@ -50,7 +50,7 @@
 		/** The tab showing. */
 		tab: MenuTab;
 		inventory: Inventory;
-		/** The Affliction this rite resolves, e.g. "The Gloaming". */
+		/** The Affliction this rite resolves, e.g. "Absalom". */
 		affliction: string;
 		/** The rite as known so far; null for no Rite tab. */
 		rite: RiteSnapshot | null;

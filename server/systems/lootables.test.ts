@@ -163,19 +163,3 @@ describe('keys and the budget', () => {
 		}
 	});
 });
-
-describe('hints', () => {
-	it('only ever go where bare hands can get at them', async () => {
-		const { crateSpots } = await import('../hints.ts');
-		for (const seed of [1, 2, 3]) {
-			const session = open(seed);
-			const crates = session['crates'];
-			for (const spot of crateSpots(crates, () => true)) {
-				if (spot.kind !== 'crate' && spot.kind !== 'corpse') continue;
-				const crate = crates.get(spot.crate)!;
-				expect(crate.lock).toBeNull();
-				expect(LOOTABLES[crate.kind ?? 'crate'].open.some((w) => !w.tool && !w.key)).toBe(true);
-			}
-		}
-	});
-});

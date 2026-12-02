@@ -65,6 +65,24 @@ export interface DoorMarker extends CrateMarker {
 	marker?: string;
 	/** Its kind (DOOR_TYPES): its model and size. None: the double door. */
 	type?: DoorTypeId;
+	/**
+	 * A quest door (docs/dev/quests.md#what-quests-open): barred until someone down there has this
+	 * quest flag (`QuestDef.sets`).
+	 */
+	quest?: string;
+}
+
+/**
+ * A wall standing in an opening (wall-<kind>-<n> markers: docs/dev/world.md#walls): its foot, which
+ * way its face looks (the side it is met from), and its size (across, high, deep, m).
+ */
+export interface WallMarker {
+	position: Vec3;
+	yaw: number;
+	size: Vec3;
+	/** Its marker's name in its room: the wall's id is `<room>:<marker>`. */
+	marker: string;
+	kind?: 'rubble' | 'web';
 }
 
 /** A rope hanging straight down from `top` (rope-* markers), in piece space. See docs/dev/rope.md. */
@@ -76,6 +94,8 @@ export interface RopeMarker {
 	exit?: number;
 	/** A ladder, climbed like a rope: the room's model draws it, so no rope is drawn. */
 	ladder?: boolean;
+	/** Only there when someone down there has this quest flag (`MapLayout.flags`). */
+	quest?: string;
 }
 
 /**
@@ -113,10 +133,14 @@ export interface PieceDef {
 	/** Where creatures may start (creature-* markers). */
 	creatures: Vec3[];
 	extracts: Vec3[];
+	/** Ways out (extract-* markers with a `quest`) only there with that quest flag (`MapLayout.flags`). */
+	questExtracts?: { position: Vec3; quest: string }[];
+	/** Walls standing in its openings (wall-<kind>-<n> markers). */
+	walls?: WallMarker[];
 	/** Where the rite can be initiated (rite-* markers). */
 	rites: Vec3[];
 	/**
-	 * Where a rite's item is laid on the altar (altar-* markers: the Gloaming Chapel's, for the
+	 * Where a rite's item is laid on the altar (altar-* markers: Absalom Chapel's, for the
 	 * Pendant). Left out in hand-built test pieces.
 	 */
 	altars?: Vec3[];
@@ -200,7 +224,7 @@ export interface CratePlacement {
  */
 export interface DoorPlacement {
 	id: string;
-	/** The piece it stands in (stairs-deep, gloaming-chapel). */
+	/** The piece it stands in (stairs-deep, absalom-chapel). */
 	piece: string;
 	/** Floor centre of the doorway, world space. */
 	position: Vec3;
@@ -218,20 +242,27 @@ export interface DoorPlacement {
 	marker?: string;
 	/** Its kind (DOOR_TYPES): its model and size. None: the double door. */
 	type?: DoorTypeId;
+	/** A quest door: barred unless the party has this quest flag (`MapLayout.flags`). */
+	quest?: string;
 }
 
 /**
- * A false wall (docs/dev/world.md#walls): a cap piece standing in an opening that
- * does lead on, to a side passage nothing else reaches. Solid until pried down.
+ * A wall standing in an opening (docs/dev/world.md#walls), solid until it is brought down. A
+ * room's (a wall-* marker) is a box of its `size`, facing `yaw`; one a test stands with a piece
+ * (`TEST_WALL`) is that piece's colliders.
  */
 export interface WallPlacement extends Placement {
 	/** Its id: its collision boxes carry it, like a door's (openDoor takes them away). */
 	id: string;
 	/**
 	 * What it is: left out, a false wall (hidden, a crowbar brings it down); `rubble` (seen, a
-	 * pickaxe breaks it); `web` (seen, torn by blows, cut by a blade, burned by fire).
+	 * pickaxe or a charge breaks it); `web` (seen, torn by blows, cut by a blade, burned by fire).
 	 */
 	kind?: 'rubble' | 'web';
+	/** A room's wall: its box (across, high, deep, m), its foot at `position`. */
+	size?: Vec3;
+	/** A room's wall: which way its face looks (radians about +Y; at 0, north, -Z). */
+	yaw?: number;
 }
 
 /** A named place in a piece (a spot-<name> marker). */
@@ -254,6 +285,11 @@ export interface MapLayout {
 	walls?: WallPlacement[];
 	/** Room tasks' objects the party's quests need (docs/dev/quests.md#room-tasks). */
 	tasks?: TaskPlacement[];
+	/**
+	 * The quest flags someone in the party has (docs/dev/quests.md#what-quests-open): the quest
+	 * doors open, and the quest ladders and ways out there, for this expedition.
+	 */
+	flags?: string[];
 }
 
 /** Where a room task's object stands (on the floor), and which way it faces. */

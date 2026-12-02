@@ -24,7 +24,6 @@ export type ItemKind =
 	| 'gear'
 	| 'material'
 	| 'rite'
-	| 'clue'
 	| 'loot';
 
 /** How hard an item is to come by, commonest first. Shown on its slot and in its tooltip. */
@@ -296,14 +295,14 @@ export interface ItemDef {
 	 * leave it out, and aren't drawn there.
 	 */
 	grip?: GripSpec;
-	/** How many share a slot. 0: it can't be carried at all (clues). */
+	/** How many share a slot. 0: it can't be carried at all (recipe fragments). */
 	maxStack: number;
 	/** Weight of one, in kg: everything carried counts toward the load (see CARRY). */
 	weight: number;
 	/**
 	 * What one is worth new, in coin: the store sells it at this (`SHOP`), and selling it back and
 	 * repairs are worked out from it. Things the store doesn't sell have one too. Left out for what
-	 * has no price: treasure (it has a `value`), quest items and clues.
+	 * has no price: treasure (it has a `value`), quest items and recipe fragments.
 	 */
 	price?: number;
 	/** What one sells for on the surface (loot): sold at this, not at a share of `price`. */
@@ -412,7 +411,7 @@ export interface ItemDef {
 	/** Carried down, a card is drawn at the start of a run: a small blessing or curse (a tarot deck). */
 	tarot?: boolean;
 	/**
-	 * A recipe fragment: read where it lies, never carried (like a clue). Reading it discovers an
+	 * A recipe fragment: read where it lies, never carried. Reading it discovers an
 	 * ingredient (see `fragmentFinds`, docs/dev/crafting.md#fragments).
 	 */
 	fragment?: boolean;
@@ -491,7 +490,6 @@ export const PICTURES: Record<string, string> = {
 	'oath-rubbing': 'oath_rubbing',
 	'carters-ledger': 'carters_ledger',
 	'hand-of-glory': 'hand_of_glory',
-	'lamplighters-lantern': 'lamplighters_lantern',
 	'quarrymans-charge': 'quarrymans_charge'
 };
 
@@ -950,7 +948,7 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		value: 800,
 		rarity: 'legendary'
 	},
-	// Once the Gloaming's rite needed it (docs/dev/rite.md); now it is only worth something.
+	// Once Absalom's rite needed it (docs/dev/rite.md); now it is only worth something.
 	pendant: {
 		id: 'pendant',
 		name: 'The Pendant',
@@ -1011,31 +1009,32 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		maxStack: 1,
 		weight: 0.4
 	},
-	'lamplighters-lantern': {
-		id: 'lamplighters-lantern',
-		name: "The Lamplighter's Lantern",
+	// The rite's one thing made by hand (docs/dev/rite.md): its recipe is taught by What They Took.
+	'oath-candle': {
+		id: 'oath-candle',
+		name: 'Oath candle',
+		kind: 'rite',
+		category: 'other',
+		flavor:
+			'Parish wax, holy water worked into the wick, grave dirt pressed into its foot. It is meant to light one thing only.',
+		model: null,
+		placeholder: { size: [0.04, 0.22, 0.04], color: 0xe8e0c8 },
+		maxStack: 1,
+		weight: 0.4
+	},
+	// Fontaine's request (The Family's Request): opens the Family Mausoleum's door, and is used up.
+	'mausoleum-key': {
+		id: 'mausoleum-key',
+		name: 'Mausoleum key',
 		kind: 'rite',
 		category: 'other',
 		quest: true,
-		flavor: 'Iron and horn, and still burning. It is very cold to hold.',
-		model: modelUrl('shared/items/lamplighters_lantern.glb'),
+		flavor:
+			'Long, ornate, a family crest on its bow. The family gave it up gladly: none of them go down any more.',
+		image: 'key',
+		model: modelUrl('shared/items/key.glb'),
 		maxStack: 1,
-		weight: 1.5,
-		// It belongs in his tomb: it doesn't come up with you.
-		spoils: true
-	},
-	// A clue is read where it lies and never carried: nothing can be added to an inventory.
-	clue: {
-		id: 'clue',
-		name: 'Scrap of writing',
-		kind: 'clue',
-		category: 'other',
-		flavor: 'A torn scrap in a cramped hand.',
-		image: 'note',
-		model: null,
-		placeholder: { size: [0.21, 0.01, 0.3], color: 0xcfc4a6 },
-		maxStack: 0,
-		weight: 0
+		weight: 0.15
 	},
 	// Read where it lies (docs/dev/crafting.md#fragments): a torn manual page, a gunsmith's notes.
 	'recipe-fragment': {

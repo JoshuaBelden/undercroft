@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { ITEMS } from '#lib/content/items.ts';
-	import { roomTitle } from '#lib/content/map/under-parish.ts';
 	import type { RiteSnapshot } from '#lib/shared/affliction/types.ts';
 	import KeyCap from './KeyCap.svelte';
 	import Slot from './Slot.svelte';
@@ -16,7 +15,7 @@
 	 * docs/dev/rite.md.
 	 */
 	interface Props {
-		/** The Affliction this rite resolves, e.g. "The Gloaming". */
+		/** The Affliction this rite resolves, e.g. "Absalom". */
 		affliction: string;
 		rite: RiteSnapshot;
 		/** For each requirement, who in the party carries it and how many; `self` is this player. */
@@ -43,9 +42,6 @@
 		toggleKey = '',
 		nameOnly = false
 	}: Props = $props();
-
-	const room = $derived(rite.room ? roomTitle(rite.room) : null);
-	const laid = $derived(rite.laid ? (ITEMS[rite.laid.item]?.name ?? rite.laid.item) : null);
 
 	/** This player carries some of it: its picture is in full colour. */
 	function held(index: number): boolean {
@@ -99,40 +95,21 @@
 					{/if}
 				</li>
 			{/each}
-			<li class="place" class:unknown={!room}>
-				{#if room}
-					<span class="text">
-						<span class="name">{room}</span>
-						<span class="who"
-							>{rite.gated
-								? 'Whoever was sent for it begins it here, holding'
-								: 'One of you carries it all here and holds'}
-							{#if interactKey}<KeyCap
-									code={interactKey}
-									tint="control"
-								/>{:else}interact{/if}</span
-						>
-					</span>
-				{:else}
-					<span class="mark">Location: Unknown</span>
-				{/if}
+			<li class="place">
+				<span class="text">
+					<span class="name">A rite site</span>
+					<span class="who"
+						>{rite.gated
+							? 'Whoever was sent for it carries it all to a chapel or crypt and holds'
+							: 'One of you carries it all to a chapel or crypt and holds'}
+						{#if interactKey}<KeyCap code={interactKey} tint="control" />{:else}interact{/if}</span
+					>
+				</span>
 			</li>
-			{#if rite.performed && laid && !rite.resolved}
-				<li class="banish">
-					<span class="text">
-						<span class="name">Lay {laid} to rest</span>
-						<span class="who"
-							>Carry it to where the rite began, and hold {#if interactKey}<KeyCap
-									code={interactKey}
-									tint="control"
-								/>{:else}interact{/if}</span
-						>
-					</span>
-				</li>
-			{:else if rite.performed}
+			{#if rite.performed}
 				<li class="banish" class:after={rite.resolved}>
 					<span class="text">
-						<span class="name">{rite.resolved ? 'Banished' : 'Banish it'}</span>
+						<span class="name">{rite.resolved ? 'Bound' : 'Put it down'}</span>
 						<span class="who"
 							>{rite.resolved
 								? 'Now get out.'
@@ -264,10 +241,6 @@
 	}
 
 	/* Where the rite is held, until its hint tells. */
-	.mark {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
 
 	.who {
 		font-size: 0.72rem;

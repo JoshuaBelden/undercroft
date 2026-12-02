@@ -26,7 +26,7 @@ export function foundIn(item: string): string[] {
 /** Whether an item can be discovered at all: something holds it. Things only found loose can't. */
 export function discoverable(item: string): boolean {
 	const def = ITEMS[item];
-	if (!def || def.quest || def.kind === 'clue' || def.fragment) return false;
+	if (!def || def.quest || def.fragment) return false;
 	return foundIn(item).length > 0;
 }
 

@@ -2,7 +2,9 @@
  * The people on the surface (docs/dev/quests.md#npcs): who they are, the quests they give, and
  * what they sell. They never go down. Shown on the Contacts page.
  */
-import type { NpcDef } from '../shared/quests/types.ts';
+import type { Condition, NpcDef } from '../shared/quests/types.ts';
+
+const done = (quest: string): Condition => ({ kind: 'done', quest });
 
 const LIST: NpcDef[] = [
 	{
@@ -15,29 +17,30 @@ const LIST: NpcDef[] = [
 		voice: { sound: 'fontaine.greeting', every: 210 },
 		quests: [
 			'fontaine',
-			'moved-dead',
+			'lenoirs-tomb',
 			'by-candle',
+			'explorers-rope',
 			'walls-of-bone',
-			'carters-road',
 			'salt-for-carts',
-			'sunken-box',
+			'familys-request',
+			'carters-road',
 			'what-they-took',
-			'carriers',
 			'last-procession'
 		],
+		// Crafting things the store doesn't carry and loot is mean with, as her quests need them
+		// (docs/dev/quests.md#fontaines-stock): each from when the quest before it is done.
 		sells: [
-			{
-				// More of her father's powder, once she has asked for the stair to be blown.
-				item: 'powder-flask',
-				price: 120,
-				when: {
-					kind: 'any',
-					of: [
-						{ kind: 'open', quest: 'what-they-took' },
-						{ kind: 'done', quest: 'what-they-took' }
-					]
-				}
-			}
+			{ item: 'wax', price: 6, when: done('lenoirs-tomb') },
+			{ item: 'twine', price: 4, when: done('lenoirs-tomb') },
+			{ item: 'pitons', price: 9, when: done('by-candle') },
+			{ item: 'lamp-oil', price: 10, when: done('by-candle') },
+			{ item: 'metal', price: 12, when: done('explorers-rope') },
+			{ item: 'nails', price: 3, when: done('explorers-rope') },
+			{ item: 'holy-water', price: 18, when: done('walls-of-bone') },
+			{ item: 'rock-salt', price: 8, when: done('walls-of-bone') },
+			{ item: 'powder-flask', price: 120, when: done('carters-road') },
+			{ item: 'firecrackers', price: 20, when: done('carters-road') },
+			{ item: 'grave-dirt', price: 25, when: done('carters-road') }
 		]
 	}
 ];

@@ -460,7 +460,6 @@
 								deepestLevel: message.deepestLevel,
 								kills: message.kills,
 								crates: message.crates,
-								clues: message.clues,
 								experience: message.experience
 							},
 							affliction: all.affliction.name,
@@ -629,8 +628,7 @@
 					...testPoints(layout),
 					// Only the server knows these (server/systems/cheats.ts).
 					{ name: 'stuck-crate' },
-					{ name: 'tomb' },
-					{ name: 'lantern' }
+					{ name: 'rite-site' }
 				],
 				tierOf
 			);

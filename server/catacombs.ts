@@ -20,7 +20,7 @@ const COLLECTION = 'catacombs';
 
 /** Nothing left yet. */
 function empty(): Kept {
-	return { ropes: { pitons: [], tied: [] }, doors: [], marks: [] };
+	return { ropes: { pitons: [], tied: [] }, doors: [], marks: [], walls: [] };
 }
 
 /**
@@ -42,7 +42,8 @@ export class Catacombs {
 					return {
 						ropes: doc.ropes ?? none.ropes,
 						doors: doc.doors ?? none.doors,
-						marks: doc.marks ?? none.marks
+						marks: doc.marks ?? none.marks,
+						walls: doc.walls ?? none.walls
 					};
 				}
 			} catch (error) {

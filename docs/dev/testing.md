@@ -52,10 +52,10 @@ Tests always run on the fixed map ([fixed-map.md](fixed-map.md#tests)), so what 
 
 - `standTestWalls(layout, pieces)`: `false-1`, `rubble-1` and `web-1` side by side 8 m down from its entrance, and `web-2` beyond the first web.
 - `standTestGate(layout)`: `test-gate`, a locked iron gate 14 m down.
-- `standTestBarredStair(layout)`: `test-stair`, the door of a long stair down to the Gloaming's third level, 20 m down ([quests.md](quests.md#the-barred-stair)).
+- `standTestBarredStair(layout)`: `test-stair`, the door of a long stair down to Absalom's third level, 20 m down ([quests.md](quests.md#the-barred-stair)).
 - `standWall(layout, pieces, { id, position, rotation?, kind? })` with `TEST_WALL`: one wall anywhere.
 
-Pass one for a file with `useSessions({ edit: standTestWalls })`, or for one session in `open`'s options. `SessionOptions.awake` wakes the Gloaming, so its meter, omens and what the rite summons can be tried: the map calms him until rite sites ([#148](https://github.com/JoshuaBelden/undercroft/issues/148)).
+Pass one for a file with `useSessions({ edit: standTestWalls })`, or for one session in `open`'s options. `SessionOptions.awake` wakes Absalom, so its meter, omens and what the rite summons can be tried: the map calms him until rite sites ([#148](https://github.com/JoshuaBelden/undercroft/issues/148)).
 
 ## What to test
 

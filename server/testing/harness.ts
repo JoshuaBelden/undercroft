@@ -83,7 +83,7 @@ export function fakeTime(): void {
 export function newSession(
 	seed: number,
 	hooks: SessionHooks = {},
-	affliction = 'gloaming',
+	affliction = 'absalom',
 	options: SessionOptions = {}
 ): Session {
 	const random = vi.spyOn(Math, 'random').mockReturnValue(seed / 4294967296);

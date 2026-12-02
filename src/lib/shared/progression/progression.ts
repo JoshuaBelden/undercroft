@@ -21,8 +21,8 @@ export interface Progression {
 	/** Rank (1..3) of each skill with any. */
 	skills: Record<string, number>;
 	/**
-	 * Firsts already paid (`loot:crate`, `recipe:bandage`, `kill:witch`, `hint:gloaming:2`,
-	 * `rite:gloaming`, `extract:1`): each pays once, ever.
+	 * Firsts already paid (`loot:crate`, `recipe:bandage`, `kill:witch`, `hint:absalom:2`,
+	 * `rite:absalom`, `extract:1`): each pays once, ever.
 	 */
 	firsts: string[];
 }

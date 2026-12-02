@@ -70,19 +70,59 @@ export const TASKS: Record<string, TaskDef> = {
 		color: 0x6b5a3a,
 		model: { url: modelUrl('shared/props/carters_bell.glb'), lift: 1, back: 0.05 }
 	},
-	'cistern-winch': {
-		id: 'cistern-winch',
-		room: 'cistern',
-		spot: 'winch',
-		verb: 'haul up the strongbox',
-		seconds: 15,
-		noise: 16,
-		every: 2.5,
-		sound: 'task.winch',
+	// Lenoir's Tomb: Father Lenoir's altar tomb, broken open and robbed.
+	'lenoirs-tomb': {
+		id: 'lenoirs-tomb',
+		room: 'priests-crypt',
+		spot: 'tomb',
+		verb: 'look into the robbed tomb',
+		seconds: 6,
+		noise: 6,
+		every: 2,
+		sound: 'task.scrape',
+		size: [1, 0.9, 2.1],
+		color: 0xd8d0bd
+	},
+	// The Explorers' Rope: the lost crew's survey, at the foot of the Explorers' Crack.
+	'explorers-survey': {
+		id: 'explorers-survey',
+		room: 'explorers-crack',
+		spot: 'survey',
+		verb: 'take the survey from the satchel',
+		seconds: 5,
+		noise: 4,
+		every: 2,
+		sound: 'task.scrape',
+		size: [0.5, 0.3, 0.3],
+		color: 0x6a5434
+	},
+	// The Family's Request: the carters' ledger, in the strongbox behind the mausoleum's door.
+	'mausoleum-ledger': {
+		id: 'mausoleum-ledger',
+		room: 'family-mausoleum',
+		spot: 'ledger',
+		verb: 'prise open the strongbox',
+		seconds: 10,
+		noise: 12,
+		every: 2,
+		sound: 'task.hammer',
 		yields: { item: 'carters-ledger', count: 1 },
-		size: [0.95, 0.7, 0.91],
-		color: 0x4a3a2a,
-		model: { url: modelUrl('shared/props/cistern_winch.glb'), back: -0.06 }
+		size: [0.8, 0.5, 0.5],
+		color: 0x4a3a2a
+	},
+	// The Carters' Road: the quarrymen's pick, still on its hooks in the lodge.
+	'quarrymens-pick': {
+		id: 'quarrymens-pick',
+		room: 'quarrymens-lodge',
+		spot: 'pick',
+		verb: 'work the pick free of its hooks',
+		seconds: 6,
+		noise: 8,
+		every: 2,
+		sound: 'task.scrape',
+		yields: { item: 'pickaxe', count: 1 },
+		size: [0.4, 1.2, 0.2],
+		color: 0x7a6a55
 	},
 	'bricked-niche': {
 		id: 'bricked-niche',
