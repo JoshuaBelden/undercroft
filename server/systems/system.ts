@@ -49,7 +49,7 @@ export interface Player {
 	/** Deepest level reached below the start (0 = the start level). */
 	deepestLevel: number;
 	/** What they have done down here, for the results screen (see `Session.summary`). */
-	stats: { kills: number; crates: number; clues: number };
+	stats: { kills: number; crates: number };
 	/** Most recent input simulated (held buttons the server acts on, like revive). */
 	lastInput: InputFrame | null;
 	/** The loot crate they have open (its id). */

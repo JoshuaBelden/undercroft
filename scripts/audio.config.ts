@@ -303,7 +303,6 @@ export const AUDIO_SOURCES: AudioSource[] = [
 	{ id: 'door.unbar', file: 'door.unbar.mp3' },
 	{ id: 'gate.mausoleum', file: 'gate.mausoleum.mp3' },
 	{ id: 'surveyor.share', file: 'surveyor.share.mp3' },
-	{ id: 'clue.sting', file: 'clue.sting.mp3' },
 	{ id: 'rite.perform', file: 'rite.perform.mp3' },
 	// The explorer: hurt, and landing from a fall.
 	{ id: 'player.hurt', file: 'player.hurt.mp3' },

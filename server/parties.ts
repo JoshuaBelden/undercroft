@@ -79,7 +79,7 @@ interface Party {
 	launchAt: number | null;
 	launchTimer: NodeJS.Timeout | null;
 	/** The host's progress on the chosen Affliction, and whose and which it is (see `hostProgress`). */
-	progress: { key: string; clues: number; resolved: boolean } | null;
+	progress: { key: string; resolved: boolean } | null;
 }
 
 /**
@@ -619,7 +619,7 @@ export class Parties {
 		}
 		const key = `${host.explorer}:${party.affliction}`;
 		if (party.progress?.key === key) return;
-		party.progress = { key, clues: 0, resolved: false };
+		party.progress = { key, resolved: false };
 		const affliction = party.affliction;
 		void this.progress.of(host.explorer, affliction).then((known) => {
 			if (party.progress?.key !== key || !this.parties.has(party.id)) return;
@@ -632,9 +632,7 @@ export class Parties {
 		return {
 			leader: party.leader,
 			affliction: party.affliction,
-			progress: party.progress
-				? { clues: party.progress.clues, resolved: party.progress.resolved }
-				: null,
+			progress: party.progress ? { resolved: party.progress.resolved } : null,
 			launchIn: party.launchAt === null ? null : Math.max(0, party.launchAt - Date.now()),
 			members: party.members.map((m) => ({
 				id: m.id,

@@ -59,9 +59,6 @@ export class Pack implements PlayFeature {
 		if (!this.aimedAt || !settings.interface.itemPrompts) return null;
 		const { item } = this.aimedAt;
 		const name = ITEMS[item]?.name ?? item;
-		if (ITEMS[item]?.kind === 'clue') {
-			return keyPrompt('interact', `to read the ${name.toLowerCase()}`);
-		}
 		const fit = canTake(state.inventory, { item, count: 1 });
 		if (fit === 'heavy') return { prompt: name + ': too heavy to carry', progress: 0 };
 		if (fit === 'full') return { prompt: name + ': no room for it', progress: 0 };

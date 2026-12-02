@@ -26,7 +26,7 @@ const SLAM = 5;
 /**
  * The double doors between levels. Where they stand comes with the map layout; each tick says
  * which are open. An opened door swings open (bar up, then the leaves), and the local collision
- * world lets the player through. One the tick no longer lists (the final room's, at the rite)
+ * world lets the player through. One the tick no longer lists
  * slams shut and is solid again. See docs/dev/fixed-map.md#doors.
  */
 export class Doors {
@@ -34,8 +34,6 @@ export class Doors {
 	placements: DoorPlacement[] = [];
 	private shown = new Map<string, Shown>();
 	private opened = new Set<string>();
-	/** Sealed shut: not to be opened (from the tick). */
-	private sealed = new Set<string>();
 	private world: CollisionWorld | null = null;
 	private buildId = 0;
 
@@ -100,10 +98,10 @@ export class Doors {
 	}
 
 	/**
-	 * The doors open now, and sealed (from the tick). Newly opened ones stop being solid at once;
-	 * ones shut again are solid at once.
+	 * The doors open now (from the tick). Newly opened ones stop being solid at once; ones shut
+	 * again are solid at once.
 	 */
-	apply(open: string[], sealed: string[]): void {
+	apply(open: string[]): void {
 		const now = new Set(open);
 		for (const id of now) {
 			if (this.opened.has(id)) continue;
@@ -115,15 +113,10 @@ export class Doors {
 			this.opened.delete(id);
 			if (this.world) closeDoor(this.world, id);
 		}
-		this.sealed = new Set(sealed);
 	}
 
 	isOpen(id: string): boolean {
 		return this.opened.has(id);
-	}
-
-	isSealed(id: string): boolean {
-		return this.sealed.has(id);
 	}
 
 	update(delta: number): void {
@@ -163,7 +156,6 @@ export class Doors {
 		this.shown.clear();
 		this.placements = [];
 		this.opened.clear();
-		this.sealed.clear();
 		this.world = null;
 	}
 

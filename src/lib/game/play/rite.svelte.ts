@@ -96,8 +96,7 @@ export class Rite implements PlayFeature {
 		this.performing = state.performing > 0;
 	}
 
-	update(delta: number): void {
-		this.ctx.map.update(delta);
+	update(): void {
 		if (!this.known) return;
 		const now = this.whoCarries(this.ctx.player.state);
 		if (JSON.stringify(now) !== JSON.stringify(this.carriers)) this.carriers = now;

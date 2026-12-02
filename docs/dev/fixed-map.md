@@ -167,6 +167,12 @@ The marker names are the kit's ([asset-pipeline.md](asset-pipeline.md#convention
 - **Doors** carry their marker's name and their kind, `type` (see [Doors](#doors)). With no type, a door is the double door, fitted to its doorway by `width` and `height` (`DoorPlacement.size`).
 - **Locked doors** (`key`): `doorSeconds` (`src/lib/shared/items/lootables.ts`) opens them only for someone carrying that item, in `GATES.keySeconds`; opening one uses the item up. The client's prompt says what it needs.
 - **Sealed doors** (the map's `sealed`) are barred (`Doors.bar`): they rattle and won't open, "(it won't open)". None are sealed now.
+- **Quest doors, ropes and ways out** (`quest = "<flag>"` on a door, rope or extract marker): there, or open, only for a party with that quest flag ([quests.md](quests.md#what-quests-open)).
+- **Walls** (`wall-<kind>-<n>`, with `width` and `height`): rubble, a false wall or a web standing in an opening ([world.md](world.md#walls)).
+- **Rite sites** (`rite-<n>`): where the rite can be performed ([rite.md](rite.md#rite-sites)).
+
+The quests' markers (the Family Mausoleum's door, the reliquary rockfall, the Bone Chute's rope, the Hoist Shaft's way out, the rite sites) are added to the rooms' .blend files by `scripts/blender/map/quest_markers.py` and exported; run it again after changing it.
+
 - **Ladders** are ropes (`rope-<n>` with `ladder = 1`, and `exit` for a way out): climbed as a rope is, drawn by the room's model, so `HangingRopes` leaves them out.
 - **Sounds** are listed in `RoomDef.sounds`, for sound along the tunnels (Phase 3) to play.
 

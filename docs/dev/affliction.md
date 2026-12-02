@@ -49,7 +49,7 @@ Because it's in the shared lamp code, it is deterministic: prediction, half-ligh
 
 It appears only when the rite is performed (`RiteSystem.step` calls `AfflictionSystem.summon`, which calls `AfflictionDirector.summon`). Nobody sees it before that.
 
-1. **Summoned:** on the nav point in the rite's room (`RiteDirector.inRoom`) farthest from where the rite was performed: the room's far corner. If the room has no nav point, it appears 30 to 60 m along the grid from every player instead (`manifestFar`, `spawnDistance`). It is summoned once per expedition. A `manifest` event goes to everyone; the fight music starting is how players hear it (see Client).
+1. **Summoned:** on the nav point within `SUMMON_RADIUS` (14 m, on the same floor) of the rite site farthest from where the rite was performed. If there is none, it appears 30 to 60 m along the grid from every player instead (`manifestFar`, `spawnDistance`). It is summoned once per expedition. A `manifest` event goes to everyone; the fight music starting is how players hear it (see Client).
 2. **Gathering** (`gatherSeconds`, 2 s): it stands where it appeared.
 3. **Hunting** (below): it closes in on the nearest player who isn't down, swings at whoever it reaches, runs them down now and then, fires its ray from a distance, and now and then vanishes. The server simulates it as a point, not a body: no collision, and water, crawls and squeezes don't slow it. Downed players are ignored.
 
@@ -97,7 +97,7 @@ Keeping your distance isn't safe either.
 ### Banishing (weapons)
 
 - **Damage:** every weapon hit comes off its health: `health` by party size (`[500, 650, 800]`), set when it appears. There is no light condition: lamps on it only slow it (`speed`). It's a combat target with id `manifestation` (`server/combat.ts` `targets()` and `hurt()`), so shots, swings and thrown items all work.
-- **Banished:** at 0 health it fades away (`state: 'banished'`), and `AfflictionDirector.defeated` is set, and the director calms itself (below). Without `RiteSpec.laid` that **resolves the Affliction**: in its next step `AfflictionSystem` marks the rite `resolved`, raises a `resolved` event (`rite.resolve` and a banner) and calls `SessionHooks.onResolved`. With it (Absalom), it only **falls**: what it leaves (his lantern) lies where it fell, the room stays sealed, and laying it where the rite was performed resolves it ([rite.md](rite.md#a-quests-rite)). Nobody is carried out: everyone still has to extract past the creatures, before the deadline.
+- **Banished:** at 0 health it fades away (`state: 'banished'`), and `AfflictionDirector.defeated` is set, and the director calms itself (below). That **resolves the Affliction**, for those who could begin the rite: in its next step `AfflictionSystem` marks the rite `resolved`, raises a `resolved` event (`rite.resolve` and a banner) and calls `SessionHooks.onResolved` ([rite.md](rite.md#performing-it)). Nobody is carried out: everyone still has to extract past the creatures, before the deadline.
 
 ### Stunned (the strobe)
 
@@ -173,11 +173,11 @@ These need `DEV_MODE`:
 
 - a meter readout and omen stage;
 - **Set meter %**;
-- **Summon manifestation** (`manifest`): as the rite does, into the rite's room, from where you stand;
+- **Summon manifestation** (`manifest`): as the rite does, near where you stand;
 - **Stun it** (`stun`): immunity still applies;
 - **Make it swing** (`bossStrike`): a swing now, in reach or not;
 - **Make it fire its ray** (`bossRay`): at the nearest player, whatever the range, line or cooldown;
 - **Make it charge** (`bossRush`): at the nearest player, whatever the range or wait;
 - **Make it vanish** (`bossVanish`): it comes back as it would;
-- **Banish** (`banish`): as a weapon would, so the Affliction is resolved (or, for a quest's rite, falls and leaves its lantern);
-- **Put him down** (`fell`): summon and banish at once, for a quest's rite, so the lantern lies by you.
+- **Banish** (`banish`): as a weapon would, so the Affliction is resolved;
+- **Put him down** (`fell`): summon and banish at once.

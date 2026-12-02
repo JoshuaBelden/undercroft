@@ -248,7 +248,7 @@ export class Crates {
 		}
 	}
 
-	/** Take one slot's stack out of a crate (a hint read where it lay). */
+	/** Take one slot's stack out of a crate (a recipe fragment read where it lay). */
 	clear(crate: Crate, index: number): void {
 		crate.slots[index] = null;
 		crate.hidden.delete(index);
@@ -438,12 +438,12 @@ function byHand(crate: Crate): boolean {
 }
 
 /**
- * Put in a crate on purpose (quest items, hints, the keys to the trunks): kept through a refill
+ * Put in a crate on purpose (quest items, the keys to the trunks): kept through a refill
  * and never pushed out.
  */
 function placed(item: string): boolean {
 	const def = ITEMS[item];
-	return def?.quest === true || def?.kind === 'clue' || def?.unlocks === true;
+	return def?.quest === true || def?.unlocks === true;
 }
 
 /** How many fills one holds (a font), rolled per map; 0 for anything not filled from. */

@@ -118,7 +118,6 @@ const NAMED = [
 	// Rite and quest
 	'pendant',
 	'key',
-	'clue',
 	'recipe-fragment',
 	// Quests (docs/dev/quests.md), not in the handoff
 	'powder-flask',
@@ -126,7 +125,6 @@ const NAMED = [
 	'oath-rubbing',
 	'carters-ledger',
 	'hand-of-glory',
-	'lamplighters-lantern',
 	'oath-candle',
 	'mausoleum-key',
 	// Treasure
@@ -218,14 +216,7 @@ describe('the item list', () => {
 	it('everything has a worth, and the prices the handoff gives', () => {
 		for (const def of Object.values(ITEMS)) {
 			// Quest and rite things, made or given, are never bought or sold.
-			if (
-				def.quest ||
-				def.kind === 'clue' ||
-				def.kind === 'rite' ||
-				def.fragment ||
-				def.id === 'key'
-			)
-				continue;
+			if (def.quest || def.kind === 'rite' || def.fragment || def.id === 'key') continue;
 			expect(def.price !== undefined || def.value !== undefined, def.id).toBe(true);
 		}
 		expect(ITEMS.medkit.price).toBe(60);

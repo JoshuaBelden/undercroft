@@ -469,7 +469,7 @@ export class Session implements SessionContext {
 			clock: null,
 			joinedAt: Date.now(),
 			deepestLevel: 0,
-			stats: { kills: 0, crates: 0, clues: 0 },
+			stats: { kills: 0, crates: 0 },
 			lastInput: null,
 			crate: null,
 			crateLatch: false,
@@ -880,7 +880,6 @@ export class Session implements SessionContext {
 			},
 			crates: this.crates.snapshot(),
 			doors: this.doors.snapshot(),
-			sealed: this.doors.sealedSnapshot(),
 			barred: this.doors.barredSnapshot(),
 			tasks: this.systems.tasks.snapshot(),
 			walls: this.systems.walls.snapshot(),
@@ -901,7 +900,7 @@ export class Session implements SessionContext {
 		});
 	}
 
-	/** Count this tick's kills, crates and clues (events not yet counted) to whoever did them. */
+	/** Count this tick's kills and crates (events not yet counted) to whoever did them. */
 	private tally(): void {
 		for (const event of this.events.slice(this.tallied)) {
 			const by = event.kind === 'creatureDie' ? event.by : 'player' in event ? event.player : null;
@@ -909,7 +908,6 @@ export class Session implements SessionContext {
 			if (!stats) continue;
 			if (event.kind === 'creatureDie') stats.kills++;
 			else if (event.kind === 'crateOpen') stats.crates++;
-			else if (event.kind === 'clue') stats.clues++;
 		}
 		this.experience.count(this.events.slice(this.tallied));
 		this.systems.quests.count(this.events.slice(this.tallied));

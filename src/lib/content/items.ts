@@ -24,7 +24,6 @@ export type ItemKind =
 	| 'gear'
 	| 'material'
 	| 'rite'
-	| 'clue'
 	| 'loot';
 
 /** How hard an item is to come by, commonest first. Shown on its slot and in its tooltip. */
@@ -296,14 +295,14 @@ export interface ItemDef {
 	 * leave it out, and aren't drawn there.
 	 */
 	grip?: GripSpec;
-	/** How many share a slot. 0: it can't be carried at all (clues). */
+	/** How many share a slot. 0: it can't be carried at all (recipe fragments). */
 	maxStack: number;
 	/** Weight of one, in kg: everything carried counts toward the load (see CARRY). */
 	weight: number;
 	/**
 	 * What one is worth new, in coin: the store sells it at this (`SHOP`), and selling it back and
 	 * repairs are worked out from it. Things the store doesn't sell have one too. Left out for what
-	 * has no price: treasure (it has a `value`), quest items and clues.
+	 * has no price: treasure (it has a `value`), quest items and recipe fragments.
 	 */
 	price?: number;
 	/** What one sells for on the surface (loot): sold at this, not at a share of `price`. */
@@ -412,7 +411,7 @@ export interface ItemDef {
 	/** Carried down, a card is drawn at the start of a run: a small blessing or curse (a tarot deck). */
 	tarot?: boolean;
 	/**
-	 * A recipe fragment: read where it lies, never carried (like a clue). Reading it discovers an
+	 * A recipe fragment: read where it lies, never carried. Reading it discovers an
 	 * ingredient (see `fragmentFinds`, docs/dev/crafting.md#fragments).
 	 */
 	fragment?: boolean;
@@ -491,7 +490,6 @@ export const PICTURES: Record<string, string> = {
 	'oath-rubbing': 'oath_rubbing',
 	'carters-ledger': 'carters_ledger',
 	'hand-of-glory': 'hand_of_glory',
-	'lamplighters-lantern': 'lamplighters_lantern',
 	'quarrymans-charge': 'quarrymans_charge'
 };
 
@@ -1037,32 +1035,6 @@ export const ITEMS: Record<string, ItemDef> = pictured({
 		model: modelUrl('shared/items/key.glb'),
 		maxStack: 1,
 		weight: 0.15
-	},
-	'lamplighters-lantern': {
-		id: 'lamplighters-lantern',
-		name: "The Lamplighter's Lantern",
-		kind: 'rite',
-		category: 'other',
-		quest: true,
-		flavor: 'Iron and horn, and still burning. It is very cold to hold.',
-		model: modelUrl('shared/items/lamplighters_lantern.glb'),
-		maxStack: 1,
-		weight: 1.5,
-		// It belongs in his tomb: it doesn't come up with you.
-		spoils: true
-	},
-	// A clue is read where it lies and never carried: nothing can be added to an inventory.
-	clue: {
-		id: 'clue',
-		name: 'Scrap of writing',
-		kind: 'clue',
-		category: 'other',
-		flavor: 'A torn scrap in a cramped hand.',
-		image: 'note',
-		model: null,
-		placeholder: { size: [0.21, 0.01, 0.3], color: 0xcfc4a6 },
-		maxStack: 0,
-		weight: 0
 	},
 	// Read where it lies (docs/dev/crafting.md#fragments): a torn manual page, a gunsmith's notes.
 	'recipe-fragment': {

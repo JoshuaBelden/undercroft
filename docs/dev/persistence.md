@@ -6,8 +6,11 @@ What is kept so far:
 
 - **Pitons** hammered in ([world.md](world.md#pitons)), each an anchor where it went in.
 - **Ropes tied** to an anchor ([rope.md](rope.md)): which anchor, the rope item, who tied it. A rope untied (its item back in someone's pack) is forgotten. A laid rope (paid out along the floor) is not kept: it is the way back, for one expedition.
-- **Locked doors and gates opened** (a door with a `key`, or a gate): unlocked for good, standing open next time. Named by `doorKey` (its room and its marker there, `sewer:door-0`), so a renumbering of the map's doors doesn't lose them. A plain door, which opens by hand anyway, starts shut again. The lootable that always holds such a door's key in its room (`CratePlacement.holds`: the Storeroom's body by the Sewer door) isn't in the map at all once the door is kept unlocked: `Session.remember` builds the map again without it (`keyNotNeeded`).
+- **Locked doors, gates and quest doors opened** (a door with a `key`, a gate, or a door with a `quest` flag): unlocked for good, standing open next time. Named by `doorKey` (its room and its marker there, `sewer:door-0`), so a renumbering of the map's doors doesn't lose them. A plain door, which opens by hand anyway, starts shut again. The lootable that always holds such a door's key in its room (`CratePlacement.holds`: the Storeroom's body by the Sewer door) isn't in the map at all once the door is kept unlocked: `Session.remember` builds the map again without it (`keyNotNeeded`).
 - **Chalk marks** ([marks.md](marks.md)): the newest `MARKS.kept` (30), each with the explorer who drew it (`KeptMark.owner`: a player id lasts one expedition). Put back with no drawer; when that explorer arrives (`MarkSystem.joined`) they are theirs again, to rub out. Drawing or rubbing one out keeps them again.
+- **Walls brought down** in the rooms (rubble broken, a false wall pried, a web cut: `wall-*` markers, [world.md](world.md#walls)), by id (`<room>:<marker>`). Put back down by `WallSystem.remember`.
+
+What a quest opens (a rope down the Bone Chute, the Hoist Shaft's way out) isn't kept here: it goes with the quest, for any party with someone who has done it ([quests.md](quests.md#what-quests-open)).
 
 Only on a fixed map (`MapLayout.map`): it is kept by host and map.
 
@@ -16,7 +19,7 @@ Only on a fixed map (`MapLayout.map`): it is kept by host and map.
 | File                            | What                                                                                                                         |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `server/catacombs.ts`           | `Catacombs`: what each host's expeditions left, by host explorer and map (`catacombs` in MongoDB): `kept`, and `keep` a part |
-| `src/lib/shared/items/types.ts` | `Kept` (`ropes`, `doors`, `marks`), `KeptRopes`, `KeptMark`: as kept                                                         |
+| `src/lib/shared/items/types.ts` | `Kept` (`ropes`, `doors`, `marks`, `walls`), `KeptRopes`, `KeptMark`: as kept                                                |
 | `server/systems/doors.ts`       | `DoorSystem.remember`, `keep` on a locked door opening, `doorKey`                                                            |
 | `server/systems/marks.ts`       | `MarkSystem.remember`, `kept`, `joined` (marks theirs again)                                                                 |
 | `server/systems/ropes.ts`       | `RopeSystem.remember` (put them back), `kept`, and `changed(keep)` telling the session                                       |

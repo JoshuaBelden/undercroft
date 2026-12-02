@@ -50,9 +50,9 @@
 
 	let { inventory, onadmin, onaction, onclose }: Props = $props();
 
-	// Clues are read where they lie; they can't be given.
+	// What can't be carried (recipe fragments, read where they lie) can't be given.
 	const ALL = Object.keys(ITEMS)
-		.filter((id) => ITEMS[id].kind !== 'clue' && ITEMS[id].maxStack >= 1)
+		.filter((id) => ITEMS[id].maxStack >= 1)
 		.sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
 
 	let filter = $state<ItemFilter>(lastFilter);

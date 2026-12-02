@@ -76,11 +76,6 @@ export interface CollisionWorld {
 	volumes: WorldVolume[];
 	/** Extraction points (extract-* markers) in world space. */
 	extracts: Vec3[];
-	/**
-	 * The final room's way out, not there yet: it comes down once the Affliction is resolved
-	 * (`unsealExtracts`). See docs/dev/rite.md#banishing-it.
-	 */
-	sealedExtracts: Vec3[];
 	/** Ropes to climb: the map's (rope-* markers), and ones players tie at anchors. */
 	ropes: RopeLine[];
 	/** Where a rope can be tied at the top of a drop (anchor-* markers). */
@@ -164,7 +159,6 @@ export function buildCollisionWorld(
 		boxes: [],
 		volumes: [],
 		extracts: [],
-		sealedExtracts: [],
 		ropes: [],
 		anchors: [],
 		grid: new Map(),
@@ -347,15 +341,9 @@ export function openDoor(world: CollisionWorld, id: string): void {
 	world.openDoors.add(id);
 }
 
-/** A door shuts again: solid once more (the final room's, while what the rite summoned is loose). */
+/** A door shuts again: solid once more. */
 export function closeDoor(world: CollisionWorld, id: string): void {
 	world.openDoors.delete(id);
-}
-
-/** The Affliction was resolved: the final room's way out comes down, and counts from now on. */
-export function unsealExtracts(world: CollisionWorld): void {
-	world.extracts.push(...world.sealedExtracts);
-	world.sealedExtracts = [];
 }
 
 /** Boxes whose buckets overlap the given bounds (an opened door's left out). */

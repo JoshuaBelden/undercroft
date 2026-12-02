@@ -242,15 +242,16 @@ Press {action:toggleFullscreen} on any screen, or choose Display under Graphics 
 		category: 'The surface',
 		body: `Fontaine hired you. She is an archaeologist, a historian, and a student of things that should stay buried, and she pays for what comes up from under the city. She never goes down herself. Find her under Contacts on the dashboard.
 
-Her first quest is the first thing to do: go down through the old sewer, find the key to the church's storeroom, and get into the Parish Walk. After that she has nine more, one at a time: each comes once you have reported the one before.
+Her first quest is the first thing to do: go down through the old sewer, find the key to the church's storeroom, and get into the Parish Walk. After that she has nine more, one at a time, each opening once you have reported the one before. They go from the parish on the first depth to the quarries on the third, and on the way they hand you what you'll need: a crafting kit, pitons, a key, a pick.
 
 - Each quest says what to do below. A search, a kill, something made or a task done counts for everyone down there with you who has that quest, and it counts the moment it happens, even if you die after.
-- Most also ask you to bring something back. Each of you brings your own. On her page under Contacts, drag it from your stash onto the quest, or choose Commit: it is given up for good. What you were lent for a descent can't be.
+- Some ask you to bring something back. Each of you brings your own. On her page under Contacts, drag it from your stash onto the quest, or choose Commit: it is given up for good. What you were lent for a descent can't be.
 - When everything is done and committed, Report to Fontaine for what she pays. The Contacts tab shows how many are ready.
 - With more than one open, choose Track on the one you want to follow: it has a yellow dot, and it is the first one shown at the left of your view below.
-- Each quest you report adds a page to her Research: what she has learned. Some of her quests teach you something new, like a recipe you won't find in the Library.
+- Each quest you report adds a page to her Research: what she has learned. Many teach a part of the rite that binds Absalom, and some teach a recipe you won't find in the Library.
+- Some change the catacombs for good: a rope left down a shaft, a winch that works again. They stay changed for anyone who has done that quest, and for their party.
 
-She sells things too, in her Store, once she has asked you for them.`
+She sells things too, in her Store: wax, twine, pitons, metal, holy water and the like, the makings the store doesn't carry, each once her quests have asked for it.`
 	},
 	{
 		id: 'the-shop',
@@ -266,7 +267,7 @@ A first descent with nothing is a short one. Bring out what a crate or two holds
 
 The store doesn't sell everything. Some things are only found below or made: the knife, the hatchet, the crossbow, snares and more.
 
-At first the store sells only the basics. The more you sell to the merchant, the more he trusts you, and the more he offers: a second tier once you have sold him a thousand coin's worth, a third at five thousand. Resolving Absalom opens another.`
+At first the store sells only the basics. As you rise in level he offers more: better weapons and gear at level 3, and the best at level 8. Binding Absalom opens another.`
 	},
 	{
 		id: 'discovery',
@@ -602,22 +603,14 @@ Bait doesn't keep: whatever you bring back up is gone.`
 Carry a tarot deck down and you draw a card as you arrive: a small blessing, or a small curse. The custodian's key ring opens any one lock, and is gone. The porcelain doll sells for a great deal, but it is cursed. And an apothecary jar or a sealed reliquary jar won't survive a hard fall.`
 	},
 	{
-		id: 'false-walls',
-		title: 'False walls',
-		category: 'Gear and loot',
-		body: `Not every dead end is one. Here and there a passage has been walled up, and what lies beyond is untouched: nothing goes in there, and the crates are still full.
-
-You can't tell a false wall by looking. Take a crowbar in your hand and walk up to the wall at the end of any dead end: the prompt reads Pry. Hold {action:interact} for five seconds. If it is solid rock, nothing happens. If it is false, it comes down. Either way it is loud, and the wall coming down is louder.`
-	},
-	{
 		id: 'locked-doors',
 		title: 'Locked doors',
 		category: 'Gear and loot',
-		body: `Some doors are locked. Look at one and the prompt says so. Its key is somewhere near: on the dead, in a crate, often on the far side of a squeeze or another way round.
+		body: `Some doors are locked. Look at one and the prompt says so. Its key may be near: on the dead, in a crate, often on the far side of a squeeze or another way round. Some keys are given, not found: the Family Mausoleum's door opens only for the key its family gave Fontaine.
 
 With the key in your pack (it doesn't need to be in your hand), look at the door and hold {action:interact}. It unlocks and swings open, and stays open. The key stays in the lock. It stays unlocked, too: whenever your party's host goes down again, it is open.
 
-Some doors won't open at all, however you try. Not yet.`
+Some doors won't open at all, however you try. Not yet: a quest of Fontaine's may open them.`
 	},
 	{
 		id: 'jammed-and-locked',
@@ -633,19 +626,19 @@ Deeper down a few of the lootables are iron-bound trunks, locked. Each holds som
 		id: 'webs-and-rubble',
 		title: 'Webs and rubble',
 		category: 'Gear and loot',
-		body: `Some side passages are blocked by things you can see. They lead somewhere worth going.
+		body: `Some ways are blocked by things you can see. They lead somewhere worth going.
+
+A fall of rubble needs a pickaxe: the quarrymen left one in their lodge. Take it in your hand, look at the rubble and hold {action:interact}. It takes a few seconds and it is loud. A crowbar does nothing to rubble. A quarryman's charge set down beside it brings it down too, from well back. Rubble broken stays broken, for your party's host and everyone after.
 
 A web across the way tears if you hit it: a few blows of anything you swing ({action:attack}), even your bare hands, and every blow tears more of it open. A blade made for cutting, like a hatchet, goes through in one. Fire burns it away, so an oil bottle thrown near it clears it too. Look at a web and it says what will get you through.
 
-A fall of rubble needs a pickaxe. Take it in your hand, look at the rubble and hold {action:interact}. It takes a few seconds and it is loud. A crowbar does nothing to rubble.`
+A wall can be false: a crowbar in your hand at it reads Pry. Hold {action:interact} for five seconds, and it comes down, loudly.`
 	},
 	{
 		id: 'gates',
 		title: 'Locked gates',
 		category: 'Gear and loot',
-		body: `A family mausoleum keeps its dead behind an iron gate, locked. There is a key for every gate somewhere in the map, in something you can open by hand. Carry it, look at the gate and hold {action:interact}: the key is used up and the gate swings open, for everyone.
-
-Lockpicks work too, held in your hand. Picking the lock takes longer but makes no sound, and each lock you pick may snap one of your picks.`
+		body: `An iron gate is locked. A key opens it, used up as it turns; lockpicks in your hand open it more slowly but quietly, and each lock you pick may snap one of your picks. Opened, it swings open for everyone, and stays open for your party's host after.`
 	},
 	{
 		id: 'what-bites',
@@ -755,61 +748,41 @@ These are warnings. When they come thick and close together, it is time to think
 		id: 'the-absalom',
 		title: 'Absalom',
 		category: 'Absalom',
-		body: `Perform the rite and Absalom answers it. Something vast breathes out through the stone, and it is there in the room with you, in the corner you were told not to look at. The rite alone doesn't end it: you have to banish what it brings.
+		body: `Absalom moves the dead. Father Lenoir bound it with an oath sworn on his own hand; the Night Carters stole the hand, and the oath broke. Perform the rite and it answers: something vast breathes out through the stone, and it is there with you. The rite alone doesn't end it: you have to put down what it brings.
 
-It comes at whoever is nearest, slower while a lamp is on it and quick when none is. It doesn't just follow you: it heads where you are going, and circles round to come at you from the side, so running round a table won't keep it off. When it reaches you it rears back to strike. That is your moment to get out of reach. A blow that lands is hard: what you wear takes some of it, and two will put you down. It hits harder, and takes more to banish, the more of you there are.
+It comes at whoever is nearest, slower while a lamp is on it and quick when none is. It doesn't just follow you: it heads where you are going, and circles round to come at you from the side. When it reaches you it rears back to strike. That is your moment to get out of reach. A blow that lands is hard: what you wear takes some of it, and two will put you down. It hits harder, and takes more to put down, the more of you there are.
 
 And it doesn't always walk. Now and then it shrieks and charges, as fast as you can run.
 
-Keeping your distance isn't safe either. From across a room it stops, and blue smoke gathers at its hands with a low, rising hiss. Then something dark strikes out at you, faster than you can see. It aims where you are until the very last moment: when the smoke is thickest, step out of the line, or put stone between you. If it hits, your lamp goes out, and won't come back on until it wears off (Snuffed, beside your health). Then it's up to you to switch it on again.
+Keeping your distance isn't safe either. From across a room it stops, and blue smoke gathers at its hands with a low, rising hiss. Then something dark strikes out at you. It aims where you are until the very last moment: when the smoke is thickest, step out of the line, or put stone between you. If it hits, your lamp goes out, and won't come back on until it wears off (Snuffed, beside your health).
 
 Now and then it slips into the dark and is gone. It comes back from somewhere else: behind you, or at whoever has wandered off alone. Stay together.
 
-Steel and shot wear it down, every hit.
+Steel and shot wear it down, every hit. Turn your lamp off and back on ({action:headlamp}) with it in the beam, and the flash stuns it: it stands frozen for a moment, and a strike it was winding up is lost. It won't fall for that again for a while.
 
-Turn your lamp off and back on ({action:headlamp}) with it in the beam, and the flash stuns it: it stands frozen for a moment, and a strike it was winding up is lost. It won't fall for that again for a while.
-
-Banish it and Absalom is resolved: the omens lift and the dark lets go. The other things down here don't, and you still have to get out before time runs out.
-
-Why it walks is what Fontaine wants to know. Her quests, and the pages of her research, tell it a piece at a time.`
+Put it down and Absalom is bound again: the omens lift. The other things down here don't, and you still have to get out.`
 	},
 	{
 		id: 'room-tasks',
 		title: 'Room tasks',
 		category: 'Absalom',
-		body: `Some of Fontaine's quests want something done in a particular room: a bell rung, a winch hauled, a wall broken open, a rubbing taken. While you have that quest, the room is always in the map, and the thing is there.
+		body: `Some of Fontaine's quests want something done in a particular room: a tomb looked into, a bell rung, a strongbox prised open, a wall broken open, a rubbing taken. While you have that quest, the thing is there.
 
-Look at it and hold {action:interact}. It takes a while, and the whole time it is loud: everything that hears it comes. Let go and it starts over. One of you works while the others hold the door.
+Look at it and hold {action:interact}. It takes a while, and the whole time it is loud: everything that hears it comes. Let go and it starts over. One of you works while the others keep watch.
 
 When it's done it stays done, for everyone with you. If it leaves something behind, it lies at your feet: pick it up and bring it back.`
-	},
-	{
-		id: 'barred-stair',
-		title: 'The barred stair',
-		category: 'Absalom',
-		body: `The stair down to Absalom's third level is barred from the far side. Hold {action:interact} on the door and it only rattles.
-
-Fontaine knows the quarrymen's way through: a quarryman's charge, made below with the field crafting kit from her powder flask, firecrackers, lamp oil and twine. You won't find it in the Library: her quest What They Took teaches it, and the Craft tab shows it from then on.
-
-Put the charge in a quick-use slot, take it in hand at the door, and hold {action:attack} to set it down. Then get well back. Eight seconds later it goes off, and everything on the level hears it.
-
-The door stays open for good, for everyone who was there: on later descents it isn't barred for any party with one of them in it. The flask is used up, and Fontaine sells more.`
 	},
 	{
 		id: 'the-rite',
 		title: 'The rite',
 		category: 'Absalom',
-		body: `The rite is what ends it, and it is Fontaine's last quest, The Last Procession. It opens once you have done the eight before it: everything she asked you to bring back is committed already, so there is nothing to carry down for it.
+		body: `The rite renews Lenoir's binding, and it is Fontaine's last quest, The Last Procession. Her quests teach it a part at a time: five candles, a ring of chalk, two measures of blessed salt, the Hand of Glory, and an oath candle, the one thing you have to make yourself (What They Took teaches the recipe). By her last quest you know all of it.
 
-What is known about it is always at the left of your view down here, and on the Rite tab of the menu: press {action:inventory} and choose Rite ({button:PadRB} with a controller). Your open quests are under it. If it covers too much of your screen, press {action:toggleRitePanel} to hide it. Only the Affliction's name stays at the left edge, with the button that brings the rest back, and the menu still shows all of it. It stays hidden on your next descent until you press it again, or turn Show rite and quest panel back on under Interface in the settings.
+What is known about it is always at the left of your view down here, and on the Rite tab of the menu: press {action:inventory} and choose Rite ({button:PadRB} with a controller). Your open quests are under it. If it covers too much of your screen, press {action:toggleRitePanel} to hide it. It stays hidden on your next descent until you press it again, or turn Show rite and quest panel back on under Interface in the settings.
 
-Absalom Chapel is the last room of all, on the third level, past the barred stair and behind a great double door: hold {action:interact} on the door to open it. It is vast, with a hall either side and stairs up to a balcony over the door.
+It can be performed at any rite site: a consecrated place below, in the Vestry on the first depth, or the Drowned Chapel, the Saints' Crypt and the Lower Chapel on the third. Choose your ground: near a way out, or near your shortcuts. Carrying everything, your compass points to the nearest.
 
-Whoever has The Last Procession open goes to the altar and holds {action:interact} to begin it. When it's done, he comes, and the door slams shut behind you: nobody gets in or out until it is over. Be ready before you begin, and bring everyone in first.
-
-Put him down and he falls, but it isn't over. He leaves his lantern, still burning, where he fell. Carry it to his tomb under the altar and hold {action:interact} to lay it there. Then it is resolved, the door opens, and a ladder comes down from a hatch over the dais: your way out. Killing him and getting out without laying the lantern resolves nothing, and the lantern doesn't come up with you.
-
-It is resolved only for those of you who could begin it. Once it is, it's done for good: you can still go down into Absalom, but he won't rise for you again. In a party where nobody can still begin it, the altar does nothing.`
+Whoever has The Last Procession open stands at a site, carrying everything, and holds {action:interact} to begin it. It takes what it needs, and Absalom comes. Put it down, and it is bound: resolved for those of you who could begin it. Once it is, it's done for good.`
 	},
 	{
 		id: 'look',

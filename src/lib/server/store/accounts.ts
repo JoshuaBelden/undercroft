@@ -177,7 +177,6 @@ interface ProgressDoc {
 	_id: string;
 	player: string;
 	affliction: string;
-	clues?: number;
 	resolved?: boolean;
 }
 

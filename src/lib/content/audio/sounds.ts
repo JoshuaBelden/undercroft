@@ -929,32 +929,6 @@ export const SOUNDS = {
 		caption: 'an iron gate swings open',
 		captionOthers: true
 	},
-	// The rite slams the final room's door shut and bars it, until what it summoned is banished.
-	'door.slam': {
-		file: 'door.open',
-		category: 'sfx',
-		volume: 1,
-		rate: 1.6,
-		variation: 0.05,
-		caption: 'the door slams shut',
-		captionOthers: true
-	},
-	'door.seal': {
-		category: 'sfx',
-		volume: 1,
-		variation: 0.05,
-		caption: 'a bar drops across the door',
-		captionOthers: true
-	},
-	// The final room's way out, let down once the Affliction is resolved.
-	'ladder.lower': {
-		category: 'sfx',
-		volume: 0.9,
-		rate: 1.3,
-		variation: 0.05,
-		caption: 'a ladder rattles down',
-		captionOthers: true
-	},
 	// Turning over a corpse to search it, the first time.
 	'corpse.search': {
 		file: 'corpse.search',
@@ -1312,12 +1286,6 @@ export const SOUNDS = {
 		volume: 0.5
 	},
 	// The rite.
-	'clue.sting': {
-		file: 'clue.sting',
-		category: 'sfx',
-		volume: 0.5,
-		caption: 'a clear, small chime'
-	},
 	'rite.begin': {
 		category: 'sfx',
 		volume: 0.6,

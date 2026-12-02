@@ -64,7 +64,6 @@ describe('discovery', () => {
 		expect(foundIn('rags')).toContain('crate');
 		expect(discoverable('brick')).toBe(false);
 		expect(discoverable('pebbles')).toBe(false);
-		expect(discoverable('clue')).toBe(false);
 		expect(discoverable('recipe-fragment')).toBe(false);
 		// A font is a lootable too: what it fills is found there.
 		expect(foundIn('holy-water')).toContain('font');

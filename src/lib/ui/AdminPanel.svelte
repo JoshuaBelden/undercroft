@@ -187,7 +187,7 @@
 	let catalogue = $state(false);
 
 	/** The item the Alerts group's test alerts and the Account group's stash grant are about. */
-	const itemIds = Object.keys(ITEMS).filter((id) => ITEMS[id].kind !== 'clue');
+	const itemIds = Object.keys(ITEMS);
 	let giveItem = $state('crowbar');
 	let giveCount = $state('1');
 

@@ -60,7 +60,7 @@ Everything is data, read by one engine. A new quest is data only; a new kind of 
 
 Fontaine's order: one at a time, in `QUEST_ORDER`: each `requires` the one before it done (`MIDDLE` is the eight between the first and the last). The engine still allows several open at once: give them the same `requires` (or an `all`/`any`), and the list shows them together.
 
-**Older explorers** (`questsOf`): one with no quest record starts at the first quest. Having resolved Absalom before skips nothing.
+**Older explorers** (`questsOf`): one with no quest record starts at the first quest. When the line was rewritten for the fixed map and Absalom, everyone's quests and rite progress were reset once (`src/lib/server/store/migrations.ts`, `absalom-quests-reset`); items, coin and levels were kept.
 
 ## Room tasks
 
@@ -69,37 +69,51 @@ A `task` objective names a room task (`TASKS`): something in a named room to hol
 - **The map has the room.** Every room is always in the fixed map. At descent (`Parties.begin`) the party's open tasks go to `Session.questTasks`, which builds the map again with the tasks' objects in it.
 - **Where:** at the room's `spot-<name>` marker (`TaskDef.spot`: on the floor, back to a wall) if the room has one; without one, on the dry standing floor nearest the room's middle. `layout.tasks` carries them to clients.
 - **Working it:** `TaskSystem.step`, with `PlayerState.tasking`. Interact takes a floor item, a crate or a door first, as on the client. Letting go starts it over. Done (`taskDone`, and `tick.tasks`), it stays done for the run; what it `yields` lies on the floor in front of it, toward whoever did it.
-- **Models:** `TaskDef.model` is its object in `shared/props`, standing at the spot with its front to the room: `lift` raises it off the floor (the bell, hung from a beam run out from the wall), `back` moves it toward the wall (or out, negative) to sit against it, and `done` is what stands there once the task is done (the niche broken open, `bricked-niche-open`; without one the object stays as it was). `TaskDef.size` is the object's size: its middle (`taskCentre`, `lift` included) is what a player looks at, and without a model it is drawn as a box in `color`. The bell, the winch and the oath's tablet (`oath_carving`, the rubbing's model) are generated props fitted by `PROP_FIT`; the niche is built by `props.py` ([asset-pipeline.md](asset-pipeline.md#props)).
+- **Models:** `TaskDef.model` is its object in `shared/props`, standing at the spot with its front to the room: `lift` raises it off the floor (the bell, hung from a beam run out from the wall), `back` moves it toward the wall (or out, negative) to sit against it, and `done` is what stands there once the task is done (the niche broken open, `bricked-niche-open`; without one the object stays as it was). `TaskDef.size` is the object's size: its middle (`taskCentre`, `lift` included) is what a player looks at, and without a model it is drawn as a box in `color`. The bell and the oath's tablet (`oath_carving`, the rubbing's model) are generated props fitted by `PROP_FIT`; the niche is built by `props.py` ([asset-pipeline.md](asset-pipeline.md#props)). Lenoir's tomb, the explorers' satchel, the mausoleum's strongbox and the quarrymen's pick are boxes until they have models.
 
-## The barred stair
+## What quests open
 
-`AfflictionDef.barred` (`{ level, flag }`) bars the long stair down to a level: Absalom's to level 3, the deepest. Its door (a door with `piece: 'stairs-deep'` and `tier === level - 1`) is in `Doors.barred`, separate from sealing, so the rite letting its doors go never opens it. No room of the fixed map has that door yet, so nothing is barred in play; the tests stand one in the Parish Walk (`standTestBarredStair`, [testing.md](testing.md#fixed-map-fixtures)).
+The quest line is the way the catacombs change for good ([persistence.md](persistence.md)). A quest's `sets` flags (`QUEST_FLAGS` in `src/lib/content/quests.ts`) go on the explorer when it is reported. At descent (`Parties.begin`) the party's flags (anyone's) go to `Session.questTasks`, which lays the map out with them in `MapLayout.flags`; server and client build the world from the same layout, so they agree on what is there.
 
-- **By hand:** holding interact on it only rattles it (`doorRattle`, once per hold). The prompt reads "(barred from the far side)".
-- **The quarryman's charge** (`quarrymans-charge`): powder flask, firecrackers, lamp oil and twine, made below with the field kit. It is a `learned` recipe, taught by quest 8 (`teachesRecipes`): never in the Library or the Workshop, and field crafting accepts it only from those taught (`recipeStatus(..., learned)`; the `quests` message tells the client). Set down from the quick-use slot (`place.blast`), its fuse burns 8 s (shown as a placed thing, `hazards.charges`), then it goes off: heard all over the level (`noise`), a `blast` event, and a barred door within `radius` is blown open (`DoorSystem.blast` → `Doors.blowOpen`).
-- **For good:** everyone down there then has the flag (a `flag` quest event). A party with anyone who has it finds the door unbarred (`DoorSystem.joined`). Anyone else needs a charge.
-- **The flask** is used up. Fontaine sells more while quest 8 is open and after (`sells.when`), so losing it never stops the quest.
+| Flag                | Set by            | Opens                                                                         |
+| ------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| `quest.bone-chute`  | The Walls of Bone | A rope down the Bone Chute (Charnel House to the Sorting Vault): depth 1 to 2 |
+| `quest.hoist-shaft` | The Carters' Road | The Hoist Shaft's winch: a way out from depth 3                               |
+
+What a room's markers can carry (`quest = "<flag>"`, [fixed-map.md](fixed-map.md#what-a-rooms-markers-do)):
+
+- **A quest door** (a door marker): barred, and only rattles, unless the party has the flag (`DoorSystem.mapBuilt`); then it opens by hand and, opened, is kept open (`Kept.doors`).
+- **A quest rope or ladder** (a rope marker): there only with the flag (`buildCollisionWorld`). The sketchbook's map marks it only then (`sketchMap`).
+- **A quest way out** (an extract marker, `PieceDef.questExtracts`): there only with the flag.
+
+The rest is locked by things a quest hands you, not by flags: the Family Mausoleum's door takes the **Mausoleum key** (given by Salt for the Carts, used up at the door, the door then kept open); the Saints' Crypt's reliquary crack is choked by **rubble** (a pickaxe, from the quarrymen's lodge in The Carters' Road, or a quarryman's charge: [world.md](world.md#walls)); the drops between depths take **rope and pitons** (By Candle hands out pitons, Fontaine sells more). The markers are added to the rooms by `scripts/blender/map/quest_markers.py`.
+
+**Day one:** with the Storeroom door unlocked, depth 3 can be reached the long way, down the Bone Well's hanging stair, with no quest done (`server/questline.test.ts`). The quests make it quicker.
+
+## Fontaine's stock
+
+`NpcDef.sells`: the makings the store doesn't carry and loot is mean with, each from when the quest that needs it is open (`when: done(<the one before>)`): wax and twine (candles), pitons and lamp oil, metal and nails (pitons of your own), holy water and rock salt (blessed salt), and after The Carters' Road the powder flask, firecrackers and grave dirt (the charge, the oath candle).
 
 ## The rite
 
-The last quest's objective is `resolve absalom`. Absalom's rite (`RiteSpec.begin`, `RiteSpec.laid`) is begun at the altar only by those whose last quest is open and who haven't resolved it; put down, he leaves his lantern, and laying it in his tomb under the altar resolves it, only for them. See [rite.md](rite.md#a-quests-rite).
+The last quest's objective is `resolve absalom`. Absalom's rite is taught by the quests: each `RiteSpec.clue` names a quest, and reporting it teaches its line and the requirement it names. By The Last Procession everything is known: 5 candles, 1 chalk, 2 blessed salt, the Hand of Glory (kept, not committed: What They Took has no commit) and an oath candle, made by hand from the recipe What They Took teaches (`teachesRecipes`), in no loot table and never sold. Begun at any rite site by those whose last quest is open ([rite.md](rite.md)).
 
 ## The story, quest by quest
 
-| #   | Quest                  | Teaches                | Objectives                                                            | Commit              | What Fontaine learns                  |
-| --- | ---------------------- | ---------------------- | --------------------------------------------------------------------- | ------------------- | ------------------------------------- |
-| 1   | Get into the Parish    | Basics                 | Find the storeroom key and get into the Parish Walk                   |                     | Reward: the powder flask              |
-| 2   | The Moved Dead         | Rummaging              | Search 8 lootables in Absalom                                         | Bone rosary         | These dead were brought here          |
-| 3   | By Candle, Never Torch | Crafting               | Make 5 candles below                                                  | 5 candles           | The Lamplighter led the processions   |
-| 4   | The Walls of Bone      | Room tasks             | Rubbing of the oath (Ossuary Hall)                                    | The rubbing         | His oath, sworn on a hand             |
-| 5   | The Carters' Road      | Going deeper           | Reach level 2; ring the carters' bell (Quarry Gallery)                | Signet ring         | The Night Carters                     |
-| 6   | Salt for the Carts     | Crafting               | Make 2 blessed salt below                                             | 1 blessed salt      | Father Lenoir, buried under the altar |
-| 7   | The Sunken Box         | Room tasks             | Haul up the strongbox (The Cistern)                                   | The Carters' ledger | They robbed his tomb                  |
-| 8   | What They Took         | Crafting, going deeper | Make a charge; reach level 3; break the bricked niche (Saints' Crypt) | Hand of Glory       | His hand, made a thieves' candle      |
-| 9   | The Carriers           | Combat                 | Put down one of the things that hunt                                  |                     | They are the procession               |
-| 10  | The Last Procession    | Everything             | Resolve Absalom's rite                                                |                     | He rests                              |
+| #   | Quest                  | Teaches          | Objectives                                                                | Commit         | Hands over                       | Rite                        |
+| --- | ---------------------- | ---------------- | ------------------------------------------------------------------------- | -------------- | -------------------------------- | --------------------------- |
+| 1   | Get into the Parish    | Basics           | Find the storeroom key; get into the Parish Walk                          |                | Chalk                            |                             |
+| 2   | Lenoir's Tomb          | Rummaging        | Look into Lenoir's tomb (Priests' Crypt); search 6 lootables              |                | Crafting kit; wax, twine to buy  | The oath, sworn on a hand   |
+| 3   | By Candle, Never Torch | Crafting         | Make 5 candles below                                                      | 5 candles      | Pitons; pitons, lamp oil to buy  | 5 candles                   |
+| 4   | The Explorers' Rope    | Climbing         | Down the Explorers' Crack: the lost crew's survey                         |                | Gloves; metal, nails to buy      |                             |
+| 5   | The Walls of Bone      | Room tasks       | Rubbing of the oath (Ossuary Hall)                                        | The rubbing    | Oil bottles; holy water, salt    | Chalk; opens the Bone Chute |
+| 6   | Salt for the Carts     | Crafting         | Make 2 blessed salt below                                                 | 1 blessed salt | Mausoleum key, crossbow, bolts   | 2 blessed salt              |
+| 7   | The Family's Request   | Keys             | Open the Family Mausoleum; the carters' strongbox                         | The ledger     | Lockpicks                        |                             |
+| 8   | The Carters' Road      | Going deeper     | Reach depth 3; ring the bell; put down what answers; the quarrymen's pick |                | A pickaxe; powder, firecrackers  | Opens the Hoist Shaft       |
+| 9   | What They Took         | Breaking through | Break the bricked niche (Saints' Crypt); make an oath candle              |                | The oath candle's recipe, charge | The hand, the oath candle   |
+| 10  | The Last Procession    | Everything       | Perform the rite at a rite site; put Absalom down                         |                |                                  |                             |
 
-The setting has the feel of Paris's catacombs without naming them: limestone quarries, the dead of the city's cemeteries carried down by night under black cloth, by candlelight. Two centuries ago Father Lenoir, the Lamplighter, walked at the front of every procession with a lantern, and swore on his hand that none of the dead would lie in the dark. The Night Carters who drove the carts turned smugglers, robbed his tomb and made his hand a Hand of Glory; the parish barred the stair. With his oath torn from him he rose: every dusk the procession walks again. The omens are its approach, what hunts is its carriers, the dwellers are the Carters who never got out; he takes your light because the dead need it.
+The setting has the feel of Paris's catacombs without naming them: limestone quarries, the dead of the city's cemeteries carried down by night, by candlelight. **Absalom** moves the dead. Father Lenoir bound it with an oath sworn on his own hand, and was buried under the altar with the hand so the oath would hold. The Night Carters, who hauled bones for the parish, robbed his tomb and made the hand a Hand of Glory; the oath broke, and the dead are moving again. Fontaine's quests follow it down a depth at a time, and the rite renews the binding.
 
 ## On the surface: the Contacts pages
 

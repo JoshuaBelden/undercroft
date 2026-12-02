@@ -460,7 +460,6 @@
 								deepestLevel: message.deepestLevel,
 								kills: message.kills,
 								crates: message.crates,
-								clues: message.clues,
 								experience: message.experience
 							},
 							affliction: all.affliction.name,

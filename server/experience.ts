@@ -10,12 +10,11 @@ import type { Player, SessionContext } from './systems/system.ts';
 
 /**
  * Experience earned down there (docs/dev/progression.md#earning): looting, crafting, killing,
- * hints and the rite, and getting out. Each award goes to the player at once (`experience`,
+ * the rite, and getting out. Each award goes to the player at once (`experience`,
  * shown under the clock) and is kept when the run ends, however it ends.
  */
 
-export type XpSource =
-	'loot' | 'discovery' | 'craft' | 'kill' | 'banish' | 'clue' | 'rite' | 'extract';
+export type XpSource = 'loot' | 'discovery' | 'craft' | 'kill' | 'banish' | 'rite' | 'extract';
 
 /** One player's experience this run. */
 export interface PlayerExperience {

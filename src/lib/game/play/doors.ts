@@ -11,8 +11,7 @@ import { keyPrompt } from './prompt.ts';
 
 /**
  * Doors (docs/dev/fixed-map.md#doors): drawn barred until the tick says one is
- * open, unbarred by holding interact on it. The final room's slams shut at the rite and can't be
- * opened until what it summoned is banished. A barred one (docs/dev/quests.md#the-barred-stair)
+ * open, unbarred by holding interact on it. A barred one (docs/dev/quests.md#the-barred-stair)
  * only rattles: a charge blows it open.
  */
 export class Doors implements PlayFeature {
@@ -33,22 +32,17 @@ export class Doors implements PlayFeature {
 	}
 
 	tick(tick: TickMessage): void {
-		this.models.apply(tick.doors, tick.sealed);
+		this.models.apply(tick.doors);
 		this.barred = new Set(tick.barred);
 	}
 
 	event(event: GameEvent): void {
 		const { sounds } = this.ctx;
-		if (event.kind === 'doorSeal') {
-			if (event.open) sounds.playAt('door.slam', event.position, 1, 12);
-			sounds.playAt('door.seal', event.position, 1, 8);
-			return;
-		}
 		if (event.kind === 'doorRattle') {
 			sounds.playAt('door.rattle', event.position, 1, 8);
 			return;
 		}
-		if (event.kind !== 'doorOpen' && event.kind !== 'doorRelease') return;
+		if (event.kind !== 'doorOpen') return;
 		// A locked gate (the Family Mausoleum's) has its own iron swing.
 		const gate = this.models.placements.find((door) => door.id === event.id)?.kind === 'gate';
 		if (gate) {
@@ -63,12 +57,8 @@ export class Doors implements PlayFeature {
 	target(_state: PlayerState, aim: Aim | null, taken: boolean): boolean {
 		const door =
 			aim && !taken
-				? lookedAtDoor(
-						aim.world,
-						aim.origin,
-						aim.direction,
-						this.models.placements,
-						(id) => this.models.isOpen(id) || this.models.isSealed(id)
+				? lookedAtDoor(aim.world, aim.origin, aim.direction, this.models.placements, (id) =>
+						this.models.isOpen(id)
 					)
 				: null;
 		this.aimedAt = door?.id ?? null;

@@ -7,7 +7,7 @@ import type { ItemStack } from '#lib/shared/player/types.ts';
 
 /** One line of the alternate menu. */
 export interface MenuEntry {
-	id: 'read' | 'inspect' | 'equip' | 'unequip' | 'split' | 'sell' | 'repair' | 'salvage' | 'drop';
+	id: 'inspect' | 'equip' | 'unequip' | 'split' | 'sell' | 'repair' | 'salvage' | 'drop';
 	label: string;
 	/** Shown to the right (the price). */
 	note?: string;
@@ -198,8 +198,6 @@ export class ItemBoard {
 
 	/** What the menu offers for a slot: only what can be done with it. */
 	entries(ref: SlotRef, stack: ItemStack): MenuEntry[] {
-		// A hint (in a crate) can only be read where it lies.
-		if (ITEMS[stack.item]?.kind === 'clue') return [{ id: 'read', label: 'Read' }];
 		const entries: MenuEntry[] = [{ id: 'inspect', label: 'Inspect' }];
 		if (this.locked) return entries;
 		const worn = ref.area === 'equipment' || ref.area === 'quick';
@@ -240,10 +238,6 @@ export class ItemBoard {
 		}
 		if (this.locked) return;
 		switch (id) {
-			case 'read':
-				// The server reads it instead of moving it (see Session.lootAction).
-				this.options.act({ kind: 'quick', from: ref });
-				break;
 			case 'equip':
 				this.options.act({ kind: 'equip', from: ref });
 				break;

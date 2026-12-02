@@ -348,7 +348,7 @@ export class CrateSystem implements SessionSystem {
 	loot(player: Player, crate: Crate, raw: unknown): void {
 		const action = sanitizeAction(raw, true);
 		if (!action) return;
-		// A hint is read where it lies, never carried; so is a recipe fragment.
+		// A recipe fragment is read where it lies, never carried.
 		const from = 'from' in action ? action.from : null;
 		if (from?.area === 'stash' && !crate.hidden.has(from.index)) {
 			const stack = crate.slots[from.index];

@@ -42,8 +42,6 @@ export const XP = {
 	shareRange: 15,
 	/** Banishing the manifestation, to everyone still down there. */
 	banish: 200,
-	/** A hint found, to everyone on the expedition, the first time each explorer learns it. */
-	clue: 50,
 	/** Being there when the rite is performed; the first time for each Affliction pays more. */
 	rite: 150,
 	firstRite: 250,

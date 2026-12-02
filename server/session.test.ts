@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AFFLICTIONS } from '../src/lib/content/afflictions.ts';
 import { EXPEDITION } from '../src/lib/content/expedition.ts';
 import { SANITY } from '../src/lib/content/player/sanity.ts';
-import { unsealExtracts } from '../src/lib/shared/map/collision.ts';
 import { entryPoint, spawnPoint } from '../src/lib/shared/map/points.ts';
 import type { Vec3 } from '../src/lib/shared/map/types.ts';
 import { config } from './config.ts';
@@ -10,9 +9,8 @@ import type { Session } from './session.ts';
 import { useSessions, kit, Diver, FakeSocket, wait } from './testing/harness.ts';
 import { TEST_RITE } from './testing/rites.ts';
 
-/** The final room's way out, let down as banishing what the rite summoned would. */
+/** A way out of the map. */
 function wayOut(session: Session): Vec3 {
-	unsealExtracts(session.world);
 	return session.world.extracts[0];
 }
 

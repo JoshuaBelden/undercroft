@@ -10,8 +10,6 @@ export interface WorldItemSnapshot {
 	count: number;
 	position: Vec3;
 	yaw: number;
-	/** Hung on a wall facing out along this (a hint), instead of lying on a floor or a top. */
-	normal?: Vec3;
 }
 
 /**
@@ -234,10 +232,6 @@ export type GameEvent =
 	| { kind: 'taskWork'; id: string; position: Vec3 }
 	/** A room task was finished (docs/dev/quests.md#room-tasks). */
 	| { kind: 'taskDone'; id: string; player: string; position: Vec3 }
-	/** The rite slammed the final room's door shut and sealed it (`open`: it had stood open). */
-	| { kind: 'doorSeal'; id: string; position: Vec3; open: boolean }
-	/** What the rite summoned was banished: the sealed door opens by itself. */
-	| { kind: 'doorRelease'; id: string; position: Vec3 }
 	/** Someone going through a crate started on the next thing in it. */
 	| { kind: 'rummage'; player: string; position: Vec3 }
 	/** Someone tried a crate and found it jammed, or tried a locked trunk with no key. */
@@ -252,21 +246,10 @@ export type GameEvent =
 	| { kind: 'webHit'; id: string; position: Vec3; down: boolean; burned: boolean }
 	/** A false wall came down under the crowbar (see world.md#walls). */
 	| { kind: 'wallDown'; id: string; player: string; position: Vec3 }
-	/** A hint was found: what it says, and the requirements (item ids) and room (piece id) it revealed. */
-	| {
-			kind: 'clue';
-			player: string;
-			position: Vec3;
-			text: string;
-			requirements: string[];
-			room: string | null;
-	  }
 	/** The rite was performed: it summons the manifestation. */
 	| { kind: 'rite'; player: string; position: Vec3 }
 	/** The manifestation the rite summoned was banished: the Affliction is resolved and calmed. */
 	| { kind: 'resolved'; position: Vec3 }
-	/** Put down, what the rite summoned left `item` where it fell, to be laid to rest. */
-	| { kind: 'fallen'; item: string; position: Vec3 }
 	/** A player tried to swing with too little stamina: a gasp. */
 	| { kind: 'winded'; player: string; position: Vec3 }
 	/** A hit set a creature bleeding. */
