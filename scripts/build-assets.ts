@@ -361,7 +361,7 @@ async function writeFormatted(file: string, source: string): Promise<void> {
 }
 
 /**
- * The explorer, dressed (scripts/blender/wardrobe.py): per body, its mesh
+ * The explorer, dressed (scripts/blender/wardrobe_cc5.py): per body, its mesh
  * (`body-<body>.glb`), each wardrobe piece fitted to it (`<body>/<piece>.glb`), and the clips,
  * retargeted onto its skeleton. The clips come from the old explorer: its Mixamo clips
  * (`explorer.glb`, whose mesh no longer ships) and the hand-keyed ones (`explorer-clips.glb`).
@@ -449,7 +449,7 @@ async function writeExplorerModel(
 ): Promise<number> {
 	dropAnimations(model);
 	for (const s of model.getRoot().listScenes()) s.setExtras({});
-	// How each material is drawn, as wardrobe.py tagged it (MPFB makes every one alpha-blended).
+	// How each material is drawn, as wardrobe_cc5.py tagged it (exported alpha-blending sorts badly).
 	for (const material of model.getRoot().listMaterials()) {
 		const extras = material.getExtras() as { alpha?: string; double_sided?: boolean };
 		if (extras.alpha === 'MASK') material.setAlphaMode('MASK').setAlphaCutoff(0.5);

@@ -13,9 +13,11 @@
 	} from '#lib/content/player/wardrobe.ts';
 	import {
 		defaultWear,
+		inDress,
 		SLIDER_STEP,
 		sliderMin,
 		tintOf,
+		wearing,
 		type Look
 	} from '#lib/shared/player/look.ts';
 	import CharacterPreview from './CharacterPreview.svelte';
@@ -105,11 +107,9 @@
 	}
 
 	function stepWear(slot: WearSlot, by: number): void {
-		const next = stepped(choices(slot), look.wear[slot] ?? null, by);
-		const wear = { ...look.wear };
-		if (next) wear[slot] = next;
-		else delete wear[slot];
-		change({ wear });
+		// In a dress the pants row starts from nothing: a step puts pants on (and the dress off).
+		const at = look.wear[slot] ?? null;
+		change({ wear: wearing(look.body, look.wear, slot, stepped(choices(slot), at, by)) });
 	}
 
 	function slide(id: string, value: number): void {
@@ -225,7 +225,13 @@
 							aria-label="Previous {label.toLowerCase()}"
 							onclick={() => stepWear(slot, -1)}>◀</button
 						>
-						<span class="value">{id ? (wearOf(look.body, id)?.label ?? id) : 'None'}</span>
+						<span class="value"
+							>{id
+								? (wearOf(look.body, id)?.label ?? id)
+								: slot === 'pants' && inDress(look.body, look.wear)
+									? 'The dress'
+									: 'None'}</span
+						>
 						<button
 							type="button"
 							aria-label="Next {label.toLowerCase()}"

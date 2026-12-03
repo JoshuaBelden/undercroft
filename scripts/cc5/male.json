@@ -1,0 +1,291 @@
+{
+	"$comment": "The CC5 male explorer (issue #156): what scripts/cc5/export.py exports from Character Creator 5 and scripts/blender/wardrobe_cc5.py builds into art/export/player/. Paths under content are relative to CC5's Reallusion Templates folder. A piece's id is its file (shared/player/male/<id>.glb) and its id in src/lib/content/player/wardrobe.ts. See docs/dev/asset-pipeline.md#the-cc5-explorer.",
+	"base": "art/cc5/explorer_male_base.ccProject",
+	"content": "C:/Users/Public/Documents/Reallusion/Reallusion Templates",
+	"ownFace": "Avatar Preset/Head Morph/CC4 Kevin.ccAvatarPreset",
+	"extra": ["Male_Brow_2", "Stubble"],
+	"faces": [
+		{
+			"id": "face-1",
+			"label": "Angular",
+			"preset": "Avatar Preset/Head Morph/CC3+/Male_A.ccAvatarPreset"
+		},
+		{
+			"id": "face-2",
+			"label": "Soft",
+			"preset": "Avatar Preset/Head Morph/CC3+/Male_C.ccAvatarPreset"
+		},
+		{
+			"id": "face-3",
+			"label": "Narrow",
+			"preset": "Avatar Preset/Head Morph/CC3+/Male_F.ccAvatarPreset"
+		},
+		{
+			"id": "face-4",
+			"label": "Chiselled",
+			"preset": "Avatar Preset/Head Morph/CC3+/CC3+_Caleb.ccAvatarPreset"
+		}
+	],
+	"sliders": [
+		{
+			"id": "jaw",
+			"part": "face",
+			"label": "Jaw",
+			"neg": "cc embed morphs/embed_jaw3",
+			"pos": "cc embed morphs/embed_jaw3"
+		},
+		{
+			"id": "chin",
+			"part": "face",
+			"label": "Chin",
+			"neg": "cc embed morphs/embed_jaw5",
+			"pos": "cc embed morphs/embed_jaw5"
+		},
+		{
+			"id": "nose-width",
+			"part": "face",
+			"label": "Nose width",
+			"neg": "cc embed morphs/embed_nose7",
+			"pos": "cc embed morphs/embed_nose7"
+		},
+		{
+			"id": "nose-length",
+			"part": "face",
+			"label": "Nose length",
+			"neg": "cc embed morphs/embed_nose4",
+			"pos": "cc embed morphs/embed_nose4"
+		},
+		{
+			"id": "cheekbones",
+			"part": "face",
+			"label": "Cheekbones",
+			"neg": "cc embed morphs/embed_cheek1",
+			"pos": "cc embed morphs/embed_cheek1"
+		},
+		{
+			"id": "lips",
+			"part": "face",
+			"label": "Lips",
+			"neg": "2019-08-22-20-52-01_lip scale",
+			"pos": "2019-08-22-20-52-01_lip scale"
+		},
+		{
+			"id": "build",
+			"part": "body",
+			"label": "Build",
+			"neg": "cc embed morphs/embed_full_body5",
+			"pos": "cc embed morphs/embed_full_body3"
+		},
+		{
+			"id": "muscle",
+			"part": "body",
+			"label": "Muscle",
+			"pos": "cc embed morphs/embed_full_body6"
+		},
+		{
+			"id": "shoulders",
+			"part": "body",
+			"label": "Shoulders",
+			"neg": "cc embed morphs/embed_arm102",
+			"pos": "cc embed morphs/embed_arm102"
+		},
+		{
+			"id": "hips",
+			"part": "body",
+			"label": "Hips",
+			"neg": "2018-09-14-22-09-23_pelvis width",
+			"pos": "2018-09-14-22-09-23_pelvis width"
+		},
+		{
+			"id": "chest",
+			"part": "body",
+			"label": "Chest",
+			"neg": "cc embed morphs/embed_torso114",
+			"pos": "cc embed morphs/embed_torso114"
+		},
+		{
+			"id": "glutes",
+			"part": "body",
+			"label": "Buttocks",
+			"neg": "cc embed morphs/embed_torso1",
+			"pos": "cc embed morphs/embed_torso1"
+		}
+	],
+	"bones": {
+		"CC_Base_Hip": "Hips",
+		"CC_Base_Waist": "Spine",
+		"CC_Base_Spine01": "Spine1",
+		"CC_Base_Spine02": "Spine2",
+		"CC_Base_NeckTwist01": "Neck",
+		"CC_Base_Head": "Head",
+		"CC_Base_L_Clavicle": "LeftShoulder",
+		"CC_Base_L_Upperarm": "LeftArm",
+		"CC_Base_L_Forearm": "LeftForeArm",
+		"CC_Base_L_Hand": "LeftHand",
+		"CC_Base_R_Clavicle": "RightShoulder",
+		"CC_Base_R_Upperarm": "RightArm",
+		"CC_Base_R_Forearm": "RightForeArm",
+		"CC_Base_R_Hand": "RightHand",
+		"CC_Base_L_Thigh": "LeftUpLeg",
+		"CC_Base_L_Calf": "LeftLeg",
+		"CC_Base_L_Foot": "LeftFoot",
+		"CC_Base_L_ToeBase": "LeftToeBase",
+		"CC_Base_R_Thigh": "RightUpLeg",
+		"CC_Base_R_Calf": "RightLeg",
+		"CC_Base_R_Foot": "RightFoot",
+		"CC_Base_R_ToeBase": "RightToeBase"
+	},
+	"fingers": {
+		"Thumb": "Thumb",
+		"Index": "Index",
+		"Mid": "Middle",
+		"Ring": "Ring",
+		"Pinky": "Pinky"
+	},
+	"wear": [
+		{
+			"id": "hair-short",
+			"slot": "hair",
+			"label": "Short",
+			"file": "Hair/Group/Hair/Classic short.rlHair"
+		},
+		{
+			"id": "hair-slick",
+			"slot": "hair",
+			"label": "Slicked back",
+			"file": "Hair/Group/Hair/Classic Slick Back.rlHair"
+		},
+		{
+			"id": "hair-blowback",
+			"slot": "hair",
+			"label": "Blowback",
+			"file": "Hair/Group/Hair/Short blowback.rlHair"
+		},
+		{
+			"id": "hair-side-part",
+			"slot": "hair",
+			"label": "Side part",
+			"file": "Hair/Group/Hair/Prime Hairstyles/07_Classic side part.rlHair"
+		},
+		{
+			"id": "hair-wavy",
+			"slot": "hair",
+			"label": "Wavy",
+			"file": "Hair/Group/Hair/Side part wavy.rlHair"
+		},
+		{
+			"id": "hair-shoulder",
+			"slot": "hair",
+			"label": "Shoulder length",
+			"file": "Hair/Group/Hair/Prime Hairstyles/05_Shoulder length hair.rlHair"
+		},
+		{
+			"id": "hair-curtains",
+			"slot": "hair",
+			"label": "Curtains",
+			"file": "Hair/Group/Hair/Prime Hairstyles/01_Center part curtains.rlHair"
+		},
+		{
+			"id": "shirt-sweater",
+			"slot": "shirt",
+			"label": "Sweater",
+			"file": "Cloth/Shirts/Layered sweater.ccCloth"
+		},
+		{
+			"id": "shirt-open",
+			"slot": "shirt",
+			"label": "Open shirt",
+			"file": "Cloth/Others/Aaron Outfit Set/Regular Fit Shirt.ccCloth"
+		},
+		{
+			"id": "shirt-plaid",
+			"slot": "shirt",
+			"label": "Plaid shirt",
+			"file": "Cloth/Shirts/CC3/Punk Shirt_A.ccCloth"
+		},
+		{
+			"id": "shirt-denim",
+			"slot": "shirt",
+			"label": "Denim shirt",
+			"file": "Cloth/Shirts/CC3/Punk Shirt_B.ccCloth"
+		},
+		{
+			"id": "shirt-tank",
+			"slot": "shirt",
+			"label": "Tank top",
+			"file": "Cloth/Shirts/CC3/Tank Top.ccCloth"
+		},
+		{
+			"id": "pants-jeans",
+			"slot": "pants",
+			"label": "Jeans",
+			"file": "Cloth/Pants/Slim Jeans.ccCloth"
+		},
+		{
+			"id": "pants-biker",
+			"slot": "pants",
+			"label": "Biker jeans",
+			"file": "Cloth/Pants/Biker_Jeans.ccCloth"
+		},
+		{
+			"id": "pants-trousers",
+			"slot": "pants",
+			"label": "Trousers",
+			"file": "Cloth/Others/Aaron Outfit Set/Slim Fit Trousers.ccCloth"
+		},
+		{
+			"id": "pants-work",
+			"slot": "pants",
+			"label": "Work trousers",
+			"file": "Cloth/Others/Gibro Work Set/Pants.ccCloth"
+		},
+		{
+			"id": "pants-shorts",
+			"slot": "pants",
+			"label": "Shorts",
+			"file": "Cloth/Others/Eddy/Pants.ccCloth"
+		},
+		{
+			"id": "jacket-trench",
+			"slot": "jacket",
+			"label": "Trench coat",
+			"file": "Cloth/Coats/Slim trench coat.ccCloth"
+		},
+		{
+			"id": "jacket-coat",
+			"slot": "jacket",
+			"label": "Long coat",
+			"file": "Cloth/Coats/Long slim coat.ccCloth"
+		},
+		{
+			"id": "jacket-vest",
+			"slot": "jacket",
+			"label": "Biker vest",
+			"file": "Cloth/Shirts/CC3/Biker Vest.ccCloth"
+		},
+		{
+			"id": "jacket-padded",
+			"slot": "jacket",
+			"label": "Padded jacket",
+			"file": "Cloth/Others/Alika/Jacket.ccCloth"
+		},
+		{
+			"id": "boots-biker",
+			"slot": "boots",
+			"label": "Biker boots",
+			"file": "Cloth/Shoes/CC3/Loose_Biker_Boots.ccShoes"
+		},
+		{
+			"id": "boots-work",
+			"slot": "boots",
+			"label": "Work boots",
+			"file": "Cloth/Others/Gibro Work Set/Boots.ccShoes"
+		},
+		{
+			"id": "boots-sneakers",
+			"slot": "boots",
+			"label": "Sneakers",
+			"file": "Cloth/Shoes/Sport sneakers.ccShoes"
+		}
+	]
+}

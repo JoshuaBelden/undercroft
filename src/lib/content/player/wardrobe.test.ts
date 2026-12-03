@@ -4,7 +4,6 @@ import { MODELS } from '../models.generated.ts';
 import { bodyPaths, wearPath } from './model.ts';
 import {
 	BODIES,
-	BOOTS_HIDE_BIT,
 	OLD_SWATCHES,
 	DRESSED_SLOTS,
 	piecesFor,
@@ -19,13 +18,14 @@ import {
 
 const bodies = Object.keys(BODIES) as BodyId[];
 
-interface FemaleJson {
+interface BodyJson {
 	faces: { id: string }[];
 	sliders: { id: string; label: string; part: string; neg?: string; pos?: string }[];
-	wear: { id: string; slot: string; label: string }[];
+	wear: { id: string; slot: string; label: string; dress?: boolean }[];
 }
 
-const female = JSON.parse(readFileSync('scripts/cc5/female.json', 'utf8')) as FemaleJson;
+const json = (body: BodyId) =>
+	JSON.parse(readFileSync(`scripts/cc5/${body}.json`, 'utf8')) as BodyJson;
 
 describe('the wardrobe', () => {
 	it('has every body’s mesh, clips and pieces built', () => {
@@ -38,24 +38,31 @@ describe('the wardrobe', () => {
 		}
 	});
 
-	it('gives each of a body’s pieces its own hide bit, clear of the boots’, within a float’s exact range', () => {
+	it('gives each of a body’s pieces its own hide bit, from 1, within a float’s exact range', () => {
 		for (const body of bodies) {
 			const bits = wearIds(body).flatMap((id) => wearOf(body, id)?.hideBit ?? []);
 			expect(new Set(bits).size).toBe(bits.length);
-			expect(bits).not.toContain(BOOTS_HIDE_BIT);
+			for (const bit of bits) expect(bit).toBeGreaterThan(0);
 			for (const bit of bits) expect(bit).toBeLessThan(24);
 		}
 	});
 
-	it('has pieces for hair, shirts and pants on every body', () => {
+	it('has pieces for every slot on every body, and a shirt that isn’t a dress first', () => {
 		for (const body of bodies) {
-			for (const slot of ['hair', 'shirt', 'pants'] as const) {
-				expect(piecesFor(body, slot).length, `${body} ${slot}`).toBeGreaterThan(0);
+			expect(slotsOf(body)).toEqual(['hair', 'shirt', 'pants', 'jacket', 'boots']);
+			for (const slot of ['hair', 'shirt', 'pants', 'boots'] as const) {
 				expect(DRESSED_SLOTS.has(slot)).toBe(true);
 			}
+			expect(wearOf(body, piecesFor(body, 'shirt')[0])?.dress).toBeUndefined();
 		}
-		expect(slotsOf('female')).toContain('boots');
-		expect(slotsOf('male')).not.toContain('boots');
+	});
+
+	it('has dresses only in the shirt slot', () => {
+		for (const body of bodies) {
+			for (const id of wearIds(body)) {
+				if (wearOf(body, id)?.dress) expect(wearOf(body, id)?.slot).toBe('shirt');
+			}
+		}
 	});
 
 	it('gives each slider an end, each end a shape key’s share of 0..1, and no two the same id', () => {
@@ -80,26 +87,29 @@ describe('the wardrobe', () => {
 	});
 });
 
-describe('the female wardrobe and scripts/cc5/female.json', () => {
-	it('lists the same pieces, in the same order, slots and labels', () => {
-		expect(wearIds('female')).toEqual(female.wear.map((w) => w.id));
-		for (const w of female.wear) {
-			expect(wearOf('female', w.id)).toMatchObject({ slot: w.slot, label: w.label });
+describe.each(bodies)('the %s wardrobe and scripts/cc5/<body>.json', (body) => {
+	const data = json(body);
+
+	it('lists the same pieces, in the same order, slots, labels and dresses', () => {
+		expect(wearIds(body)).toEqual(data.wear.map((w) => w.id));
+		for (const w of data.wear) {
+			expect(wearOf(body, w.id)).toMatchObject({ slot: w.slot, label: w.label });
+			expect(wearOf(body, w.id)?.dress).toBe(w.dress);
 		}
 	});
 
 	it('gives the pieces the hide bits wardrobe_cc5.py marks: garments from 1 in order, hair none', () => {
-		const garments = female.wear.filter((w) => w.slot !== 'hair');
-		garments.forEach((w, i) => expect(wearOf('female', w.id)?.hideBit, w.id).toBe(i + 1));
-		for (const w of female.wear.filter((w) => w.slot === 'hair'))
-			expect(wearOf('female', w.id)?.hideBit).toBeUndefined();
+		const garments = data.wear.filter((w) => w.slot !== 'hair');
+		garments.forEach((w, i) => expect(wearOf(body, w.id)?.hideBit, w.id).toBe(i + 1));
+		for (const w of data.wear.filter((w) => w.slot === 'hair'))
+			expect(wearOf(body, w.id)?.hideBit).toBeUndefined();
 	});
 
-	it('has its faces (and her own) and its sliders, with the same ends', () => {
-		expect(BODIES.female.faces).toBe(female.faces.length + 1);
-		const sliders = BODIES.female.sliders as readonly SliderDef[];
-		expect(sliders.map((s) => s.id)).toEqual(female.sliders.map((s) => s.id));
-		for (const [i, s] of female.sliders.entries()) {
+	it('has its faces (and its own) and its sliders, with the same ends', () => {
+		expect(BODIES[body].faces).toBe(data.faces.length + 1);
+		const sliders = BODIES[body].sliders as readonly SliderDef[];
+		expect(sliders.map((s) => s.id)).toEqual(data.sliders.map((s) => s.id));
+		for (const [i, s] of data.sliders.entries()) {
 			expect(sliders[i]).toMatchObject({ label: s.label, part: s.part });
 			expect(sliders[i].neg !== undefined).toBe(s.neg !== undefined);
 			expect(sliders[i].pos !== undefined).toBe(s.pos !== undefined);

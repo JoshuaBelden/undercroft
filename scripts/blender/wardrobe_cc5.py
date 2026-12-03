@@ -1,15 +1,15 @@
-"""Undercroft wardrobe, CC5: the female explorer built from Character Creator 5's exports.
+"""Undercroft wardrobe, CC5: the explorers built from Character Creator 5's exports.
 
-The female explorer is Reallusion's CC4 Camila, dressed from CC5's hair and clothes (issue #154;
-the male is still MakeHuman's, scripts/blender/wardrobe.py). scripts/cc5/export_female.py writes
-CC5's side as FBX files under art/cc5/export/female/; this turns them into what the asset build
-reads, the same files wardrobe.py writes for a body:
+The explorers are Reallusion's CC4 Camila (female, issue #154) and CC4 Kevin (male, #156),
+dressed from CC5's hair and clothes. scripts/cc5/export.py writes CC5's side as FBX files under
+art/cc5/export/<body>/; this turns them into what the asset build reads, for one body at a time
+(`use(body)`, female until told otherwise):
 
-- `art/export/player/body-female.glb`: the body, eyes, teeth, tongue and brows, skinned to the
+- `art/export/player/body-<body>.glb`: the body, eyes, teeth, tongue and brows, skinned to the
   skeleton (CC5's, its main bones renamed to the Mixamo names the game's clips use), a shape key
   per face (`face-<n>`) and slider end (`<slider>-neg`, `<slider>-pos`), and `_HIDE`: per
   vertex, a bit for each garment that covers it.
-- `art/export/player/female/<id>.glb`: each hair style and garment, skinned to the same
+- `art/export/player/<body>/<id>.glb`: each hair style and garment, skinned to the same
   skeleton, with the same shape keys wherever they move it.
 
 Faces and sliders: each state CC5 exported is the body with that shape, vertex for vertex, so the
@@ -18,12 +18,13 @@ move instead (the game keeps one skeleton), so their keys are the movement of th
 and clothes follow the body's surface (Surface Deform) from each key.
 
 Run inside Blender, from the Text Editor or the Blender MCP. Each step is one short call that
-saves the work file (art/cc5/female-build.blend), so Blender stays usable between them and a
-build can stop and pick up again:
+saves the body's work file (art/cc5/<body>-build.blend), so Blender stays usable between them
+and a build can stop and pick up again:
 
     import sys, importlib
     sys.path.insert(0, r"D:/Code/undercroft/scripts/blender")
     import wardrobe_cc5 as w; importlib.reload(w)
+    w.use("male")                 # the body every step works on (female by default)
     w.start()                     # the base body, in a new work file
     for s in w.states(): w.add_state(s)      # one call per state: its shape key
     for p in w.WEAR: w.add_piece(p)          # one call per piece: fitted, with its keys
@@ -43,30 +44,15 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SOURCE = os.path.join(ROOT, "art", "cc5", "export", "female")
 EXPORT = os.path.join(ROOT, "art", "export", "player")
-WORK = os.path.join(ROOT, "art", "cc5", "female-build.blend")
-BODY = "female"
-RIG = f"rig-{BODY}"
-
-with open(os.path.join(ROOT, "scripts", "cc5", "female.json"), encoding="utf-8") as f:
-    DATA = json.load(f)
-WEAR = {w["id"]: w for w in DATA["wear"]}
-
-# The meshes of the base export that are the body file, and those of them CC5 moves by bone.
-PARTS = ("CC_Base_Body", "CC_Base_Eye", "CC_Base_Teeth", "CC_Base_Tongue", "Camila_Brow")
 RIGID = ("CC_Base_Eye", "CC_Base_Teeth", "CC_Base_Tongue")
 SKIN = "CC_Base_Body"
 
 # A shape that moves a mesh less than this (m) isn't kept on it.
 MOVED = 5e-4
 
-# Garments hide the body under them (hair doesn't). Bit 0 is left free: the game always hides it
-# (the MakeHuman bodies' boots, always worn).
+# Garments hide the body under them (hair doesn't), each its own bit from 1 (bit 0 is unused).
 HIDE_SLOTS = ("shirt", "pants", "jacket", "boots")
-HIDE_BITS = {
-    wid: bit for bit, wid in enumerate((w["id"] for w in DATA["wear"] if w["slot"] in HIDE_SLOTS), start=1)
-}
 # Slots worn under others: tucked inside them (tuck_unders), the others pushed out over them.
 UNDER = {"pants": ("shirt", "jacket"), "shirt": ("jacket",)}
 # Slots whose pieces carry `_HIDE` too, for the pieces worn over them: what a shirt, coat or boot
@@ -95,8 +81,33 @@ CLOSE = 2
 FOOT_BONES = {"LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase"}
 
 
+def use(body):
+    """
+    Work on `body` ("female" or "male") from here on: its exports, work file, json and pieces.
+    `PARTS` are the meshes of the base export that are the body file: the body, eyes, teeth,
+    tongue (CC5 moves those three by bone: `RIGID`) and the json's `extra` ones, named for the
+    character (the brows; the male's stubble), drawn cut out.
+    """
+    global BODY, SOURCE, WORK, RIG, DATA, WEAR, PARTS, HIDE_BITS
+    BODY = body
+    SOURCE = os.path.join(ROOT, "art", "cc5", "export", body)
+    WORK = os.path.join(ROOT, "art", "cc5", f"{body}-build.blend")
+    RIG = f"rig-{body}"
+    with open(os.path.join(ROOT, "scripts", "cc5", f"{body}.json"), encoding="utf-8") as f:
+        DATA = json.load(f)
+    WEAR = {w["id"]: w for w in DATA["wear"]}
+    PARTS = (SKIN, *RIGID, *DATA["extra"])
+    HIDE_BITS = {
+        wid: bit
+        for bit, wid in enumerate((w["id"] for w in DATA["wear"] if w["slot"] in HIDE_SLOTS), start=1)
+    }
+
+
+use("female")
+
+
 def states():
-    """The shape keys, in order: each face, then each slider's ends (as export_female.py)."""
+    """The shape keys, in order: each face, then each slider's ends (as scripts/cc5/export.py)."""
     out = [f["id"] for f in DATA["faces"]]
     for slider in DATA["sliders"]:
         out += [f"{slider['id']}-{end}" for end in ("neg", "pos") if slider.get(end)]
@@ -322,7 +333,21 @@ def fit_keys(obj, only=None):
     with bpy.context.temp_override(object=obj, active_object=obj):
         bpy.ops.object.modifier_move_to_index(modifier=fit.name, index=0)
         bpy.ops.object.surfacedeform_bind(modifier=fit.name)
+    # Surface Deform won't bind near a concave quad (the male's body has a few, under the biker
+    # jeans): then it binds to the body triangulated while fitting, the same vertices and keys.
+    tris = None
     if not fit.is_bound:
+        tris = body.modifiers.new("fit-tris", "TRIANGULATE")
+        # The bind button toggles, and a failed bind may have left it on: up to twice.
+        for _ in range(2):
+            with bpy.context.temp_override(object=obj, active_object=obj):
+                bpy.ops.object.surfacedeform_bind(modifier=fit.name)
+            if fit.is_bound:
+                break
+    if not fit.is_bound:
+        if tris:
+            body.modifiers.remove(tris)
+        obj.modifiers.remove(fit)
         raise RuntimeError(f"{obj.name}: Surface Deform couldn't bind to the body")
     armature = [m for m in obj.modifiers if m.type == "ARMATURE"]
     for m in armature:
@@ -342,6 +367,8 @@ def fit_keys(obj, only=None):
         if max((a - b).length for a, b in zip(coords, rest)) > MOVED:
             shapes[k.name] = coords
     obj.modifiers.remove(fit)
+    if tris:
+        body.modifiers.remove(tris)
     for m in armature:
         m.show_viewport = True
     if shapes:
@@ -578,13 +605,13 @@ def mark_materials():
                 continue
             if obj.name == SKIN and m.name.startswith("Std_Skin_") and not m.name.endswith(".body"):
                 m.name = m.name + ".body"
-            cut = "Transparency" in m.name or "Eyelash" in m.name or obj.name == "Camila_Brow" or (wear and wear["slot"] == "hair")
+            cut = "Transparency" in m.name or "Eyelash" in m.name or obj.name in DATA["extra"] or (wear and wear["slot"] == "hair")
             m["alpha"] = "MASK" if cut else "OPAQUE"
             m["double_sided"] = wear is not None or cut
 
 
 def rename_bones():
-    """CC5's main bones to the Mixamo names the clips use (female.json `bones`, `fingers`)."""
+    """CC5's main bones to the Mixamo names the clips use (<body>.json `bones`, `fingers`)."""
     names = dict(DATA["bones"])
     for side_cc, side in (("L", "Left"), ("R", "Right")):
         for cc, mixamo in DATA["fingers"].items():

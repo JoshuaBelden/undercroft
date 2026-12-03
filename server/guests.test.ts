@@ -186,7 +186,7 @@ describe('the vault', () => {
 			kit,
 			owned: 'nope',
 			markWheel: ['?'],
-			look: { body: 'ogre', wear: { hair: 'hair-afro' } }
+			look: { body: 'ogre', wear: { hair: 'hair-curtains' } }
 		});
 		const reply = await taking;
 		expect(reply.kit.equipment.primary).toBeNull();
@@ -194,7 +194,7 @@ describe('the vault', () => {
 		expect(reply.markWheel).toBeNull();
 		// What a guest wears is cleaned like any look: unknown parts fall back to the default.
 		expect(reply.look.body).toBe(DEFAULT_LOOK.body);
-		expect(reply.look.wear.hair).toBe('hair-afro');
+		expect(reply.look.wear.hair).toBe('hair-curtains');
 	});
 
 	it('what a guest carried out waits for them if their connection is down', () => {

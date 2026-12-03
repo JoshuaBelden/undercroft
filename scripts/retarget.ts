@@ -52,7 +52,7 @@ export type BoneAlignment = Record<
 
 /**
  * The explorer's limbs, for a body whose rest pose differs from the clips' rig (the explorer's
- * arms and hands rest 15-25 degrees from MPFB's). The spine is left out: the clips' rig has its
+ * arms and hands rest 15-25 degrees from the bodies'). The spine is left out: the clips' rig has its
  * spine joints in a zigzag no body should copy.
  */
 export const LIMB_ALIGNMENT: BoneAlignment = Object.fromEntries(

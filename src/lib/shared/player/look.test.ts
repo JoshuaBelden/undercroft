@@ -4,9 +4,11 @@ import {
 	cleanLook,
 	DEFAULT_LOOK,
 	defaultWear,
+	inDress,
 	randomLook,
 	shapeWeights,
-	tintOf
+	tintOf,
+	wearing
 } from './look.ts';
 
 describe('cleanLook', () => {
@@ -72,12 +74,31 @@ describe('cleanLook', () => {
 		expect(look.wear.jacket).toBeUndefined();
 	});
 
-	it('keeps a piece both bodies have by name only for the body it is on', () => {
+	it('keeps a piece by name only on a body that has one by that name', () => {
 		expect(cleanLook({ body: 'female', wear: { hair: 'hair-bob' } }).wear.hair).toBe('hair-bob');
-		expect(cleanLook({ body: 'male', wear: { hair: 'hair-bob' } }).wear.hair).toBe('hair-bob');
-		expect(cleanLook({ body: 'male', wear: { boots: 'boots-work' } }).wear).not.toHaveProperty(
-			'boots'
+		expect(cleanLook({ body: 'male', wear: { hair: 'hair-curtains' } }).wear.hair).toBe(
+			'hair-curtains'
 		);
+		expect(cleanLook({ body: 'male', wear: { hair: 'hair-bob' } }).wear).toEqual(
+			defaultWear('male')
+		);
+	});
+
+	it('dresses a male look saved in the MakeHuman pieces in his own', () => {
+		const look = cleanLook({
+			body: 'male',
+			wear: { hair: 'hair-afro', shirt: 'shirt', pants: 'pants-cargo', jacket: 'jacket-sweater' }
+		});
+		expect(look.wear).toEqual(defaultWear('male'));
+		expect(look.wear.boots).toBe('boots-biker');
+	});
+
+	it('takes the pants off a look in a dress', () => {
+		const look = cleanLook({
+			body: 'female',
+			wear: { shirt: 'dress-halter', pants: 'pants-jeans', boots: 'boots-laced' }
+		});
+		expect(look.wear).toEqual({ shirt: 'dress-halter', boots: 'boots-laced' });
 	});
 
 	it('leaves an optional slot empty', () => {
@@ -91,7 +112,7 @@ describe('cleanLook', () => {
 		});
 		expect(cleanLook({ body: 'female', shape: { chest: 2 } }).shape).toEqual({ chest: 1 });
 		expect(look.shape).toEqual({ jaw: -1, chin: 0.35 });
-		expect(cleanLook({ body: 'male', shape: { jaw: 0.5 } }).shape).toEqual({});
+		expect(cleanLook({ body: 'male', shape: { jaw: 0.5, horns: 1 } }).shape).toEqual({ jaw: 0.5 });
 	});
 
 	it('keeps colours as #rrggbb, turns old swatch ids into theirs, and drops anything else', () => {
@@ -111,6 +132,36 @@ describe('cleanLook', () => {
 			hair: '#6a4529',
 			shirt: '#aabbcc',
 			boots: '#102030'
+		});
+	});
+});
+
+describe('wearing', () => {
+	const worn = { shirt: 'shirt-tee', pants: 'pants-jeans', boots: 'boots-laced' } as const;
+
+	it('puts a piece on in its slot, or takes it off', () => {
+		expect(wearing('female', worn, 'jacket', 'jacket-coat')).toEqual({
+			...worn,
+			jacket: 'jacket-coat'
+		});
+		expect(wearing('female', worn, 'shirt', null)).toEqual({
+			pants: 'pants-jeans',
+			boots: 'boots-laced'
+		});
+	});
+
+	it('takes the pants off for a dress, and the dress off for pants', () => {
+		const dressed = wearing('female', worn, 'shirt', 'dress-plain');
+		expect(dressed).toEqual({ shirt: 'dress-plain', boots: 'boots-laced' });
+		expect(inDress('female', dressed)).toBe(true);
+		expect(wearing('female', dressed, 'pants', 'pants-skirt')).toEqual({
+			pants: 'pants-skirt',
+			boots: 'boots-laced'
+		});
+		expect(wearing('female', dressed, 'pants', null)).toEqual(dressed);
+		expect(wearing('female', dressed, 'shirt', 'shirt-tee')).toEqual({
+			shirt: 'shirt-tee',
+			boots: 'boots-laced'
 		});
 	});
 });
