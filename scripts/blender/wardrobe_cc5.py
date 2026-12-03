@@ -69,6 +69,10 @@ HIDE_BITS = {
 }
 # Slots worn under others: tucked inside them (tuck_unders), the others pushed out over them.
 UNDER = {"pants": ("shirt", "jacket"), "shirt": ("jacket",)}
+# Slots whose pieces carry `_HIDE` too, for the pieces worn over them: what a shirt, coat or boot
+# covers of the pants isn't drawn (and of a shirt, what a jacket covers), so it can't show through
+# when they move apart.
+HIDDEN_UNDER = {"pants": ("shirt", "jacket", "boots"), "shirt": ("jacket",)}
 # How far (m) a top is kept outside what's under it, and an under piece pulled inside a top.
 CLEAR = 0.006
 TUCK = 0.008
@@ -77,10 +81,17 @@ REACH = 0.03
 # A layer found along a normal counts only if it faces the same way (not the far side of a
 # sleeve or leg).
 FACING = 0.3
-# The body under a garment: its surface up to COVER (m) out along the skin's normal, or up to
-# POKE in (CC5's clothes let the body poke through by up to a centimetre; it hides it itself).
-COVER = 0.03
+# The body under a garment: any of it within NEAR (m) out along the skin's normal; inside it, the
+# garment's inside face up to COVER out along the
+# skin's normal (far enough for the skin under a drape, which a slider can push out through it),
+# or poking through it by up to POKE (CC5's clothes let the body through by up to a centimetre;
+# CC5 hides it itself).
+NEAR = 0.03
+COVER = 0.06
 POKE = 0.015
+# Rings of vertices the covered area is grown by and shrunk back by: holes in it fill in, its
+# edges stay where they were.
+CLOSE = 2
 FOOT_BONES = {"LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase"}
 
 
@@ -296,8 +307,11 @@ def add_piece(wid):
     return {"vertices": len(obj.data.vertices), "keys": keys}
 
 
-def fit_keys(obj):
-    """Each of the body's shape keys onto the piece, by following the body's surface."""
+def fit_keys(obj, only=None):
+    """
+    Each of the body's shape keys onto the piece (or just those named in `only`, for a slider
+    added later: `fit_new_keys`), by following the body's surface.
+    """
     body = part(SKIN)
     keys = body.data.shape_keys.key_blocks
     for k in keys:
@@ -316,6 +330,8 @@ def fit_keys(obj):
     rest = [v.co.copy() for v in obj.data.vertices]
     shapes = {}
     for k in keys[1:]:
+        if only is not None and k.name not in only:
+            continue
         k.value = 1.0
         deps = bpy.context.evaluated_depsgraph_get()
         ev = obj.evaluated_get(deps)
@@ -329,13 +345,35 @@ def fit_keys(obj):
     for m in armature:
         m.show_viewport = True
     if shapes:
-        obj.shape_key_add(name="Basis")
+        if not obj.data.shape_keys:
+            obj.shape_key_add(name="Basis")
         for name, coords in shapes.items():
             key = obj.shape_key_add(name=name, from_mix=False)
             key.value = 0.0
             for i, co in enumerate(coords):
                 key.data[i].co = co
     return list(shapes)
+
+
+def fit_new_keys():
+    """
+    The body's shape keys no piece has been offered yet (a slider added after the pieces) fitted
+    onto every piece, then saved. Returns {piece: keys it took}. The rig remembers which keys
+    were offered (its "fitted"); without that record yet, the first call only writes it, so make
+    it before adding the new slider's states.
+    """
+    open_work()
+    offered = set(rig().get("fitted", "").split(",")) - {""}
+    names = [k.name for k in part(SKIN).data.shape_keys.key_blocks[1:]]
+    new = [n for n in names if n not in offered] if offered else []
+    took = {}
+    if new:
+        for wid in WEAR:
+            if wid in bpy.data.objects:
+                took[wid] = fit_keys(piece(wid), only=set(new))
+    rig()["fitted"] = ",".join(names)
+    save()
+    return {"new": new, "took": took}
 
 
 # --- Layers, hiding, materials ---------------------------------------------------------------
@@ -444,22 +482,37 @@ def clear_tops():
 
 def covered(body, garment):
     """
-    Indices of the body's vertices under the garment: it is over them along the skin's normal
-    (within COVER), or they poke through it by up to POKE. Less a ring at its edges, so a hem
-    never opens a gap.
+    Indices of the body's vertices under the garment: it is within NEAR out along the skin's
+    normal, or further out (within COVER) but facing away (the skin is inside it), or the skin
+    pokes through it by up to POKE. Holes in that are closed (CLOSE: seams the rays slipped
+    through, skin met edge-on), and a ring at its edges left out, so a hem never opens a gap.
     """
     tree = tree_of(garment)
     under = set()
     for v in body.data.vertices:
         co, n = world_vertex(body, v)
-        if cast(tree, co, n, COVER) is not None or cast(tree, co, -n, POKE) is not None:
+        hit, hit_normal, _, dist = tree.ray_cast(co + n * 1e-4, n, COVER)
+        inside = hit is not None and (dist <= NEAR or hit_normal.dot(n) > 0)
+        if inside or cast(tree, co, -n, POKE) is not None:
             under.add(v.index)
     bm = bmesh.new()
     bm.from_mesh(body.data)
     bm.verts.ensure_lookup_table()
-    edge = {i for i in under if any(e.other_vert(bm.verts[i]).index not in under for e in bm.verts[i].link_edges)}
+    near = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
     bm.free()
-    return under - edge
+
+    def grow(area):
+        return area | {j for i in area for j in near[i]}
+
+    def shrink(area):
+        return {i for i in area if all(j in area for j in near[i])}
+
+    for _ in range(CLOSE):
+        under = grow(under)
+    # One ring more than it grew: the edge ring.
+    for _ in range(CLOSE + 1):
+        under = shrink(under)
+    return under
 
 
 def feet(body):
@@ -469,7 +522,10 @@ def feet(body):
 
 
 def mark_hidden():
-    """`_HIDE` on the body: per vertex, the bits of every garment covering it."""
+    """
+    `_HIDE` on the body: per vertex, the bits of every garment covering it. And on each piece
+    worn under others (HIDDEN_UNDER), the bits of those covering it.
+    """
     body = part(SKIN)
     bits = [0] * len(body.data.vertices)
     for wid, bit in HIDE_BITS.items():
@@ -480,7 +536,18 @@ def mark_hidden():
             hidden |= feet(body)
         for i in hidden:
             bits[i] |= 1 << bit
-    attr = body.data.attributes.get("_HIDE") or body.data.attributes.new("_HIDE", "FLOAT", "POINT")
+    write_hide(body, bits)
+    for slot, on_top in HIDDEN_UNDER.items():
+        for under in in_slot(slot):
+            bits = [0] * len(under.data.vertices)
+            for top in (o for s in on_top for o in in_slot(s)):
+                for i in covered(under, top):
+                    bits[i] |= 1 << HIDE_BITS[top.name]
+            write_hide(under, bits)
+
+
+def write_hide(obj, bits):
+    attr = obj.data.attributes.get("_HIDE") or obj.data.attributes.new("_HIDE", "FLOAT", "POINT")
     attr.data.foreach_set("value", [float(b) for b in bits])
 
 

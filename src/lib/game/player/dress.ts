@@ -127,7 +127,10 @@ export async function dress(look: Look, options: DressOptions = {}): Promise<Dre
 			parent.add(mesh);
 			mesh.bind(skeleton, mesh.bindMatrix);
 			prepare(mesh);
-			mesh.material = mapMaterials(mesh.material, (m) => own(m, slot, null));
+			// A piece worn under others (pants, a shirt under a jacket) marks what of it they
+			// cover, like the skin does.
+			const under = mesh.geometry.hasAttribute('_hide') ? hidden : null;
+			mesh.material = mapMaterials(mesh.material, (m) => own(m, slot, under));
 		}
 	});
 
@@ -246,7 +249,8 @@ function meanColor(texture: THREE.Texture): THREE.Color | null {
 
 /**
  * One shader patch for what a body's material needs: the camera fill on your own body, and on
- * the skin, the vertices under worn clothes (`_HIDE`, a bit per piece covering them) not drawn.
+ * the skin and on pieces worn under others, the vertices under worn clothes (`_HIDE`, a bit per
+ * piece covering them) not drawn.
  */
 function patch(material: THREE.Material, options: DressOptions, hidden: number | null): void {
 	const fill = options.fill;

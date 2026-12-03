@@ -107,7 +107,9 @@ const FEMALE_SLIDERS: readonly SliderDef[] = [
 	{ id: 'shoulders', label: 'Shoulders', part: 'body', neg: 1, pos: 1 },
 	{ id: 'hips', label: 'Hips', part: 'body', neg: 1, pos: 1 },
 	// Breast scale: its top end (9 cm) is more than the clothes can follow.
-	{ id: 'chest', label: 'Chest', part: 'body', neg: 1, pos: 0.5 }
+	{ id: 'chest', label: 'Chest', part: 'body', neg: 1, pos: 0.5 },
+	// Glute scale.
+	{ id: 'glutes', label: 'Buttocks', part: 'body', neg: 1, pos: 1 }
 ];
 
 export const BODIES = {

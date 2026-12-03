@@ -101,6 +101,13 @@
 			"label": "Chest",
 			"neg": "cc embed morphs/embed_torso102",
 			"pos": "cc embed morphs/embed_torso102"
+		},
+		{
+			"id": "glutes",
+			"part": "body",
+			"label": "Buttocks",
+			"neg": "cc embed morphs/embed_torso1",
+			"pos": "cc embed morphs/embed_torso1"
 		}
 	],
 	"wear": [
