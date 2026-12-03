@@ -49,6 +49,17 @@ describe('the floor plan', () => {
 		const rooms = map.labels.filter((l) => l.kind === 'room' || l.kind === 'minor');
 		expect(rooms).toHaveLength(Object.keys(UNDER_PARISH.titles).length);
 		for (const label of rooms) expect(label.block, label.text).toBeGreaterThanOrEqual(0);
+		// Each names its room (the room viewer's map links to it) and the footprint round its name.
+		expect(new Set(rooms.map((l) => l.room?.name))).toEqual(
+			new Set(Object.keys(UNDER_PARISH.titles))
+		);
+		for (const label of rooms) {
+			const [x0, z0, x1, z1] = label.room!.area;
+			expect(x0 < x1 && z0 < z1, label.text).toBe(true);
+			expect(label.at[0] >= x0 && label.at[0] <= x1, label.text).toBe(true);
+			expect(label.at[1] >= z0 && label.at[1] <= z1, label.text).toBe(true);
+		}
+		expect(map.labels.filter((l) => l.kind === 'out').every((l) => !l.room)).toBe(true);
 		// The ways out. No ropes hang between depths (explorers bring their own): none marked.
 		expect(map.labels.filter((l) => l.kind === 'out').length).toBeGreaterThanOrEqual(3);
 		expect(map.labels.filter((l) => l.kind === 'down' || l.kind === 'up')).toEqual([]);
