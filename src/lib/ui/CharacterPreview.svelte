@@ -7,11 +7,13 @@
 	import { createPlayerState } from '#lib/shared/player/simulate.ts';
 	import type { Stance } from '#lib/shared/player/types.ts';
 	import { MOVEMENT } from '#lib/content/player/movement.ts';
+	import { PLAYER_MODEL } from '#lib/content/player/model.ts';
 
 	/**
 	 * The explorer in a look, turnable and moving in place: drag it round, or turn it with the
-	 * buttons below (left and right on a controller), and pick what it does (`MOTIONS`). It is a `PlayerBody`, so it is drawn just as
-	 * teammates see it underground. See docs/dev/player.md#the-look.
+	 * buttons below (left and right on a controller), zoom in to the head (the wheel, or Zoom), and
+	 * pick what it does (`MOTIONS`). It is a `PlayerBody`, so it is drawn just as teammates see it
+	 * underground. See docs/dev/player.md#the-look.
 	 */
 	interface Props {
 		look: Look;
@@ -38,6 +40,14 @@
 		{ label: 'Crawling', stance: 'crawl', speed: MOVEMENT.stances.crawl.speed }
 	];
 	let motion = $state(0);
+
+	/** Zoom: 0 the whole body, 1 the head; Zoom's buttons step it by ZOOM_STEP, the wheel smoothly. */
+	const ZOOM_STEP = 1 / 3;
+	const WHEEL = 0.0015;
+	let zoom = $state(0);
+	/** Where the camera is at each end: back from what it looks at (m), and that point's height. */
+	const FAR = { back: 4.2, up: 0.15, height: 0.9 };
+	const NEAR = { back: 0.85, up: 0.03 };
 
 	let canvas: HTMLCanvasElement;
 	let body: PlayerBody | null = null;
@@ -86,12 +96,18 @@
 			camera.aspect = w / h;
 			camera.updateProjectionMatrix();
 		};
+		// Not passive: the wheel zooms here instead of scrolling the page.
+		canvas.addEventListener('wheel', wheel, { passive: false });
 		const observer = new ResizeObserver(resize);
 		observer.observe(canvas);
 		resize();
 
 		let last = performance.now();
 		let frame = 0;
+		/** The zoom as drawn, easing to `zoom`, and the head's height (it moves with the clips). */
+		let shown = 0;
+		const head = new THREE.Vector3();
+		let headHeight = 1.6;
 		const draw = (now: number) => {
 			const delta = Math.min(0.1, (now - last) / 1000);
 			last = now;
@@ -101,6 +117,21 @@
 			state.stance = doing.stance;
 			state.velocity = [0, 0, -doing.speed];
 			explorer.update(delta, state, 0, 0);
+			shown += (zoom - shown) * Math.min(1, delta * EASE);
+			const bone = explorer.root.getObjectByName(PLAYER_MODEL.head);
+			if (bone) {
+				bone.getWorldPosition(head);
+				headHeight += (head.y + 0.08 - headHeight) * Math.min(1, delta * EASE);
+			}
+			// Eased in so the last steps close in on the face.
+			const t = 1 - (1 - shown) * (1 - shown);
+			const height = FAR.height + (headHeight - FAR.height) * t;
+			camera.position.set(
+				0,
+				height + FAR.up + (NEAR.up - FAR.up) * t,
+				-(FAR.back + (NEAR.back - FAR.back) * t)
+			);
+			camera.lookAt(0, height, 0);
 			renderer.render(scene, camera);
 			frame = requestAnimationFrame(draw);
 		};
@@ -109,6 +140,7 @@
 		return () => {
 			cancelAnimationFrame(frame);
 			observer.disconnect();
+			canvas.removeEventListener('wheel', wheel);
 			body = null;
 			explorer.dispose();
 			renderer.dispose();
@@ -132,6 +164,15 @@
 	function up(): void {
 		dragging = null;
 	}
+
+	function zoomBy(by: number): void {
+		zoom = Math.min(1, Math.max(0, zoom + by));
+	}
+
+	function wheel(event: WheelEvent): void {
+		event.preventDefault();
+		zoomBy(-event.deltaY * WHEEL);
+	}
 </script>
 
 <div class="preview">
@@ -147,6 +188,21 @@
 		<button type="button" aria-label="Turn left" onclick={() => (target -= STEP)}>◀</button>
 		<span>Turn</span>
 		<button type="button" aria-label="Turn right" onclick={() => (target += STEP)}>▶</button>
+	</div>
+	<div class="turn" data-pad-stepper>
+		<button
+			type="button"
+			aria-label="Zoom out"
+			disabled={zoom <= 0}
+			onclick={() => zoomBy(-ZOOM_STEP)}>◀</button
+		>
+		<span>Zoom</span>
+		<button
+			type="button"
+			aria-label="Zoom in"
+			disabled={zoom >= 1}
+			onclick={() => zoomBy(ZOOM_STEP)}>▶</button
+		>
 	</div>
 	<div class="turn" data-pad-stepper>
 		<button

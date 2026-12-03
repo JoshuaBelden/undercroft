@@ -14,7 +14,7 @@ import { headlampOutput } from '#lib/shared/player/headlamp.ts';
 import { kneeling } from '#lib/shared/player/simulate.ts';
 import type { PlayerState } from '#lib/shared/player/types.ts';
 import { DEFAULT_LOOK, type Look } from '#lib/shared/player/look.ts';
-import { dress, type Dressed } from './dress.ts';
+import { dress, dressKey, type Dressed } from './dress.ts';
 import { upperBodyPose } from './pose.ts';
 
 /** Below this speed (m/s) a standing player is idle. */
@@ -103,6 +103,9 @@ export class PlayerBody {
 	private idleFrom = 0;
 	/** The look worn, what it is drawn with, and the dressing in progress (newest wins). */
 	private wearing: string | null = null;
+	/** The look asked for last, and the body, face and pieces of the one dressing or dressed. */
+	private latest: Look = DEFAULT_LOOK;
+	private dressedKey: string | null = null;
 	private dressed: Dressed | null = null;
 	private dressing = 0;
 	/** Which way the body faces (null until the first frame): the look, once it moves. */
@@ -162,13 +165,21 @@ export class PlayerBody {
 
 	/**
 	 * Dress the body in a look: the old one is taken off once the new one has loaded, and the clips
-	 * start over on it. The same look again does nothing.
+	 * start over on it. The same look again does nothing; one that only moves a slider or changes a
+	 * colour is put on what is worn, at once.
 	 */
 	setLook(look: Look): void {
 		// Asked every tick for a teammate: a cheap check first.
 		const key = JSON.stringify(look);
 		if (key === this.wearing) return;
 		this.wearing = key;
+		this.latest = look;
+		const dressKeyNow = dressKey(look);
+		if (dressKeyNow === this.dressedKey) {
+			this.dressed?.restyle(look);
+			return;
+		}
+		this.dressedKey = dressKeyNow;
 		const token = ++this.dressing;
 		const fill = this.own ? { fill: this.fill, fillAmbient: OWN_FILL_AMBIENT } : {};
 		void dress(look, fill).then((dressed) => {
@@ -177,6 +188,8 @@ export class PlayerBody {
 				return;
 			}
 			this.undress();
+			// Sliders or colours changed while it loaded: what it was asked for last.
+			dressed.restyle(this.latest);
 			const { scene, clips } = dressed;
 			scene.rotation.y = PLAYER_MODEL.yawOffset;
 			this.root.add(scene);

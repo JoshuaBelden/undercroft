@@ -209,8 +209,9 @@ describe('looks', () => {
 	const look: Look = {
 		body: 'female',
 		face: 1,
-		wear: { hair: 'hair-bob', shirt: 'shirt', pants: 'pants-cargo' },
-		tints: { skin: 'tan' }
+		shape: { jaw: 0.5 },
+		wear: { hair: 'hair-bob', shirt: 'shirt-tee', pants: 'pants-jeans', boots: 'boots-black' },
+		tints: { skin: '#b98262' }
 	};
 
 	it('saves a look, even underground, and reads it back', async () => {
