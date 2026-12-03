@@ -1,8 +1,7 @@
 /**
  * The explorer's wardrobe: the bodies, their faces and sliders, and the hair and clothes a player
- * dresses them in. Each body has its own pieces, fitted to it: the male's built in Blender from
- * MakeHuman assets (scripts/blender/wardrobe.py, CC0), the female's from Character Creator 5
- * (scripts/cc5/female.json, scripts/blender/wardrobe_cc5.py). See docs/dev/player.md#the-look.
+ * dresses them in. Each body has its own pieces, fitted to it, from Character Creator 5
+ * (scripts/cc5/<body>.json, scripts/blender/wardrobe_cc5.py). See docs/dev/player.md#the-look.
  */
 
 /** Where a piece is worn; one piece per slot. */
@@ -10,8 +9,8 @@ export const WEAR_SLOTS = ['hair', 'shirt', 'pants', 'jacket', 'boots'] as const
 export type WearSlot = (typeof WEAR_SLOTS)[number];
 
 /**
- * The slots an explorer is dressed in until told otherwise: hair, a shirt, pants and boots (if the
- * body has them: the male's are part of his body), not an outer layer. Any slot can be left empty.
+ * The slots an explorer is dressed in until told otherwise: hair, a shirt, pants and boots, not an
+ * outer layer. Any slot can be left empty.
  */
 export const DRESSED_SLOTS: ReadonlySet<WearSlot> = new Set(['hair', 'shirt', 'pants', 'boots']);
 
@@ -20,12 +19,12 @@ export interface WearDef {
 	slot: WearSlot;
 	/**
 	 * Its bit in the body's `_HIDE` vertex attribute: the body under it is not drawn while it is
-	 * worn. Set by `HIDE_BITS` in the body's Blender script; the two must agree. None: it hides
-	 * nothing (the female's hair).
+	 * worn. Set by `HIDE_BITS` in wardrobe_cc5.py: garments from 1, in the body's json order.
+	 * None: it hides nothing (hair).
 	 */
 	hideBit?: number;
-	/** Other pieces it covers whole: not drawn while it is worn (the shirt under the sweater). */
-	covers?: readonly string[];
+	/** A dress: worn in the shirt slot, it takes the pants slot too (`wearing`). */
+	dress?: boolean;
 }
 
 /**
@@ -51,17 +50,32 @@ export interface BodyDef {
 	wear: Readonly<Record<string, WearDef>>;
 }
 
+/** The male's pieces, as scripts/cc5/male.json lists them (hide bits: wardrobe_cc5.py). */
 const MALE_WEAR = {
-	'hair-short': { label: 'Short', slot: 'hair', hideBit: 1 },
-	'hair-bob': { label: 'Bob', slot: 'hair', hideBit: 2 },
-	'hair-ponytail': { label: 'Ponytail', slot: 'hair', hideBit: 3 },
-	'hair-long': { label: 'Long', slot: 'hair', hideBit: 4 },
-	'hair-afro': { label: 'Afro', slot: 'hair', hideBit: 5 },
-	shirt: { label: 'Polo shirt', slot: 'shirt', hideBit: 6 },
-	'pants-cargo': { label: 'Cargo pants', slot: 'pants', hideBit: 7 },
-	'pants-wool': { label: 'Wool trousers', slot: 'pants', hideBit: 8 },
-	// No CC0 jacket exists in the MakeHuman packs yet: the sweater is the outer layer.
-	'jacket-sweater': { label: 'Wool sweater', slot: 'jacket', hideBit: 9, covers: ['shirt'] }
+	'hair-short': { label: 'Short', slot: 'hair' },
+	'hair-slick': { label: 'Slicked back', slot: 'hair' },
+	'hair-blowback': { label: 'Blowback', slot: 'hair' },
+	'hair-side-part': { label: 'Side part', slot: 'hair' },
+	'hair-wavy': { label: 'Wavy', slot: 'hair' },
+	'hair-shoulder': { label: 'Shoulder length', slot: 'hair' },
+	'hair-curtains': { label: 'Curtains', slot: 'hair' },
+	'shirt-sweater': { label: 'Sweater', slot: 'shirt', hideBit: 1 },
+	'shirt-open': { label: 'Open shirt', slot: 'shirt', hideBit: 2 },
+	'shirt-plaid': { label: 'Plaid shirt', slot: 'shirt', hideBit: 3 },
+	'shirt-denim': { label: 'Denim shirt', slot: 'shirt', hideBit: 4 },
+	'shirt-tank': { label: 'Tank top', slot: 'shirt', hideBit: 5 },
+	'pants-jeans': { label: 'Jeans', slot: 'pants', hideBit: 6 },
+	'pants-biker': { label: 'Biker jeans', slot: 'pants', hideBit: 7 },
+	'pants-trousers': { label: 'Trousers', slot: 'pants', hideBit: 8 },
+	'pants-work': { label: 'Work trousers', slot: 'pants', hideBit: 9 },
+	'pants-shorts': { label: 'Shorts', slot: 'pants', hideBit: 10 },
+	'jacket-trench': { label: 'Trench coat', slot: 'jacket', hideBit: 11 },
+	'jacket-coat': { label: 'Long coat', slot: 'jacket', hideBit: 12 },
+	'jacket-vest': { label: 'Biker vest', slot: 'jacket', hideBit: 13 },
+	'jacket-padded': { label: 'Padded jacket', slot: 'jacket', hideBit: 14 },
+	'boots-biker': { label: 'Biker boots', slot: 'boots', hideBit: 15 },
+	'boots-work': { label: 'Work boots', slot: 'boots', hideBit: 16 },
+	'boots-sneakers': { label: 'Sneakers', slot: 'boots', hideBit: 17 }
 } as const satisfies Record<string, WearDef>;
 
 /** The female's pieces, as scripts/cc5/female.json lists them (hide bits: wardrobe_cc5.py). */
@@ -90,17 +104,28 @@ const FEMALE_WEAR = {
 	'boots-laced': { label: 'Laced boots', slot: 'boots', hideBit: 12 },
 	'boots-hiking': { label: 'Hiking boots', slot: 'boots', hideBit: 13 },
 	'boots-black': { label: 'Black boots', slot: 'boots', hideBit: 14 },
-	'boots-work': { label: 'Work boots', slot: 'boots', hideBit: 15 }
+	'boots-work': { label: 'Work boots', slot: 'boots', hideBit: 15 },
+	'pants-shorts': { label: 'Denim shorts', slot: 'pants', hideBit: 16 },
+	'pants-skirt': { label: 'Skirt', slot: 'pants', hideBit: 17 },
+	'dress-plain': { label: 'Dress', slot: 'shirt', hideBit: 18, dress: true },
+	'dress-halter': { label: 'Halter dress', slot: 'shirt', hideBit: 19, dress: true },
+	// Open down the front: a long tunic, worn over pants.
+	'dress-huntress': { label: 'Hunting tunic', slot: 'shirt', hideBit: 20 }
 } as const satisfies Record<string, WearDef>;
 
-/** The female's sliders, as scripts/cc5/female.json lists them. */
-const FEMALE_SLIDERS: readonly SliderDef[] = [
+/** The face sliders, the same on both bodies (each body's json gives their morphs). */
+const FACE_SLIDERS: readonly SliderDef[] = [
 	{ id: 'jaw', label: 'Jaw', part: 'face', neg: 1, pos: 1 },
 	{ id: 'chin', label: 'Chin', part: 'face', neg: 1, pos: 1 },
 	{ id: 'nose-width', label: 'Nose width', part: 'face', neg: 1, pos: 1 },
 	{ id: 'nose-length', label: 'Nose length', part: 'face', neg: 1, pos: 1 },
 	{ id: 'cheekbones', label: 'Cheekbones', part: 'face', neg: 1, pos: 1 },
-	{ id: 'lips', label: 'Lips', part: 'face', neg: 1, pos: 1 },
+	{ id: 'lips', label: 'Lips', part: 'face', neg: 1, pos: 1 }
+];
+
+/** The female's sliders, as scripts/cc5/female.json lists them. */
+const FEMALE_SLIDERS: readonly SliderDef[] = [
+	...FACE_SLIDERS,
 	// CC5's heavy morph goes a long way (16 cm at the belly): kept to the first part of it.
 	{ id: 'build', label: 'Build', part: 'body', neg: 1, pos: 0.6 },
 	{ id: 'muscle', label: 'Muscle', part: 'body', pos: 1 },
@@ -112,8 +137,19 @@ const FEMALE_SLIDERS: readonly SliderDef[] = [
 	{ id: 'glutes', label: 'Buttocks', part: 'body', neg: 1, pos: 1 }
 ];
 
+/** The male's sliders, as scripts/cc5/male.json lists them: his chest is pectoral scale. */
+const MALE_SLIDERS: readonly SliderDef[] = [
+	...FACE_SLIDERS,
+	{ id: 'build', label: 'Build', part: 'body', neg: 1, pos: 0.6 },
+	{ id: 'muscle', label: 'Muscle', part: 'body', pos: 1 },
+	{ id: 'shoulders', label: 'Shoulders', part: 'body', neg: 1, pos: 1 },
+	{ id: 'hips', label: 'Hips', part: 'body', neg: 1, pos: 1 },
+	{ id: 'chest', label: 'Chest', part: 'body', neg: 1, pos: 1 },
+	{ id: 'glutes', label: 'Buttocks', part: 'body', neg: 1, pos: 1 }
+];
+
 export const BODIES = {
-	male: { label: 'Masculine', faces: 5, sliders: [], wear: MALE_WEAR },
+	male: { label: 'Masculine', faces: 5, sliders: MALE_SLIDERS, wear: MALE_WEAR },
 	female: { label: 'Feminine', faces: 5, sliders: FEMALE_SLIDERS, wear: FEMALE_WEAR }
 } as const satisfies Record<string, BodyDef>;
 
@@ -136,7 +172,7 @@ export function piecesFor(body: BodyId, slot: WearSlot): WearId[] {
 	return wearIds(body).filter((id) => wearOf(body, id)?.slot === slot);
 }
 
-/** The slots a body has pieces for (the male has no boots: they're part of his body). */
+/** The slots a body has pieces for. */
 export function slotsOf(body: BodyId): WearSlot[] {
 	return WEAR_SLOTS.filter((slot) => piecesFor(body, slot).length > 0);
 }
@@ -146,9 +182,6 @@ export function sliderOf(body: BodyId, id: string): SliderDef | undefined {
 	const sliders: readonly SliderDef[] = BODIES[body].sliders;
 	return sliders.find((s) => s.id === id);
 }
-
-/** The male's boots, part of his body file and always worn: their `_HIDE` bit. */
-export const BOOTS_HIDE_BIT = 0;
 
 /** What can be tinted: the skin, and what is worn in each slot. */
 export const TINT_PARTS = ['skin', ...WEAR_SLOTS] as const;

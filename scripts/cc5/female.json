@@ -1,5 +1,5 @@
 {
-	"$comment": "The CC5 female explorer (issue #154): what scripts/cc5/export_female.py exports from Character Creator 5 and scripts/blender/wardrobe_cc5.py builds into art/export/player/. Paths under content are relative to CC5's Reallusion Templates folder. A piece's id is its file (shared/player/female/<id>.glb) and its id in src/lib/content/player/wardrobe.ts. See docs/dev/asset-pipeline.md#the-cc5-explorer.",
+	"$comment": "The CC5 female explorer (issues #154, #156): what scripts/cc5/export_female.py exports from Character Creator 5 and scripts/blender/wardrobe_cc5.py builds into art/export/player/. Paths under content are relative to CC5's Reallusion Templates folder. A piece's id is its file (shared/player/female/<id>.glb) and its id in src/lib/content/player/wardrobe.ts. See docs/dev/asset-pipeline.md#the-cc5-explorer. A piece with dress: true is worn in the shirt slot and fills the pants slot too.",
 	"base": "art/cc5/explorer_female_base.ccProject",
 	"content": "C:/Users/Public/Documents/Reallusion/Reallusion Templates",
 	"faces": [
@@ -25,6 +25,7 @@
 		}
 	],
 	"ownFace": "Avatar Preset/Head Morph/CC4 Camila.ccAvatarPreset",
+	"extra": ["Camila_Brow"],
 	"sliders": [
 		{
 			"id": "jaw",
@@ -260,6 +261,38 @@
 			"slot": "boots",
 			"label": "Work boots",
 			"file": "Cloth/Others/Gibro Work Set/Boots.ccShoes"
+		},
+		{
+			"id": "pants-shorts",
+			"slot": "pants",
+			"label": "Denim shorts",
+			"file": "Cloth/Pants/Denim shorts.ccCloth"
+		},
+		{
+			"id": "pants-skirt",
+			"slot": "pants",
+			"label": "Skirt",
+			"file": "Cloth/Skirts/Knee length skirt.ccCloth"
+		},
+		{
+			"id": "dress-plain",
+			"slot": "shirt",
+			"dress": true,
+			"label": "Dress",
+			"file": "Cloth/Full-body/CC3/Dress_A.ccCloth"
+		},
+		{
+			"id": "dress-halter",
+			"slot": "shirt",
+			"dress": true,
+			"label": "Halter dress",
+			"file": "Cloth/Others/Ariana Party Set/Halter Mini Dress.ccCloth"
+		},
+		{
+			"id": "dress-huntress",
+			"slot": "shirt",
+			"label": "Hunting tunic",
+			"file": "Cloth/Others/Hivewire_Huntress/Dress.ccCloth"
 		}
 	],
 	"bones": {

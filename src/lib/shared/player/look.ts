@@ -43,18 +43,40 @@ export const DEFAULT_LOOK: Look = {
 	body: 'male',
 	face: 0,
 	shape: {},
-	wear: { hair: 'hair-short', shirt: 'shirt', pants: 'pants-cargo' },
+	wear: { hair: 'hair-short', shirt: 'shirt-sweater', pants: 'pants-jeans', boots: 'boots-biker' },
 	tints: { skin: '#d6a587' }
 };
 
 /** What a body wears until it is dressed otherwise: the first piece of each of DRESSED_SLOTS. */
 export function defaultWear(body: BodyId): Look['wear'] {
-	if (body === DEFAULT_LOOK.body) return { ...DEFAULT_LOOK.wear };
 	const wear: Look['wear'] = {};
 	for (const slot of slotsOf(body)) {
 		if (DRESSED_SLOTS.has(slot)) wear[slot] = piecesFor(body, slot)[0];
 	}
 	return wear;
+}
+
+/** Whether a look's shirt is a dress, which takes the pants slot too. */
+export function inDress(body: BodyId, wear: Look['wear']): boolean {
+	return wear.shirt !== undefined && wearOf(body, wear.shirt)?.dress === true;
+}
+
+/**
+ * `wear` with `slot` changed to `id` (null: nothing). A dress takes the pants off, and pants
+ * take a dress off: a dress is worn in the shirt slot and fills the pants slot too.
+ */
+export function wearing(
+	body: BodyId,
+	wear: Look['wear'],
+	slot: WearSlot,
+	id: WearId | null
+): Look['wear'] {
+	const next: Look['wear'] = { ...wear };
+	if (id === null) delete next[slot];
+	else next[slot] = id;
+	if (slot === 'shirt' && inDress(body, next)) delete next.pants;
+	if (slot === 'pants' && id !== null && inDress(body, wear)) delete next.shirt;
+	return next;
 }
 
 /** The lowest a slider goes: -1, or 0 for one with no `neg` end. */
@@ -102,7 +124,7 @@ export function cleanLook(raw: unknown): Look {
 	}
 
 	// A slot left out is empty. A look naming pieces the body lacks is from before its wardrobe
-	// changed (the female's MakeHuman pieces, before boots): it gets the body's own clothes.
+	// changed (either body's MakeHuman pieces): it gets the body's own clothes.
 	const rawWear = r.wear && typeof r.wear === 'object' ? record(r.wear) : null;
 	const known = (slot: WearSlot, id: unknown): id is WearId =>
 		typeof id === 'string' && wearOf(body, id)?.slot === slot;
@@ -115,6 +137,8 @@ export function cleanLook(raw: unknown): Look {
 			const id = rawWear[slot];
 			if (known(slot, id)) wear[slot] = id;
 		}
+		// A dress fills the pants slot: anything there is dropped.
+		if (inDress(body, wear)) delete wear.pants;
 	}
 
 	const rawTints = record(r.tints);
@@ -158,7 +182,7 @@ export function randomLook(random: () => number): Look {
 		// Mostly dressed as a body usually is: an outer layer half the time, the rest now and then bare.
 		const bare = DRESSED_SLOTS.has(slot) ? random() < 0.1 : random() < 0.5;
 		const choice = bare ? null : pick(pieces);
-		if (choice) wear[slot] = choice;
+		if (choice && !(slot === 'pants' && inDress(body, wear))) wear[slot] = choice;
 	}
 	const tints: Look['tints'] = {};
 	for (const part of TINT_PARTS) {

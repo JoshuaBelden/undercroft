@@ -181,7 +181,7 @@ export function buildCatalog(
 			files: [],
 			bytes: 0,
 			status: 'missing',
-			note: 'Not built: export it from scripts/blender/wardrobe.py, then pnpm asset:build'
+			note: 'Not built: build it with scripts/blender/wardrobe_cc5.py, then pnpm asset:build'
 		});
 	}
 	for (const [id, item] of itemsWithoutModel) {

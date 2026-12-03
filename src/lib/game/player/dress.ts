@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { bodyFiles, PLAYER_MODEL, wearFile } from '#lib/content/player/model.ts';
-import { BOOTS_HIDE_BIT, WEAR_SLOTS, wearOf, type TintPart } from '#lib/content/player/wardrobe.ts';
+import { WEAR_SLOTS, wearOf, type TintPart } from '#lib/content/player/wardrobe.ts';
 import { loadCharacter, loadClips, warmCharacter } from '#lib/game/assets.ts';
 import { shapeWeights, tintOf, type Look } from '#lib/shared/player/look.ts';
 
@@ -42,21 +42,18 @@ export interface DressOptions {
 }
 
 /**
- * The skin's materials in a body file: MPFB names its one `<basemesh>.body`, and
- * wardrobe_cc5.py renames CC5's (head, body, arms, legs) to end the same.
+ * The skin's materials in a body file: wardrobe_cc5.py renames CC5's (head, body, arms, legs)
+ * to end in `.body`.
  */
 const SKIN = /\.body$/;
 
 export async function dress(look: Look, options: DressOptions = {}): Promise<Dressed> {
 	const files = bodyFiles(look.body);
-	const all = WEAR_SLOTS.flatMap((slot) => {
+	const worn = WEAR_SLOTS.flatMap((slot) => {
 		const id = look.wear[slot];
 		const def = id ? wearOf(look.body, id) : undefined;
 		return id && def ? [{ slot, id, def }] : [];
 	});
-	// A piece another covers whole (the shirt under the sweater) isn't drawn at all.
-	const covered = new Set(all.flatMap((w) => w.def.covers ?? []));
-	const worn = all.filter((w) => !covered.has(w.id));
 	const [body, clipSet, ...pieces] = await Promise.all([
 		loadCharacter(files.body),
 		loadClips(files.anims, PLAYER_MODEL.root),
@@ -97,10 +94,10 @@ export async function dress(look: Look, options: DressOptions = {}): Promise<Dre
 		return copy;
 	};
 
-	// The body file: the skin (tinted, with what is worn hidden), the eyes, brows, lashes, boots.
+	// The body file: the skin (tinted, with what is worn hidden), the eyes, brows and teeth.
 	const hidden = worn.reduce(
 		(bits, w) => (w.def.hideBit === undefined ? bits : bits | (1 << w.def.hideBit)),
-		1 << BOOTS_HIDE_BIT
+		0
 	);
 	scene.traverse((node) => {
 		if (!(node instanceof THREE.Mesh)) return;

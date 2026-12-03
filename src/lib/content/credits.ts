@@ -47,16 +47,9 @@ export const CREDIT_SECTIONS: CreditSection[] = [
 				license: 'CC0 1.0'
 			},
 			{
-				name: 'MakeHuman',
-				detail:
-					"The masculine explorer's body, faces, hair and clothes, built with MPFB in Blender from the MakeHuman system assets and the shirts01 and pants01 packs (the polo shirt by namuhekam, the cargo pants by Cortu, the wool trousers and sweater by Margaret Toigo)",
-				url: 'https://static.makehumancommunity.org',
-				license: 'CC0 1.0'
-			},
-			{
 				name: 'Reallusion Character Creator 5',
 				detail:
-					"The feminine explorer: Reallusion's CC4 Camila, her faces (the CC3+ head morphs and HD Ariana) and body shapes, the Prime Hairstyles and other hair styles, and the clothes and boots from Character Creator's own content, exported from Character Creator 5 and fitted in Blender",
+					"The explorers: Reallusion's CC4 Camila and CC4 Kevin, their faces (the CC3+ head morphs, HD Ariana and Caleb) and body shapes, the Prime Hairstyles and other hair styles, and the clothes, dresses, skirts and boots from Character Creator's own content, exported from Character Creator 5 and fitted in Blender",
 				url: 'https://www.reallusion.com/character-creator/',
 				license: 'Reallusion Content EULA'
 			},

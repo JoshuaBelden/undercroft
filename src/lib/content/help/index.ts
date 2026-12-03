@@ -791,8 +791,8 @@ Whoever has The Last Procession open stands at a site, carrying everything, and 
 		body: `The Explorer tab on the dashboard is how other players see your explorer underground. Your explorer turns on the left: drag it round, or use Turn (left and right on a controller). Motion shows it standing, walking, running, crouching or crawling.
 
 - Body and Face: two bodies, each with five faces.
-- Face shape and Body shape (the feminine body): sliders for the jaw, chin, nose, cheekbones and lips, and for build, muscle, shoulders and hips. Reset shape puts them all back in the middle.
-- Hair, Shirt, Pants, Outer layer and Boots: what you wear. Each body has its own. The outer layer goes over your shirt; choose None to go without.
+- Face shape and Body shape: sliders for the jaw, chin, nose, cheekbones and lips, and for build, muscle, shoulders, hips, chest and buttocks. Reset shape puts them all back in the middle.
+- Hair, Shirt, Pants, Outer layer and Boots: what you wear. Each body has its own. The outer layer goes over your shirt; choose None to go without. The feminine body has shorts and skirts among the pants, and dresses among the shirts: a dress takes the place of your pants, and choosing pants takes the dress off.
 - Colours: any colour for your skin and for each thing you wear. Choose a part's colour to open its picker: drag in the square, or use the Hue, Saturation and Brightness sliders, type a hex code, or pick one of the colours under them. For hair and clothes, As made puts back the colour it was made in.
 
 Your explorer shows each change at once; Apply keeps it, and your party sees it straight away on the Expedition page (Revert goes back to what you had). Choosing on a controller: move to a row, then left and right step through it or move its slider; A on a colour opens or closes its picker.`

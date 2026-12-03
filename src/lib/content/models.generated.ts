@@ -157,8 +157,8 @@ export const MODELS = {
 		bytes: 1149568
 	},
 	'shared/player/female/body.glb': {
-		url: '/assets/shared/player/female/body.8a3dd36f.glb',
-		bytes: 3273228
+		url: '/assets/shared/player/female/body.7acf4276.glb',
+		bytes: 3274996
 	},
 	'shared/player/female/boots-black.glb': {
 		url: '/assets/shared/player/female/boots-black.165ec7b8.glb',
@@ -175,6 +175,18 @@ export const MODELS = {
 	'shared/player/female/boots-work.glb': {
 		url: '/assets/shared/player/female/boots-work.b102e1e5.glb',
 		bytes: 320384
+	},
+	'shared/player/female/dress-halter.glb': {
+		url: '/assets/shared/player/female/dress-halter.7ea363ef.glb',
+		bytes: 537384
+	},
+	'shared/player/female/dress-huntress.glb': {
+		url: '/assets/shared/player/female/dress-huntress.da42bfe8.glb',
+		bytes: 1020772
+	},
+	'shared/player/female/dress-plain.glb': {
+		url: '/assets/shared/player/female/dress-plain.75a96aa8.glb',
+		bytes: 295220
 	},
 	'shared/player/female/hair-bob.glb': {
 		url: '/assets/shared/player/female/hair-bob.f7e61c7c.glb',
@@ -217,92 +229,160 @@ export const MODELS = {
 		bytes: 1874616
 	},
 	'shared/player/female/jacket-coat.glb': {
-		url: '/assets/shared/player/female/jacket-coat.95e331f4.glb',
-		bytes: 450868
+		url: '/assets/shared/player/female/jacket-coat.dd10d6a4.glb',
+		bytes: 450540
 	},
 	'shared/player/female/jacket-leather.glb': {
-		url: '/assets/shared/player/female/jacket-leather.c7dbf965.glb',
-		bytes: 380140
+		url: '/assets/shared/player/female/jacket-leather.515df30c.glb',
+		bytes: 380164
 	},
 	'shared/player/female/jacket-trench.glb': {
-		url: '/assets/shared/player/female/jacket-trench.e75903ab.glb',
-		bytes: 477796
+		url: '/assets/shared/player/female/jacket-trench.0812ea8d.glb',
+		bytes: 477836
 	},
 	'shared/player/female/pants-biker.glb': {
-		url: '/assets/shared/player/female/pants-biker.52b1b918.glb',
-		bytes: 401544
+		url: '/assets/shared/player/female/pants-biker.bbe98447.glb',
+		bytes: 402016
 	},
 	'shared/player/female/pants-jeans.glb': {
-		url: '/assets/shared/player/female/pants-jeans.06c7025f.glb',
-		bytes: 514544
+		url: '/assets/shared/player/female/pants-jeans.0a53fb9d.glb',
+		bytes: 515092
+	},
+	'shared/player/female/pants-shorts.glb': {
+		url: '/assets/shared/player/female/pants-shorts.0c2a4834.glb',
+		bytes: 615888
+	},
+	'shared/player/female/pants-skirt.glb': {
+		url: '/assets/shared/player/female/pants-skirt.34fdd924.glb',
+		bytes: 255504
 	},
 	'shared/player/female/pants-slim.glb': {
-		url: '/assets/shared/player/female/pants-slim.0c1ea14f.glb',
-		bytes: 484960
+		url: '/assets/shared/player/female/pants-slim.e5873b71.glb',
+		bytes: 485560
 	},
 	'shared/player/female/pants-work.glb': {
-		url: '/assets/shared/player/female/pants-work.ae22f84d.glb',
-		bytes: 481828
+		url: '/assets/shared/player/female/pants-work.77edca0a.glb',
+		bytes: 560520
 	},
 	'shared/player/female/shirt-fitted.glb': {
-		url: '/assets/shared/player/female/shirt-fitted.9ce60ccc.glb',
-		bytes: 479384
+		url: '/assets/shared/player/female/shirt-fitted.aac363f9.glb',
+		bytes: 479464
 	},
 	'shared/player/female/shirt-sweater.glb': {
-		url: '/assets/shared/player/female/shirt-sweater.d9e067c5.glb',
-		bytes: 578908
+		url: '/assets/shared/player/female/shirt-sweater.e373cc46.glb',
+		bytes: 579224
 	},
 	'shared/player/female/shirt-tee.glb': {
-		url: '/assets/shared/player/female/shirt-tee.fb8116ad.glb',
-		bytes: 304872
+		url: '/assets/shared/player/female/shirt-tee.de1d3a02.glb',
+		bytes: 304496
 	},
 	'shared/player/female/shirt-turtleneck.glb': {
-		url: '/assets/shared/player/female/shirt-turtleneck.29732409.glb',
-		bytes: 397152
+		url: '/assets/shared/player/female/shirt-turtleneck.564103e6.glb',
+		bytes: 397340
 	},
 	'shared/player/male/anims.glb': {
-		url: '/assets/shared/player/male/anims.aba19165.glb',
-		bytes: 1132284
+		url: '/assets/shared/player/male/anims.d8e6d66b.glb',
+		bytes: 1147916
 	},
 	'shared/player/male/body.glb': {
-		url: '/assets/shared/player/male/body.59a21f75.glb',
-		bytes: 751144
+		url: '/assets/shared/player/male/body.4b2e0d4c.glb',
+		bytes: 4311076
 	},
-	'shared/player/male/hair-afro.glb': {
-		url: '/assets/shared/player/male/hair-afro.3ec09ca4.glb',
-		bytes: 525116
+	'shared/player/male/boots-biker.glb': {
+		url: '/assets/shared/player/male/boots-biker.8e05ee85.glb',
+		bytes: 317260
 	},
-	'shared/player/male/hair-bob.glb': {
-		url: '/assets/shared/player/male/hair-bob.42278745.glb',
-		bytes: 240764
+	'shared/player/male/boots-sneakers.glb': {
+		url: '/assets/shared/player/male/boots-sneakers.d850d29c.glb',
+		bytes: 320252
 	},
-	'shared/player/male/hair-long.glb': {
-		url: '/assets/shared/player/male/hair-long.13db2bce.glb',
-		bytes: 213916
+	'shared/player/male/boots-work.glb': {
+		url: '/assets/shared/player/male/boots-work.276039f2.glb',
+		bytes: 323768
 	},
-	'shared/player/male/hair-ponytail.glb': {
-		url: '/assets/shared/player/male/hair-ponytail.0a4e0bdc.glb',
-		bytes: 383116
+	'shared/player/male/hair-blowback.glb': {
+		url: '/assets/shared/player/male/hair-blowback.a8390a9a.glb',
+		bytes: 1764496
+	},
+	'shared/player/male/hair-curtains.glb': {
+		url: '/assets/shared/player/male/hair-curtains.61b53869.glb',
+		bytes: 998160
 	},
 	'shared/player/male/hair-short.glb': {
-		url: '/assets/shared/player/male/hair-short.0a865e27.glb',
-		bytes: 203476
+		url: '/assets/shared/player/male/hair-short.3e49e547.glb',
+		bytes: 1959684
 	},
-	'shared/player/male/jacket-sweater.glb': {
-		url: '/assets/shared/player/male/jacket-sweater.0ac7a6e8.glb',
-		bytes: 464764
+	'shared/player/male/hair-shoulder.glb': {
+		url: '/assets/shared/player/male/hair-shoulder.52307c0e.glb',
+		bytes: 2119500
 	},
-	'shared/player/male/pants-cargo.glb': {
-		url: '/assets/shared/player/male/pants-cargo.b13f17e7.glb',
-		bytes: 154776
+	'shared/player/male/hair-side-part.glb': {
+		url: '/assets/shared/player/male/hair-side-part.d0455280.glb',
+		bytes: 985476
 	},
-	'shared/player/male/pants-wool.glb': {
-		url: '/assets/shared/player/male/pants-wool.a4f5aee8.glb',
-		bytes: 114160
+	'shared/player/male/hair-slick.glb': {
+		url: '/assets/shared/player/male/hair-slick.4e32103c.glb',
+		bytes: 1989476
 	},
-	'shared/player/male/shirt.glb': {
-		url: '/assets/shared/player/male/shirt.d85c3d44.glb',
-		bytes: 88400
+	'shared/player/male/hair-wavy.glb': {
+		url: '/assets/shared/player/male/hair-wavy.c26cbe37.glb',
+		bytes: 1896920
+	},
+	'shared/player/male/jacket-coat.glb': {
+		url: '/assets/shared/player/male/jacket-coat.98cd03c1.glb',
+		bytes: 449960
+	},
+	'shared/player/male/jacket-padded.glb': {
+		url: '/assets/shared/player/male/jacket-padded.66037ea4.glb',
+		bytes: 519720
+	},
+	'shared/player/male/jacket-trench.glb': {
+		url: '/assets/shared/player/male/jacket-trench.d911054c.glb',
+		bytes: 473556
+	},
+	'shared/player/male/jacket-vest.glb': {
+		url: '/assets/shared/player/male/jacket-vest.0ee8ce82.glb',
+		bytes: 481884
+	},
+	'shared/player/male/pants-biker.glb': {
+		url: '/assets/shared/player/male/pants-biker.8300b97e.glb',
+		bytes: 402660
+	},
+	'shared/player/male/pants-jeans.glb': {
+		url: '/assets/shared/player/male/pants-jeans.160762be.glb',
+		bytes: 514868
+	},
+	'shared/player/male/pants-shorts.glb': {
+		url: '/assets/shared/player/male/pants-shorts.7042d36b.glb',
+		bytes: 245232
+	},
+	'shared/player/male/pants-trousers.glb': {
+		url: '/assets/shared/player/male/pants-trousers.3331cd6f.glb',
+		bytes: 334192
+	},
+	'shared/player/male/pants-work.glb': {
+		url: '/assets/shared/player/male/pants-work.448c2b58.glb',
+		bytes: 493276
+	},
+	'shared/player/male/shirt-denim.glb': {
+		url: '/assets/shared/player/male/shirt-denim.0629d196.glb',
+		bytes: 709328
+	},
+	'shared/player/male/shirt-open.glb': {
+		url: '/assets/shared/player/male/shirt-open.020cc89e.glb',
+		bytes: 578548
+	},
+	'shared/player/male/shirt-plaid.glb': {
+		url: '/assets/shared/player/male/shirt-plaid.e6742ee4.glb',
+		bytes: 686940
+	},
+	'shared/player/male/shirt-sweater.glb': {
+		url: '/assets/shared/player/male/shirt-sweater.72232788.glb',
+		bytes: 573696
+	},
+	'shared/player/male/shirt-tank.glb': {
+		url: '/assets/shared/player/male/shirt-tank.26f6ae7c.glb',
+		bytes: 361560
 	},
 	'shared/props/bone_pile.glb': {
 		url: '/assets/shared/props/bone_pile.f3d6da34.glb',
