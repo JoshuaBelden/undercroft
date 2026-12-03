@@ -219,6 +219,8 @@ export interface PlanLabel {
 	at: [number, number];
 	/** The block it shows with (-1: never). */
 	block: number;
+	/** A room's or junction's label: the room (its piece), and its footprint, world x and z (m). */
+	room?: { name: string; area: [number, number, number, number] };
 }
 
 /** A fixed map as the page draws it: its plan, its depths top first, and its labels. */
@@ -247,10 +249,24 @@ export function sketchMap(
 		return tier === null ? null : tier + 1;
 	};
 	const labels: PlanLabel[] = [];
-	const add = (kind: PlanLabel['kind'], text: string, at: Vec3, depth?: number | null): void => {
+	const add = (
+		kind: PlanLabel['kind'],
+		text: string,
+		at: Vec3,
+		depth?: number | null,
+		room?: PlanLabel['room']
+	): void => {
 		const d = depth ?? depthOf(at);
 		if (d === null) return;
-		labels.push({ kind, text, depth: d, at: [at[0], at[2]], block: nearestBlock(plan, d, at) });
+		const label: PlanLabel = {
+			kind,
+			text,
+			depth: d,
+			at: [at[0], at[2]],
+			block: nearestBlock(plan, d, at)
+		};
+		if (room) label.room = room;
+		labels.push(label);
 	};
 	// Quest ropes and ways out only where the party's quests have put them (MapLayout.flags).
 	const flags = new Set(layout.flags ?? []);
@@ -262,7 +278,16 @@ export function sketchMap(
 		if (title && piece.bounds) {
 			const [a, b] = piece.bounds.map((corner) => toWorld(placement, corner));
 			const middle: Vec3 = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) + 0.5, (a[2] + b[2]) / 2];
-			add(title.minor ? 'minor' : 'room', title.title, middle, depth);
+			const area: [number, number, number, number] = [
+				Math.min(a[0], b[0]),
+				Math.min(a[2], b[2]),
+				Math.max(a[0], b[0]),
+				Math.max(a[2], b[2])
+			];
+			add(title.minor ? 'minor' : 'room', title.title, middle, depth, {
+				name: placement.piece,
+				area
+			});
 		}
 		for (const extract of piece.extracts) add('out', 'way out', toWorld(placement, extract), depth);
 		for (const { position, quest } of piece.questExtracts ?? []) {

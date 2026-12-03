@@ -42,6 +42,10 @@ export interface SketchContent {
 	 * over what is behind it (its frame dims the view).
 	 */
 	small?: boolean;
+	/** False: leave rooms' and junctions' names off (the room viewer's map puts links there). */
+	names?: boolean;
+	/** A room's footprint to outline in red, world x and z (m): the one under the pointer. */
+	highlight?: [number, number, number, number] | null;
 }
 
 /** What the drawing is in: pencil on paper (the page), or white over the game (the minimap). */
@@ -129,8 +133,10 @@ export function drawSketch(
 		)
 			pen.line(a, b);
 	}
+	if (content.highlight) outline(ctx, toScreen, content.highlight);
 	for (const label of content.map.labels) {
 		if (label.depth !== view.depth || label.block < 0 || !content.drawn[label.block]) continue;
+		if (content.names === false && (label.kind === 'room' || label.kind === 'minor')) continue;
 		if (!inView(label.at[0], label.at[1], label.at[0], label.at[1])) continue;
 		mark(pen, ctx, toScreen, label, view.zoom, !!content.small);
 	}
@@ -341,6 +347,22 @@ function you(
 	ctx.closePath();
 	ctx.stroke();
 	ctx.fill();
+}
+
+/** A room's footprint, a dashed red box. */
+function outline(
+	ctx: CanvasRenderingContext2D,
+	toScreen: (x: number, z: number) => [number, number],
+	[x0, z0, x1, z1]: [number, number, number, number]
+): void {
+	const [ax, ay] = toScreen(x0, z0);
+	const [bx, by] = toScreen(x1, z1);
+	ctx.save();
+	ctx.strokeStyle = C.red;
+	ctx.lineWidth = 2;
+	ctx.setLineDash([6, 4]);
+	ctx.strokeRect(ax, ay, bx - ax, by - ay);
+	ctx.restore();
 }
 
 /** North, in the top right corner. */

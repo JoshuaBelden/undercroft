@@ -4,7 +4,7 @@ A dev tool for building the fixed map's rooms one at a time ([#141](https://gith
 
 It runs only under `pnpm dev`. The pages are behind dev mode (`src/routes/dev/+layout.ts` answers 404 without it), and the files come from a Vite plugin that only exists in the dev server, so nothing of it ships to players.
 
-- **`/dev/room`**: every room there is, newest export first.
+- **`/dev/room`**: the whole map, each room's name a link to it ([The map](#the-map)), and under it every room there is, newest export first.
 - **`/dev/room/<room>`**: one room, e.g. `/dev/room/storeroom`. Bookmark the one you're working on.
 
 ## Where rooms come from
@@ -54,6 +54,14 @@ Custom properties on markers say what a name can't:
 
 A room's sounds are registered in `sounds.ts` like any other, with the `file` id they will have, and stay silent until they are recorded; the admin Art & Assets page lists them as missing, which makes it the recording list. The markers say where they play; playing them there comes with sound along the tunnels (Phase 3, [#144](https://github.com/JoshuaBelden/undercroft/issues/144)). Locks working in a run needs the server to know rooms (Phase 1, [#142](https://github.com/JoshuaBelden/undercroft/issues/142)).
 
+## The map
+
+The picker opens on the Under-Parish as the explorer's map draws it ([map.md](map.md#the-screen)): `drawSketch` over the built floor plan (`PLANS`) with every block drawn, a depth at a time (the Depth tabs; Fit draws the whole depth again). Drag to move it, scroll to zoom about the pointer. Where it was left is kept for the tab (`sessionStorage`, `undercroft.roomViewer.map`).
+
+Every room and junction the map names (`titles` in `UNDER_PARISH`) is written where it stands, as a link to it in the viewer, over the canvas rather than on it (`names: false` leaves them off the drawing). Pointing at one, or tabbing to it, outlines its footprint in red (`highlight`): the room's bounds, from its colliders. A name with no export in `art/export/rooms` is faded and not a link. Passages have no names, so they aren't links; open one from the list.
+
+The plan is the one the game ships, built by `pnpm asset:rooms`, not the live exports: a room reshaped in Blender shows its new walls on the map after the next `pnpm asset:rooms` (the viewer itself has it at once). A room not in the map yet is only in the list.
+
 ## What it shows
 
 **Camera.** Fly (the default) or walk, `roomWalk` (V). Click the room to capture the mouse; Esc lets go. Flying: the movement keys, up on `climb` (Space), down on `swimDown` (X), faster with `sprint`. Walking starts from where the camera is and falls to the floor below: it is `stepPlayer`, the game's movement, against the room's collision boxes, so steps, mantles, ropes, crawls and water behave as in a run. `stance` (C) goes round stand, crouch, crawl. A controller's sticks fly and walk too.
@@ -90,6 +98,7 @@ A room with a lightmap opens with it and the headlamp on and the even light off,
 | `src/lib/game/rooms/overlays.ts`    | The marker, collider and volume overlays                                                                              |
 | `src/lib/content/map/roomViewer.ts` | `ROOM_VIEWER` (flying, lights), `ROOM_BUDGET`, the colours                                                            |
 | `src/lib/ui/RoomViewerPanel.svelte` | The side panel                                                                                                        |
+| `src/lib/ui/RoomMap.svelte`         | The picker's map: the plan, the depth tabs, the room links                                                            |
 | `src/routes/dev/room/`              | The picker and the viewer page                                                                                        |
 | `src/lib/game/rooms/playRoom.ts`    | Play mode: the room the next descent puts you in                                                                      |
 | `scripts/blender/map/`              | Each room's build script, and `common.py`                                                                             |
